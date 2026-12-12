@@ -1,17 +1,22 @@
 # Claude Code execution handoff
 
-**Project state:** Phase 0 foundation in progress. A Vite + React + strict TypeScript scaffold, domain type contracts, test infrastructure, a route catalog, design tokens, base UI components and a standard-library contract validator exist. **No market engine, order book or playable game exists yet.** No CI pipeline or deployment. **6/95 tasks verified.**
+**Project state:** Phase 0 foundation in progress. A Vite + React + strict TypeScript scaffold, domain type contracts, test infrastructure, a route catalog, design tokens, base UI components and a standard-library contract validator exist. Engine work has started with exact-price domain primitives (`src/core/domain`). **No order book, matching engine or playable game exists yet.** No CI pipeline or deployment. **7/95 tasks verified.**
 
 | Field | Value |
 |---|---|
-| Last verified task | TASK-0.7 (2026-12-12) |
+| Last verified task | TASK-1.1 (2026-12-12) |
 | Active task | None |
-| Next eligible task | TASK-0.6 (needs user approval for GitHub Pages); without that approval, TASK-1.1 (exact-price domain primitives) is dependency-ready |
+| Next eligible task | TASK-1.2 (seeded PRNG and virtual clock). TASK-0.6 is **deferred by the owner** (2026-12-12): GitHub settings stay unchanged until they ask for publishing. |
 | Active milestone | M0 engineering foundation |
 | Branch | `claude/project-thread-1n8lj6` (pushed for review; not merged to `main`) |
-| Blockers | None. TASK-0.6 (GitHub Pages) needs user approval before enabling Pages or adding a deploy workflow. |
-| Test commands last run | `npm run typecheck`, `npm run lint`, `npm run test` (85 tests), `npm run build`, `npm run test:e2e` (7 tests), `python scripts/check_plan.py`, `python scripts/verify_examples.py`, `python scripts/check_governance.py`, `python -m unittest discover -s scripts/tests` (27 tests): all exit 0 on 2026-12-12 |
+| Blockers | None. TASK-0.6 (GitHub Pages) deferred by the owner; it stays `[ ]` and needs their approval before enabling Pages or adding a deploy workflow. |
+| Test commands last run | `npm run typecheck`, `npm run lint`, `npm run test` (138 tests), `npm run build`, `npm run test:e2e` (7 tests), `python scripts/check_plan.py`, `python scripts/verify_examples.py`, `python scripts/check_governance.py`, `python -m unittest discover -s scripts/tests` (27 tests): all exit 0 on 2026-12-12 |
 | Production deployment | Not deployed |
+
+## Session log — 2026-12-12 (UTC), TASK-1.1
+- Owner decision: skip TASK-0.6 (GitHub Pages) for now and start the engine.
+- Task: TASK-1.1 Exact-price market domain primitives. Key files: `src/core/domain/*`, `src/core/types/errors.ts`, `docs/DECISIONS/ADR-0008.md`.
+- Decisions (ADR-0008): constructors return `Result<T>` and never throw for untrusted input; five additive error codes; fixed validation order for order requests.
 
 ## Session log — 2026-12-12 (UTC), TASK-0.7
 - Task: TASK-0.7 Blueprint schemas, example contracts and validation.

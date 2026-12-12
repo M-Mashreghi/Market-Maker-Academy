@@ -22,6 +22,7 @@ src/
   app/                 # Router, composition and state adapters
   core/
     types/             # PriceTicks/CashMinor/Order/Fill/Event types
+    domain/            # Runtime unit constructors, checked arithmetic, order validation (ADR-0008)
     orderbook/         # Pure matching, cancellation and FIFO queue
     engine/            # Deterministic queue, seeded PRNG, virtual time
     agents/            # Bots, no cross-boundary hidden info

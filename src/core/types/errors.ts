@@ -19,6 +19,12 @@ export const DOMAIN_ERROR_MESSAGES = {
   RUN_NOT_RUNNING: 'The round is not running, so trading commands are not accepted.',
   INVALID_SEED: 'Seed must be 1 to 256 characters.',
   VERSION_MISMATCH: 'This replay was recorded with a different scenario or engine version.',
+  // Added by ADR-0008 (TASK-1.1): constructor rejections that fit no code above.
+  INVALID_ID: 'Identifiers must be 1 to 64 letters, digits, ".", "_", ":" or "-".',
+  INVALID_FEE_RATE: 'Fee rate must be a whole number of basis points from 0 to 10000.',
+  INVALID_AMOUNT: 'Amount must be a decimal number with no more than the allowed fraction digits.',
+  INVALID_ORDER_KIND: 'Order kind must be limit or market.',
+  CLOCK_REGRESSION: 'Virtual time cannot move backwards.',
 } as const;
 
 export type DomainErrorCode = keyof typeof DOMAIN_ERROR_MESSAGES;
