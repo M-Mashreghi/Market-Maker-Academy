@@ -2,6 +2,8 @@ import { useMemo } from 'react';
 import { hrefFor } from '../../app/routes';
 import { formatMinor } from '../../core/domain';
 import { Feedback, Panel } from '../../shared/ui';
+import { TradingDesk } from '../desk/TradingDesk';
+import { findMode } from './modes';
 import { startRunFromId } from './runSetup';
 
 /**
@@ -30,6 +32,7 @@ export function RunScreen({ runId }: { readonly runId: string }) {
 
   const view = run.api.getPlayerView(run.state);
   const { metadata } = run;
+  const scenario = findMode(metadata.modeId)?.scenario;
   const bestBid = view.bids[0];
   const bestAsk = view.asks[0];
   return (
@@ -61,7 +64,8 @@ export function RunScreen({ runId }: { readonly runId: string }) {
           </div>
         </dl>
       </Panel>
-      <Feedback tone="info">The quote editor is not built yet, so you cannot trade in this run yet.</Feedback>
+      {scenario !== undefined && <TradingDesk view={view} scenario={scenario} />}
+      <Feedback tone="info">Submitting quotes is not built yet, so you cannot trade in this run yet.</Feedback>
       <Panel title="Run record">
         <dl className="mode-facts">
           <div>

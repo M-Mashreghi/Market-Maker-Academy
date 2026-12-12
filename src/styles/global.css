@@ -128,3 +128,7 @@ h1:focus-visible { outline: var(--focus-width) solid var(--color-focus); outline
 .mode-facts dd { margin: 0; }
 .mode-rules { padding-left: var(--space-6); margin: 0; }
 @media (max-width: 30rem) { .mode-facts div { grid-template-columns: 1fr; gap: 0; } }
+
+/* Trading desk quote editor (TASK-2.3) */
+.quote-grid { display: grid; gap: 0 var(--space-4); grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); }
+.quote-controls { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-2); }
