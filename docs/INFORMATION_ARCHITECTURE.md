@@ -34,6 +34,8 @@ All routes are hash paths (`#/...`) so the static build works from any sub-path 
 | `#/settings` | settings | Settings | change theme and motion preferences; export, import and delete local records | storage unavailable: explain guest-only fallback | v1 |
 | anything else | - | Not found | return home or to the nearest section | always shows links to Home and Play | v0.1 |
 
+**Run ids (TASK-2.2).** `:runId` in `#/play/:runId` is `<mode>-<seed>`: mode `classic`, `storm` or `informed`, and a seed of 8 to 32 lower-case letters or digits (Start draws 12 hex characters from `crypto.getRandomValues`). The run is rebuilt from the id, so the same link always opens the same market. The run record on the trading desk shows mode, scenario id and version, engine version and seed (`src/features/play/runSetup.ts`). A malformed id shows what a valid link looks like and a "Start a new run" link.
+
 Primary navigation (in this order): Home, Play, Academy, Scenarios, Exams, Daily challenge, My progress, Settings. Parameterized routes are reached from their parent screens, never from the primary navigation.
 
 ## 2. Design tokens

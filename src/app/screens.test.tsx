@@ -13,14 +13,15 @@ function sampleHref(routeId: string, pattern: string) {
 }
 
 describe('screens', () => {
-  it.each(ROUTES.map((r) => [r.id, r.pattern] as const))('%s renders a heading, a status message and no money figures', (id, pattern) => {
+  it.each(ROUTES.map((r) => [r.id, r.pattern] as const))('%s renders a heading, its state and no money figures', (id, pattern) => {
     const match = matchRoute(sampleHref(id, pattern));
     if (match === null) throw new Error(id);
     const content = screenFor(match);
     const { container } = render(<>{content.body}</>);
     expect(content.heading.length).toBeGreaterThan(2);
     expect(container.querySelector('h1')).toBeNull();
-    expect(screen.getAllByRole('status').length + screen.queryAllByRole('alert').length).toBeGreaterThan(0);
+    // Every screen except Play (which now offers real mode choices) shows a status message.
+    if (id !== 'play') expect(screen.getAllByRole('status').length + screen.queryAllByRole('alert').length).toBeGreaterThan(0);
     expect(container.textContent).not.toMatch(/\$\s?\d|P&L|profit of|score of|rank(ed)? #?\d|sign (in|up)|log ?in|password|account required/i);
   });
 

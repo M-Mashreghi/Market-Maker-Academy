@@ -49,4 +49,13 @@ describe('PlayScreen mode cards', () => {
     expect(details).toHaveTextContent('short selling is allowed');
     expect(screen.queryByRole('region', { name: 'Classic: rules' })).toBeNull();
   });
+
+  it('Start opens a run link for the selected mode with a fresh seed', async () => {
+    const user = userEvent.setup();
+    render(<PlayScreen randomBytes={() => Uint8Array.from([0xab, 0xcd, 0x01, 0x02, 0x03, 0x04])} />);
+    await user.click(screen.getByText('Informed Traders'));
+    await user.click(screen.getByRole('button', { name: 'Start Informed Traders' }));
+    expect(window.location.hash).toBe('#/play/informed-abcd01020304');
+    window.location.hash = '';
+  });
 });

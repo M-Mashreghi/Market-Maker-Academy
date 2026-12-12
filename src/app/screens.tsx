@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { PlayScreen } from '../features/play/PlayScreen';
+import { RunScreen } from '../features/play/RunScreen';
 import { Feedback, Panel } from '../shared/ui';
 import { hrefFor, type RouteMatch } from './routes';
 
@@ -77,17 +78,7 @@ export function screenFor(match: RouteMatch): ScreenContent {
     case 'play':
       return { heading: 'Play', body: <PlayScreen /> };
     case 'play-run':
-      return {
-        heading: 'Trading desk',
-        body: (
-          <>
-            <Feedback tone="warning">
-              No run <code>{params.runId}</code> exists in this browser.
-            </Feedback>
-            <Links items={[['Start a new run', PLAY]]} />
-          </>
-        ),
-      };
+      return { heading: 'Trading desk', body: <RunScreen runId={params.runId ?? ''} /> };
     case 'result':
       return {
         heading: 'Debrief',

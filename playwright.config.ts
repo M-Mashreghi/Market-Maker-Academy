@@ -7,6 +7,10 @@ const PORT = 4173;
 export default defineConfig({
   testDir: './e2e',
   fullyParallel: true,
+  // Each worker is a separate Chromium. Locally, eight parallel browsers on a
+  // machine with little free memory got killed mid-test ("session closed"),
+  // so local runs use at most four; CI keeps Playwright's default.
+  workers: process.env.CI ? undefined : 4,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? 'github' : 'list',
