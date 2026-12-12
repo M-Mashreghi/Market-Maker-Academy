@@ -17,7 +17,7 @@
  * - Position limit: position + resting buys + new buys <= maxAbsInventory.
  * Check order (deterministic): position limit, then cash or inventory.
  */
-import type { ActorId, CashMinor, LimitOrder, Order, Portfolio, PriceTicks, Quantity, TickValueMinor } from '../types';
+import type { ActorId, CashMinor, LimitOrder, Order, OrderId, Portfolio, PriceTicks, Quantity, TickValueMinor } from '../types';
 import type { OrderSpec } from '../domain/orders';
 import { ok, reject, type Result } from '../domain/result';
 import { cashMinor, checkedAdd, notionalMinor } from '../domain/units';
@@ -65,23 +65,61 @@ export function limitBuyReservation(quantity: Quantity, limit: PriceTicks, polic
   return total.ok ? cashMinor(total.value) : total;
 }
 
-/** Reservations implied by an actor's resting orders (derived from the book, so it cannot drift). */
-export function exposureOf(book: OrderBook, actor: ActorId, policy: RiskPolicy): Result<Exposure> {
-  let reservedCash = 0;
-  let buyQty = 0;
-  let sellQty = 0;
-  const mine = [...book.bids, ...book.asks].flatMap((level) => level.orders).filter((o) => o.actorId === actor);
-  for (const order of mine) {
+/** Worst-case reservation held by one resting order. */
+export interface OrderReservation {
+  readonly orderId: OrderId;
+  readonly side: 'buy' | 'sell';
+  readonly priceTicks: PriceTicks;
+  /** Open size; the reservation covers only this, never the filled part. */
+  readonly remaining: number;
+  /** Buys: remaining x limit x tick value plus the fee at the higher of the maker/taker rates. Sells: 0. */
+  readonly reservedCashMinor: number;
+  /** Sells: remaining units of inventory. Buys: 0. */
+  readonly reservedQuantity: number;
+}
+
+/**
+ * Per-order worst-case reservations for an actor, in book order (bids best
+ * first, then asks best first). Derived from the book on every call, so a
+ * cancel, a partial fill or a full fill changes them exactly once.
+ */
+export function orderReservations(book: OrderBook, actor: ActorId, policy: RiskPolicy): Result<readonly OrderReservation[]> {
+  const out: OrderReservation[] = [];
+  for (const order of [...book.bids, ...book.asks].flatMap((level) => level.orders)) {
+    if (order.actorId !== actor) continue;
+    let cash = 0;
     if (order.side === 'buy') {
       const r = limitBuyReservation(order.remaining as Quantity, order.priceTicks, policy);
       if (!r.ok) return r;
-      const sum = checkedAdd(reservedCash, r.value);
-      if (!sum.ok) return sum;
-      reservedCash = sum.value;
-      buyQty += order.remaining;
-    } else {
-      sellQty += order.remaining;
+      cash = r.value;
     }
+    out.push(
+      Object.freeze({
+        orderId: order.id,
+        side: order.side,
+        priceTicks: order.priceTicks,
+        remaining: order.remaining,
+        reservedCashMinor: cash,
+        reservedQuantity: order.side === 'sell' ? order.remaining : 0,
+      }),
+    );
+  }
+  return ok(Object.freeze(out));
+}
+
+/** Reservations implied by an actor's resting orders: the sum of `orderReservations`. */
+export function exposureOf(book: OrderBook, actor: ActorId, policy: RiskPolicy): Result<Exposure> {
+  const per = orderReservations(book, actor, policy);
+  if (!per.ok) return per;
+  let reservedCash = 0;
+  let buyQty = 0;
+  let sellQty = 0;
+  for (const r of per.value) {
+    const sum = checkedAdd(reservedCash, r.reservedCashMinor);
+    if (!sum.ok) return sum;
+    reservedCash = sum.value;
+    if (r.side === 'buy') buyQty += r.remaining;
+    else sellQty += r.remaining;
   }
   return ok(Object.freeze({ reservedCashMinor: reservedCash, reservedPosition: sellQty, restingBuyQuantity: buyQty, restingSellQuantity: sellQty }));
 }
