@@ -50,6 +50,7 @@ import {
   type VirtualTimeMs,
 } from '../types';
 import { digestOf } from './digest';
+import { checkRunInvariants, formatDiagnostics } from './invariants';
 
 export const ENGINE_VERSION = '0.1.0';
 export const MAX_ADVANCE_EVENTS = 10_000;
@@ -74,7 +75,14 @@ export interface InvariantSnapshot {
   readonly now: number;
   readonly book: OrderBook;
   readonly ledger: Ledger;
+  readonly playerPolicy: RiskPolicy;
+  /** Full event log including this step (built on demand; it is O(events)). */
+  readonly allEvents: () => readonly DomainEvent[];
 }
+
+/** Probe that checks every run invariant (book, ledger, double entry, event log). Use in tests and audits. */
+export const strictInvariantProbe = (snap: InvariantSnapshot): readonly string[] =>
+  formatDiagnostics(checkRunInvariants({ book: snap.book, ledger: snap.ledger, events: snap.allEvents(), playerPolicy: snap.playerPolicy }));
 
 export interface EngineOptions {
   /** Maker/taker fees; scenario v1 has no fee field, so the default is zero. */
@@ -277,7 +285,7 @@ function begin(s: Internal): Work {
 }
 
 function commit(s: Internal, w: Work, rejection: DomainRejection | null): Transition {
-  const problems = s.config.probe({ now: w.now, book: w.book, ledger: w.ledger });
+  const problems = s.config.probe({ now: w.now, book: w.book, ledger: w.ledger, playerPolicy: s.config.playerPolicy, allEvents: () => [...s.events, ...w.newEvents] });
   if (problems.length > 0) return faulted(s, problems.join('; '));
   const next: Internal = Object.freeze({
     config: s.config,
