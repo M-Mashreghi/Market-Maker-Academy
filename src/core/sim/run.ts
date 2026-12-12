@@ -134,6 +134,9 @@ interface Internal {
   readonly events: readonly DomainEvent[];
   readonly actionLog: readonly ActionRecord[];
   readonly fault: string | null;
+  /** Player-visible events and player fills so far, so each step projects only its new events. */
+  readonly visibleCount: number;
+  readonly playerFillCount: number;
 }
 
 /** Scratch copy for one transition; discarded unless the whole step succeeds. */
@@ -260,6 +263,8 @@ function createRunInternal(scenario: ScenarioDefinition, seed: string, options: 
     events: Object.freeze([]),
     actionLog: Object.freeze([]),
     fault: null,
+    visibleCount: 0,
+    playerFillCount: 0,
   });
 }
 
@@ -287,6 +292,7 @@ function begin(s: Internal): Work {
 function commit(s: Internal, w: Work, rejection: DomainRejection | null): Transition {
   const problems = s.config.probe({ now: w.now, book: w.book, ledger: w.ledger, playerPolicy: s.config.playerPolicy, allEvents: () => [...s.events, ...w.newEvents] });
   if (problems.length > 0) return faulted(s, problems.join('; '));
+  const fresh = projectPlayerEvents(w.newEvents, s.visibleCount, s.playerFillCount);
   const next: Internal = Object.freeze({
     config: s.config,
     status: w.status,
@@ -303,10 +309,10 @@ function commit(s: Internal, w: Work, rejection: DomainRejection | null): Transi
     events: w.newEvents.length === 0 ? s.events : Object.freeze([...s.events, ...w.newEvents]),
     actionLog: w.newActions.length === 0 ? s.actionLog : Object.freeze([...s.actionLog, ...w.newActions]),
     fault: null,
+    visibleCount: s.visibleCount + fresh.events.length,
+    playerFillCount: s.playerFillCount + fresh.fills.length,
   });
-  const visible = projectPlayerEvents(next.events);
-  const newVisible = visible.events.slice(visible.events.length - countVisible(w.newEvents));
-  return Object.freeze({ state: toState(next), events: Object.freeze(newVisible), rejection });
+  return Object.freeze({ state: toState(next), events: Object.freeze(fresh.events), rejection });
 }
 
 function faulted(s: Internal, fault: string): Transition {
@@ -497,10 +503,6 @@ function runTape(w: Work, config: RunConfig, maxItems: number, until: number | n
 // ---------------------------------------------------------------------------
 // Player projection
 
-function countVisible(events: readonly DomainEvent[]): number {
-  return events.filter((e) => isPlayerVisible(e.visibility)).length;
-}
-
 function isPlayerVisible(v: Visibility): boolean {
   return v.scope === 'public' || (v.scope === 'actor' && v.actorId === PLAYER_ACTOR_ID);
 }
@@ -525,15 +527,16 @@ function anonymizeFill(fill: Fill, viewSeq: EventSeq, ordinal: number): Fill {
   });
 }
 
-function projectPlayerEvents(all: readonly DomainEvent[]): Projection {
+/** Project `all` for the player; `visibleBase` / `fillBase` continue the numbering of earlier events. */
+function projectPlayerEvents(all: readonly DomainEvent[], visibleBase = 0, fillBase = 0): Projection {
   const events: DomainEvent[] = [];
   const fills: Fill[] = [];
   const orderSeq = new Map<string, EventSeq>();
   for (const e of all) {
     if (!isPlayerVisible(e.visibility)) continue;
-    const seq = events.length as EventSeq;
+    const seq = (visibleBase + events.length) as EventSeq;
     if (e.type === 'fill') {
-      const fill = anonymizeFill(e.fill, seq, fills.length + 1);
+      const fill = anonymizeFill(e.fill, seq, fillBase + fills.length + 1);
       fills.push(fill);
       events.push(Object.freeze({ ...e, seq, fill }));
     } else if (e.type === 'order_accepted') {
