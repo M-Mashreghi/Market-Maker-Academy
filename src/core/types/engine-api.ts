@@ -93,6 +93,8 @@ export interface RunResult {
   readonly fillCount: number;
   /** Virtual time at which the session ended (scenario end, or an early finish). */
   readonly endedAtMs: number;
+  /** Exogenous tape items processed when the session ended (needed to replay an early finish). */
+  readonly endTapeCursor: number;
   readonly actionLog: readonly ActionRecord[];
   /** SHA-256 hex digests of canonical serializations (REPLAY_PROTOCOL.md). */
   readonly initialStateDigest: string;

@@ -569,7 +569,9 @@ function playerView(s: Internal): PublicRunView {
 /** Keep only JSON-safe scalars so a garbage action can still be logged and replayed. */
 function scalar(v: unknown): string | number | null {
   if (typeof v === 'string' && v.length <= 64) return v;
-  if (typeof v === 'number' && Number.isSafeInteger(v)) return v;
+  // Finite numbers are kept exactly (including invalid ones such as 1.5) so a
+  // replay of a rejected action reproduces the identical rejection.
+  if (typeof v === 'number' && Number.isFinite(v)) return Object.is(v, -0) ? 0 : v;
   return null;
 }
 
@@ -647,11 +649,99 @@ function finishInternal(s: Internal): RunResult {
     totalFeesMinor: account.portfolio.feesPaidMinor as CashMinor,
     fillCount,
     endedAtMs: w.now,
+    endTapeCursor: w.cursor,
     actionLog: s.actionLog,
     initialStateDigest: s.config.initialStateDigest,
     finalEventDigest: digestOf(events),
   };
   return Object.freeze({ ...body, finalResultDigest: digestOf(body) });
+}
+
+// ---------------------------------------------------------------------------
+// Replay
+
+/**
+ * Run the tape up to exactly `cursor` items and set the clock to `at`, as the
+ * live run did before an action. Returns null when the position is impossible
+ * (behind the current one, past the end, or later than the next tape item).
+ */
+function seek(s: Internal, cursor: number, at: number): Internal | null {
+  if (!Number.isSafeInteger(cursor) || !Number.isSafeInteger(at) || cursor < s.cursor || cursor > s.config.tape.length) return null;
+  if (s.status !== 'running') return s.status === 'finished' && cursor === s.cursor && at === s.now ? s : null;
+  const w = begin(s);
+  try {
+    runTape(w, s.config, cursor - w.cursor, null);
+  } catch (error) {
+    if (error instanceof EngineFault) return null;
+    throw error;
+  }
+  if (w.cursor !== cursor) return null;
+  if (w.status === 'running') {
+    const next = s.config.tape[cursor];
+    if (at < w.now || at > s.config.durationMs || (next !== undefined && next.at < at)) return null;
+    w.now = at;
+  } else if (at !== w.now) {
+    return null;
+  }
+  const next = fromState(commit(s, w, null).state);
+  return next.status === 'error' ? null : next;
+}
+
+function actionFromRecord(record: ActionRecord): PlayerAction | null {
+  const p = record.payload;
+  switch (record.kind) {
+    case 'cancel':
+      return { kind: 'cancel', orderId: p.orderId } as unknown as PlayerAction;
+    case 'place_market':
+      return { kind: 'place_market', orderId: p.orderId, side: p.side, quantity: p.quantity } as unknown as PlayerAction;
+    case 'place_limit':
+      return { kind: 'place_limit', orderId: p.orderId, side: p.side, priceTicks: p.priceTicks, quantity: p.quantity } as unknown as PlayerAction;
+    default:
+      return null;
+  }
+}
+
+/** What a run manifest needs to reproduce a run (REPLAY_PROTOCOL.md). */
+export interface ReplayInput {
+  readonly scenario: ScenarioDefinition;
+  readonly seed: string;
+  readonly engineVersion: string;
+  readonly actionLog: readonly ActionRecord[];
+  readonly endedAtMs: number;
+  readonly endTapeCursor: number;
+}
+
+/**
+ * Recompute a run from its scenario, seed and action log with the same engine
+ * options. Compare the returned digests with the recorded ones. A different
+ * engine version is VERSION_MISMATCH; a log that cannot have come from a real
+ * run is CORRUPTED_REPLAY.
+ */
+export function replayRun(input: ReplayInput, options: EngineOptions = {}): RunResult | DomainRejection {
+  if (input.engineVersion !== ENGINE_VERSION) return rejection('VERSION_MISMATCH');
+  const corrupted = rejection('CORRUPTED_REPLAY');
+  if (!Array.isArray(input.actionLog) || input.actionLog.length > LIMITS.maxActionLogLength) return corrupted;
+  let created: Internal | DomainRejection;
+  try {
+    created = createRunInternal(input.scenario, input.seed, options);
+  } catch (error) {
+    if (error instanceof EngineFault) return rejection('INVALID_SCENARIO');
+    throw error;
+  }
+  if ('code' in created) return created;
+  let s = fromState(phaseChange(created, 'ready', 'running', true).state);
+  for (const [i, record] of input.actionLog.entries()) {
+    if (typeof record !== 'object' || record === null || record.seq !== i || typeof record.payload !== 'object' || record.payload === null) return corrupted;
+    const cursor = record.payload.tapeCursor;
+    if (typeof cursor !== 'number') return corrupted;
+    const positioned = seek(s, cursor, record.virtualTimestamp);
+    const action = actionFromRecord(record);
+    if (positioned === null || positioned.status !== 'running' || action === null) return corrupted;
+    s = fromState(submitActionInternal(positioned, action).state);
+    if (s.status === 'error') return corrupted;
+  }
+  const end = seek(s, input.endTapeCursor, input.endedAtMs);
+  return end === null ? corrupted : finishInternal(end);
 }
 
 // ---------------------------------------------------------------------------
@@ -684,8 +774,8 @@ export function createEngine(options: EngineOptions = {}): EngineApi {
 /** Engine with default options (zero fees, no authored shocks). */
 export const engine: EngineApi = createEngine();
 
-/** True when `createRun` returned a rejection instead of a run. */
-export function isRejection(value: RunState | DomainRejection): value is DomainRejection {
+/** True when `createRun` or `replayRun` returned a rejection instead of a run or result. */
+export function isRejection<T extends object>(value: T | DomainRejection): value is DomainRejection {
   return typeof value === 'object' && value !== null && 'code' in value && 'message' in value;
 }
 
