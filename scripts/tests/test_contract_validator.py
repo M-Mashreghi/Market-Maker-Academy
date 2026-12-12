@@ -1,0 +1,176 @@
+"""Unit tests for scripts/contract_validator.py. Run: python -m unittest discover -s scripts/tests -v"""
+import copy
+import json
+import sys
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+import contract_validator as cv  # noqa: E402
+
+EXAMPLES = cv.ROOT / "examples"
+
+
+def example(name):
+    return json.loads((EXAMPLES / name).read_text(encoding="utf-8"))
+
+
+class StrictJsonTests(unittest.TestCase):
+    def test_rejects_duplicate_keys(self):
+        with self.assertRaisesRegex(cv.DataError, 'duplicate key "a"'):
+            cv.load_strict_json_text('{"a": 1, "a": 2}')
+
+    def test_rejects_nan_and_infinity(self):
+        for text in ('{"a": NaN}', '{"a": Infinity}', '{"a": -Infinity}'):
+            with self.assertRaisesRegex(cv.DataError, "not valid JSON data"):
+                cv.load_strict_json_text(text)
+
+    def test_rejects_excessive_depth_and_size(self):
+        with self.assertRaisesRegex(cv.DataError, "nesting deeper"):
+            cv.load_strict_json_text("[" * 40 + "]" * 40)
+        with self.assertRaisesRegex(cv.DataError, "larger than"):
+            cv.load_strict_json_text('"' + "x" * (cv.MAX_FILE_BYTES + 1) + '"')
+
+    def test_reports_parse_position(self):
+        with self.assertRaisesRegex(cv.DataError, "line 1, column"):
+            cv.load_strict_json_text('{"a": }')
+
+
+class SchemaKeywordTests(unittest.TestCase):
+    def test_fails_closed_on_unsupported_keyword(self):
+        with self.assertRaisesRegex(cv.SchemaError, 'unsupported schema keyword "oneOf"'):
+            cv.check_schema({"type": "object", "oneOf": []})
+        with self.assertRaisesRegex(cv.SchemaError, "additionalProperties: false"):
+            cv.check_schema({"type": "object", "additionalProperties": {"type": "string"}})
+        with self.assertRaisesRegex(cv.SchemaError, "must be anchored"):
+            cv.check_schema({"type": "string", "pattern": "S[0-9]+"})
+        with self.assertRaisesRegex(cv.SchemaError, 'unsupported type "number"'):
+            cv.check_schema({"type": "number"})
+
+    def test_all_repository_schemas_use_only_supported_keywords(self):
+        for kind, versions in cv.SCHEMA_REGISTRY.items():
+            for version in versions:
+                cv.load_schema(kind, version)  # raises SchemaError otherwise
+
+    def test_integer_rules(self):
+        schema = {"type": "integer", "minimum": 1, "maximum": 10}
+        self.assertEqual(cv.validate(5, schema), [])
+        self.assertEqual(cv.validate(True, schema), ["$: expected integer, found boolean true"])
+        self.assertEqual(cv.validate(5.0, schema), ["$: expected integer, found number 5.0"])
+        self.assertEqual(cv.validate(0, schema), ["$: expected integer >= 1, found 0"])
+        self.assertEqual(cv.validate(11, schema), ["$: expected integer <= 10, found 11"])
+        self.assertIn("safe range", cv.validate(2**53, {"type": "integer"})[0])
+
+    def test_const_is_type_strict(self):
+        self.assertEqual(cv.validate(True, {"const": 1}), ["$: expected integer 1, found boolean true"])
+
+    def test_string_array_object_rules(self):
+        self.assertIn("does not match pattern", cv.validate("S1", {"type": "string", "pattern": "^S[0-9]{2}$"})[0])
+        self.assertIn("does not match pattern", cv.validate("S01\n", {"type": "string", "pattern": "^S[0-9]{2}$"})[0])
+        self.assertEqual(cv.validate("S01", {"type": "string", "pattern": "^S[0-9]{2}$"}), [])
+        self.assertIn("at most 2 character", cv.validate("abc", {"type": "string", "maxLength": 2})[0])
+        self.assertIn("at least 1 item", cv.validate([], {"type": "array", "minItems": 1})[0])
+        obj = {"type": "object", "required": ["a"], "properties": {"a": {"type": "string"}}, "additionalProperties": False}
+        self.assertEqual(cv.validate({"b": 1}, obj), [
+            '$: missing required property "a"',
+            '$: unexpected property "b"; allowed: a',
+        ])
+        self.assertEqual(cv.validate({"a": 1}, obj), ["$.a: expected string, found integer 1"])
+
+
+class ContractTests(unittest.TestCase):
+    def test_all_examples_are_valid(self):
+        documents, errors = cv.validate_example_set(EXAMPLES)
+        self.assertEqual(errors, [])
+        self.assertEqual({d.kind for d in documents}, set(cv.SCHEMA_REGISTRY))
+
+    def test_version_dispatch(self):
+        scenario = example("scenario-S01.json")
+        for bad, fragment in ((2, "unsupported scenario schema version 2; supported: [1]"),
+                              ("1", "required integer"), (None, "required integer")):
+            value = dict(scenario, schemaVersion=bad)
+            self.assertIn(fragment, cv.validate_contract(value, "scenario")[0])
+
+    def test_scenario_semantics(self):
+        s = example("scenario-S01.json")
+        s["portfolio"]["initialInventory"] = 26
+        self.assertIn("exceeds maxAbsInventory 25", cv.validate_contract(s, "scenario")[0])
+
+    def test_question_semantics(self):
+        q = example("question-Q001.json")
+        q["correctIds"] = ["A", "B"]
+        self.assertIn("single_select needs exactly 1", cv.validate_contract(q, "question")[0])
+        q = example("question-Q001.json")
+        q["options"][1]["id"] = "A"
+        self.assertTrue(any("option ids must be unique" in e for e in cv.validate_contract(q, "question")))
+
+    def test_run_manifest_semantics(self):
+        r = example("run-manifest-example.json")
+        r["actionLog"].append({"seq": 1, "virtualTimestamp": 0, "kind": "advance"})
+        r["actionLog"][0]["virtualTimestamp"] = 5
+        self.assertIn("goes back in time", cv.validate_contract(r, "run-manifest")[0])
+
+    def test_cross_references(self):
+        docs, _ = cv.load_documents(sorted(p for p in EXAMPLES.glob("*.json")))
+        self.assertEqual(cv.check_references(docs), [])
+        lesson = next(d for d in docs if d.kind == "lesson")
+        broken = copy.deepcopy(lesson.value)
+        broken["exercise"]["scenarioId"] = "S09"
+        broken["checkQuestionIds"] = ["Q999"]
+        docs = [d for d in docs if d.kind != "lesson"] + [cv.Document(lesson.path, "lesson", broken)]
+        errors = cv.check_references(docs)
+        self.assertTrue(any("S09 does not match any scenario" in e for e in errors))
+        self.assertTrue(any("missing question Q999" in e for e in errors))
+
+    def test_unknown_file_kind(self):
+        _, errors = cv.load_documents([EXAMPLES / "fixtures" / "fifo-golden.json"])
+        self.assertIn("unknown contract kind", errors[0])
+
+
+class FixtureRecomputationTests(unittest.TestCase):
+    def test_accounting_golden_values(self):
+        fixture = example("fixtures/accounting-golden.json")
+        self.assertEqual(cv.recompute_accounting(fixture), fixture["expected"])
+        fixture = example("fixtures/accounting-fees-short.json")
+        self.assertEqual(cv.recompute_accounting(fixture), {
+            "cashMinor": 520330, "inventory": -1, "equityMinor": 510430, "pnlMinor": 430})
+
+    def test_accounting_rejects_bad_input(self):
+        fixture = example("fixtures/accounting-golden.json")
+        fixture["fills"][0]["side"] = "hold"
+        with self.assertRaisesRegex(ValueError, r'\$\.fills\[0\]\.side'):
+            cv.recompute_accounting(fixture)
+        fixture = example("fixtures/accounting-golden.json")
+        fixture["fills"][0]["quantity"] = 1.5
+        with self.assertRaisesRegex(ValueError, r"\$\.fills\[0\]\.quantity: expected integer"):
+            cv.recompute_accounting(fixture)
+
+    def test_fifo_sell_and_limit_buy(self):
+        for name in ("fixtures/fifo-golden.json", "fixtures/fifo-limit-buy.json"):
+            fixture = example(name)
+            self.assertEqual(cv.recompute_fifo(fixture), (fixture["expectedFills"], fixture["expectedRemaining"]))
+
+    def test_fifo_limit_that_does_not_cross_fills_nothing(self):
+        fixture = example("fixtures/fifo-limit-buy.json")
+        fixture["incoming"]["limitTicks"] = 10000
+        fills, remaining = cv.recompute_fifo(fixture)
+        self.assertEqual(fills, [])
+        self.assertEqual(len(remaining), 4)
+
+    def test_fifo_rejects_duplicate_arrival_seq(self):
+        fixture = example("fixtures/fifo-golden.json")
+        fixture["book"][1]["arrivalSeq"] = 1
+        with self.assertRaisesRegex(ValueError, "arrivalSeq values must be unique"):
+            cv.recompute_fifo(fixture)
+
+
+class NegativeFixtureTests(unittest.TestCase):
+    def test_every_tampered_fixture_fails_with_its_expected_message(self):
+        count, problems = cv.check_negative_cases(EXAMPLES / "invalid")
+        self.assertEqual(problems, [])
+        self.assertGreaterEqual(count, 9)
+
+
+if __name__ == "__main__":
+    unittest.main()

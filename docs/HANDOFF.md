@@ -1,17 +1,23 @@
 # Claude Code execution handoff
 
-**Project state:** Phase 0 foundation in progress. A Vite + React + strict TypeScript scaffold, domain type contracts, test infrastructure, a route catalog, design tokens and base UI components exist. **No market engine, order book or playable game exists yet.** No CI pipeline or deployment. **5/95 tasks verified.**
+**Project state:** Phase 0 foundation in progress. A Vite + React + strict TypeScript scaffold, domain type contracts, test infrastructure, a route catalog, design tokens, base UI components and a standard-library contract validator exist. **No market engine, order book or playable game exists yet.** No CI pipeline or deployment. **6/95 tasks verified.**
 
 | Field | Value |
 |---|---|
-| Last verified task | TASK-0.5 (2026-12-12) |
+| Last verified task | TASK-0.7 (2026-12-12) |
 | Active task | None |
-| Next eligible task | TASK-0.6 (needs user approval for GitHub Pages); TASK-0.7 is dependency-ready |
+| Next eligible task | TASK-0.6 (needs user approval for GitHub Pages); without that approval, TASK-1.1 (exact-price domain primitives) is dependency-ready |
 | Active milestone | M0 engineering foundation |
 | Branch | `claude/project-thread-1n8lj6` (pushed for review; not merged to `main`) |
 | Blockers | None. TASK-0.6 (GitHub Pages) needs user approval before enabling Pages or adding a deploy workflow. |
-| Test commands last run | `npm run typecheck`, `npm run lint`, `npm run test` (85 tests), `npm run build`, `npm run test:e2e` (7 tests), `python scripts/check_plan.py`, `python scripts/verify_examples.py`, `python scripts/check_governance.py`: all exit 0 on 2026-12-12 |
+| Test commands last run | `npm run typecheck`, `npm run lint`, `npm run test` (85 tests), `npm run build`, `npm run test:e2e` (7 tests), `python scripts/check_plan.py`, `python scripts/verify_examples.py`, `python scripts/check_governance.py`, `python -m unittest discover -s scripts/tests` (27 tests): all exit 0 on 2026-12-12 |
 | Production deployment | Not deployed |
+
+## Session log — 2026-12-12 (UTC), TASK-0.7
+- Task: TASK-0.7 Blueprint schemas, example contracts and validation.
+- Key files: `scripts/contract_validator.py`, `scripts/verify_examples.py`, `scripts/tests/*`, `examples/invalid/*`, `examples/fixtures/{accounting-fees-short,fifo-limit-buy}.json`, `docs/DATA_CONTRACTS.md`.
+- Decisions: validator fails closed on unsupported schema keywords; any shape change is a new `schemaVersion` because v1 uses `additionalProperties: false`; negative fixtures must fail with a recorded message fragment.
+- Windows note: `npm run check:plan` uses `python3`, which is the Microsoft Store stub on the owner's machine; run `python scripts/...` directly.
 
 ## Session log — 2026-12-12 (UTC), TASK-0.5
 - Task: TASK-0.5 Information architecture and visual system, run on the owner's local checkout (Windows, Node 24, Python 3.11).
