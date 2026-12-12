@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { adjustSpread, initialDraft, parsePrice, parseSize, shiftQuote } from './quote';
-import type { PublicRunView } from '../../core/types';
+import { adjustSpread, analyzeQuote, initialDraft, parsePrice, parseSize, shiftQuote } from './quote';
+import type { PublicRunView, ScenarioDefinition } from '../../core/types';
 
 const view = (bid: number | null, ask: number | null) =>
   ({
@@ -29,5 +29,41 @@ describe('quote editing helpers', () => {
   it('parses prices and sizes as whole numbers only', () => {
     expect(parsePrice(' 10000 ')).toEqual({ ok: true, value: 10_000 });
     expect(parseSize('3')).toEqual({ ok: true, value: 3 });
+  });
+});
+
+describe('analyzeQuote numbers', () => {
+  const scenario = {
+    asset: { symbol: 'SYNTH-USD', initialMidTicks: 10_000, tickValueMinor: 1 },
+    portfolio: { initialCashMinor: 1_000_000, initialInventory: 10, maxAbsInventory: 25, shortAllowed: false },
+  } as unknown as ScenarioDefinition;
+  const live = {
+    ...view(9_998, 10_003),
+    myOrders: [],
+    portfolio: { cashMinor: 1_000_000, position: 10, reservedCashMinor: 0, reservedPosition: 0, feesPaidMinor: 0 },
+  } as unknown as PublicRunView;
+
+  it('computes midpoints, spread, skew and projected exposure exactly', () => {
+    const a = analyzeQuote({ bid: '9999', ask: '10004', size: '3' }, { view: live, scenario });
+    expect(a.marketMid).toBe(10_000.5);
+    expect(a.quoteMid).toBe(10_001.5);
+    expect(a.spread).toBe(5);
+    expect(a.skew).toBe(1);
+    expect(a.bidReservationMinor).toBe(29_997);
+    expect(a.positionIfBidFills).toBe(13);
+    expect(a.positionIfAskFills).toBe(7);
+    expect(a.blocking).toEqual([]);
+  });
+
+  it('reserves the highest fee rate on the bid, rounded up', () => {
+    const a = analyzeQuote({ bid: '9999', ask: '10004', size: '3' }, { view: live, scenario, fees: { makerBps: 5, takerBps: 15 } as never });
+    expect(a.bidReservationMinor).toBe(29_997 + Math.ceil((29_997 * 15) / 10_000));
+  });
+
+  it('has no midpoint or skew when one side of the book is empty', () => {
+    const a = analyzeQuote({ bid: '9999', ask: '10004', size: '3' }, { view: { ...live, asks: [] }, scenario });
+    expect(a.marketMid).toBeNull();
+    expect(a.skew).toBeNull();
+    expect(a.spread).toBe(5);
   });
 });

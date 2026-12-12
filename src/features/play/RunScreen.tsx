@@ -32,7 +32,8 @@ export function RunScreen({ runId }: { readonly runId: string }) {
 
   const view = run.api.getPlayerView(run.state);
   const { metadata } = run;
-  const scenario = findMode(metadata.modeId)?.scenario;
+  const mode = findMode(metadata.modeId);
+  const scenario = mode?.scenario;
   const bestBid = view.bids[0];
   const bestAsk = view.asks[0];
   return (
@@ -64,7 +65,7 @@ export function RunScreen({ runId }: { readonly runId: string }) {
           </div>
         </dl>
       </Panel>
-      {scenario !== undefined && <TradingDesk view={view} scenario={scenario} />}
+      {scenario !== undefined && <TradingDesk view={view} scenario={scenario} fees={mode?.engineOptions.fees} />}
       <Feedback tone="info">Submitting quotes is not built yet, so you cannot trade in this run yet.</Feedback>
       <Panel title="Run record">
         <dl className="mode-facts">

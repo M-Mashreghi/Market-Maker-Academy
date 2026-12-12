@@ -25,7 +25,7 @@ export interface QuoteDraft {
 export interface QuoteContext {
   readonly view: PublicRunView;
   readonly scenario: ScenarioDefinition;
-  readonly fees?: FeeSchedule;
+  readonly fees?: FeeSchedule | undefined;
 }
 
 export const PRICE_BOUNDS = { min: 1, max: LIMITS.maxPriceTicks } as const;
