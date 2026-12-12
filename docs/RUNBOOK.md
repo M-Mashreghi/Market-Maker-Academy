@@ -37,7 +37,7 @@ Re-run with identical versions and seed; inspect eligibility, inventory, fees, r
 ## Common errors
 - **UI and engine P&L differ:** trace integer ledger and event order; never patch charts to hide issue.
 - **Replay differs:** check version/seed/action order, accidental Math.random, time-dependent code or unstable sort.
-- **Blank production site:** Vite base path or HashRouter configuration.
+- **Blank production site:** Vite base path (`MMA_BASE_PATH`, default `./`) or hash routing (`src/app/router.ts`).
 - **Stale PWA:** service-worker cache version and update flow.
 - **Browser storage denied:** fallback to in-memory session and tell user that persistence is off.
 - **Story says trade filled without crossing order:** inspect model; fills require actual matching execution.

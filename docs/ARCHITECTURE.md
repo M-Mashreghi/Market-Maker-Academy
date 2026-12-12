@@ -67,7 +67,7 @@ content/                # Contributor-facing authored schemas
 10. **Deployment.** Vite static build `dist/`, GitHub Actions Pages artifact, documented `base='/REPO/'` or configurable root. No production runtime and no account-related service.
 
 ## Accepted baseline dependencies (confirm versions when implementing)
-Runtime: React, React DOM, React Router (HashRouter), optional Zod for schema validation. Tooling: Vite, TypeScript, Vitest, Testing Library, Playwright, ESLint, Prettier. Avoid a large charting/game engine library until task evaluation demonstrates need. Lockfile must pin exact resolved versions; do not hardcode unspecified "latest" in docs.
+Runtime: React, React DOM, hash-based routing (a small in-repo router, `src/app/router.ts`, equivalent to a HashRouter without the dependency; chosen in TASK-0.6), optional Zod for schema validation. Tooling: Vite, TypeScript, Vitest, Testing Library, Playwright, ESLint, Prettier. Avoid a large charting/game engine library until task evaluation demonstrates need. Lockfile must pin exact resolved versions; do not hardcode unspecified "latest" in docs.
 
 ## Edge cases
 - Order submitted after pause/finish rejected.

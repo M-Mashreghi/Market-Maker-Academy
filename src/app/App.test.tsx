@@ -1,9 +1,19 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { App } from './App';
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  window.location.hash = '';
+});
+
+function goTo(hash: string) {
+  act(() => {
+    window.location.hash = hash;
+    window.dispatchEvent(new HashChangeEvent('hashchange'));
+  });
+}
 
 describe('App shell', () => {
   it('renders a single level-one heading and a main landmark', () => {
@@ -21,12 +31,36 @@ describe('App shell', () => {
 
   it('states honestly that the game is not playable yet and shows no money figures', () => {
     const { container } = render(<App />);
-    expect(screen.getByRole('status')).toHaveTextContent(/not built yet/i);
+    expect(screen.getByRole('status')).toHaveTextContent(/no playable screen yet/i);
     expect(container.textContent).not.toMatch(/\$\s?\d|P&L|profit of/i);
   });
 
   it('discloses that markets are synthetic', () => {
     render(<App />);
     expect(screen.getByText(/synthetic/i)).toBeInTheDocument();
+  });
+
+  it('renders a known route from the hash with an honest not-built state', () => {
+    render(<App />);
+    goTo('#/learn');
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Academy');
+    expect(screen.getByRole('status')).toHaveTextContent('This screen is not built yet.');
+  });
+
+  it('renders an in-app not-found state for unknown routes with a way home', () => {
+    render(<App />);
+    goTo('#/nowhere');
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Page not found');
+    expect(screen.getByText('/nowhere')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Go to the home page' })).toHaveAttribute('href', '#/');
+  });
+
+  it('skip link focuses main without replacing the current route', () => {
+    render(<App />);
+    goTo('#/settings');
+    fireEvent.click(screen.getByRole('link', { name: 'Skip to main content' }));
+    expect(screen.getByRole('main')).toHaveFocus();
+    expect(window.location.hash).toBe('#/settings');
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Settings');
   });
 });
