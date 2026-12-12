@@ -96,3 +96,14 @@ The project is a **teaching sandbox**. Explain simplifications: synthetic price 
 - **Exogenous:** the path is generated up front from the PRNG substream `fair-value`; player actions cannot change it.
 - **Information boundary:** every fair-value event is private; `publicMarketEvents` keeps only public events. The observable price is derived from the public book (`observableMidHalfTicks = bestBid + bestAsk`, an integer in half-ticks).
 - **Validation:** `validateFairValueConfig` returns every problem (non-finite, fractional, out-of-range, inconsistent bounds, unordered regimes, duplicate or out-of-run shocks, more than 100,000 steps). `fairValueConfigFromScenario` maps a v1 scenario's `eventModel` (bounds +/-50% of the initial mid, 1 s steps, reversion 20 per mille for `calm`).
+
+## Implemented risk rules (TASK-1.7)
+
+`src/core/risk/risk.ts` implements section 5. All checks are pure and run before the book, so rejected actions never mutate state.
+
+- **Default policy:** no leverage; no short position unless the scenario sets `shortAllowed`; `maxAbsInventory` from the scenario.
+- **Reservations** are derived from the actor's resting orders (`exposureOf`), never stored separately: each resting bid reserves `remaining * limit * tickValue` plus the fee at the higher of the maker/taker rates (rounded up); resting asks reserve their remaining size.
+- **Order check** (`checkOrderRisk`), in this fixed order: (1) position limit: `position + resting buys + new buy <= maxAbsInventory`, or with shorts `position - resting sells - new sell >= -maxAbsInventory` (`POSITION_LIMIT`); (2) buys: worst-case cost `<= cash - reserved cash` (`INSUFFICIENT_CASH`); a market buy's worst case walks other actors' current asks with per-fill taker fees; (3) sells without shorts: `position - resting sells >= new sell` (`INSUFFICIENT_INVENTORY`).
+- **Quotes** (`checkQuoteRisk`): bid must be strictly below ask (`CROSSED_QUOTE`); both sides are assumed to fill at once and each must be covered on its own.
+- **Session end:** every resting order of the actor is canceled (reservations released). No liquidation trades are invented; remaining inventory is valued at the scenario's final public mark by the ledger.
+- Shorting with `shortAllowed` has no margin model in v1 beyond the position limit; a scenario that enables shorts must state that.
