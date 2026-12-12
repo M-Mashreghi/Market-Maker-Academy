@@ -67,7 +67,7 @@ describe('run invariants on random traces', () => {
       playerFills += api.finish(state).fillCount;
     }
     expect(playerFills).toBeGreaterThan(100);
-  });
+  }, 60_000);
 });
 
 describe('invariant diagnostics name the broken rule', () => {

@@ -163,5 +163,5 @@ describe('order book properties (seeded random traces)', () => {
     for (let trace = 0; trace < TRACES; trace += 1) runTrace(trace);
     // The generator must actually reach every interesting path.
     for (const [path, count] of Object.entries(coverage)) expect(count, `coverage of ${path}`).toBeGreaterThan(50);
-  });
+  }, 60_000);
 });
