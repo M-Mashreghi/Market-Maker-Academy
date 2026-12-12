@@ -64,3 +64,14 @@ The project is a **teaching sandbox**. Explain simplifications: synthetic price 
 - **Pinned vectors** in `src/core/engine/prng-vectors.json` (3 seeds x 20 outputs, 2 substreams, 2 bounded sequences) are reproduced by the TypeScript engine and by the independent Python reference `scripts/reference/prng_reference.py`. Any change needs a new algorithm id and an engine version bump.
 - **Virtual clock** (`clock.ts`): integer milliseconds; `advanceTo` never moves backwards (`CLOCK_REGRESSION`); `issueSeq` is gap-free from 0.
 - **Event queue** (`eventQueue.ts`): ordered by `(at, priorityClass 0..15, seq)`, with `seq` issued at scheduling time; `drainUntil(t)` returns every event with `at <= t`. Tests prove draining in 1 ms, 16 ms, 33 ms or one 5 s step yields the identical event vector, i.e. order is independent of UI frame rate.
+
+## Implemented order book (TASK-1.3)
+
+`src/core/orderbook/book.ts` implements section 3 as pure functions over a frozen `OrderBook` (`submitOrder`, `cancelOrder`, `findOrder`, `bestBid`, `bestAsk`, `depth`, `checkBookInvariants`).
+
+- **Self-trade policy: reject incoming.** If an incoming order would execute against a resting order of the same actor before it is filled, the whole incoming order is rejected with `SELF_TRADE` and the book is unchanged. Resting orders of the same actor that the order would not reach do not matter.
+- **Duplicate ids:** an id that is currently resting is rejected with `DUPLICATE_ORDER_ID`. Uniqueness across the whole run (including filled or canceled ids) is enforced by the orchestrator (TASK-1.8).
+- **Cancel:** only the owner (`NOT_ORDER_OWNER`); unknown, filled, expired or already-canceled ids are `UNKNOWN_ORDER`. Canceling a partially filled order cancels the remainder.
+- **Outputs:** `Execution` records (maker/taker ids and actors, aggressor side, resting price, quantity, maker remaining). Fees and cash are applied by the ledger (TASK-1.4).
+- **Public depth** aggregates price, size and order count only; it never exposes order ids or actors.
+- **Invariants** (checked after every operation in tests, including a 2,000-action seeded random trace): levels strictly sorted, no empty levels, 0 < remaining <= quantity, FIFO by arrival sequence, no duplicate resting ids, never crossed. Quantity conservation: submitted = resting + canceled + expired + 2 x executed.
