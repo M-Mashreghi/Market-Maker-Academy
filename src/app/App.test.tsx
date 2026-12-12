@@ -63,4 +63,22 @@ describe('App shell', () => {
     expect(window.location.hash).toBe('#/settings');
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Settings');
   });
+
+  it('shows the primary navigation in catalog order and marks the current area', () => {
+    render(<App />);
+    const nav = screen.getByRole('navigation', { name: 'Primary' });
+    const links = Array.from(nav.querySelectorAll('a'));
+    expect(links.map((a) => a.textContent)).toEqual(['Home', 'Play', 'Academy', 'Scenarios', 'Exams', 'Daily challenge', 'My progress', 'Settings']);
+    expect(links.map((a) => a.getAttribute('href'))).toEqual(['#/', '#/play', '#/learn', '#/scenarios', '#/exams', '#/daily', '#/stats', '#/settings']);
+    expect(nav.querySelector('[aria-current="page"]')?.textContent).toBe('Home');
+    goTo('#/learn/L1-basics');
+    expect(nav.querySelector('[aria-current="page"]')?.textContent).toBe('Academy');
+    goTo('#/nowhere');
+    expect(nav.querySelector('[aria-current="page"]')).toBeNull();
+  });
+
+  it('offers "Play free" on the landing page, linking to the play screen', () => {
+    render(<App />);
+    expect(screen.getByRole('link', { name: 'Play free' })).toHaveAttribute('href', '#/play');
+  });
 });
