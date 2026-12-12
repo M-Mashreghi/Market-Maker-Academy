@@ -28,6 +28,10 @@ export const DOMAIN_ERROR_MESSAGES = {
   // Added by ADR-0008 addendum (TASK-1.4): ledger integrity.
   DUPLICATE_FILL: 'This fill has already been applied to the ledger.',
   UNKNOWN_ACCOUNT: 'No ledger account exists for this actor.',
+  // Added by ADR-0008 addendum (TASK-1.8): run orchestration.
+  INVALID_SCENARIO: 'This scenario definition is not valid, so the round cannot start.',
+  INVALID_STEP: 'Advance needs a whole number of events from 1 to 10000, or a virtual time that is not in the past.',
+  INVALID_PHASE: 'This command is not allowed in the current phase of the round.',
 } as const;
 
 export type DomainErrorCode = keyof typeof DOMAIN_ERROR_MESSAGES;

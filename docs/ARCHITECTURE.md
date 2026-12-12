@@ -26,6 +26,9 @@ src/
     orderbook/         # Pure matching, cancellation and FIFO queue
     engine/            # Deterministic queue, seeded PRNG, virtual time
     agents/            # Bots, no cross-boundary hidden info
+    market/            # Seeded fair value, volatility regimes, news shocks (private by default)
+    risk/              # Pre-trade risk checks and derived reservations (TASK-1.7)
+    sim/               # Run orchestrator implementing EngineApi, canonical JSON + SHA-256 digests (TASK-1.8)
     portfolio/         # Cash, inventory, mark-to-market, fees
     metrics/           # Drawdown, fill ratio, markouts
     policies/          # Risk/quote validation
