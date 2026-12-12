@@ -1,17 +1,25 @@
 # Claude Code execution handoff
 
-**Project state:** Phase 0 foundation in progress. A Vite + React + strict TypeScript scaffold, domain type contracts, test infrastructure, a route catalog, design tokens, base UI components and a standard-library contract validator exist. Engine work has started: exact-price domain primitives (`src/core/domain`) the seeded PRNG, virtual clock and event queue (`src/core/engine`) a price-time order book (`src/core/orderbook`) a cash/inventory ledger (`src/core/portfolio`) the fair-value/news process (`src/core/market`) pre-trade risk rules (`src/core/risk`) pluggable market agents (`src/core/agents`) and a run orchestrator implementing `EngineApi` with replay digests (`src/core/sim`). **The engine runs headless in tests only; no playable game UI exists yet.** No CI pipeline or deployment. **14/95 tasks verified.**
+**Project state:** Phase 0 foundation in progress. A Vite + React + strict TypeScript scaffold, domain type contracts, test infrastructure, a route catalog, design tokens, base UI components and a standard-library contract validator exist. Engine work has started: exact-price domain primitives (`src/core/domain`) the seeded PRNG, virtual clock and event queue (`src/core/engine`) a price-time order book (`src/core/orderbook`) a cash/inventory ledger (`src/core/portfolio`) the fair-value/news process (`src/core/market`) pre-trade risk rules (`src/core/risk`) pluggable market agents (`src/core/agents`) and a run orchestrator implementing `EngineApi` with replay digests, `replayRun` and coded run invariants (`src/core/sim`), verified by 100 golden replay cases in Node and Chromium, seeded property tests and adversarial reservation traces. **Phase 1 engine tasks 1.1-1.10 are all verified; phase sign-off is still pending.** **The engine runs headless in tests only; no playable game UI exists yet.** No CI pipeline or deployment. **16/95 tasks verified.**
 
 | Field | Value |
 |---|---|
-| Last verified task | TASK-1.8 (2026-12-12) |
+| Last verified task | TASK-1.10 (2026-12-12) |
 | Active task | None |
-| Next eligible task | Run `python scripts/next_task.py` (it lists TASK-0.6 first; skip it) and take TASK-1.9 (determinism and invariant verification). Work is paused after TASK-1.8 so the owner can review PR #1 first. TASK-0.6 is **deferred by the owner** (2026-12-12): GitHub settings stay unchanged until they ask for publishing. |
+| Next eligible task | Run `python scripts/next_task.py` (it lists TASK-0.6 first; skip it) and take the first eligible v1 task (Phase 1 is complete; TASK-0.6 stays deferred). Work on `claude/project-thread-p1855t` is pushed and waits for the owner's review before the next phase. TASK-0.6 is **deferred by the owner** (2026-12-12): GitHub settings stay unchanged until they ask for publishing. |
 | Active milestone | M0 engineering foundation |
-| Branch | `claude/project-thread-1n8lj6` (pushed for review; not merged to `main`) |
+| Branch | `claude/project-thread-p1855t` (from `main` after PR #1 merged; pushed, not merged) |
 | Blockers | None. TASK-0.6 (GitHub Pages) deferred by the owner; it stays `[ ]` and needs their approval before enabling Pages or adding a deploy workflow. |
-| Test commands last run | `npm run typecheck`, `npm run lint`, `npm run test` (301 tests), `npm run build`, `npm run test:e2e` (7 tests), `python scripts/check_plan.py`, `python scripts/verify_examples.py`, `python scripts/check_governance.py`, `python -m unittest discover -s scripts/tests` (30 tests), `python scripts/reference/prng_reference.py`: all exit 0 on 2026-12-12 |
+| Test commands last run | `npm run typecheck`, `npm run lint`, `npm run test` (476 tests), `npm run build`, `npm run test:e2e` (8 tests), `python scripts/check_plan.py`, `python scripts/verify_examples.py`, `python scripts/check_governance.py`, `python -m unittest discover -s scripts/tests` (30 tests), `python scripts/reference/prng_reference.py`: all exit 0 on 2026-12-12 |
 | Production deployment | Not deployed |
+
+## Session log — 2026-12-12 (UTC), TASK-1.10
+- Task: TASK-1.10 Order reservation and ledger reconciliation, one commit per subtask. Key files: `src/core/risk/risk.ts`, `src/core/sim/{explain,invariants,run}.ts`, `src/core/sim/{reservations,fees,adversarial}.test.ts`, `src/test/engineKit.ts`.
+- Decisions: reservations stay derived from the book (per-order breakdown added); fee reservation at the higher rate; explanations built from the player view only; open orders rebuilt from events as an invariant; atomic quote command deferred (needs manifest schema v2). Lesson: gate every commit on check exit codes (`&&`), after ceb6024 was pushed with a timing-out test.
+
+## Session log — 2026-12-12 (UTC), TASK-1.9
+- Task: TASK-1.9 Determinism and invariant verification, one commit per subtask. Key files: `src/core/sim/{run,invariants}.ts`, `src/test/replayGolden.ts`, `src/test/replay-golden.json`, `e2e/replay-golden.spec.ts`, `docs/ENGINE_ASSUMPTIONS.md`.
+- Decisions: replay seeks by tape cursor plus virtual time; golden digests pinned from Node and checked in Chromium; invariant failures carry codes; no CI yet (TASK-9.1), so "CI" means the project test commands today. Regenerate golden digests only on purpose with `UPDATE_GOLDEN=1`.
 
 ## Session log — 2026-12-12 (UTC), TASK-1.8
 - Task: TASK-1.8 Market simulation orchestrator. Key files: `src/core/sim/*`, `src/core/types/engine-api.ts`, `src/core/types/errors.ts`, ADR-0008 addendum, `docs/ENGINE_FORMAL_SPEC.md`.

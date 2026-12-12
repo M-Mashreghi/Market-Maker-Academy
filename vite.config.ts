@@ -13,6 +13,8 @@ export default defineConfig({
   },
   test: {
     include: ['src/**/*.test.{ts,tsx}'],
+    // Engine simulations replay thousands of steps; under full-suite load some take over 5 s.
+    testTimeout: 60_000,
     environment: 'node',
     setupFiles: ['./src/test/setup.ts'],
     restoreMocks: true,

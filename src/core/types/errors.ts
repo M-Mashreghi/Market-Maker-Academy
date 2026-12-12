@@ -32,6 +32,8 @@ export const DOMAIN_ERROR_MESSAGES = {
   INVALID_SCENARIO: 'This scenario definition is not valid, so the round cannot start.',
   INVALID_STEP: 'Advance needs a whole number of events from 1 to 10000, or a virtual time that is not in the past.',
   INVALID_PHASE: 'This command is not allowed in the current phase of the round.',
+  // Added by ADR-0008 addendum (TASK-1.9): replay.
+  CORRUPTED_REPLAY: 'This replay log is malformed or does not fit the run it describes.',
 } as const;
 
 export type DomainErrorCode = keyof typeof DOMAIN_ERROR_MESSAGES;

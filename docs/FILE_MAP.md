@@ -12,7 +12,7 @@ This is an **implementation-ready, documentation-only blueprint**, not yet a wor
 - [Full task plan](./PROJECT_PHASES_AND_TASKS.md) and [phase gates](./PHASES.md).
 
 ## Domain documents
-- [Formal market engine](./ENGINE_FORMAL_SPEC.md) and [agent/regime models](./AGENT_AND_MARKET_MODELS.md).
+- [Formal market engine](./ENGINE_FORMAL_SPEC.md), [engine assumptions and known limitations](./ENGINE_ASSUMPTIONS.md) and [agent/regime models](./AGENT_AND_MARKET_MODELS.md).
 - [Data contracts](./DATA_CONTRACTS.md) and [replay protocol](./REPLAY_PROTOCOL.md).
 - [Player experience](./PLAYER_EXPERIENCE.md), [game design](./GAME_DESIGN.md), [scenarios](./SCENARIO_BIBLE.md).
 - [Curriculum](./CURRICULUM_BLUEPRINT.md), [assessment protocol](./ASSESSMENT_PROTOCOL.md), [scoring](./SCORING.md).

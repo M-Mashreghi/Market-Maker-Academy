@@ -36,8 +36,8 @@ Run `python scripts/next_task.py` for next eligible task and `python scripts/che
 - [x] **TASK-1.6** — [Pluggable market-agent system](./tasks/TASK-1.6.md) — depends: `1.3`; `1.5`
 - [x] **TASK-1.7** — [Risk rules and position constraints](./tasks/TASK-1.7.md) — depends: `1.4`
 - [x] **TASK-1.8** — [Market simulation orchestrator](./tasks/TASK-1.8.md) — depends: `1.4`; `1.6`; `1.7`
-- [ ] **TASK-1.9** — [Determinism and invariant verification](./tasks/TASK-1.9.md) — depends: `1.8`
-- [ ] **TASK-1.10** — [Order reservation and ledger reconciliation](./tasks/TASK-1.10.md) — depends: `1.7`; `1.9`; `0.7`
+- [x] **TASK-1.9** — [Determinism and invariant verification](./tasks/TASK-1.9.md) — depends: `1.8`
+- [x] **TASK-1.10** — [Order reservation and ledger reconciliation](./tasks/TASK-1.10.md) — depends: `1.7`; `1.9`; `0.7`
 
 **Evidence (2026-12-12):** TASK-1.1 verified with `npm run typecheck`, `npm run lint`, `npm run test` (138 tests), `npm run build`, `npm run test:e2e` (7 tests), `python scripts/check_plan.py`, `python scripts/verify_examples.py`, `python scripts/check_governance.py`, `python -m unittest discover -s scripts/tests`, all exit 0.
 
@@ -54,6 +54,10 @@ Run `python scripts/next_task.py` for next eligible task and `python scripts/che
 **Evidence (2026-12-12):** TASK-1.6 verified with `npm run typecheck`, `npm run lint`, `npm run test` (254 tests), `npm run build`, `npm run test:e2e` (7 tests), `python scripts/check_plan.py`, `python scripts/verify_examples.py`, `python scripts/check_governance.py`, `python -m unittest discover -s scripts/tests` (30 tests), `python scripts/reference/prng_reference.py`, all exit 0 after fixing a first-run type error.
 
 **Evidence (2026-12-12):** TASK-1.8 verified with `npm run typecheck`, `npm run lint`, `npm run test` (301 tests), `npm run build`, `npm run test:e2e` (7 tests), `python scripts/check_plan.py`, `python scripts/verify_examples.py`, `python scripts/check_governance.py`, `python -m unittest discover -s scripts/tests` (30 tests), `python scripts/reference/prng_reference.py`, all exit 0 after fixing first-run type errors in the new tests.
+
+**Evidence (2026-12-12):** TASK-1.9 verified with `npm run typecheck`, `npm run lint`, `npm run test` (444 tests), `npm run build`, `npm run test:e2e` (8 tests), `python scripts/check_plan.py`, `python scripts/verify_examples.py`, `python scripts/check_governance.py`, `python -m unittest discover -s scripts/tests` (30 tests), `python scripts/reference/prng_reference.py`, all exit 0 on the final run (one earlier run hit test timeouts under load, fixed).
+
+**Evidence (2026-12-12):** TASK-1.10 verified with `npm run typecheck`, `npm run lint`, `npm run test` (476 tests), `npm run build`, `npm run test:e2e` (8 tests), `python scripts/check_plan.py`, `python scripts/verify_examples.py`, `python scripts/check_governance.py`, `python -m unittest discover -s scripts/tests` (30 tests), `python scripts/reference/prng_reference.py`, all exit 0 on the final run (one intermediate commit had a load-timeout test failure, fixed in 00d514f).
 
 **Phase verification:** Not run. **Phase sign-off:** Pending.
 

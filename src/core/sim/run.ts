@@ -50,6 +50,7 @@ import {
   type VirtualTimeMs,
 } from '../types';
 import { digestOf } from './digest';
+import { checkRunInvariants, formatDiagnostics } from './invariants';
 
 export const ENGINE_VERSION = '0.1.0';
 export const MAX_ADVANCE_EVENTS = 10_000;
@@ -74,7 +75,15 @@ export interface InvariantSnapshot {
   readonly now: number;
   readonly book: OrderBook;
   readonly ledger: Ledger;
+  readonly playerPolicy: RiskPolicy;
+  readonly agentPolicy: RiskPolicy;
+  /** Full event log including this step (built on demand; it is O(events)). */
+  readonly allEvents: () => readonly DomainEvent[];
 }
+
+/** Probe that checks every run invariant (book, ledger, double entry, event log). Use in tests and audits. */
+export const strictInvariantProbe = (snap: InvariantSnapshot): readonly string[] =>
+  formatDiagnostics(checkRunInvariants({ book: snap.book, ledger: snap.ledger, events: snap.allEvents(), playerPolicy: snap.playerPolicy, agentPolicy: snap.agentPolicy }));
 
 export interface EngineOptions {
   /** Maker/taker fees; scenario v1 has no fee field, so the default is zero. */
@@ -126,6 +135,9 @@ interface Internal {
   readonly events: readonly DomainEvent[];
   readonly actionLog: readonly ActionRecord[];
   readonly fault: string | null;
+  /** Player-visible events and player fills so far, so each step projects only its new events. */
+  readonly visibleCount: number;
+  readonly playerFillCount: number;
 }
 
 /** Scratch copy for one transition; discarded unless the whole step succeeds. */
@@ -252,6 +264,8 @@ function createRunInternal(scenario: ScenarioDefinition, seed: string, options: 
     events: Object.freeze([]),
     actionLog: Object.freeze([]),
     fault: null,
+    visibleCount: 0,
+    playerFillCount: 0,
   });
 }
 
@@ -277,8 +291,9 @@ function begin(s: Internal): Work {
 }
 
 function commit(s: Internal, w: Work, rejection: DomainRejection | null): Transition {
-  const problems = s.config.probe({ now: w.now, book: w.book, ledger: w.ledger });
+  const problems = s.config.probe({ now: w.now, book: w.book, ledger: w.ledger, playerPolicy: s.config.playerPolicy, agentPolicy: s.config.agentPolicy, allEvents: () => [...s.events, ...w.newEvents] });
   if (problems.length > 0) return faulted(s, problems.join('; '));
+  const fresh = projectPlayerEvents(w.newEvents, s.visibleCount, s.playerFillCount);
   const next: Internal = Object.freeze({
     config: s.config,
     status: w.status,
@@ -295,10 +310,10 @@ function commit(s: Internal, w: Work, rejection: DomainRejection | null): Transi
     events: w.newEvents.length === 0 ? s.events : Object.freeze([...s.events, ...w.newEvents]),
     actionLog: w.newActions.length === 0 ? s.actionLog : Object.freeze([...s.actionLog, ...w.newActions]),
     fault: null,
+    visibleCount: s.visibleCount + fresh.events.length,
+    playerFillCount: s.playerFillCount + fresh.fills.length,
   });
-  const visible = projectPlayerEvents(next.events);
-  const newVisible = visible.events.slice(visible.events.length - countVisible(w.newEvents));
-  return Object.freeze({ state: toState(next), events: Object.freeze(newVisible), rejection });
+  return Object.freeze({ state: toState(next), events: Object.freeze(fresh.events), rejection });
 }
 
 function faulted(s: Internal, fault: string): Transition {
@@ -489,10 +504,6 @@ function runTape(w: Work, config: RunConfig, maxItems: number, until: number | n
 // ---------------------------------------------------------------------------
 // Player projection
 
-function countVisible(events: readonly DomainEvent[]): number {
-  return events.filter((e) => isPlayerVisible(e.visibility)).length;
-}
-
 function isPlayerVisible(v: Visibility): boolean {
   return v.scope === 'public' || (v.scope === 'actor' && v.actorId === PLAYER_ACTOR_ID);
 }
@@ -517,15 +528,16 @@ function anonymizeFill(fill: Fill, viewSeq: EventSeq, ordinal: number): Fill {
   });
 }
 
-function projectPlayerEvents(all: readonly DomainEvent[]): Projection {
+/** Project `all` for the player; `visibleBase` / `fillBase` continue the numbering of earlier events. */
+function projectPlayerEvents(all: readonly DomainEvent[], visibleBase = 0, fillBase = 0): Projection {
   const events: DomainEvent[] = [];
   const fills: Fill[] = [];
   const orderSeq = new Map<string, EventSeq>();
   for (const e of all) {
     if (!isPlayerVisible(e.visibility)) continue;
-    const seq = events.length as EventSeq;
+    const seq = (visibleBase + events.length) as EventSeq;
     if (e.type === 'fill') {
-      const fill = anonymizeFill(e.fill, seq, fills.length + 1);
+      const fill = anonymizeFill(e.fill, seq, fillBase + fills.length + 1);
       fills.push(fill);
       events.push(Object.freeze({ ...e, seq, fill }));
     } else if (e.type === 'order_accepted') {
@@ -569,7 +581,9 @@ function playerView(s: Internal): PublicRunView {
 /** Keep only JSON-safe scalars so a garbage action can still be logged and replayed. */
 function scalar(v: unknown): string | number | null {
   if (typeof v === 'string' && v.length <= 64) return v;
-  if (typeof v === 'number' && Number.isSafeInteger(v)) return v;
+  // Finite numbers are kept exactly (including invalid ones such as 1.5) so a
+  // replay of a rejected action reproduces the identical rejection.
+  if (typeof v === 'number' && Number.isFinite(v)) return Object.is(v, -0) ? 0 : v;
   return null;
 }
 
@@ -647,11 +661,99 @@ function finishInternal(s: Internal): RunResult {
     totalFeesMinor: account.portfolio.feesPaidMinor as CashMinor,
     fillCount,
     endedAtMs: w.now,
+    endTapeCursor: w.cursor,
     actionLog: s.actionLog,
     initialStateDigest: s.config.initialStateDigest,
     finalEventDigest: digestOf(events),
   };
   return Object.freeze({ ...body, finalResultDigest: digestOf(body) });
+}
+
+// ---------------------------------------------------------------------------
+// Replay
+
+/**
+ * Run the tape up to exactly `cursor` items and set the clock to `at`, as the
+ * live run did before an action. Returns null when the position is impossible
+ * (behind the current one, past the end, or later than the next tape item).
+ */
+function seek(s: Internal, cursor: number, at: number): Internal | null {
+  if (!Number.isSafeInteger(cursor) || !Number.isSafeInteger(at) || cursor < s.cursor || cursor > s.config.tape.length) return null;
+  if (s.status !== 'running') return s.status === 'finished' && cursor === s.cursor && at === s.now ? s : null;
+  const w = begin(s);
+  try {
+    runTape(w, s.config, cursor - w.cursor, null);
+  } catch (error) {
+    if (error instanceof EngineFault) return null;
+    throw error;
+  }
+  if (w.cursor !== cursor) return null;
+  if (w.status === 'running') {
+    const next = s.config.tape[cursor];
+    if (at < w.now || at > s.config.durationMs || (next !== undefined && next.at < at)) return null;
+    w.now = at;
+  } else if (at !== w.now) {
+    return null;
+  }
+  const next = fromState(commit(s, w, null).state);
+  return next.status === 'error' ? null : next;
+}
+
+function actionFromRecord(record: ActionRecord): PlayerAction | null {
+  const p = record.payload;
+  switch (record.kind) {
+    case 'cancel':
+      return { kind: 'cancel', orderId: p.orderId } as unknown as PlayerAction;
+    case 'place_market':
+      return { kind: 'place_market', orderId: p.orderId, side: p.side, quantity: p.quantity } as unknown as PlayerAction;
+    case 'place_limit':
+      return { kind: 'place_limit', orderId: p.orderId, side: p.side, priceTicks: p.priceTicks, quantity: p.quantity } as unknown as PlayerAction;
+    default:
+      return null;
+  }
+}
+
+/** What a run manifest needs to reproduce a run (REPLAY_PROTOCOL.md). */
+export interface ReplayInput {
+  readonly scenario: ScenarioDefinition;
+  readonly seed: string;
+  readonly engineVersion: string;
+  readonly actionLog: readonly ActionRecord[];
+  readonly endedAtMs: number;
+  readonly endTapeCursor: number;
+}
+
+/**
+ * Recompute a run from its scenario, seed and action log with the same engine
+ * options. Compare the returned digests with the recorded ones. A different
+ * engine version is VERSION_MISMATCH; a log that cannot have come from a real
+ * run is CORRUPTED_REPLAY.
+ */
+export function replayRun(input: ReplayInput, options: EngineOptions = {}): RunResult | DomainRejection {
+  if (input.engineVersion !== ENGINE_VERSION) return rejection('VERSION_MISMATCH');
+  const corrupted = rejection('CORRUPTED_REPLAY');
+  if (!Array.isArray(input.actionLog) || input.actionLog.length > LIMITS.maxActionLogLength) return corrupted;
+  let created: Internal | DomainRejection;
+  try {
+    created = createRunInternal(input.scenario, input.seed, options);
+  } catch (error) {
+    if (error instanceof EngineFault) return rejection('INVALID_SCENARIO');
+    throw error;
+  }
+  if ('code' in created) return created;
+  let s = fromState(phaseChange(created, 'ready', 'running', true).state);
+  for (const [i, record] of input.actionLog.entries()) {
+    if (typeof record !== 'object' || record === null || record.seq !== i || typeof record.payload !== 'object' || record.payload === null) return corrupted;
+    const cursor = record.payload.tapeCursor;
+    if (typeof cursor !== 'number') return corrupted;
+    const positioned = seek(s, cursor, record.virtualTimestamp);
+    const action = actionFromRecord(record);
+    if (positioned === null || positioned.status !== 'running' || action === null) return corrupted;
+    s = fromState(submitActionInternal(positioned, action).state);
+    if (s.status === 'error') return corrupted;
+  }
+  const end = seek(s, input.endTapeCursor, input.endedAtMs);
+  return end === null ? corrupted : finishInternal(end);
 }
 
 // ---------------------------------------------------------------------------
@@ -684,8 +786,8 @@ export function createEngine(options: EngineOptions = {}): EngineApi {
 /** Engine with default options (zero fees, no authored shocks). */
 export const engine: EngineApi = createEngine();
 
-/** True when `createRun` returned a rejection instead of a run. */
-export function isRejection(value: RunState | DomainRejection): value is DomainRejection {
+/** True when `createRun` or `replayRun` returned a rejection instead of a run or result. */
+export function isRejection<T extends object>(value: T | DomainRejection): value is DomainRejection {
   return typeof value === 'object' && value !== null && 'code' in value && 'message' in value;
 }
 

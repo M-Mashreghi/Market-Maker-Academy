@@ -304,6 +304,29 @@ describe('information boundary', () => {
     expect(text).toContain('informed-trader-1');
   });
 
+  it('transition events, collected step by step, equal the player view projection', () => {
+    const started = api.start(created(api, MIXED, 'collect'));
+    let s = ok(started);
+    const collected = [...started.events];
+    for (let t = 700; t <= 121_000; t += 700) {
+      const view = api.getPlayerView(s);
+      if (t % 7_000 === 0) {
+        const tr = api.submitAction(s, { kind: 'place_market', orderId: `c${t}` as OrderId, side: t % 14_000 === 0 ? 'buy' : 'sell', quantity: 1 as Quantity });
+        collected.push(...tr.events);
+        s = tr.state;
+      }
+      if (view.status !== 'running') break;
+      const tr = api.advanceUntil(s, t);
+      collected.push(...tr.events);
+      s = tr.state;
+    }
+    const view = api.getPlayerView(s);
+    expect(collected.length).toBeGreaterThan(20);
+    expect(collected.slice(-50)).toEqual(view.recentEvents);
+    expect(collected.flatMap((e) => (e.type === 'fill' ? [e.fill] : []))).toEqual(view.myFills);
+    expect(view.myFills.length).toBeGreaterThan(0);
+  });
+
   it('transition events never include private events', () => {
     let s = ok(api.start(created(api, MIXED, 'boundary')));
     for (let t = 1_000; t <= 120_000; t += 1_000) {
