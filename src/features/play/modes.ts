@@ -34,6 +34,17 @@ export interface GameMode {
 
 const S01 = scenarioS01 as ScenarioDefinition;
 
+export const DIFFICULTY_LABEL: Readonly<Record<Difficulty, string>> = {
+  beginner: 'Beginner',
+  intermediate: 'Intermediate',
+  advanced: 'Advanced',
+};
+
+/** Simulated session length as text, e.g. "2 minutes" or "90 seconds". */
+export function sessionLength(durationVirtualSec: number): string {
+  return durationVirtualSec % 60 === 0 ? `${durationVirtualSec / 60} minutes` : `${durationVirtualSec} seconds`;
+}
+
 export const GAME_MODES: readonly GameMode[] = [
   {
     id: 'classic',

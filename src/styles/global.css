@@ -121,3 +121,10 @@ h1:focus-visible { outline: var(--focus-width) solid var(--color-focus); outline
 .mode-card input { grid-row: span 2; width: 1.25rem; height: 1.25rem; margin: 0.15rem 0 0; accent-color: var(--color-accent); }
 .mode-card__title { font-weight: var(--weight-bold); }
 .mode-card__summary { color: var(--color-text-muted); }
+.mode-card__meta { display: block; margin-top: var(--space-1); font-size: var(--text-sm); }
+.mode-facts { display: grid; gap: var(--space-2); margin: 0 0 var(--space-4); }
+.mode-facts div { display: grid; grid-template-columns: minmax(8rem, 12rem) 1fr; gap: var(--space-2); }
+.mode-facts dt { font-weight: var(--weight-semibold); }
+.mode-facts dd { margin: 0; }
+.mode-rules { padding-left: var(--space-6); margin: 0; }
+@media (max-width: 30rem) { .mode-facts div { grid-template-columns: 1fr; gap: 0; } }

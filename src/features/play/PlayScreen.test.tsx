@@ -26,4 +26,27 @@ describe('PlayScreen mode cards', () => {
     expect(screen.getByRole('radio', { name: /^Informed Traders/ })).toBeChecked();
     expect(screen.getByRole('radio', { name: /^Classic/ })).not.toBeChecked();
   });
+
+  it('shows difficulty and play length on every card', () => {
+    render(<PlayScreen />);
+    expect(screen.getByRole('radio', { name: /^Classic.*Beginner · about 5 minutes/ })).toBeInTheDocument();
+    expect(screen.getByRole('radio', { name: /^Volatility Storm.*Advanced · about 6 minutes/ })).toBeInTheDocument();
+    expect(screen.getByRole('radio', { name: /^Informed Traders.*Intermediate · about 6 minutes/ })).toBeInTheDocument();
+  });
+
+  it('shows the goal, play length and rules of the selected mode', async () => {
+    const user = userEvent.setup();
+    render(<PlayScreen />);
+    let details = screen.getByRole('region', { name: 'Classic: rules' });
+    expect(details).toHaveTextContent('Difficulty');
+    expect(details).toHaveTextContent('Beginner');
+    expect(details).toHaveTextContent('Keep a two-sided quote');
+    expect(details).toHaveTextContent('About 5 minutes (2 minutes of simulated market time)');
+    expect(details).toHaveTextContent('short selling is not allowed');
+    await user.click(screen.getByText('Volatility Storm'));
+    details = screen.getByRole('region', { name: 'Volatility Storm: rules' });
+    expect(details).toHaveTextContent('About 6 minutes (90 seconds of simulated market time)');
+    expect(details).toHaveTextContent('short selling is allowed');
+    expect(screen.queryByRole('region', { name: 'Classic: rules' })).toBeNull();
+  });
 });
