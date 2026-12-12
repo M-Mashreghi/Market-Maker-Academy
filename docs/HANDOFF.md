@@ -1,17 +1,21 @@
 # Claude Code execution handoff
 
-**Project state:** Phase 0 foundation in progress. A Vite + React + strict TypeScript scaffold, domain type contracts, test infrastructure, a route catalog, design tokens, base UI components and a standard-library contract validator exist. Engine work has started: exact-price domain primitives (`src/core/domain`) the seeded PRNG, virtual clock and event queue (`src/core/engine`) and a price-time order book (`src/core/orderbook`). **No ledger, agents, orchestrator or playable game exists yet.** No CI pipeline or deployment. **9/95 tasks verified.**
+**Project state:** Phase 0 foundation in progress. A Vite + React + strict TypeScript scaffold, domain type contracts, test infrastructure, a route catalog, design tokens, base UI components and a standard-library contract validator exist. Engine work has started: exact-price domain primitives (`src/core/domain`) the seeded PRNG, virtual clock and event queue (`src/core/engine`) a price-time order book (`src/core/orderbook`) and a cash/inventory ledger (`src/core/portfolio`). **No market processes, agents, risk rules, orchestrator or playable game exists yet.** No CI pipeline or deployment. **10/95 tasks verified.**
 
 | Field | Value |
 |---|---|
-| Last verified task | TASK-1.3 (2026-12-12) |
+| Last verified task | TASK-1.4 (2026-12-12) |
 | Active task | None |
-| Next eligible task | Run `python scripts/next_task.py` (it lists TASK-0.6 first; skip it) and take TASK-1.4 (portfolio and cash ledger). TASK-0.6 is **deferred by the owner** (2026-12-12): GitHub settings stay unchanged until they ask for publishing. |
+| Next eligible task | Run `python scripts/next_task.py` (it lists TASK-0.6 first; skip it) and take TASK-1.5 (fair value, volatility and news) or TASK-1.7 (risk rules); both are dependency-ready. TASK-0.6 is **deferred by the owner** (2026-12-12): GitHub settings stay unchanged until they ask for publishing. |
 | Active milestone | M0 engineering foundation |
 | Branch | `claude/project-thread-1n8lj6` (pushed for review; not merged to `main`) |
 | Blockers | None. TASK-0.6 (GitHub Pages) deferred by the owner; it stays `[ ]` and needs their approval before enabling Pages or adding a deploy workflow. |
-| Test commands last run | `npm run typecheck`, `npm run lint`, `npm run test` (180 tests), `npm run build`, `npm run test:e2e` (7 tests), `python scripts/check_plan.py`, `python scripts/verify_examples.py`, `python scripts/check_governance.py`, `python -m unittest discover -s scripts/tests` (30 tests), `python scripts/reference/prng_reference.py`: all exit 0 on 2026-12-12 |
+| Test commands last run | `npm run typecheck`, `npm run lint`, `npm run test` (200 tests), `npm run build`, `npm run test:e2e` (7 tests), `python scripts/check_plan.py`, `python scripts/verify_examples.py`, `python scripts/check_governance.py`, `python -m unittest discover -s scripts/tests` (30 tests), `python scripts/reference/prng_reference.py`: all exit 0 on 2026-12-12 |
 | Production deployment | Not deployed |
+
+## Session log — 2026-12-12 (UTC), TASK-1.4
+- Task: TASK-1.4 Portfolio and cash ledger. Key files: `src/core/portfolio/*`, `docs/ENGINE_FORMAL_SPEC.md`, ADR-0008 addendum.
+- Decisions: fees go to a non-tradable venue sink; realized/unrealized via FIFO lots with initial inventory as a lot at the opening mark; reservations deferred to TASK-1.7/1.10.
 
 ## Session log — 2026-12-12 (UTC), TASK-1.3
 - Task: TASK-1.3 Price-time priority order book. Key files: `src/core/orderbook/*`, `docs/ENGINE_FORMAL_SPEC.md`.

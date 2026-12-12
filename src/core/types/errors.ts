@@ -25,6 +25,9 @@ export const DOMAIN_ERROR_MESSAGES = {
   INVALID_AMOUNT: 'Amount must be a decimal number with no more than the allowed fraction digits.',
   INVALID_ORDER_KIND: 'Order kind must be limit or market.',
   CLOCK_REGRESSION: 'Virtual time cannot move backwards.',
+  // Added by ADR-0008 addendum (TASK-1.4): ledger integrity.
+  DUPLICATE_FILL: 'This fill has already been applied to the ledger.',
+  UNKNOWN_ACCOUNT: 'No ledger account exists for this actor.',
 } as const;
 
 export type DomainErrorCode = keyof typeof DOMAIN_ERROR_MESSAGES;

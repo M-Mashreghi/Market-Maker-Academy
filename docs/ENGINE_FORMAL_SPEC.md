@@ -75,3 +75,13 @@ The project is a **teaching sandbox**. Explain simplifications: synthetic price 
 - **Outputs:** `Execution` records (maker/taker ids and actors, aggressor side, resting price, quantity, maker remaining). Fees and cash are applied by the ledger (TASK-1.4).
 - **Public depth** aggregates price, size and order count only; it never exposes order ids or actors.
 - **Invariants** (checked after every operation in tests, including a 2,000-action seeded random trace): levels strictly sorted, no empty levels, 0 < remaining <= quantity, FIFO by arrival sequence, no duplicate resting ids, never crossed. Quantity conservation: submitted = resting + canceled + expired + 2 x executed.
+
+## Implemented ledger (TASK-1.4)
+
+`src/core/portfolio/ledger.ts` implements sections 2 and 4.
+
+- **Only fills move money.** `applyFill` moves notional cash buyer -> seller, inventory seller -> buyer, and each side's fee to the venue fee sink (`FEE_SINK_ACTOR_ID = "venue"`, not a tradable account). Buyer cash delta = -(notional + fee); seller cash delta = notional - fee.
+- **Fees:** maker and taker rates in integer basis points; `fee = floor(n/10000)*bps + ceil((n mod 10000)*bps/10000)` = ceiling of `n*bps/10000` toward the payer, with no intermediate overflow. `fillFromExecution` turns a book `Execution` into a `Fill` with both fees.
+- **Integrity:** a fill id applies once (`DUPLICATE_FILL`); unknown actors (`UNKNOWN_ACCOUNT`), self-fills (`SELF_TRADE`), negative fees and any overflow reject with no mutation. A journal records each side's cash, position and fee delta; `reconcile` recomputes every balance from initial state + journal and checks cash conservation (accounts + fee sink), inventory conservation and lot totals.
+- **Valuation:** `equity = cash + position * mark * tickValue`; `pnl = equity - initialEquity`, where initial equity is captured at account opening at the initial public mark. Realized and unrealized P&L use FIFO lots at integer prices (initial inventory is a lot at the opening mark), so `pnl = realized + unrealized - fees` holds exactly; tests check it after every random trace.
+- Both accounting golden fixtures reproduce through the real ledger.
