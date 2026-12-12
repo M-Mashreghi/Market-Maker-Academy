@@ -56,6 +56,8 @@ Fidelity expectations: three entry modes (calm, storm, informed), ten authored s
 - Property-based randomized action traces preserve core invariants; PRNG seeds for any failure are printed for reproduction.
 
 ## 9. Scientific honesty
+The published list of model assumptions and known limitations is [ENGINE_ASSUMPTIONS.md](./ENGINE_ASSUMPTIONS.md).
+
 The project is a **teaching sandbox**. Explain simplifications: synthetic price processes, order arrival assumptions, simplified latency, single instrument, no real exchange routing, no market impact calibration, and local-only scores. No strategy promises profits in real markets.
 
 ## Implemented determinism primitives (TASK-1.2)
