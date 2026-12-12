@@ -1,0 +1,42 @@
+{
+  "caseId": "B001",
+  "book": [
+    {
+      "orderId": "A",
+      "side": "buy",
+      "priceTicks": 10000,
+      "quantity": 2,
+      "arrivalSeq": 1
+    },
+    {
+      "orderId": "B",
+      "side": "buy",
+      "priceTicks": 10000,
+      "quantity": 3,
+      "arrivalSeq": 2
+    }
+  ],
+  "incoming": {
+    "side": "sell",
+    "kind": "market",
+    "quantity": 4
+  },
+  "expectedFills": [
+    {
+      "restingOrderId": "A",
+      "quantity": 2,
+      "priceTicks": 10000
+    },
+    {
+      "restingOrderId": "B",
+      "quantity": 2,
+      "priceTicks": 10000
+    }
+  ],
+  "expectedRemaining": [
+    {
+      "orderId": "B",
+      "quantity": 1
+    }
+  ]
+}

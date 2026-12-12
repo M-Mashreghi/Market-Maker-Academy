@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "id": "L01",
+  "version": 1,
+  "level": 1,
+  "title": "Bid, Ask and Midprice",
+  "learningObjectives": [
+    "Identify the difference between buying and selling quotes",
+    "Compute a quoted spread in price units"
+  ],
+  "blocks": [
+    {
+      "kind": "introduction",
+      "text": "Your bid is the price you offer to pay; your ask is the price you offer to accept."
+    },
+    {
+      "kind": "worked_example",
+      "text": "If your bid is $99.95 and your ask is $100.05, the spread is $0.10, and the midpoint is $100.00."
+    }
+  ],
+  "exercise": {
+    "type": "quote_builder",
+    "scenarioId": "S01"
+  },
+  "checkQuestionIds": [
+    "Q001"
+  ],
+  "reviewStatus": "draft"
+}

@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "id": "S01",
+  "version": 1,
+  "title": "Your First Quote",
+  "difficulty": "beginner",
+  "durationVirtualSec": 120,
+  "asset": {
+    "symbol": "SYNTH-USD",
+    "initialMidTicks": 10000,
+    "tickValueMinor": 1
+  },
+  "portfolio": {
+    "initialCashMinor": 1000000,
+    "initialInventory": 10,
+    "maxAbsInventory": 25,
+    "shortAllowed": false
+  },
+  "agents": [
+    {
+      "type": "noise_taker",
+      "count": 5
+    },
+    {
+      "type": "uninformed_maker",
+      "count": 1
+    }
+  ],
+  "eventModel": {
+    "type": "calm",
+    "activityPerMinute": 16,
+    "volatilityTicks": 4
+  },
+  "scoring": {
+    "rubricVersion": 1,
+    "riskLimitPenalty": 20
+  },
+  "revealPolicy": "public_only"
+}

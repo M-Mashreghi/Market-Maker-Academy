@@ -1,0 +1,50 @@
+# Project file map and navigation
+
+This is an **implementation-ready, documentation-only blueprint**, not yet a working game. It contains **95 tasks, 459 concrete numbered subtasks and 13 phases**.
+
+## Entry points
+- [README](../README.md): what the project is and release milestones.
+- [Getting started](../GETTING_STARTED.md): exact instructions to give Claude Code.
+- [Claude Code rules](../CLAUDE.md): persistent non-negotiable guardrails.
+- [Start here](./START_HERE.md): document read order and source of truth.
+- [Auto-build prompt](./AUTO_BUILD_PROMPT.md) and [continue prompt](./CONTINUE_PROMPT.md).
+- [Task ledger](./TASKS.md): authoritative completion status.
+- [Full task plan](./PROJECT_PHASES_AND_TASKS.md) and [phase gates](./PHASES.md).
+
+## Domain documents
+- [Formal market engine](./ENGINE_FORMAL_SPEC.md) and [agent/regime models](./AGENT_AND_MARKET_MODELS.md).
+- [Data contracts](./DATA_CONTRACTS.md) and [replay protocol](./REPLAY_PROTOCOL.md).
+- [Player experience](./PLAYER_EXPERIENCE.md), [game design](./GAME_DESIGN.md), [scenarios](./SCENARIO_BIBLE.md).
+- [Curriculum](./CURRICULUM_BLUEPRINT.md), [assessment protocol](./ASSESSMENT_PROTOCOL.md), [scoring](./SCORING.md).
+- [English-only style policy](./ENGLISH_STYLE_GUIDE.md), [quality gates](./QUALITY_AND_SECURITY_GATES.md), [risk register](./RISK_REGISTER.md).
+- [Open-source launch strategy](./COMMUNITY_AND_OPEN_SOURCE.md) and [upgrade notes](./PROJECT_UPGRADE_NOTES.md).
+
+## Tasks by phase
+
+| Phase | Task count | Release |
+|---|---:|---|
+| 0 | 7 | v1 |
+| 1 | 10 | v1 |
+| 2 | 8 | v1 |
+| 3 | 7 | v1 |
+| 4 | 8 | v1 |
+| 5 | 7 | v1 |
+| 6 | 7 | v1 |
+| 7 | 6 | v1 |
+| 8 | 8 | v1 |
+| 9 | 6 | v1 |
+| 10 | 6 | optional post-v1 RFC |
+| 11 | 8 | optional post-v1 RFC |
+| 12 | 7 | optional post-v1 RFC |
+
+## Machine-readable and reusable artifacts
+- `docs/tasks/index.json`: task graph and release scope; 95 atomic Markdown specs in `docs/tasks/`.
+- `.claude/skills/`: local skills for executing, verifying and handing off tasks, content authoring and release reviews.
+- `specs/schemas/`: versioned JSON schemas for scenario, lesson, question and run manifest.
+- `examples/`: validated samples and hand-calculated accounting/FIFO golden cases.
+- `scripts/check_plan.py`: task/links/language plan validator.
+- `scripts/verify_examples.py`: schema and independent example math validator.
+- `scripts/next_task.py`: dependency-eligible next task selector.
+
+## What is not present
+There is no implemented `src/` directory, compiled market engine, completed lesson pack, app tests, deployed link, real screenshot or established user base in this planning package.

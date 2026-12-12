@@ -1,0 +1,3 @@
+# Portable coding agent rules
+
+Follow `CLAUDE.md`, `docs/RULES.md`, `docs/TASKS.md`, `docs/HANDOFF.md` and individual task acceptance contracts. All output and source files must be English only. Implement deterministic, risk-safe, browser-only market simulation using integer accounting. Verify actual tests before marking task status complete. No external deployment, backend, tracking or live trading without explicit approval.

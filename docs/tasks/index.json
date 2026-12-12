@@ -1,0 +1,1131 @@
+{
+  "schema_version": 2,
+  "status_authority": "docs/TASKS.md",
+  "task_count": 95,
+  "tasks": [
+    {
+      "id": "0.1",
+      "phase": 0,
+      "title": "Project governance & task protocol",
+      "depends_on": [],
+      "goal": "Define scope and agent execution rules before implementation.",
+      "path": "docs/tasks/TASK-0.1.md",
+      "release": "v1"
+    },
+    {
+      "id": "0.2",
+      "phase": 0,
+      "title": "Repository and Vite/React scaffold",
+      "depends_on": [
+        "0.1"
+      ],
+      "goal": "Create the minimal browser application that builds locally without a server.",
+      "path": "docs/tasks/TASK-0.2.md",
+      "release": "v1"
+    },
+    {
+      "id": "0.3",
+      "phase": 0,
+      "title": "Domain contracts and architecture decisions",
+      "depends_on": [
+        "0.1"
+      ],
+      "goal": "Freeze initial domain vocabulary and immutable data contracts.",
+      "path": "docs/tasks/TASK-0.3.md",
+      "release": "v1"
+    },
+    {
+      "id": "0.4",
+      "phase": 0,
+      "title": "Unit and browser test infrastructure",
+      "depends_on": [
+        "0.2",
+        "0.3"
+      ],
+      "goal": "Make correctness verifiable from the first feature.",
+      "path": "docs/tasks/TASK-0.4.md",
+      "release": "v1"
+    },
+    {
+      "id": "0.5",
+      "phase": 0,
+      "title": "Information architecture and visual system",
+      "depends_on": [
+        "0.2"
+      ],
+      "goal": "Make the app usable by newcomers and attractive for GitHub demo.",
+      "path": "docs/tasks/TASK-0.5.md",
+      "release": "v1"
+    },
+    {
+      "id": "0.6",
+      "phase": 0,
+      "title": "Static deploy proof-of-concept",
+      "depends_on": [
+        "0.4",
+        "0.5"
+      ],
+      "goal": "Prove free zero-backend GitHub Pages hosting before deep development.",
+      "path": "docs/tasks/TASK-0.6.md",
+      "release": "v1"
+    },
+    {
+      "id": "0.7",
+      "phase": 0,
+      "title": "Blueprint schemas, example contracts and validation",
+      "depends_on": [
+        "0.3",
+        "0.4"
+      ],
+      "goal": "Make schema and reference fixtures usable by any implementation",
+      "path": "docs/tasks/TASK-0.7.md",
+      "release": "v1"
+    },
+    {
+      "id": "1.1",
+      "phase": 1,
+      "title": "Exact-price market domain primitives",
+      "depends_on": [
+        "0.3",
+        "0.4"
+      ],
+      "goal": "Avoid floating-point accounting and undefined market states.",
+      "path": "docs/tasks/TASK-1.1.md",
+      "release": "v1"
+    },
+    {
+      "id": "1.2",
+      "phase": 1,
+      "title": "Seeded random generator and virtual clock",
+      "depends_on": [
+        "1.1"
+      ],
+      "goal": "Ensure identical scenarios replay identically on all platforms.",
+      "path": "docs/tasks/TASK-1.2.md",
+      "release": "v1"
+    },
+    {
+      "id": "1.3",
+      "phase": 1,
+      "title": "Price-time priority order book",
+      "depends_on": [
+        "1.1",
+        "1.2"
+      ],
+      "goal": "Support truthful executions in a minimal discrete limit order book.",
+      "path": "docs/tasks/TASK-1.3.md",
+      "release": "v1"
+    },
+    {
+      "id": "1.4",
+      "phase": 1,
+      "title": "Portfolio and cash ledger",
+      "depends_on": [
+        "1.1",
+        "1.3"
+      ],
+      "goal": "Reconcile order fills, cash, inventory, fees and P&L.",
+      "path": "docs/tasks/TASK-1.4.md",
+      "release": "v1"
+    },
+    {
+      "id": "1.5",
+      "phase": 1,
+      "title": "Fair value, volatility and news processes",
+      "depends_on": [
+        "1.2"
+      ],
+      "goal": "Generate controllable synthetic market regimes.",
+      "path": "docs/tasks/TASK-1.5.md",
+      "release": "v1"
+    },
+    {
+      "id": "1.6",
+      "phase": 1,
+      "title": "Pluggable market-agent system",
+      "depends_on": [
+        "1.3",
+        "1.5"
+      ],
+      "goal": "Generate believable exogenous order flow without live feeds.",
+      "path": "docs/tasks/TASK-1.6.md",
+      "release": "v1"
+    },
+    {
+      "id": "1.7",
+      "phase": 1,
+      "title": "Risk rules and position constraints",
+      "depends_on": [
+        "1.4"
+      ],
+      "goal": "Prevent illegal positions and explain rejections.",
+      "path": "docs/tasks/TASK-1.7.md",
+      "release": "v1"
+    },
+    {
+      "id": "1.8",
+      "phase": 1,
+      "title": "Market simulation orchestrator",
+      "depends_on": [
+        "1.4",
+        "1.6",
+        "1.7"
+      ],
+      "goal": "Make one authoritative engine API for game, lessons and exams.",
+      "path": "docs/tasks/TASK-1.8.md",
+      "release": "v1"
+    },
+    {
+      "id": "1.9",
+      "phase": 1,
+      "title": "Determinism and invariant verification",
+      "depends_on": [
+        "1.8"
+      ],
+      "goal": "Treat market model correctness as a release blocker.",
+      "path": "docs/tasks/TASK-1.9.md",
+      "release": "v1"
+    },
+    {
+      "id": "1.10",
+      "phase": 1,
+      "title": "Order reservation and ledger reconciliation",
+      "depends_on": [
+        "1.7",
+        "1.9",
+        "0.7"
+      ],
+      "goal": "Prove simultaneous two-sided quotes obey pre-trade exposure budgets",
+      "path": "docs/tasks/TASK-1.10.md",
+      "release": "v1"
+    },
+    {
+      "id": "2.1",
+      "phase": 2,
+      "title": "Application shell and navigation",
+      "depends_on": [
+        "0.5",
+        "0.6"
+      ],
+      "goal": "Deliver an intuitive responsive navigation spine.",
+      "path": "docs/tasks/TASK-2.1.md",
+      "release": "v1"
+    },
+    {
+      "id": "2.2",
+      "phase": 2,
+      "title": "Guest onboarding and game mode selection",
+      "depends_on": [
+        "2.1",
+        "1.8"
+      ],
+      "goal": "Get a new user into a playable scenario without friction.",
+      "path": "docs/tasks/TASK-2.2.md",
+      "release": "v1"
+    },
+    {
+      "id": "2.3",
+      "phase": 2,
+      "title": "Accessible bid/ask quote editor",
+      "depends_on": [
+        "2.2",
+        "1.8"
+      ],
+      "goal": "Let a player intuitively set two-sided prices and sizes.",
+      "path": "docs/tasks/TASK-2.3.md",
+      "release": "v1"
+    },
+    {
+      "id": "2.4",
+      "phase": 2,
+      "title": "Price chart and market depth view",
+      "depends_on": [
+        "2.3"
+      ],
+      "goal": "Render an understandable changing market without visual overload.",
+      "path": "docs/tasks/TASK-2.4.md",
+      "release": "v1"
+    },
+    {
+      "id": "2.5",
+      "phase": 2,
+      "title": "Round controls and virtual-time presentation",
+      "depends_on": [
+        "2.3",
+        "1.8"
+      ],
+      "goal": "Connect human actions to a fair deterministic round loop.",
+      "path": "docs/tasks/TASK-2.5.md",
+      "release": "v1"
+    },
+    {
+      "id": "2.6",
+      "phase": 2,
+      "title": "Trade tape, inventory and event feedback",
+      "depends_on": [
+        "2.4",
+        "2.5"
+      ],
+      "goal": "Explain visible consequences of player actions.",
+      "path": "docs/tasks/TASK-2.6.md",
+      "release": "v1"
+    },
+    {
+      "id": "2.7",
+      "phase": 2,
+      "title": "Complete first playable game loop",
+      "depends_on": [
+        "2.6",
+        "1.9"
+      ],
+      "goal": "Ship end-to-end vertical slice before broad content.",
+      "path": "docs/tasks/TASK-2.7.md",
+      "release": "v1"
+    },
+    {
+      "id": "2.8",
+      "phase": 2,
+      "title": "Guided play hints and accessible event debrief",
+      "depends_on": [
+        "2.7",
+        "1.10"
+      ],
+      "goal": "Make the first session understandable to a non-finance user",
+      "path": "docs/tasks/TASK-2.8.md",
+      "release": "v1"
+    },
+    {
+      "id": "3.1",
+      "phase": 3,
+      "title": "Lesson schema and interactive lesson renderer",
+      "depends_on": [
+        "2.1"
+      ],
+      "goal": "Make curriculum authored as reusable data rather than components per lesson.",
+      "path": "docs/tasks/TASK-3.1.md",
+      "release": "v1"
+    },
+    {
+      "id": "3.2",
+      "phase": 3,
+      "title": "Levels 1–2: basics and fair value",
+      "depends_on": [
+        "3.1",
+        "2.7"
+      ],
+      "goal": "Teach essential terms and probabilistic pricing.",
+      "path": "docs/tasks/TASK-3.2.md",
+      "release": "v1"
+    },
+    {
+      "id": "3.3",
+      "phase": 3,
+      "title": "Levels 3–4: quoting and order book",
+      "depends_on": [
+        "3.2",
+        "2.7"
+      ],
+      "goal": "Explain two-sided quoting and execution mechanics.",
+      "path": "docs/tasks/TASK-3.3.md",
+      "release": "v1"
+    },
+    {
+      "id": "3.4",
+      "phase": 3,
+      "title": "Levels 5–6: risk and dynamic markets",
+      "depends_on": [
+        "3.3"
+      ],
+      "goal": "Explain adverse selection and risk in changing markets.",
+      "path": "docs/tasks/TASK-3.4.md",
+      "release": "v1"
+    },
+    {
+      "id": "3.5",
+      "phase": 3,
+      "title": "Levels 7–8: quant models and research",
+      "depends_on": [
+        "3.4"
+      ],
+      "goal": "Offer advanced progression without requiring coding in browser.",
+      "path": "docs/tasks/TASK-3.5.md",
+      "release": "v1"
+    },
+    {
+      "id": "3.6",
+      "phase": 3,
+      "title": "Offline progress and mastery tracking",
+      "depends_on": [
+        "3.1",
+        "3.2"
+      ],
+      "goal": "Remember learning without accounts or cloud data.",
+      "path": "docs/tasks/TASK-3.6.md",
+      "release": "v1"
+    },
+    {
+      "id": "3.7",
+      "phase": 3,
+      "title": "Curriculum content and math audit",
+      "depends_on": [
+        "3.5",
+        "3.6",
+        "0.7"
+      ],
+      "goal": "Verify each of the 24 lessons and numeric worked examples",
+      "path": "docs/tasks/TASK-3.7.md",
+      "release": "v1"
+    },
+    {
+      "id": "4.1",
+      "phase": 4,
+      "title": "Versioned scenario contract and loader",
+      "depends_on": [
+        "1.8",
+        "2.7"
+      ],
+      "goal": "Allow new challenges to be added with data files.",
+      "path": "docs/tasks/TASK-4.1.md",
+      "release": "v1"
+    },
+    {
+      "id": "4.2",
+      "phase": 4,
+      "title": "Classic quoting scenarios S01–S02",
+      "depends_on": [
+        "4.1"
+      ],
+      "goal": "Provide accessible introduction to quoting and spread decisions.",
+      "path": "docs/tasks/TASK-4.2.md",
+      "release": "v1"
+    },
+    {
+      "id": "4.3",
+      "phase": 4,
+      "title": "Risk scenarios S03–S04",
+      "depends_on": [
+        "4.1",
+        "1.7"
+      ],
+      "goal": "Create inventory and informed-flow challenges.",
+      "path": "docs/tasks/TASK-4.3.md",
+      "release": "v1"
+    },
+    {
+      "id": "4.4",
+      "phase": 4,
+      "title": "Shock and liquidity scenarios S05–S06",
+      "depends_on": [
+        "4.1",
+        "1.5"
+      ],
+      "goal": "Teach reactions to sudden and thin-market changes.",
+      "path": "docs/tasks/TASK-4.4.md",
+      "release": "v1"
+    },
+    {
+      "id": "4.5",
+      "phase": 4,
+      "title": "Competitor and latency scenarios S07–S08",
+      "depends_on": [
+        "4.1",
+        "1.6"
+      ],
+      "goal": "Create advanced strategic pressure from rivals and delays.",
+      "path": "docs/tasks/TASK-4.5.md",
+      "release": "v1"
+    },
+    {
+      "id": "4.6",
+      "phase": 4,
+      "title": "High volatility and tournament S09–S10",
+      "depends_on": [
+        "4.2",
+        "4.3",
+        "4.4",
+        "4.5"
+      ],
+      "goal": "Complete launch scenario catalog.",
+      "path": "docs/tasks/TASK-4.6.md",
+      "release": "v1"
+    },
+    {
+      "id": "4.7",
+      "phase": 4,
+      "title": "Scenario balance, trust and author documentation",
+      "depends_on": [
+        "4.6"
+      ],
+      "goal": "Prevent broken or misleading challenges.",
+      "path": "docs/tasks/TASK-4.7.md",
+      "release": "v1"
+    },
+    {
+      "id": "4.8",
+      "phase": 4,
+      "title": "Scenario golden seeds and difficulty audit",
+      "depends_on": [
+        "4.7",
+        "1.10"
+      ],
+      "goal": "Make ten scenario packs reproducible, fair and engaging",
+      "path": "docs/tasks/TASK-4.8.md",
+      "release": "v1"
+    },
+    {
+      "id": "5.1",
+      "phase": 5,
+      "title": "Question bank and assessment schema",
+      "depends_on": [
+        "3.1",
+        "0.3"
+      ],
+      "goal": "Make questions reusable and verifiably gradable.",
+      "path": "docs/tasks/TASK-5.1.md",
+      "release": "v1"
+    },
+    {
+      "id": "5.2",
+      "phase": 5,
+      "title": "Deterministic MCQ and numeric grading",
+      "depends_on": [
+        "5.1"
+      ],
+      "goal": "Score objective answers without using generative AI.",
+      "path": "docs/tasks/TASK-5.2.md",
+      "release": "v1"
+    },
+    {
+      "id": "5.3",
+      "phase": 5,
+      "title": "Quiz experience, hints and review",
+      "depends_on": [
+        "5.2",
+        "2.1"
+      ],
+      "goal": "Make tests accessible, informative and fast.",
+      "path": "docs/tasks/TASK-5.3.md",
+      "release": "v1"
+    },
+    {
+      "id": "5.4",
+      "phase": 5,
+      "title": "Timed decision-making examination",
+      "depends_on": [
+        "5.3",
+        "4.1"
+      ],
+      "goal": "Measure applied market making under a fixed scenario.",
+      "path": "docs/tasks/TASK-5.4.md",
+      "release": "v1"
+    },
+    {
+      "id": "5.5",
+      "phase": 5,
+      "title": "Mastery scoring and practice recommendations",
+      "depends_on": [
+        "5.3",
+        "3.6"
+      ],
+      "goal": "Use assessments to identify next learning need.",
+      "path": "docs/tasks/TASK-5.5.md",
+      "release": "v1"
+    },
+    {
+      "id": "5.6",
+      "phase": 5,
+      "title": "Launch question set and grading audit",
+      "depends_on": [
+        "5.4",
+        "5.5"
+      ],
+      "goal": "Deliver a trustworthy general-purpose assessment catalog.",
+      "path": "docs/tasks/TASK-5.6.md",
+      "release": "v1"
+    },
+    {
+      "id": "5.7",
+      "phase": 5,
+      "title": "Assessment coverage and grader adversarial audit",
+      "depends_on": [
+        "5.6",
+        "3.7"
+      ],
+      "goal": "Ensure meaningful knowledge evaluation rather than untested answers",
+      "path": "docs/tasks/TASK-5.7.md",
+      "release": "v1"
+    },
+    {
+      "id": "6.1",
+      "phase": 6,
+      "title": "Event log serialization and replay controls",
+      "depends_on": [
+        "1.9",
+        "2.7"
+      ],
+      "goal": "Enable trustworthy playback of earlier decisions.",
+      "path": "docs/tasks/TASK-6.1.md",
+      "release": "v1"
+    },
+    {
+      "id": "6.2",
+      "phase": 6,
+      "title": "Performance analytics and risk metrics",
+      "depends_on": [
+        "6.1"
+      ],
+      "goal": "Calculate metrics that help users understand performance.",
+      "path": "docs/tasks/TASK-6.2.md",
+      "release": "v1"
+    },
+    {
+      "id": "6.3",
+      "phase": 6,
+      "title": "Reference bots and fair benchmark comparisons",
+      "depends_on": [
+        "6.2",
+        "4.7"
+      ],
+      "goal": "Provide useful comparisons without implying profit guarantees.",
+      "path": "docs/tasks/TASK-6.3.md",
+      "release": "v1"
+    },
+    {
+      "id": "6.4",
+      "phase": 6,
+      "title": "Rule-based educational diagnostics",
+      "depends_on": [
+        "6.2"
+      ],
+      "goal": "Explain key mistakes without an expensive AI dependency.",
+      "path": "docs/tasks/TASK-6.4.md",
+      "release": "v1"
+    },
+    {
+      "id": "6.5",
+      "phase": 6,
+      "title": "Results, charts and run comparison",
+      "depends_on": [
+        "6.3",
+        "6.4"
+      ],
+      "goal": "Give each completed session a useful takeaway.",
+      "path": "docs/tasks/TASK-6.5.md",
+      "release": "v1"
+    },
+    {
+      "id": "6.6",
+      "phase": 6,
+      "title": "Import/export and client-side persistence",
+      "depends_on": [
+        "6.1",
+        "6.5"
+      ],
+      "goal": "Make runs portable and protect user privacy.",
+      "path": "docs/tasks/TASK-6.6.md",
+      "release": "v1"
+    },
+    {
+      "id": "6.7",
+      "phase": 6,
+      "title": "Replay hardening and malformed-import testing",
+      "depends_on": [
+        "6.6",
+        "0.7"
+      ],
+      "goal": "Defend against corrupt or malicious user-provided replay files",
+      "path": "docs/tasks/TASK-6.7.md",
+      "release": "v1"
+    },
+    {
+      "id": "7.1",
+      "phase": 7,
+      "title": "Offline daily UTC challenge selection",
+      "depends_on": [
+        "4.7",
+        "6.3"
+      ],
+      "goal": "Offer a recurring reason to return without server infrastructure.",
+      "path": "docs/tasks/TASK-7.1.md",
+      "release": "v1"
+    },
+    {
+      "id": "7.2",
+      "phase": 7,
+      "title": "Challenge share codes and deep links",
+      "depends_on": [
+        "7.1",
+        "6.6"
+      ],
+      "goal": "Let users send challenges to friends without accounts.",
+      "path": "docs/tasks/TASK-7.2.md",
+      "release": "v1"
+    },
+    {
+      "id": "7.3",
+      "phase": 7,
+      "title": "Personal bests and local achievements",
+      "depends_on": [
+        "7.1",
+        "3.6"
+      ],
+      "goal": "Give player progress without misleading global rankings.",
+      "path": "docs/tasks/TASK-7.3.md",
+      "release": "v1"
+    },
+    {
+      "id": "7.4",
+      "phase": 7,
+      "title": "Community scenario import and sandboxing",
+      "depends_on": [
+        "4.1",
+        "6.6"
+      ],
+      "goal": "Permit safe non-code user-generated challenges.",
+      "path": "docs/tasks/TASK-7.4.md",
+      "release": "v1"
+    },
+    {
+      "id": "7.5",
+      "phase": 7,
+      "title": "Sharing UX and honest community design",
+      "depends_on": [
+        "7.2",
+        "7.3"
+      ],
+      "goal": "Encourage organic GitHub discovery without fake leaderboards.",
+      "path": "docs/tasks/TASK-7.5.md",
+      "release": "v1"
+    },
+    {
+      "id": "7.6",
+      "phase": 7,
+      "title": "UTC daily challenge and local-score fairness",
+      "depends_on": [
+        "7.5",
+        "6.7"
+      ],
+      "goal": "Prevent misleading competition claims and timezone drift",
+      "path": "docs/tasks/TASK-7.6.md",
+      "release": "v1"
+    },
+    {
+      "id": "8.1",
+      "phase": 8,
+      "title": "English-only editorial and content audit",
+      "depends_on": [
+        "2.7",
+        "3.2"
+      ],
+      "goal": "Make every route and learning module readable in consistent English.",
+      "path": "docs/tasks/TASK-8.1.md",
+      "release": "v1"
+    },
+    {
+      "id": "8.2",
+      "phase": 8,
+      "title": "Responsive and accessibility audit",
+      "depends_on": [
+        "2.7",
+        "5.3"
+      ],
+      "goal": "Ensure beginners and mobile users can play.",
+      "path": "docs/tasks/TASK-8.2.md",
+      "release": "v1"
+    },
+    {
+      "id": "8.3",
+      "phase": 8,
+      "title": "Reduced motion, screen reader and keyboard controls",
+      "depends_on": [
+        "8.2"
+      ],
+      "goal": "Prevent the visual market from excluding users.",
+      "path": "docs/tasks/TASK-8.3.md",
+      "release": "v1"
+    },
+    {
+      "id": "8.4",
+      "phase": 8,
+      "title": "Offline PWA and resilient storage",
+      "depends_on": [
+        "6.6",
+        "8.1"
+      ],
+      "goal": "Make the game usable with unreliable connections and free static hosting.",
+      "path": "docs/tasks/TASK-8.4.md",
+      "release": "v1"
+    },
+    {
+      "id": "8.5",
+      "phase": 8,
+      "title": "Performance and rendering optimization",
+      "depends_on": [
+        "6.1",
+        "8.4"
+      ],
+      "goal": "Keep gameplay smooth while processing long event logs.",
+      "path": "docs/tasks/TASK-8.5.md",
+      "release": "v1"
+    },
+    {
+      "id": "8.6",
+      "phase": 8,
+      "title": "Security, privacy and dependency review",
+      "depends_on": [
+        "8.4",
+        "7.4"
+      ],
+      "goal": "Protect players despite serverless architecture.",
+      "path": "docs/tasks/TASK-8.6.md",
+      "release": "v1"
+    },
+    {
+      "id": "8.7",
+      "phase": 8,
+      "title": "Cross-browser quality and release candidate gate",
+      "depends_on": [
+        "8.3",
+        "8.5",
+        "8.6"
+      ],
+      "goal": "Verify complete experience before public release.",
+      "path": "docs/tasks/TASK-8.7.md",
+      "release": "v1"
+    },
+    {
+      "id": "8.8",
+      "phase": 8,
+      "title": "English-only product and static privacy gate",
+      "depends_on": [
+        "8.7",
+        "3.7",
+        "5.7"
+      ],
+      "goal": "Enforce single-language shipping and no tracking policy",
+      "path": "docs/tasks/TASK-8.8.md",
+      "release": "v1"
+    },
+    {
+      "id": "9.1",
+      "phase": 9,
+      "title": "Comprehensive GitHub Actions CI",
+      "depends_on": [
+        "8.7"
+      ],
+      "goal": "Prevent broken contributions from reaching default branch.",
+      "path": "docs/tasks/TASK-9.1.md",
+      "release": "v1"
+    },
+    {
+      "id": "9.2",
+      "phase": 9,
+      "title": "GitHub Pages production deployment",
+      "depends_on": [
+        "9.1",
+        "0.6"
+      ],
+      "goal": "Offer a live free demo users can access from README.",
+      "path": "docs/tasks/TASK-9.2.md",
+      "release": "v1"
+    },
+    {
+      "id": "9.3",
+      "phase": 9,
+      "title": "Open-source README, demos and onboarding",
+      "depends_on": [
+        "9.2"
+      ],
+      "goal": "Make the GitHub repository instantly understandable.",
+      "path": "docs/tasks/TASK-9.3.md",
+      "release": "v1"
+    },
+    {
+      "id": "9.4",
+      "phase": 9,
+      "title": "OSS policy, licensing and contribution system",
+      "depends_on": [
+        "9.3"
+      ],
+      "goal": "Invite useful contributions while protecting quality.",
+      "path": "docs/tasks/TASK-9.4.md",
+      "release": "v1"
+    },
+    {
+      "id": "9.5",
+      "phase": 9,
+      "title": "v1 release audit and publish checklist",
+      "depends_on": [
+        "9.4",
+        "5.6",
+        "6.6",
+        "7.5"
+      ],
+      "goal": "Only announce features that exist and are tested.",
+      "path": "docs/tasks/TASK-9.5.md",
+      "release": "v1"
+    },
+    {
+      "id": "9.6",
+      "phase": 9,
+      "title": "Contributor onboarding and playable open-source launch",
+      "depends_on": [
+        "9.5",
+        "8.8"
+      ],
+      "goal": "Turn the release into an approachable GitHub project",
+      "path": "docs/tasks/TASK-9.6.md",
+      "release": "v1"
+    },
+    {
+      "id": "10.1",
+      "phase": 10,
+      "title": "Optional safe strategy builder DSL",
+      "depends_on": [
+        "9.5"
+      ],
+      "goal": "Explore advanced player-authored strategies without arbitrary execution.",
+      "path": "docs/tasks/TASK-10.1.md",
+      "release": "post-v1-rfc"
+    },
+    {
+      "id": "10.2",
+      "phase": 10,
+      "title": "Optional real-time multiplayer arenas",
+      "depends_on": [
+        "9.5"
+      ],
+      "goal": "Assess server-based fair competitive modes later.",
+      "path": "docs/tasks/TASK-10.2.md",
+      "release": "post-v1-rfc"
+    },
+    {
+      "id": "10.3",
+      "phase": 10,
+      "title": "Optional verified leaderboard service",
+      "depends_on": [
+        "9.5"
+      ],
+      "goal": "Distinguish globally verified scores from local claims.",
+      "path": "docs/tasks/TASK-10.3.md",
+      "release": "post-v1-rfc"
+    },
+    {
+      "id": "10.4",
+      "phase": 10,
+      "title": "Optional historical public market data adapter",
+      "depends_on": [
+        "9.5"
+      ],
+      "goal": "Allow research with appropriately licensed historical inputs.",
+      "path": "docs/tasks/TASK-10.4.md",
+      "release": "post-v1-rfc"
+    },
+    {
+      "id": "10.5",
+      "phase": 10,
+      "title": "Optional advanced financial products and markets",
+      "depends_on": [
+        "9.5"
+      ],
+      "goal": "Expand beyond a single synthetic equity-like asset when core is mature.",
+      "path": "docs/tasks/TASK-10.5.md",
+      "release": "post-v1-rfc"
+    },
+    {
+      "id": "10.6",
+      "phase": 10,
+      "title": "Optional AI teaching assistant",
+      "depends_on": [
+        "9.5"
+      ],
+      "goal": "Add explanation assistance only if users need it.",
+      "path": "docs/tasks/TASK-10.6.md",
+      "release": "post-v1-rfc"
+    },
+    {
+      "id": "11.1",
+      "phase": 11,
+      "title": "Advanced deterministic latency and queue analysis",
+      "depends_on": [
+        "9.6"
+      ],
+      "goal": "Model timing delays without using network round-trip as game time",
+      "path": "docs/tasks/TASK-11.1.md",
+      "release": "post-v1-rfc"
+    },
+    {
+      "id": "11.2",
+      "phase": 11,
+      "title": "Calibratable synthetic agent distributions",
+      "depends_on": [
+        "11.1"
+      ],
+      "goal": "Allow explainable adjustable microstructure without real data dependence",
+      "path": "docs/tasks/TASK-11.2.md",
+      "release": "post-v1-rfc"
+    },
+    {
+      "id": "11.3",
+      "phase": 11,
+      "title": "Safe declarative strategy scripting",
+      "depends_on": [
+        "10.1",
+        "11.1"
+      ],
+      "goal": "Expose a constrained strategy DSL without arbitrary JavaScript execution",
+      "path": "docs/tasks/TASK-11.3.md",
+      "release": "post-v1-rfc"
+    },
+    {
+      "id": "11.4",
+      "phase": 11,
+      "title": "Strategy experiment runner and parameter sweeps",
+      "depends_on": [
+        "11.2",
+        "11.3"
+      ],
+      "goal": "Compare strategies across controlled synthetic conditions",
+      "path": "docs/tasks/TASK-11.4.md",
+      "release": "post-v1-rfc"
+    },
+    {
+      "id": "11.5",
+      "phase": 11,
+      "title": "Two-asset hedging educational prototype",
+      "depends_on": [
+        "11.4"
+      ],
+      "goal": "Explore basic cross-asset inventory exposure without real trading",
+      "path": "docs/tasks/TASK-11.5.md",
+      "release": "post-v1-rfc"
+    },
+    {
+      "id": "11.6",
+      "phase": 11,
+      "title": "Post-fill markout and adverse-selection explorer",
+      "depends_on": [
+        "11.1",
+        "6.2"
+      ],
+      "goal": "Explain what happens after simulated customer executions",
+      "path": "docs/tasks/TASK-11.6.md",
+      "release": "post-v1-rfc"
+    },
+    {
+      "id": "11.7",
+      "phase": 11,
+      "title": "Synthetic market data laboratory",
+      "depends_on": [
+        "11.2",
+        "10.4"
+      ],
+      "goal": "Generate and validate synthetic microstructure traces",
+      "path": "docs/tasks/TASK-11.7.md",
+      "release": "post-v1-rfc"
+    },
+    {
+      "id": "11.8",
+      "phase": 11,
+      "title": "Advanced research lab release audit",
+      "depends_on": [
+        "11.4",
+        "11.5",
+        "11.6",
+        "11.7"
+      ],
+      "goal": "Gate optional research features behind robust correctness",
+      "path": "docs/tasks/TASK-11.8.md",
+      "release": "post-v1-rfc"
+    },
+    {
+      "id": "12.1",
+      "phase": 12,
+      "title": "In-browser scenario authoring wizard",
+      "depends_on": [
+        "9.6",
+        "7.4"
+      ],
+      "goal": "Help non-programmers build safe market scenarios",
+      "path": "docs/tasks/TASK-12.1.md",
+      "release": "post-v1-rfc"
+    },
+    {
+      "id": "12.2",
+      "phase": 12,
+      "title": "Community scenario pack validation",
+      "depends_on": [
+        "12.1"
+      ],
+      "goal": "Make contributed scenario packs deterministic and reviewable",
+      "path": "docs/tasks/TASK-12.2.md",
+      "release": "post-v1-rfc"
+    },
+    {
+      "id": "12.3",
+      "phase": 12,
+      "title": "Interactive lesson authoring tools",
+      "depends_on": [
+        "12.1",
+        "3.7"
+      ],
+      "goal": "Allow community educational contributions with a defined review path",
+      "path": "docs/tasks/TASK-12.3.md",
+      "release": "post-v1-rfc"
+    },
+    {
+      "id": "12.4",
+      "phase": 12,
+      "title": "Portable pack sharing and import",
+      "depends_on": [
+        "12.2",
+        "12.3"
+      ],
+      "goal": "Exchange lesson and scenario packs without accounts",
+      "path": "docs/tasks/TASK-12.4.md",
+      "release": "post-v1-rfc"
+    },
+    {
+      "id": "12.5",
+      "phase": 12,
+      "title": "Arena challenge packs and local leagues",
+      "depends_on": [
+        "7.6",
+        "12.4"
+      ],
+      "goal": "Let friends exchange consistent challenge sets without fake authority",
+      "path": "docs/tasks/TASK-12.5.md",
+      "release": "post-v1-rfc"
+    },
+    {
+      "id": "12.6",
+      "phase": 12,
+      "title": "Contributor toolkit and documentation microsite",
+      "depends_on": [
+        "9.6",
+        "12.4"
+      ],
+      "goal": "Lower friction to contribute lessons and scenarios",
+      "path": "docs/tasks/TASK-12.6.md",
+      "release": "post-v1-rfc"
+    },
+    {
+      "id": "12.7",
+      "phase": 12,
+      "title": "Community extension release review",
+      "depends_on": [
+        "11.8",
+        "12.5",
+        "12.6"
+      ],
+      "goal": "Audit maintainability of optional authoring ecosystem",
+      "path": "docs/tasks/TASK-12.7.md",
+      "release": "post-v1-rfc"
+    }
+  ],
+  "documentation_language": "English",
+  "releases": {
+    "v1": "Shipped with phase 0-9 completion",
+    "post-v1-rfc": "Optional; explicit approval required"
+  }
+}

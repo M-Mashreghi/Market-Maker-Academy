@@ -1,0 +1,31 @@
+{
+  "caseId": "A001",
+  "description": "Fee-free buy/sell with mark-to-market",
+  "tickValueMinor": 1,
+  "initial": {
+    "cashMinor": 1000000,
+    "inventory": 0,
+    "markTicks": 10000
+  },
+  "fills": [
+    {
+      "side": "buy",
+      "quantity": 2,
+      "priceTicks": 10000,
+      "feeMinor": 0
+    },
+    {
+      "side": "sell",
+      "quantity": 1,
+      "priceTicks": 10100,
+      "feeMinor": 0
+    }
+  ],
+  "finalMarkTicks": 9900,
+  "expected": {
+    "cashMinor": 990100,
+    "inventory": 1,
+    "equityMinor": 1000000,
+    "pnlMinor": 0
+  }
+}

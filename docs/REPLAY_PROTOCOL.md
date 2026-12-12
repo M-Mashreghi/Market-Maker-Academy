@@ -1,0 +1,27 @@
+# Replay, share codes and provenance contract
+
+## Requirements
+Every replayable run needs a manifest: `schemaVersion`, `engineVersion`, `scenarioId`, `scenarioVersion`, `seed`, `actionLog`, `initialStateDigest`, `finalEventDigest`, `finalResultDigest`. Canonical serialization must sort keys and represent amounts in exact integer units. Hashing is for corruption detection and local equivalence, **not tamper-proof proof of score**.
+
+## Three replay modes
+1. **Watch:** render stored immutable event stream with pause/step/scrub; does not change authoritative market state.
+2. **Recompute:** regenerate scenario, replay normalized actions and compare final digest; abort on version mismatch or canonicalization differences.
+3. **Branch (advanced):** fork action sequence at a virtual timestamp, keep same exogenous tape and engine version, then compare different outcomes with the caveat that fills/book are endogenous.
+
+## Sensitive and hidden state
+A challenge share code contains scenario identifier, version and seed, not hidden fair values or secret event tape. A full result export may contain post-game revealed hidden state only when the scenario explicitly permits it. Never expose hidden signals to live player display, browser route search params or pre-game accessible text.
+
+## Safe imports
+- Only parse data, never run imported JavaScript.
+- Limit file size (initial policy: 2 MiB), event count (initial policy: 50,000), nesting depth, string lengths and ids; refine from performance testing.
+- Reject unknown schema major versions; migrate documented minor versions only with tested migrations.
+- Recompute imported totals from authoritative events; do not trust user-provided score/cash fields.
+- Display clear invalid/rejected status; delete corrupted temporary state safely.
+
+## URL and offline constraints
+Share codes may be versioned base64url-encoded small JSON with checksum and bounded length, no PII and no private learning progress. Daily game selection derives from UTC date *at app boundary* plus pinned game version and challenge salt; core never queries device time. Offline app may have inaccurate system time; label as local-device UTC day and avoid claiming global fairness.
+
+## Provenance disclosures
+- “Local, unverified personal best” for personal results.
+- “Community-shared result; not independently verified” for imported score cards.
+- “Benchmark comparison uses the same exogenous scenario seed; fills may differ by strategy.”

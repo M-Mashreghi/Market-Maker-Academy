@@ -1,0 +1,194 @@
+# Task ledger — one authoritative status entry per atomic task
+
+**Planning package, not a completed application.** Every task is pending until implemented and independently verified.
+
+States: `[ ]` pending · `[-]` actively in progress or blocked (explain in handoff) · `[x]` verified completed.
+
+Run `python scripts/next_task.py` for next eligible task and `python scripts/check_plan.py` to audit this ledger.
+
+## Phase 0 — Project governance and architecture
+
+- [ ] **TASK-0.1** — [Project governance & task protocol](./tasks/TASK-0.1.md) — depends: none
+- [ ] **TASK-0.2** — [Repository and Vite/React scaffold](./tasks/TASK-0.2.md) — depends: `0.1`
+- [ ] **TASK-0.3** — [Domain contracts and architecture decisions](./tasks/TASK-0.3.md) — depends: `0.1`
+- [ ] **TASK-0.4** — [Unit and browser test infrastructure](./tasks/TASK-0.4.md) — depends: `0.2`; `0.3`
+- [ ] **TASK-0.5** — [Information architecture and visual system](./tasks/TASK-0.5.md) — depends: `0.2`
+- [ ] **TASK-0.6** — [Static deploy proof-of-concept](./tasks/TASK-0.6.md) — depends: `0.4`; `0.5`
+- [ ] **TASK-0.7** — [Blueprint schemas, example contracts and validation](./tasks/TASK-0.7.md) — depends: `0.3`; `0.4`
+
+**Phase verification:** Not run. **Phase sign-off:** Pending.
+
+---
+
+## Phase 1 — Deterministic simulation engine
+
+- [ ] **TASK-1.1** — [Exact-price market domain primitives](./tasks/TASK-1.1.md) — depends: `0.3`; `0.4`
+- [ ] **TASK-1.2** — [Seeded random generator and virtual clock](./tasks/TASK-1.2.md) — depends: `1.1`
+- [ ] **TASK-1.3** — [Price-time priority order book](./tasks/TASK-1.3.md) — depends: `1.1`; `1.2`
+- [ ] **TASK-1.4** — [Portfolio and cash ledger](./tasks/TASK-1.4.md) — depends: `1.1`; `1.3`
+- [ ] **TASK-1.5** — [Fair value, volatility and news processes](./tasks/TASK-1.5.md) — depends: `1.2`
+- [ ] **TASK-1.6** — [Pluggable market-agent system](./tasks/TASK-1.6.md) — depends: `1.3`; `1.5`
+- [ ] **TASK-1.7** — [Risk rules and position constraints](./tasks/TASK-1.7.md) — depends: `1.4`
+- [ ] **TASK-1.8** — [Market simulation orchestrator](./tasks/TASK-1.8.md) — depends: `1.4`; `1.6`; `1.7`
+- [ ] **TASK-1.9** — [Determinism and invariant verification](./tasks/TASK-1.9.md) — depends: `1.8`
+- [ ] **TASK-1.10** — [Order reservation and ledger reconciliation](./tasks/TASK-1.10.md) — depends: `1.7`; `1.9`; `0.7`
+
+**Phase verification:** Not run. **Phase sign-off:** Pending.
+
+---
+
+## Phase 2 — Playable browser game
+
+- [ ] **TASK-2.1** — [Application shell and navigation](./tasks/TASK-2.1.md) — depends: `0.5`; `0.6`
+- [ ] **TASK-2.2** — [Guest onboarding and game mode selection](./tasks/TASK-2.2.md) — depends: `2.1`; `1.8`
+- [ ] **TASK-2.3** — [Accessible bid/ask quote editor](./tasks/TASK-2.3.md) — depends: `2.2`; `1.8`
+- [ ] **TASK-2.4** — [Price chart and market depth view](./tasks/TASK-2.4.md) — depends: `2.3`
+- [ ] **TASK-2.5** — [Round controls and virtual-time presentation](./tasks/TASK-2.5.md) — depends: `2.3`; `1.8`
+- [ ] **TASK-2.6** — [Trade tape, inventory and event feedback](./tasks/TASK-2.6.md) — depends: `2.4`; `2.5`
+- [ ] **TASK-2.7** — [Complete first playable game loop](./tasks/TASK-2.7.md) — depends: `2.6`; `1.9`
+- [ ] **TASK-2.8** — [Guided play hints and accessible event debrief](./tasks/TASK-2.8.md) — depends: `2.7`; `1.10`
+
+**Phase verification:** Not run. **Phase sign-off:** Pending.
+
+---
+
+## Phase 3 — Interactive market-making academy
+
+- [ ] **TASK-3.1** — [Lesson schema and interactive lesson renderer](./tasks/TASK-3.1.md) — depends: `2.1`
+- [ ] **TASK-3.2** — [Levels 1–2: basics and fair value](./tasks/TASK-3.2.md) — depends: `3.1`; `2.7`
+- [ ] **TASK-3.3** — [Levels 3–4: quoting and order book](./tasks/TASK-3.3.md) — depends: `3.2`; `2.7`
+- [ ] **TASK-3.4** — [Levels 5–6: risk and dynamic markets](./tasks/TASK-3.4.md) — depends: `3.3`
+- [ ] **TASK-3.5** — [Levels 7–8: quant models and research](./tasks/TASK-3.5.md) — depends: `3.4`
+- [ ] **TASK-3.6** — [Offline progress and mastery tracking](./tasks/TASK-3.6.md) — depends: `3.1`; `3.2`
+- [ ] **TASK-3.7** — [Curriculum content and math audit](./tasks/TASK-3.7.md) — depends: `3.5`; `3.6`; `0.7`
+
+**Phase verification:** Not run. **Phase sign-off:** Pending.
+
+---
+
+## Phase 4 — Market scenario design
+
+- [ ] **TASK-4.1** — [Versioned scenario contract and loader](./tasks/TASK-4.1.md) — depends: `1.8`; `2.7`
+- [ ] **TASK-4.2** — [Classic quoting scenarios S01–S02](./tasks/TASK-4.2.md) — depends: `4.1`
+- [ ] **TASK-4.3** — [Risk scenarios S03–S04](./tasks/TASK-4.3.md) — depends: `4.1`; `1.7`
+- [ ] **TASK-4.4** — [Shock and liquidity scenarios S05–S06](./tasks/TASK-4.4.md) — depends: `4.1`; `1.5`
+- [ ] **TASK-4.5** — [Competitor and latency scenarios S07–S08](./tasks/TASK-4.5.md) — depends: `4.1`; `1.6`
+- [ ] **TASK-4.6** — [High volatility and tournament S09–S10](./tasks/TASK-4.6.md) — depends: `4.2`; `4.3`; `4.4`; `4.5`
+- [ ] **TASK-4.7** — [Scenario balance, trust and author documentation](./tasks/TASK-4.7.md) — depends: `4.6`
+- [ ] **TASK-4.8** — [Scenario golden seeds and difficulty audit](./tasks/TASK-4.8.md) — depends: `4.7`; `1.10`
+
+**Phase verification:** Not run. **Phase sign-off:** Pending.
+
+---
+
+## Phase 5 — Objective assessment and skill tracking
+
+- [ ] **TASK-5.1** — [Question bank and assessment schema](./tasks/TASK-5.1.md) — depends: `3.1`; `0.3`
+- [ ] **TASK-5.2** — [Deterministic MCQ and numeric grading](./tasks/TASK-5.2.md) — depends: `5.1`
+- [ ] **TASK-5.3** — [Quiz experience, hints and review](./tasks/TASK-5.3.md) — depends: `5.2`; `2.1`
+- [ ] **TASK-5.4** — [Timed decision-making examination](./tasks/TASK-5.4.md) — depends: `5.3`; `4.1`
+- [ ] **TASK-5.5** — [Mastery scoring and practice recommendations](./tasks/TASK-5.5.md) — depends: `5.3`; `3.6`
+- [ ] **TASK-5.6** — [Launch question set and grading audit](./tasks/TASK-5.6.md) — depends: `5.4`; `5.5`
+- [ ] **TASK-5.7** — [Assessment coverage and grader adversarial audit](./tasks/TASK-5.7.md) — depends: `5.6`; `3.7`
+
+**Phase verification:** Not run. **Phase sign-off:** Pending.
+
+---
+
+## Phase 6 — Replay, analytics and debugging
+
+- [ ] **TASK-6.1** — [Event log serialization and replay controls](./tasks/TASK-6.1.md) — depends: `1.9`; `2.7`
+- [ ] **TASK-6.2** — [Performance analytics and risk metrics](./tasks/TASK-6.2.md) — depends: `6.1`
+- [ ] **TASK-6.3** — [Reference bots and fair benchmark comparisons](./tasks/TASK-6.3.md) — depends: `6.2`; `4.7`
+- [ ] **TASK-6.4** — [Rule-based educational diagnostics](./tasks/TASK-6.4.md) — depends: `6.2`
+- [ ] **TASK-6.5** — [Results, charts and run comparison](./tasks/TASK-6.5.md) — depends: `6.3`; `6.4`
+- [ ] **TASK-6.6** — [Import/export and client-side persistence](./tasks/TASK-6.6.md) — depends: `6.1`; `6.5`
+- [ ] **TASK-6.7** — [Replay hardening and malformed-import testing](./tasks/TASK-6.7.md) — depends: `6.6`; `0.7`
+
+**Phase verification:** Not run. **Phase sign-off:** Pending.
+
+---
+
+## Phase 7 — Daily challenge and shareable play
+
+- [ ] **TASK-7.1** — [Offline daily UTC challenge selection](./tasks/TASK-7.1.md) — depends: `4.7`; `6.3`
+- [ ] **TASK-7.2** — [Challenge share codes and deep links](./tasks/TASK-7.2.md) — depends: `7.1`; `6.6`
+- [ ] **TASK-7.3** — [Personal bests and local achievements](./tasks/TASK-7.3.md) — depends: `7.1`; `3.6`
+- [ ] **TASK-7.4** — [Community scenario import and sandboxing](./tasks/TASK-7.4.md) — depends: `4.1`; `6.6`
+- [ ] **TASK-7.5** — [Sharing UX and honest community design](./tasks/TASK-7.5.md) — depends: `7.2`; `7.3`
+- [ ] **TASK-7.6** — [UTC daily challenge and local-score fairness](./tasks/TASK-7.6.md) — depends: `7.5`; `6.7`
+
+**Phase verification:** Not run. **Phase sign-off:** Pending.
+
+---
+
+## Phase 8 — Accessibility, privacy and English-only polish
+
+- [ ] **TASK-8.1** — [English-only editorial and content audit](./tasks/TASK-8.1.md) — depends: `2.7`; `3.2`
+- [ ] **TASK-8.2** — [Responsive and accessibility audit](./tasks/TASK-8.2.md) — depends: `2.7`; `5.3`
+- [ ] **TASK-8.3** — [Reduced motion, screen reader and keyboard controls](./tasks/TASK-8.3.md) — depends: `8.2`
+- [ ] **TASK-8.4** — [Offline PWA and resilient storage](./tasks/TASK-8.4.md) — depends: `6.6`; `8.1`
+- [ ] **TASK-8.5** — [Performance and rendering optimization](./tasks/TASK-8.5.md) — depends: `6.1`; `8.4`
+- [ ] **TASK-8.6** — [Security, privacy and dependency review](./tasks/TASK-8.6.md) — depends: `8.4`; `7.4`
+- [ ] **TASK-8.7** — [Cross-browser quality and release candidate gate](./tasks/TASK-8.7.md) — depends: `8.3`; `8.5`; `8.6`
+- [ ] **TASK-8.8** — [English-only product and static privacy gate](./tasks/TASK-8.8.md) — depends: `8.7`; `3.7`; `5.7`
+
+**Phase verification:** Not run. **Phase sign-off:** Pending.
+
+---
+
+## Phase 9 — Open-source release and deployment
+
+- [ ] **TASK-9.1** — [Comprehensive GitHub Actions CI](./tasks/TASK-9.1.md) — depends: `8.7`
+- [ ] **TASK-9.2** — [GitHub Pages production deployment](./tasks/TASK-9.2.md) — depends: `9.1`; `0.6`
+- [ ] **TASK-9.3** — [Open-source README, demos and onboarding](./tasks/TASK-9.3.md) — depends: `9.2`
+- [ ] **TASK-9.4** — [OSS policy, licensing and contribution system](./tasks/TASK-9.4.md) — depends: `9.3`
+- [ ] **TASK-9.5** — [v1 release audit and publish checklist](./tasks/TASK-9.5.md) — depends: `9.4`; `5.6`; `6.6`; `7.5`
+- [ ] **TASK-9.6** — [Contributor onboarding and playable open-source launch](./tasks/TASK-9.6.md) — depends: `9.5`; `8.8`
+
+**Phase verification:** Not run. **Phase sign-off:** Pending.
+
+---
+
+## Phase 10 — Future feature proposals (RFC only)
+
+- [ ] **TASK-10.1** — [Optional safe strategy builder DSL](./tasks/TASK-10.1.md) — depends: `9.5`
+- [ ] **TASK-10.2** — [Optional real-time multiplayer arenas](./tasks/TASK-10.2.md) — depends: `9.5`
+- [ ] **TASK-10.3** — [Optional verified leaderboard service](./tasks/TASK-10.3.md) — depends: `9.5`
+- [ ] **TASK-10.4** — [Optional historical public market data adapter](./tasks/TASK-10.4.md) — depends: `9.5`
+- [ ] **TASK-10.5** — [Optional advanced financial products and markets](./tasks/TASK-10.5.md) — depends: `9.5`
+- [ ] **TASK-10.6** — [Optional AI teaching assistant](./tasks/TASK-10.6.md) — depends: `9.5`
+
+**Phase verification:** Not run. **Phase sign-off:** Pending.
+
+---
+
+## Phase 11 — Advanced simulation research lab (optional)
+
+- [ ] **TASK-11.1** — [Advanced deterministic latency and queue analysis](./tasks/TASK-11.1.md) — depends: `9.6`
+- [ ] **TASK-11.2** — [Calibratable synthetic agent distributions](./tasks/TASK-11.2.md) — depends: `11.1`
+- [ ] **TASK-11.3** — [Safe declarative strategy scripting](./tasks/TASK-11.3.md) — depends: `10.1`; `11.1`
+- [ ] **TASK-11.4** — [Strategy experiment runner and parameter sweeps](./tasks/TASK-11.4.md) — depends: `11.2`; `11.3`
+- [ ] **TASK-11.5** — [Two-asset hedging educational prototype](./tasks/TASK-11.5.md) — depends: `11.4`
+- [ ] **TASK-11.6** — [Post-fill markout and adverse-selection explorer](./tasks/TASK-11.6.md) — depends: `11.1`; `6.2`
+- [ ] **TASK-11.7** — [Synthetic market data laboratory](./tasks/TASK-11.7.md) — depends: `11.2`; `10.4`
+- [ ] **TASK-11.8** — [Advanced research lab release audit](./tasks/TASK-11.8.md) — depends: `11.4`; `11.5`; `11.6`; `11.7`
+
+**Phase verification:** Not run. **Phase sign-off:** Pending.
+
+---
+
+## Phase 12 — Community creators and scenario packs (optional)
+
+- [ ] **TASK-12.1** — [In-browser scenario authoring wizard](./tasks/TASK-12.1.md) — depends: `9.6`; `7.4`
+- [ ] **TASK-12.2** — [Community scenario pack validation](./tasks/TASK-12.2.md) — depends: `12.1`
+- [ ] **TASK-12.3** — [Interactive lesson authoring tools](./tasks/TASK-12.3.md) — depends: `12.1`; `3.7`
+- [ ] **TASK-12.4** — [Portable pack sharing and import](./tasks/TASK-12.4.md) — depends: `12.2`; `12.3`
+- [ ] **TASK-12.5** — [Arena challenge packs and local leagues](./tasks/TASK-12.5.md) — depends: `7.6`; `12.4`
+- [ ] **TASK-12.6** — [Contributor toolkit and documentation microsite](./tasks/TASK-12.6.md) — depends: `9.6`; `12.4`
+- [ ] **TASK-12.7** — [Community extension release review](./tasks/TASK-12.7.md) — depends: `11.8`; `12.5`; `12.6`
+
+**Phase verification:** Not run. **Phase sign-off:** Pending.
+
+---
+

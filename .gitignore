@@ -1,0 +1,14 @@
+# Created during planning; app may be scaffolded later
+node_modules/
+dist/
+coverage/
+playwright-report/
+test-results/
+.env
+.env.*
+!.env.example
+.DS_Store
+*.log
+.vscode/
+.idea/
+.tmp/

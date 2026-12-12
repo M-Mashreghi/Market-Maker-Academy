@@ -1,0 +1,59 @@
+# Formal simulation engine specification
+
+This document controls **financial behavior and determinism**. The UI may simplify the presentation but cannot substitute fake executions for engine results.
+
+## 1. Deterministic transition model
+The core is a pure transformation: `(state, command) -> {state, emittedEvents, rejection?}`. Every valid game starts from a versioned scenario and explicit seed, uses a virtual time queue, and records every player command in deterministic sequence order. The UI submits commands; it never mutates holdings, order-book depth or final scores directly.
+
+Required pure interfaces (illustrative names, finalize in TASK-0.3):
+```ts
+createRun(scenario: ScenarioDefinition, seed: string): RunState;
+submitAction(state: RunState, action: PlayerAction): Transition;
+advance(state: RunState, maxEvents: number): Transition;
+finish(state: RunState): Result;
+getPlayerView(state: RunState): PublicRunView;
+```
+Time ordering is `(virtualTimestamp, priorityClass, monotonicSequence)`. A stable tie break is mandatory. No wall-clock, `Math.random()`, browser storage, or network in this module. Build a named, versioned integer PRNG algorithm with stable test vectors; seed normalization is part of the schema.
+
+## 2. Money and quantity units
+- All prices use signed integer `PriceTicks` only after validation; exposed nonnegative in this asset model.
+- The synthetic asset uses a scenario-fixed `tickValueMinor` (e.g. 1 USD cent per tick); one unit of quantity is one share/contract with no fractional size in v1.
+- All cash entries use integer `CashMinor` and include trading fees. Conversions must detect overflow before multiplication and reject unsafe calculations rather than rounding.
+- Midprice, fair value and chart indicators may be derived from validated integer prices; they are not cash ledger entries.
+- Define maker/taker fee schedule in minor currency units or integer basis points with an explicit rounding rule. Avoid floating point money. Gross cash changes only on fills and explicit fee events.
+
+## 3. Limit-order-book matching
+- Price priority then FIFO within a price level. Buy crosses if limit >= best ask; sell crosses if limit <= best bid.
+- Execute against the resting order's price, not the incoming price. Update both sides atomically and emit a linked immutable fill event with maker and taker IDs.
+- Partial fill can leave the incoming limit remainder resting at original price and priority; unfilled market-order remainder expires, never rests.
+- Cancel only an existing active order belonging to the invoking actor. Duplicate active order IDs, negative quantity, zero size, invalid tick, invalid status transitions and self-trades (by stated policy) must reject without financial mutation.
+- Matching engine must preserve nonnegative quantities and book sorting. A canceled order cannot fill later. Multiple orders at the same level cannot jump FIFO queue.
+
+## 4. Accounting: hand-verified fixture
+Initial cash `$10,000.00`; inventory 0; buy 2 at `$100.00`; sell 1 at `$101.00`; final mark `$99.00`; zero fees. Ending cash `$9,901.00` (990100 minor units), inventory 1, equity `$10,000.00`, total P&L `$0.00`. Formula: `equity_minor = cash_minor + quantity * mark_price_ticks * tick_value_minor`; `pnl_minor = equity_minor - initial_equity_minor`. Marking uses publicly specified valuation rules for each scenario. Fees reduce cash and P&L. Cash and inventory obey fill conservation.
+
+## 5. Risk and reservation policy
+Decide in TASK-1.7: **no leverage, no short position by default** (unless an explicit scenario sets them). Worst-case simultaneously executable resting bid orders must be covered by free buying power; sell orders must be covered by available inventory, taking reserved sell quantity into account. A dedicated starter scenario may grant initial inventory so the player can quote both sides.
+
+Reject risk-violating actions before mutating the order book, and expose structured, localized-safe English reason codes. Explain inventory reservation, active orders and canceled reservations separately. Risk policy must stay consistent when actions are reordered, and when partially filled orders are canceled.
+
+## 6. Agents, exogenous tape and endogenous effects
+Each actor observes only its scoped public/private view. Scenario may pre-generate exogenous events from a seed, but player quotes change which orders execute and can alter endogenous depth. A competitor maker submits explicit orders. An informed trader may receive a delayed/private signal, never revealed to the player prior to authorized reveal.
+
+Suggested model: seeded mean-reverting/step fair value, configurable volatility regime, event-based noise orders, probabilistic marketable order arrivals and shocks. Models are stylized. **Do not imply historical calibration or predictiveness.**
+
+## 7. Run lifecycle, outputs and validation
+State machine `created -> ready -> running <-> paused -> finished` with explicit rejected/corrupted import outcomes. Only running states accept trading commands. Pausing the animation must not silently advance virtual time. Final results include manifest, seed, scenario+engine versions, action log, event hash, fees, holdings, cash, equity, P&L, risk metrics, and reference bot policy.
+
+Fidelity expectations: three entry modes (calm, storm, informed), ten authored scenarios, FIFO depth, timed commands, quote replacement, cancel, partial fills, active reservation and explicit end-of-run liquidation/marking assumptions.
+
+## 8. Mandatory independent tests
+- Same seed + version + ordered actions => byte-identical canonical event streams and final result hash.
+- Different UI frame rates and replay speeds => same trade/portfolio results.
+- Accounting and FIFO examples in `examples/fixtures/` pass.
+- Rejected actions do not affect holdings or book; no hidden data in `PublicRunView`.
+- Worst-case two-sided order reservations, multi-level sweeps, cancel-after-partial-fill, no counterpart liquidity, boundary numeric overflow, duplicate IDs and same-timestamp tie cases.
+- Property-based randomized action traces preserve core invariants; PRNG seeds for any failure are printed for reproduction.
+
+## 9. Scientific honesty
+The project is a **teaching sandbox**. Explain simplifications: synthetic price processes, order arrival assumptions, simplified latency, single instrument, no real exchange routing, no market impact calibration, and local-only scores. No strategy promises profits in real markets.

@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "engineVersion": "0.0.0-placeholder",
+  "scenarioId": "S01",
+  "scenarioVersion": 1,
+  "seed": "example-seed-0001",
+  "initialStateDigest": "0000000000000000000000000000000000000000000000000000000000000000",
+  "finalEventDigest": "0000000000000000000000000000000000000000000000000000000000000000",
+  "finalResultDigest": "0000000000000000000000000000000000000000000000000000000000000000",
+  "actionLog": [
+    {
+      "seq": 0,
+      "virtualTimestamp": 0,
+      "kind": "advance",
+      "payload": {}
+    }
+  ]
+}
