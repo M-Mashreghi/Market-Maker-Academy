@@ -4,7 +4,7 @@
 |---|---|
 | **ID** | `TASK-0.6` |
 | **Phase** | 0 — Governance, UX strategy and repository foundation |
-| **Status** | `[ ]` Pending *(see authoritative status in [TASKS.md](../TASKS.md))* |
+| **Status** | `[x]` Verified *(see authoritative status in [TASKS.md](../TASKS.md))* |
 | **Priority** | P0 core |
 | **Dependencies** | [TASK-0.4](./TASK-0.4.md), [TASK-0.5](./TASK-0.5.md) |
 | **Rules** | [CLAUDE.md](../../CLAUDE.md) · [RULES.md](../RULES.md) |
@@ -26,10 +26,10 @@ Prove free zero-backend GitHub Pages hosting before deep development.
 
 ## 3. Concrete subtasks (complete each)
 
-- [ ] **0.6.1** — Set Vite base for repo path via environment config.
-- [ ] **0.6.2** — Select HashRouter or equivalent static-safe routing.
-- [ ] **0.6.3** — Document GitHub Pages GitHub Actions deployment.
-- [ ] **0.6.4** — Verify assets and refresh work on a nested repository path.
+- [x] **0.6.1** — Set Vite base for repo path via environment config.
+- [x] **0.6.2** — Select HashRouter or equivalent static-safe routing.
+- [x] **0.6.3** — Document GitHub Pages GitHub Actions deployment.
+- [x] **0.6.4** — Verify assets and refresh work on a nested repository path.
 
 ## 4. Deliverables
 
@@ -40,11 +40,11 @@ Prove free zero-backend GitHub Pages hosting before deep development.
 
 ## 5. Acceptance criteria — **NOT optional**
 
-- [ ] Static build serves without API.
-- [ ] Manual refresh of nested route does not 404.
-- [ ] No regression in relevant existing code, content or routes; changes respect deterministic/local-first architecture.
-- [ ] User-visible errors (where relevant) are accurate; hidden market information stays out of the player view.
-- [ ] New behavior has concrete test coverage and can be demonstrated from a clean local checkout.
+- [x] Static build serves without API.
+- [x] Manual refresh of nested route does not 404.
+- [x] No regression in relevant existing code, content or routes; changes respect deterministic/local-first architecture.
+- [x] User-visible errors (where relevant) are accurate; hidden market information stays out of the player view.
+- [x] New behavior has concrete test coverage and can be demonstrated from a clean local checkout.
 
 ## 6. Test plan and evidence to collect
 
@@ -62,17 +62,12 @@ Prove free zero-backend GitHub Pages hosting before deep development.
 
 ## 8. Completion checkpoint and verification log
 
-**Unverified at blueprint creation — fill this only after execution.**
-
-| Field | Execution agent entry |
+| Item | Actual execution evidence |
 |---|---|
-| Implementation summary | _Pending_ |
-| Files created/modified | _Pending_ |
-| Tests and exact commands | _Not run_ |
-| Test outputs / exit codes | _Not run_ |
-| Edge cases covered | _Pending_ |
-| Documentation updated | _Pending_ |
-| Remaining risks / blockers | _Pending_ |
-| Completed date | _Pending_ |
-
-After verification, update status **in `docs/TASKS.md` first**, then reflect it here and set next eligible task in `docs/HANDOFF.md`.
+| Files changed | config/basePath.ts and basePath.test.ts (new); vite.config.ts (`base` from `MMA_BASE_PATH`, default `./`; config tests included); tsconfig.node.json; eslint.config.js; src/app/router.ts and router.test.ts (new); src/app/App.tsx and App.test.tsx (hash-routed screens, not-found state, skip link keeps the route); .github/workflows/pages.yml (new, `workflow_dispatch` only); e2e/nested-path.spec.ts (new); e2e/smoke.spec.ts and e2e/design-system.spec.ts (new home status text); docs/DEPLOYMENT.md (rewritten), docs/ARCHITECTURE.md, docs/RUNBOOK.md. Commits on `main`: 29f0392 (0.6.1), 6cb787e (0.6.2), 263c891 (0.6.3), bc995a4 (0.6.4), then this log. |
+| Commands and exit codes | `npm run typecheck` (exit 0); `npm run lint` (exit 0); `npm run test` (exit 0, 506 tests); `npm run build` (exit 0); `npm run test:e2e` (exit 0, 10 tests); `python scripts/check_plan.py` (exit 0); `python scripts/verify_examples.py` (exit 0); `python scripts/check_governance.py` (exit 0); `python -m unittest discover -s scripts/tests` (exit 0, 30 tests); `python scripts/reference/prng_reference.py` (exit 0). Manual: `MMA_BASE_PATH=/Market-Maker-Academy/ npx vite build` emits `/Market-Maker-Academy/assets/...` URLs; `MMA_BASE_PATH=bad` fails the build naming the variable. Failure on the way: 6cb787e changed the home status text and was committed after unit tests only, which broke `e2e/design-system.spec.ts`; found by the next e2e run and fixed in bc995a4. Browser tests now run before every UI commit. |
+| Scenario/fixture or E2E evidence | `e2e/nested-path.spec.ts` serves the relative build and an absolute-base build under `/Market-Maker-Academy/` with Pages-like rules (404 outside the folder, no API, `/api/health` is 404). For both: all assets load from the folder; deep link and reload of `#/learn` return 200 and show the Academy screen; `#/play/S01-demo` resolves; reload of `#/nowhere` shows the in-app "Page not found"; the home link returns to `#/`; no failed requests, page errors or console errors. |
+| Security/accessibility notes | Base path is validated (no scheme, `//`, traversal, query or hash). Workflow: `workflow_dispatch` only, checkout without stored credentials, `contents: read` for build, `pages: write`/`id-token: write` only in the deploy job. Skip link focuses main without changing the route. |
+| Changes to contracts or ADRs | Routing is an in-repo hash router instead of React Router's HashRouter (same URL contract `#/path`, no dependency); recorded in ARCHITECTURE.md and DEPLOYMENT.md. New build variable `MMA_BASE_PATH`. |
+| Remaining blockers | Enabling GitHub Pages and running the workflow are owner steps (Settings → Pages → Source: GitHub Actions, then Run workflow); no agent changed repository settings, and nothing is deployed. Actions are pinned to major versions; SHA pinning and automatic deploys are TASK-9.2. |
+| Review / completion date | 2026-12-12 |

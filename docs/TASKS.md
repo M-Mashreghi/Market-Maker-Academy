@@ -13,7 +13,7 @@ Run `python scripts/next_task.py` for next eligible task and `python scripts/che
 - [x] **TASK-0.3** — [Domain contracts and architecture decisions](./tasks/TASK-0.3.md) — depends: `0.1`
 - [x] **TASK-0.4** — [Unit and browser test infrastructure](./tasks/TASK-0.4.md) — depends: `0.2`; `0.3`
 - [x] **TASK-0.5** — [Information architecture and visual system](./tasks/TASK-0.5.md) — depends: `0.2`
-- [ ] **TASK-0.6** — [Static deploy proof-of-concept](./tasks/TASK-0.6.md) — depends: `0.4`; `0.5`
+- [x] **TASK-0.6** — [Static deploy proof-of-concept](./tasks/TASK-0.6.md) — depends: `0.4`; `0.5`
 - [x] **TASK-0.7** — [Blueprint schemas, example contracts and validation](./tasks/TASK-0.7.md) — depends: `0.3`; `0.4`
 
 **Evidence (2026-12-12):** TASK-0.1–0.4 verified with `npm run typecheck`, `npm run lint`, `npm run test` (29 tests), `npm run build`, `npm run test:e2e` (3 tests), `python3 scripts/check_plan.py`, `python3 scripts/verify_examples.py`, `python3 scripts/check_governance.py`, all exit 0. Details in each task file's verification log.
@@ -21,6 +21,8 @@ Run `python scripts/next_task.py` for next eligible task and `python scripts/che
 **Evidence (2026-12-12):** TASK-0.5 verified with `npm run typecheck`, `npm run lint`, `npm run test` (85 tests), `npm run build`, `npm run test:e2e` (7 tests), `python scripts/check_plan.py`, `python scripts/verify_examples.py`, `python scripts/check_governance.py`, all exit 0.
 
 **Evidence (2026-12-12):** TASK-0.7 verified with `python scripts/verify_examples.py` (exit 0), `python -m unittest discover -s scripts/tests` (27 tests, exit 0), `python scripts/check_plan.py` (exit 0) and the full npm suite (85 unit, 7 E2E tests, all exit 0); tampered fixtures exit 1 as intended.
+
+**Evidence (2026-12-12):** TASK-0.6 verified with `npm run typecheck`, `npm run lint`, `npm run test` (506 tests), `npm run build`, `npm run test:e2e` (10 tests, including the nested-path deploy test), `python scripts/check_plan.py`, `python scripts/verify_examples.py`, `python scripts/check_governance.py`, `python -m unittest discover -s scripts/tests` (30 tests), `python scripts/reference/prng_reference.py`, all exit 0. Enabling Pages and running the manual workflow remain owner steps.
 
 **Phase verification:** Not run. **Phase sign-off:** Pending.
 

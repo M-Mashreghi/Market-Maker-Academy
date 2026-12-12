@@ -1,17 +1,21 @@
 # Claude Code execution handoff
 
-**Project state:** Phase 0 foundation in progress. A Vite + React + strict TypeScript scaffold, domain type contracts, test infrastructure, a route catalog, design tokens, base UI components and a standard-library contract validator exist. Engine work has started: exact-price domain primitives (`src/core/domain`) the seeded PRNG, virtual clock and event queue (`src/core/engine`) a price-time order book (`src/core/orderbook`) a cash/inventory ledger (`src/core/portfolio`) the fair-value/news process (`src/core/market`) pre-trade risk rules (`src/core/risk`) pluggable market agents (`src/core/agents`) and a run orchestrator implementing `EngineApi` with replay digests, `replayRun` and coded run invariants (`src/core/sim`), verified by 100 golden replay cases in Node and Chromium, seeded property tests and adversarial reservation traces. **Phase 1 engine tasks 1.1-1.10 are all verified; phase sign-off is still pending.** **The engine runs headless in tests only; no playable game UI exists yet.** No CI pipeline or deployment. **16/95 tasks verified.**
+**Project state:** Phase 0 foundation in progress. A Vite + React + strict TypeScript scaffold, domain type contracts, test infrastructure, a route catalog, design tokens, base UI components and a standard-library contract validator exist. Engine work has started: exact-price domain primitives (`src/core/domain`) the seeded PRNG, virtual clock and event queue (`src/core/engine`) a price-time order book (`src/core/orderbook`) a cash/inventory ledger (`src/core/portfolio`) the fair-value/news process (`src/core/market`) pre-trade risk rules (`src/core/risk`) pluggable market agents (`src/core/agents`) and a run orchestrator implementing `EngineApi` with replay digests, `replayRun` and coded run invariants (`src/core/sim`), verified by 100 golden replay cases in Node and Chromium, seeded property tests and adversarial reservation traces. **Phase 1 engine tasks 1.1-1.10 are all verified; phase sign-off is still pending.** **The engine runs headless in tests only; no playable game UI exists yet.** The static build is hash-routed and proven on a nested repository path; a manual-only GitHub Pages workflow exists but Pages is not enabled. No CI pipeline. **17/95 tasks verified.**
 
 | Field | Value |
 |---|---|
-| Last verified task | TASK-1.10 (2026-12-12) |
+| Last verified task | TASK-0.6 (2026-12-12) |
 | Active task | None |
-| Next eligible task | Run `python scripts/next_task.py` (it lists TASK-0.6 first; skip it) and take the first eligible v1 task (Phase 1 is complete; TASK-0.6 stays deferred). Work on `claude/project-thread-p1855t` is pushed and waits for the owner's review before the next phase. TASK-0.6 is **deferred by the owner** (2026-12-12): GitHub settings stay unchanged until they ask for publishing. |
-| Active milestone | M0 engineering foundation |
-| Branch | `claude/project-thread-p1855t` (from `main` after PR #1 merged; pushed, not merged) |
-| Blockers | None. TASK-0.6 (GitHub Pages) deferred by the owner; it stays `[ ]` and needs their approval before enabling Pages or adding a deploy workflow. |
-| Test commands last run | `npm run typecheck`, `npm run lint`, `npm run test` (476 tests), `npm run build`, `npm run test:e2e` (8 tests), `python scripts/check_plan.py`, `python scripts/verify_examples.py`, `python scripts/check_governance.py`, `python -m unittest discover -s scripts/tests` (30 tests), `python scripts/reference/prng_reference.py`: all exit 0 on 2026-12-12 |
+| Next eligible task | Run `python scripts/next_task.py` (TASK-2.1 Application shell and navigation). |
+| Active milestone | M0 engineering foundation / start of Phase 2 |
+| Branch | `main`. Since 2026-12-12 the owner asked for direct pushes to `main` (no branches or PRs); never force-push. |
+| Blockers | None. Owner step, not an agent step: enable GitHub Pages (Settings → Pages → Source: GitHub Actions) and run the "Deploy to GitHub Pages" workflow when they want the site published. |
+| Test commands last run | `npm run typecheck`, `npm run lint`, `npm run test` (506 tests), `npm run build`, `npm run test:e2e` (10 tests), `python scripts/check_plan.py`, `python scripts/verify_examples.py`, `python scripts/check_governance.py`, `python -m unittest discover -s scripts/tests` (30 tests), `python scripts/reference/prng_reference.py`: all exit 0 on 2026-12-12 |
 | Production deployment | Not deployed |
+
+## Session log — 2026-12-12 (UTC), TASK-0.6
+- Task: TASK-0.6 Static deploy proof-of-concept, one commit per subtask, pushed directly to `main` at the owner's request. Key files: `config/basePath.ts`, `src/app/router.ts`, `src/app/App.tsx`, `.github/workflows/pages.yml`, `e2e/nested-path.spec.ts`, `docs/DEPLOYMENT.md`.
+- Decisions: relative base by default, `MMA_BASE_PATH` for an absolute one; in-repo hash router instead of a router dependency; workflow is manual only and changes no repository settings. Lesson: UI commits run `npm run test:e2e` too (6cb787e broke an e2e expectation, fixed in bc995a4).
 
 ## Session log — 2026-12-12 (UTC), TASK-1.10
 - Task: TASK-1.10 Order reservation and ledger reconciliation, one commit per subtask. Key files: `src/core/risk/risk.ts`, `src/core/sim/{explain,invariants,run}.ts`, `src/core/sim/{reservations,fees,adversarial}.test.ts`, `src/test/engineKit.ts`.
