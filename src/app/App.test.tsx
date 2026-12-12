@@ -40,11 +40,11 @@ describe('App shell', () => {
     expect(screen.getByText(/synthetic/i)).toBeInTheDocument();
   });
 
-  it('renders a known route from the hash with an honest not-built state', () => {
+  it('renders a known route from the hash with its honest empty state', () => {
     render(<App />);
     goTo('#/learn');
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Academy');
-    expect(screen.getByRole('status')).toHaveTextContent('This screen is not built yet.');
+    expect(screen.getByRole('status')).toHaveTextContent('No lessons are published yet.');
   });
 
   it('renders an in-app not-found state for unknown routes with a way home', () => {
@@ -53,6 +53,7 @@ describe('App shell', () => {
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Page not found');
     expect(screen.getByText('/nowhere')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Go to the home page' })).toHaveAttribute('href', '#/');
+    expect(screen.getByRole('link', { name: 'Go to Play' })).toHaveAttribute('href', '#/play');
   });
 
   it('skip link focuses main without replacing the current route', () => {

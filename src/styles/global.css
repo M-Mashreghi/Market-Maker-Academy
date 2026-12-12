@@ -96,3 +96,4 @@ main, .site-header, .site-footer { max-width: var(--reading-max); margin: 0 auto
 .primary-nav a:hover { text-decoration: underline; }
 .primary-nav a[aria-current='page'] { color: var(--color-accent); font-weight: var(--weight-bold); text-decoration: underline; text-underline-offset: 0.3em; }
 .link-button { display: inline-flex; align-items: center; text-decoration: none; }
+.screen-links { padding-left: var(--space-6); }

@@ -1,0 +1,58 @@
+// @vitest-environment jsdom
+import { cleanup, render, screen } from '@testing-library/react';
+import { afterEach, describe, expect, it } from 'vitest';
+import { hrefFor, matchRoute, ROUTES } from './routes';
+import { notFoundScreen, screenFor } from './screens';
+
+afterEach(cleanup);
+
+const SAMPLE = 'S01-demo_1';
+function sampleHref(routeId: string, pattern: string) {
+  const params = Object.fromEntries([...pattern.matchAll(/:([A-Za-z]+)/g)].map((m) => [m[1], SAMPLE]));
+  return hrefFor(routeId, params);
+}
+
+describe('screens', () => {
+  it.each(ROUTES.map((r) => [r.id, r.pattern] as const))('%s renders a heading, a status message and no money figures', (id, pattern) => {
+    const match = matchRoute(sampleHref(id, pattern));
+    if (match === null) throw new Error(id);
+    const content = screenFor(match);
+    const { container } = render(<>{content.body}</>);
+    expect(content.heading.length).toBeGreaterThan(2);
+    expect(container.querySelector('h1')).toBeNull();
+    expect(screen.getAllByRole('status').length + screen.queryAllByRole('alert').length).toBeGreaterThan(0);
+    expect(container.textContent).not.toMatch(/\$\s?\d|P&L|profit of|score of|rank(ed)? #?\d|sign (in|up)|log ?in|password|account required/i);
+  });
+
+  it.each([
+    ['play-run', 'runId', 'Start a new run', '#/play'],
+    ['result', 'runId', 'Start a new run', '#/play'],
+    ['replay', 'runId', 'Start a new run', '#/play'],
+    ['lesson', 'lessonId', 'Go to the Academy', '#/learn'],
+    ['exam', 'examId', 'Go to Exams', '#/exams'],
+  ])('%s names the unknown %s as text and links back', (id, param, linkName, href) => {
+    const match = matchRoute(hrefFor(id, { [param]: SAMPLE }));
+    if (match === null) throw new Error(id);
+    render(<>{screenFor(match).body}</>);
+    expect(screen.getByText(SAMPLE).tagName).toBe('CODE');
+    expect(screen.getByRole('link', { name: linkName })).toHaveAttribute('href', href);
+  });
+
+  it('play explains why no mode is available and links to the academy', () => {
+    const match = matchRoute('#/play');
+    if (match === null) throw new Error('play');
+    render(<>{screenFor(match).body}</>);
+    expect(screen.getByRole('status')).toHaveTextContent(/No game mode is available yet/);
+    expect(screen.getByRole('link', { name: 'Go to the Academy' })).toHaveAttribute('href', '#/learn');
+  });
+
+  it('not-found shows the path as text with links to Home and Play', () => {
+    const content = notFoundScreen('/<img src=x onerror=alert(1)>');
+    const { container } = render(<>{content.body}</>);
+    expect(content.heading).toBe('Page not found');
+    expect(container.querySelector('img')).toBeNull();
+    expect(screen.getByText('/<img src=x onerror=alert(1)>')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Go to the home page' })).toHaveAttribute('href', '#/');
+    expect(screen.getByRole('link', { name: 'Go to Play' })).toHaveAttribute('href', '#/play');
+  });
+});
