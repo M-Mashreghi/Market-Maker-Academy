@@ -50,14 +50,15 @@ All of the following run in `npm run test` (Vitest) and, for the browser case, `
 | 200 random order-book traces match a naive reference book step by step and conserve quantity | `src/core/orderbook/book.property.test.ts` |
 | Double-entry conservation per fill (cash, fee and inventory legs net to zero with the fee sink), ledger rebuilt from events, no negative cash, no unauthorized shorts, position limit, gap-free event log | `src/core/sim/invariants.ts`, `invariants.test.ts` |
 | Malformed commands, overflow and cancellation edge cases reject without mutation and replay identically | `src/core/sim/edge-cases.test.ts` |
-| Every invariant failure carries a code and a message (`BOOK_STRUCTURE`, `LEDGER_RECONCILE`, `EVENT_SEQUENCE`, `FILL_DOUBLE_ENTRY`, `FILL_EVENT_MISMATCH`, `REBUILD_MISMATCH`, `NEGATIVE_CASH`, `SHORT_POSITION`, `POSITION_LIMIT`) | `checkRunInvariants` |
+| Every invariant failure carries a code and a message (`BOOK_STRUCTURE`, `LEDGER_RECONCILE`, `EVENT_SEQUENCE`, `FILL_DOUBLE_ENTRY`, `FILL_EVENT_MISMATCH`, `REBUILD_MISMATCH`, `NEGATIVE_CASH`, `SHORT_POSITION`, `POSITION_LIMIT`, `OPEN_ORDERS_MISMATCH`, `RESERVATION_COVERAGE`) | `checkRunInvariants` |
+| Reservations: per-order worst case, cancel/replace and partial fills without double reservation, fee boundaries, 36 adversarial traces | `src/core/risk/reservations.test.ts`, `src/core/sim/{reservations,fees,adversarial}.test.ts` |
 
 ## Known limitations (engine 0.1.0)
 - Not connected to the app yet: there is no playable screen.
-- No two-sided quote command in the player API; quotes are two separate limit orders. Quote risk rules exist (`checkQuoteRisk`) but are not wired in.
+- No atomic two-sided quote command in the player API; a quote is two limit orders checked one after the other against the same exposure (equivalent for the budget). An atomic command needs a run-manifest schema v2.
 - No post-finish reveal of private data, even when a scenario's reveal policy allows it.
 - Scenario schema v1 cannot express fees, shocks, volatility regimes or agent parameters; these come from engine options or defaults.
 - Agent capital and parameters are fixed defaults, not scenario data.
 - No latency, market impact model, multiple instruments, auctions, halts or order types beyond limit and market.
-- The default per-step check covers order-book structure only; the full invariant set runs in tests and in `finish` (ledger reconciliation). Per-step reservation reconciliation is [TASK-1.10](./tasks/TASK-1.10.md).
+- The engine's default per-step check covers order-book structure only. The full invariant set (ledger, double entry, open orders rebuilt from events, reservation coverage) runs in tests through `strictInvariantProbe`, and `finish` reconciles the ledger.
 - Scores and rankings do not exist yet; when they do, client-computed results stay local and unverified.
