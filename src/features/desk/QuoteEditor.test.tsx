@@ -47,3 +47,56 @@ describe('QuoteEditor', () => {
     }
   });
 });
+
+describe('QuoteEditor keyboard and exact parsing', () => {
+  it('changes prices and size with the arrow and page keys', async () => {
+    const user = userEvent.setup();
+    render(<Harness start={{ bid: '100', ask: '104', size: '2' }} />);
+    const bid = screen.getByLabelText('Bid price (ticks)');
+    await user.click(bid);
+    await user.keyboard('{ArrowUp}{ArrowUp}{ArrowDown}');
+    expect(bid).toHaveValue('101');
+    await user.keyboard('{PageDown}');
+    expect(bid).toHaveValue('91');
+    const size = screen.getByLabelText('Size (units)');
+    await user.click(size);
+    await user.keyboard('{ArrowDown}{ArrowDown}');
+    expect(size).toHaveValue('1');
+  });
+
+  it('normalizes a valid entry on blur so the field shows the exact number used', async () => {
+    const user = userEvent.setup();
+    render(<Harness start={{ bid: '100', ask: '104', size: '2' }} />);
+    const bid = screen.getByLabelText('Bid price (ticks)');
+    await user.clear(bid);
+    await user.type(bid, ' 0099 ');
+    await user.tab();
+    expect(bid).toHaveValue('99');
+  });
+
+  it.each([
+    ['decimal point', '99.5', /Prices are whole ticks/],
+    ['decimal comma', '99,5', /Prices are whole ticks/],
+    ['exponent', '1e2', /digits only/],
+    ['hex', '0x63', /digits only/],
+    ['plus sign', '+99', /digits only/],
+    ['grouping', '9 999', /digits only/],
+    ['full-width digits', '９９', /digits only/],
+    ['Arabic-Indic digits', '٩٩', /digits only/],
+    ['negative', '-5', /Out of range/],
+    ['unsafe integer', '9007199254740993', /Out of range/],
+  ])('rejects %s without changing the value', async (_name, raw, message) => {
+    const user = userEvent.setup();
+    render(<Harness start={{ bid: '100', ask: '104', size: '2' }} />);
+    const bid = screen.getByLabelText('Bid price (ticks)');
+    await user.clear(bid);
+    await user.type(bid, raw);
+    await user.tab();
+    expect(bid).toHaveValue(raw);
+    expect(bid).toHaveAttribute('aria-invalid', 'true');
+    expect(bid).toHaveAccessibleDescription(message);
+    await user.click(bid);
+    await user.keyboard('{ArrowUp}');
+    expect(bid).toHaveValue(raw);
+  });
+});

@@ -22,22 +22,24 @@ export function QuoteEditor({ draft, onChange }: QuoteEditorProps) {
       <div className="quote-grid">
         <NumberInput
           label="Bid price (ticks)"
-          hint="The price you will buy at."
+          hint="The price you will buy at. Arrow keys change it by 1 tick."
           name="bid"
           value={draft.bid}
           min={PRICE_BOUNDS.min}
           max={PRICE_BOUNDS.max}
           parse={parsePrice}
+          step={1}
           onChange={(bid) => onChange({ ...draft, bid })}
         />
         <NumberInput
           label="Ask price (ticks)"
-          hint="The price you will sell at."
+          hint="The price you will sell at. Arrow keys change it by 1 tick."
           name="ask"
           value={draft.ask}
           min={PRICE_BOUNDS.min}
           max={PRICE_BOUNDS.max}
           parse={parsePrice}
+          step={1}
           onChange={(ask) => onChange({ ...draft, ask })}
         />
         <NumberInput
@@ -48,6 +50,7 @@ export function QuoteEditor({ draft, onChange }: QuoteEditorProps) {
           min={SIZE_BOUNDS.min}
           max={SIZE_BOUNDS.max}
           parse={parseSize}
+          step={1}
           onChange={(size) => onChange({ ...draft, size })}
         />
       </div>
