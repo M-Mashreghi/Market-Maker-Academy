@@ -43,3 +43,37 @@ describe('trading desk quote problems', () => {
     expect(screen.getByText('Not enough free inventory for the ask: you have 10 units free.')).toBeInTheDocument();
   });
 });
+
+describe('submitting a quote', () => {
+  it('sends exactly the displayed prices and size and lists the open orders', async () => {
+    const user = userEvent.setup();
+    render(<RunScreen runId="classic-00010f10ffab" />);
+    await setField('Bid price (ticks)', '9995');
+    await setField('Ask price (ticks)', '10006');
+    await setField('Size (units)', '4');
+    await user.click(screen.getByRole('button', { name: 'Submit quote' }));
+    expect(screen.getByText(/Quote placed: buy 4 at 9995 ticks and sell 4 at 10006 ticks\./)).toBeInTheDocument();
+    const open = screen.getByRole('region', { name: 'Your open orders' });
+    expect(open).toHaveTextContent('Buy 4 of 4 at 9995 ticks');
+    expect(open).toHaveTextContent('Sell 4 of 4 at 10006 ticks');
+    expect(screen.getByRole('region', { name: 'Market now' })).toHaveTextContent('9995 ticks for 4 units');
+  });
+
+  it('disables Submit while the quote has a problem', async () => {
+    render(<RunScreen runId="classic-00010f10ffab" />);
+    expect(screen.getByRole('button', { name: 'Submit quote' })).toBeEnabled();
+    await setField('Bid price (ticks)', '10002');
+    expect(screen.getByRole('button', { name: 'Submit quote' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Submit quote' })).toHaveAccessibleDescription(/Crossed quote/);
+  });
+
+  it('reserves free inventory across quotes and blocks the next one before submission', async () => {
+    const user = userEvent.setup();
+    render(<RunScreen runId="classic-00010f10ffab" />);
+    await setField('Size (units)', '8');
+    await user.click(screen.getByRole('button', { name: 'Submit quote' }));
+    await setField('Size (units)', '3');
+    expect(screen.getByText('Not enough free inventory for the ask: you have 2 units free.')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Submit quote' })).toBeDisabled();
+  });
+});

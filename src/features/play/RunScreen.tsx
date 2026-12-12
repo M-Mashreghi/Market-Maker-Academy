@@ -1,16 +1,17 @@
-import { useMemo } from 'react';
+import { useMemo, useState, useSyncExternalStore } from 'react';
+import { createGameAdapter } from '../../app/gameAdapter';
 import { hrefFor } from '../../app/routes';
 import { formatMinor } from '../../core/domain';
 import { Feedback, Panel } from '../../shared/ui';
 import { TradingDesk } from '../desk/TradingDesk';
 import { findMode } from './modes';
-import { startRunFromId } from './runSetup';
+import { startRunFromId, type StartedRun } from './runSetup';
 
 /**
  * Trading desk entry (TASK-2.2.4). The run id in the URL is rebuilt into a
  * started run, so the first round is ready without sign-up and the same link
  * always opens the same market. Everything shown comes from the engine's
- * player view; the quote editor arrives in TASK-2.3.
+ * player view through the game adapter (src/app/gameAdapter.ts).
  */
 export function RunScreen({ runId }: { readonly runId: string }) {
   const run = useMemo(() => startRunFromId(runId), [runId]);
@@ -30,7 +31,12 @@ export function RunScreen({ runId }: { readonly runId: string }) {
     );
   }
 
-  const view = run.api.getPlayerView(run.state);
+  return <LiveRun key={runId} run={run} />;
+}
+
+function LiveRun({ run }: { readonly run: StartedRun }) {
+  const [adapter] = useState(() => createGameAdapter(run.api, run.state));
+  const view = useSyncExternalStore(adapter.subscribe, adapter.getView);
   const { metadata } = run;
   const mode = findMode(metadata.modeId);
   const scenario = mode?.scenario;
@@ -65,8 +71,11 @@ export function RunScreen({ runId }: { readonly runId: string }) {
           </div>
         </dl>
       </Panel>
-      {scenario !== undefined && <TradingDesk view={view} scenario={scenario} fees={mode?.engineOptions.fees} />}
-      <Feedback tone="info">Submitting quotes is not built yet, so you cannot trade in this run yet.</Feedback>
+      {scenario !== undefined && <TradingDesk adapter={adapter} view={view} scenario={scenario} fees={mode?.engineOptions.fees} />}
+      <Feedback tone="info">
+        The market clock does not advance yet in this build, so open orders wait at simulated time 0. Round controls
+        come next.
+      </Feedback>
       <Panel title="Run record">
         <dl className="mode-facts">
           <div>
