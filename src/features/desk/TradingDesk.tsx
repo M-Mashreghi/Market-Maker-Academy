@@ -3,6 +3,7 @@ import type { FeeSchedule } from '../../core/portfolio/ledger';
 import type { PublicRunView, ScenarioDefinition } from '../../core/types';
 import { analyzeQuote, initialDraft } from './quote';
 import { QuoteEditor } from './QuoteEditor';
+import { QuoteProblems } from './QuoteProblems';
 import { QuoteSummary } from './QuoteSummary';
 
 export interface TradingDeskProps {
@@ -18,6 +19,7 @@ export function TradingDesk({ view, scenario, fees }: TradingDeskProps) {
   return (
     <>
       <QuoteEditor draft={draft} onChange={setDraft} />
+      <QuoteProblems analysis={analysis} id="quote-problems" />
       <QuoteSummary analysis={analysis} maxAbsInventory={scenario.portfolio.maxAbsInventory} shortAllowed={scenario.portfolio.shortAllowed} />
     </>
   );

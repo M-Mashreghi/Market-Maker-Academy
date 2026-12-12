@@ -67,3 +67,59 @@ describe('analyzeQuote numbers', () => {
     expect(a.spread).toBe(5);
   });
 });
+
+describe('analyzeQuote blocking problems', () => {
+  const scenario = (shortAllowed: boolean) =>
+    ({
+      asset: { symbol: 'SYNTH-USD', initialMidTicks: 10_000, tickValueMinor: 1 },
+      portfolio: { initialCashMinor: 1_000_000, initialInventory: 10, maxAbsInventory: 25, shortAllowed },
+    }) as unknown as ScenarioDefinition;
+  const live = (cash: number, position: number) =>
+    ({
+      ...view(9_998, 10_003),
+      myOrders: [],
+      portfolio: { cashMinor: cash, position, reservedCashMinor: 0, reservedPosition: 0, feesPaidMinor: 0 },
+    }) as unknown as PublicRunView;
+  const problems = (bid: string, ask: string, size: string, cash = 1_000_000, position = 10, shorts = false) =>
+    analyzeQuote({ bid, ask, size }, { view: live(cash, position), scenario: scenario(shorts) }).blocking;
+
+  it('blocks off-tick prices, bad sizes and empty fields with field names', () => {
+    expect(problems('9999.5', '10004', '1')).toEqual(['Bid: Prices are whole ticks: remove the decimal part.']);
+    expect(problems('9999', '10004,25', '1')).toEqual(['Ask: Prices are whole ticks: remove the decimal part.']);
+    expect(problems('9999', '10004', '1.5')).toEqual(['Size: Sizes are whole units: remove the decimal part.']);
+    expect(problems('', '10004', '0')[0]).toMatch(/^Bid: Enter a whole number/);
+    expect(problems('', '10004', '0')[1]).toMatch(/^Size: Out of range/);
+    expect(problems('1e4', '10004', '1')[0]).toMatch(/^Bid: Use digits only/);
+  });
+
+  it('blocks a crossed or locked quote', () => {
+    expect(problems('10004', '10004', '1')).toEqual(['Crossed quote: your bid (10004) must be below your ask (10004).']);
+    expect(problems('10005', '10004', '1')[0]).toMatch(/^Crossed quote/);
+  });
+
+  it('blocks a bid that needs more than free cash, at the exact boundary', () => {
+    expect(problems('10000', '10004', '2', 20_000)).toEqual([]);
+    expect(problems('10000', '10004', '2', 19_999)).toEqual(['Not enough free cash for the bid: it reserves 200.00, you have 199.99 free.']);
+  });
+
+  it('blocks an ask larger than free inventory without shorts, and checks the short limit with shorts', () => {
+    expect(problems('9999', '10004', '10', 1_000_000, 10)).toEqual([]);
+    expect(problems('9999', '10004', '11', 1_000_000, 10)).toEqual(['Not enough free inventory for the ask: you have 10 units free.']);
+    expect(problems('9999', '10004', '20', 1_000_000, 0, true)).toEqual([]);
+    expect(problems('9999', '10004', '26', 1_000_000, 0, true)).toEqual([
+      'Position limit: counting your open orders you can buy 25 more units (limit 25).',
+      'Position limit: counting your open orders you can sell 25 more units.',
+    ]);
+  });
+
+  it('blocks a bid that would take the position past the limit', () => {
+    expect(problems('9999', '10004', '15', 1_000_000, 10)).toEqual(['Not enough free inventory for the ask: you have 10 units free.', ]);
+    expect(problems('9999', '10004', '16', 1_000_000, 10, true)).toEqual(['Position limit: counting your open orders you can buy 15 more units (limit 25).']);
+  });
+
+  it('notes, without blocking, a quote that will trade immediately', () => {
+    const a = analyzeQuote({ bid: '10003', ask: '10010', size: '1' }, { view: live(1_000_000, 10), scenario: scenario(false) });
+    expect(a.blocking).toEqual([]);
+    expect(a.notes).toEqual(['Your bid is at or above the best ask (10003), so it will trade immediately.']);
+  });
+});

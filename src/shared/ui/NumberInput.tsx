@@ -1,5 +1,5 @@
 import { useId, useState } from 'react';
-import { parseIntegerInput } from './parseIntegerInput';
+import { parseIntegerInput, type IntegerParseResult } from './parseIntegerInput';
 
 export interface NumberInputProps {
   readonly label: string;
@@ -12,6 +12,11 @@ export interface NumberInputProps {
   readonly name?: string;
   /** Show the validation message before the field is blurred (e.g. after submit). */
   readonly forceShowError?: boolean;
+  /**
+   * Optional stricter parser with field-specific messages. It must accept only
+   * values inside [min, max]; by default `parseIntegerInput` with those bounds.
+   */
+  readonly parse?: (raw: string) => IntegerParseResult;
 }
 
 /**
@@ -19,12 +24,12 @@ export interface NumberInputProps {
  * Uses `type="text"` + `inputMode="numeric"` instead of `type="number"`, whose
  * parsing and wheel behaviour vary by browser locale.
  */
-export function NumberInput({ label, value, min, max, onChange, hint, name, forceShowError = false }: NumberInputProps) {
+export function NumberInput({ label, value, min, max, onChange, hint, name, forceShowError = false, parse }: NumberInputProps) {
   const id = useId();
   const hintId = `${id}-hint`;
   const errorId = `${id}-error`;
   const [touched, setTouched] = useState(false);
-  const result = parseIntegerInput(value, { min, max });
+  const result = parse ? parse(value) : parseIntegerInput(value, { min, max });
   const showError = !result.ok && (touched || forceShowError);
   const describedBy = [hint ? hintId : null, showError ? errorId : null].filter(Boolean).join(' ');
 

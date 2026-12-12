@@ -1,5 +1,5 @@
 import { Button, NumberInput, Panel } from '../../shared/ui';
-import { adjustSpread, PRICE_BOUNDS, shiftQuote, SIZE_BOUNDS, type QuoteDraft } from './quote';
+import { adjustSpread, parsePrice, parseSize, PRICE_BOUNDS, shiftQuote, SIZE_BOUNDS, type QuoteDraft } from './quote';
 
 export interface QuoteEditorProps {
   readonly draft: QuoteDraft;
@@ -27,6 +27,7 @@ export function QuoteEditor({ draft, onChange }: QuoteEditorProps) {
           value={draft.bid}
           min={PRICE_BOUNDS.min}
           max={PRICE_BOUNDS.max}
+          parse={parsePrice}
           onChange={(bid) => onChange({ ...draft, bid })}
         />
         <NumberInput
@@ -36,6 +37,7 @@ export function QuoteEditor({ draft, onChange }: QuoteEditorProps) {
           value={draft.ask}
           min={PRICE_BOUNDS.min}
           max={PRICE_BOUNDS.max}
+          parse={parsePrice}
           onChange={(ask) => onChange({ ...draft, ask })}
         />
         <NumberInput
@@ -45,6 +47,7 @@ export function QuoteEditor({ draft, onChange }: QuoteEditorProps) {
           value={draft.size}
           min={SIZE_BOUNDS.min}
           max={SIZE_BOUNDS.max}
+          parse={parseSize}
           onChange={(size) => onChange({ ...draft, size })}
         />
       </div>

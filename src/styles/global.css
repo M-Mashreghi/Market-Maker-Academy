@@ -132,3 +132,5 @@ h1:focus-visible { outline: var(--focus-width) solid var(--color-focus); outline
 /* Trading desk quote editor (TASK-2.3) */
 .quote-grid { display: grid; gap: 0 var(--space-4); grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); }
 .quote-controls { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-2); }
+.problem-list { display: block; margin-top: var(--space-1); }
+.problem-list__item { display: list-item; margin-left: var(--space-6); }
