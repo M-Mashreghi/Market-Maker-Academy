@@ -107,3 +107,12 @@ The project is a **teaching sandbox**. Explain simplifications: synthetic price 
 - **Quotes** (`checkQuoteRisk`): bid must be strictly below ask (`CROSSED_QUOTE`); both sides are assumed to fill at once and each must be covered on its own.
 - **Session end:** every resting order of the actor is canceled (reservations released). No liquidation trades are invented; remaining inventory is valued at the scenario's final public mark by the ledger.
 - Shorting with `shortAllowed` has no margin model in v1 beyond the position limit; a scenario that enables shorts must state that.
+
+## Implemented agents (TASK-1.6)
+
+`src/core/agents/`. Agents are data (`AgentSpec`) plus a pure `decide(spec, observation, rng)`; they never touch engine state.
+
+- **Observation** (`observeFor`) is the only view an agent gets: public depth (10 levels), last trade, public reference price, its own position, free cash and resting orders. There is no fair-value field. Only `informed_trader` receives `signal`, filled with the exogenous fair value as of `now - signalDelayMs` (never a future value; null before enough time has passed).
+- **Types and default parameters** (stylized): `noise_taker` (market orders, random side, size 1-3, trades on 80% of wake-ups; all takers together arrive at the scenario `activityPerMinute`); `uninformed_maker` (cancels and requotes +/-4 ticks around the public mid with a +/-1 tick jitter, size 1-5); `inventory_maker` (+/-3 ticks, skews 1 tick per unit of position against its inventory, size 1-4); `informed_trader` (2 s signal delay, buys at market when the signal is >= 3 ticks above the best ask, sells when >= 3 below the best bid, size 1-3). At most 6 intents per wake-up.
+- **Determinism:** wake times are exogenous and pre-generated from `agent/<id>/wake` (gaps uniform in [mean/2, 3*mean/2]); decisions use `agent/<id>/decide`. Ties at the same time run in agent-list order.
+- **Same paths as the player:** intents carry no ids; the orchestrator assigns ids and sends them through validation, risk, the book and the ledger. Agent order and fill events are logged with **private** visibility, so the play UI sees only aggregated depth and the last trade price; they can be shown after the run only if the scenario's reveal policy allows.

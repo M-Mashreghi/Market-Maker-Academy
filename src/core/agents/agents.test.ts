@@ -1,0 +1,157 @@
+import { describe, expect, it } from 'vitest';
+import scenarioS01 from '../../../examples/scenario-S01.json';
+import { acceptOrder, DEFAULT_INSTRUMENT_RULES, validateOrderRequest } from '../domain/orders';
+import { unwrap } from '../domain/result';
+import { eventSeq, virtualTimeMs } from '../domain/units';
+import { deriveStream, type PrngState } from '../engine/prng';
+import { generateFairValuePath, validateFairValueConfig, type FairValueConfig, type MarketEvent } from '../market/fairValue';
+import { EMPTY_BOOK, cancelOrder, submitOrder, type OrderBook } from '../orderbook/book';
+import { applyFill, createLedger, fillFromExecution, openAccount, ZERO_FEES, type Account, type Ledger } from '../portfolio/ledger';
+import type { ActorId, FillId, OrderId, PriceTicks, ScenarioDefinition, TickValueMinor } from '../types';
+import { agentsFromScenario, decide, defaultParams, wakeSchedule, type AgentIntent, type AgentObservation, type AgentSpec } from './agents';
+import { observeFor } from './observe';
+
+const scenario = scenarioS01 as ScenarioDefinition;
+const fvConfig = (shocks: FairValueConfig['shocks'] = []): FairValueConfig => {
+  const r = validateFairValueConfig({ initialTicks: 10_000, minTicks: 9_000, maxTicks: 11_000, stepIntervalMs: 1_000, durationMs: 60_000, meanReversionPerMille: 0, driftPerMille: 0, regimes: [{ fromMs: 0, volatilityTicks: 0 }], shocks });
+  if (!r.ok) throw new Error(r.problems.join());
+  return r.value;
+};
+
+const informed: AgentSpec = { id: 'informed-trader-1', type: 'informed_trader', params: defaultParams('informed_trader', 16, 1) };
+const maker: AgentSpec = { id: 'uninformed-maker-1', type: 'uninformed_maker', params: defaultParams('uninformed_maker', 16, 1) };
+
+/**
+ * Minimal agents-only harness: wakes in (time, agent index) order, intents go
+ * through validation, the book and the ledger. (The full orchestrator with risk
+ * checks is TASK-1.8.)
+ */
+function runAgents(seed: string, agents: readonly AgentSpec[], path: readonly MarketEvent[], durationMs = 60_000): string[] {
+  const tv = 1 as TickValueMinor;
+  let ledger: Ledger = createLedger(tv);
+  for (const a of agents) ledger = unwrap(openAccount(ledger, a.id as ActorId, 1_000_000_000, 10_000, 10_000 as PriceTicks));
+  let book: OrderBook = EMPTY_BOOK;
+  const decideRng = new Map<string, PrngState>(agents.map((a) => [a.id, unwrap(deriveStream(seed, `agent/${a.id}/decide`))]));
+  const wakes = agents.flatMap((a, index) => wakeSchedule(a, unwrap(deriveStream(seed, `agent/${a.id}/wake`)), durationMs).map((at) => ({ at, index, agent: a })));
+  wakes.sort((x, y) => x.at - y.at || x.index - y.index);
+  const log: string[] = [];
+  let seq = 0;
+  let lastTrade: number | null = null;
+  let counter = 0;
+  for (const wake of wakes) {
+    const obs = observeFor(wake.agent, { now: wake.at, book, account: ledger.accounts[wake.agent.id] as Account, reservedCashMinor: 0, lastTradeTicks: lastTrade, referenceTicks: 10_000, fairValuePath: path });
+    const d = decide(wake.agent, obs, decideRng.get(wake.agent.id) as PrngState);
+    decideRng.set(wake.agent.id, d.rng);
+    for (const intent of d.intents) {
+      if (intent.kind === 'cancel') {
+        const r = cancelOrder(book, intent.orderId as OrderId, wake.agent.id as ActorId);
+        if (r.ok) book = r.value.book;
+        log.push(`${wake.at} ${wake.agent.id} cancel ${intent.orderId} ${r.ok ? 'ok' : r.rejection.code}`);
+        continue;
+      }
+      counter += 1;
+      seq += 1;
+      const raw = { ...intent, id: `${wake.agent.id}:${counter}`, actorId: wake.agent.id };
+      const spec = validateOrderRequest(DEFAULT_INSTRUMENT_RULES, raw);
+      if (!spec.ok) {
+        log.push(`${wake.at} ${wake.agent.id} rejected ${spec.rejection.code}`);
+        continue;
+      }
+      const out = submitOrder(book, acceptOrder(spec.value, unwrap(eventSeq(seq)), unwrap(virtualTimeMs(wake.at))));
+      if (!out.ok) {
+        log.push(`${wake.at} ${wake.agent.id} rejected ${out.rejection.code}`);
+        continue;
+      }
+      book = out.value.book;
+      log.push(`${wake.at} ${wake.agent.id} ${intent.kind} ${intent.side} ${intent.quantity}${intent.kind === 'limit' ? `@${intent.priceTicks}` : ''}`);
+      for (const e of out.value.executions) {
+        seq += 1;
+        const fill = unwrap(fillFromExecution(e, `F${seq}` as FillId, unwrap(eventSeq(seq)), unwrap(virtualTimeMs(wake.at)), ZERO_FEES, tv));
+        ledger = unwrap(applyFill(ledger, fill));
+        lastTrade = e.priceTicks;
+        log.push(`${wake.at} fill ${e.makerActorId}<-${e.takerActorId} ${e.quantity}@${e.priceTicks}`);
+      }
+    }
+  }
+  return log;
+}
+
+describe('agent fixtures', () => {
+  const agents = agentsFromScenario({ ...scenario, agents: [...scenario.agents, { type: 'inventory_maker', count: 1 }, { type: 'informed_trader', count: 1 }] });
+  const path = generateFairValuePath(fvConfig([{ id: 'up', atMs: 20_000, deltaTicks: 40, headline: 'Private upgrade', visibility: 'private' }]), unwrap(deriveStream('agents-seed', 'fair-value')));
+
+  it('builds stable ids from the scenario', () => {
+    expect(agentsFromScenario(scenario).map((a) => a.id)).toEqual(['noise-taker-1', 'noise-taker-2', 'noise-taker-3', 'noise-taker-4', 'noise-taker-5', 'uninformed-maker-1']);
+  });
+
+  it('produce reproducible event streams for a fixed seed', () => {
+    const a = runAgents('agents-seed', agents, path);
+    expect(runAgents('agents-seed', agents, path)).toEqual(a);
+    expect(a.filter((line) => line.includes(' fill ')).length).toBeGreaterThan(5);
+    expect(runAgents('other-seed', agents, path)).not.toEqual(a);
+  });
+
+  it('noise taker arrival rate follows scenario activity and wake times are exogenous', () => {
+    const taker = agentsFromScenario(scenario)[0] as AgentSpec;
+    // 5 takers sharing 16 arrivals per minute -> mean 18,750 ms each.
+    expect(taker.params.meanIntervalMs).toBe(18_750);
+    const w1 = wakeSchedule(taker, unwrap(deriveStream('s', 'agent/x/wake')), 600_000);
+    expect(w1).toEqual(wakeSchedule(taker, unwrap(deriveStream('s', 'agent/x/wake')), 600_000));
+    expect(w1.length).toBeGreaterThan(20);
+    for (let i = 1; i < w1.length; i += 1) {
+      const gap = (w1[i] ?? 0) - (w1[i - 1] ?? 0);
+      expect(gap).toBeGreaterThanOrEqual(9_375);
+      expect(gap).toBeLessThanOrEqual(28_125);
+    }
+  });
+
+  it('every intent is bounded in size and count', () => {
+    for (const line of runAgents('bounds', agents, path)) {
+      const m = /(market|limit) (buy|sell) (\d+)/.exec(line);
+      if (m) expect(Number(m[3])).toBeLessThanOrEqual(5);
+    }
+  });
+});
+
+describe('information boundary', () => {
+  const path = generateFairValuePath(fvConfig([{ id: 'up', atMs: 20_000, deltaTicks: 40, headline: 'Private upgrade', visibility: 'private' }]), unwrap(deriveStream('x', 'fair-value')));
+  const ledger = unwrap(openAccount(createLedger(1 as TickValueMinor), 'informed-trader-1' as ActorId, 1_000, 0, 10_000 as PriceTicks));
+  const ledger2 = unwrap(openAccount(ledger, 'uninformed-maker-1' as ActorId, 1_000, 0, 10_000 as PriceTicks));
+  const inputs = (now: number, id: string) => ({ now, book: EMPTY_BOOK, account: ledger2.accounts[id] as never, reservedCashMinor: 0, lastTradeTicks: null, referenceTicks: 10_000, fairValuePath: path });
+
+  it('uninformed agents get no signal and no fair value anywhere in their observation', () => {
+    const obs = observeFor(maker, inputs(30_000, 'uninformed-maker-1'));
+    expect(obs.signal).toBeNull();
+    expect(JSON.stringify(obs)).not.toContain('10040');
+  });
+
+  it('the informed trader sees only the delayed past value, never the future', () => {
+    // Shock at 20s; delay 2s: at 21s it still sees the pre-shock value, at 22s the new one.
+    expect(observeFor(informed, inputs(21_000, 'informed-trader-1')).signal).toEqual({ fairValueTicks: 10_000, observedAtMs: 19_000 });
+    expect(observeFor(informed, inputs(22_000, 'informed-trader-1')).signal).toEqual({ fairValueTicks: 10_040, observedAtMs: 20_000 });
+    expect(observeFor(informed, inputs(1_000, 'informed-trader-1')).signal).toBeNull();
+  });
+
+  it('the informed trader buys when its signal is above the ask by the threshold and sells when below the bid', () => {
+    const base: AgentObservation = { now: 0, bids: [{ priceTicks: 99, quantity: 5 }], asks: [{ priceTicks: 101, quantity: 5 }], lastTradeTicks: null, referenceTicks: 100, position: 0, freeCashMinor: 1e6, myOrders: [], signal: null };
+    const rng = unwrap(deriveStream('i', 'agent/informed-trader-1/decide'));
+    expect(decide(informed, { ...base, signal: { fairValueTicks: 104, observedAtMs: 0 } }, rng).intents[0]).toMatchObject({ kind: 'market', side: 'buy' });
+    expect(decide(informed, { ...base, signal: { fairValueTicks: 96, observedAtMs: 0 } }, rng).intents[0]).toMatchObject({ kind: 'market', side: 'sell' });
+    expect(decide(informed, { ...base, signal: { fairValueTicks: 102, observedAtMs: 0 } }, rng).intents).toEqual([]);
+    expect(decide(informed, base, rng).intents).toEqual([]);
+  });
+
+  it('makers requote around the public mid and the inventory maker skews against its position', () => {
+    const obs: AgentObservation = { now: 0, bids: [{ priceTicks: 98, quantity: 1 }], asks: [{ priceTicks: 102, quantity: 1 }], lastTradeTicks: null, referenceTicks: 100, position: 0, freeCashMinor: 1e6, myOrders: [{ id: 'old', side: 'buy', priceTicks: 90, remaining: 1 }], signal: null };
+    const rng = unwrap(deriveStream('m', 'agent/maker/decide'));
+    const d = decide(maker, obs, rng);
+    expect(d.intents[0]).toEqual({ kind: 'cancel', orderId: 'old' });
+    const prices = (intents: readonly AgentIntent[]) => intents.flatMap((i) => (i.kind === 'limit' ? [i.priceTicks] : []));
+    const [bid = 0, ask = 0] = prices(d.intents);
+    expect(ask - bid).toBe(8);
+    const invMaker: AgentSpec = { id: 'inventory-maker-1', type: 'inventory_maker', params: defaultParams('inventory_maker', 16, 1) };
+    const flat = prices(decide(invMaker, obs, rng).intents);
+    const long = prices(decide(invMaker, { ...obs, position: 4 }, rng).intents);
+    expect(long[0]).toBe((flat[0] ?? 0) - 4);
+  });
+});

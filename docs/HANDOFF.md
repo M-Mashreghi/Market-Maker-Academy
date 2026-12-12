@@ -1,17 +1,21 @@
 # Claude Code execution handoff
 
-**Project state:** Phase 0 foundation in progress. A Vite + React + strict TypeScript scaffold, domain type contracts, test infrastructure, a route catalog, design tokens, base UI components and a standard-library contract validator exist. Engine work has started: exact-price domain primitives (`src/core/domain`) the seeded PRNG, virtual clock and event queue (`src/core/engine`) a price-time order book (`src/core/orderbook`) a cash/inventory ledger (`src/core/portfolio`) the fair-value/news process (`src/core/market`) and pre-trade risk rules (`src/core/risk`). **No agents, orchestrator or playable game exists yet.** No CI pipeline or deployment. **12/95 tasks verified.**
+**Project state:** Phase 0 foundation in progress. A Vite + React + strict TypeScript scaffold, domain type contracts, test infrastructure, a route catalog, design tokens, base UI components and a standard-library contract validator exist. Engine work has started: exact-price domain primitives (`src/core/domain`) the seeded PRNG, virtual clock and event queue (`src/core/engine`) a price-time order book (`src/core/orderbook`) a cash/inventory ledger (`src/core/portfolio`) the fair-value/news process (`src/core/market`) pre-trade risk rules (`src/core/risk`) and pluggable market agents (`src/core/agents`). **No orchestrator or playable game exists yet.** No CI pipeline or deployment. **13/95 tasks verified.**
 
 | Field | Value |
 |---|---|
-| Last verified task | TASK-1.7 (2026-12-12) |
+| Last verified task | TASK-1.6 (2026-12-12) |
 | Active task | None |
-| Next eligible task | Run `python scripts/next_task.py` (it lists TASK-0.6 first; skip it) and take TASK-1.6 (pluggable market agents); after it, TASK-1.8 (orchestrator) becomes dependency-ready. TASK-0.6 is **deferred by the owner** (2026-12-12): GitHub settings stay unchanged until they ask for publishing. |
+| Next eligible task | Run `python scripts/next_task.py` (it lists TASK-0.6 first; skip it) and take TASK-1.8 (market simulation orchestrator). TASK-0.6 is **deferred by the owner** (2026-12-12): GitHub settings stay unchanged until they ask for publishing. |
 | Active milestone | M0 engineering foundation |
 | Branch | `claude/project-thread-1n8lj6` (pushed for review; not merged to `main`) |
 | Blockers | None. TASK-0.6 (GitHub Pages) deferred by the owner; it stays `[ ]` and needs their approval before enabling Pages or adding a deploy workflow. |
-| Test commands last run | `npm run typecheck`, `npm run lint`, `npm run test` (246 tests), `npm run build`, `npm run test:e2e` (7 tests), `python scripts/check_plan.py`, `python scripts/verify_examples.py`, `python scripts/check_governance.py`, `python -m unittest discover -s scripts/tests` (30 tests), `python scripts/reference/prng_reference.py`: all exit 0 on 2026-12-12 |
+| Test commands last run | `npm run typecheck`, `npm run lint`, `npm run test` (254 tests), `npm run build`, `npm run test:e2e` (7 tests), `python scripts/check_plan.py`, `python scripts/verify_examples.py`, `python scripts/check_governance.py`, `python -m unittest discover -s scripts/tests` (30 tests), `python scripts/reference/prng_reference.py`: all exit 0 on 2026-12-12 |
 | Production deployment | Not deployed |
+
+## Session log — 2026-12-12 (UTC), TASK-1.6
+- Task: TASK-1.6 Pluggable market-agent system. Key files: `src/core/agents/*`, `docs/ENGINE_FORMAL_SPEC.md`.
+- Decisions: agents are pure `decide()` functions over a restricted observation; only the informed agent gets a delayed fair-value signal; wake times are an exogenous seeded schedule; submitting intents and logging them as private events is the orchestrator's job (TASK-1.8).
 
 ## Session log — 2026-12-12 (UTC), TASK-1.7
 - Task: TASK-1.7 Risk rules and position constraints. Key files: `src/core/risk/*`, `docs/ENGINE_FORMAL_SPEC.md`.
