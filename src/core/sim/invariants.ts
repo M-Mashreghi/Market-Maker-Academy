@@ -8,8 +8,8 @@
  */
 import { checkBookInvariants, type OrderBook } from '../orderbook/book';
 import { reconcile, type Ledger } from '../portfolio/ledger';
-import type { RiskPolicy } from '../risk/risk';
-import { PLAYER_ACTOR_ID, type DomainEvent } from '../types';
+import { exposureOf, type RiskPolicy } from '../risk/risk';
+import { PLAYER_ACTOR_ID, type ActorId, type DomainEvent } from '../types';
 
 export type InvariantCode =
   | 'BOOK_STRUCTURE'
@@ -20,7 +20,9 @@ export type InvariantCode =
   | 'REBUILD_MISMATCH'
   | 'NEGATIVE_CASH'
   | 'SHORT_POSITION'
-  | 'POSITION_LIMIT';
+  | 'POSITION_LIMIT'
+  | 'OPEN_ORDERS_MISMATCH'
+  | 'RESERVATION_COVERAGE';
 
 export interface Diagnostic {
   readonly code: InvariantCode;
@@ -32,13 +34,15 @@ export interface RunInvariantInput {
   readonly ledger: Ledger;
   readonly events: readonly DomainEvent[];
   readonly playerPolicy: RiskPolicy;
+  /** Policy for every non-player actor; when absent, agent reservations are not checked. */
+  readonly agentPolicy?: RiskPolicy;
 }
 
 /** Every invariant that must hold after any committed step. Empty means healthy. */
 export function checkRunInvariants(input: RunInvariantInput): Diagnostic[] {
   const out: Diagnostic[] = [];
   const add = (code: InvariantCode, message: string) => out.push({ code, message });
-  const { book, ledger, events, playerPolicy } = input;
+  const { book, ledger, events, playerPolicy, agentPolicy } = input;
 
   for (const p of checkBookInvariants(book)) add('BOOK_STRUCTURE', p);
   for (const p of reconcile(ledger)) add('LEDGER_RECONCILE', p);
@@ -112,6 +116,54 @@ export function checkRunInvariants(input: RunInvariantInput): Diagnostic[] {
   const player = ledger.accounts[PLAYER_ACTOR_ID];
   if (player !== undefined && Math.abs(player.portfolio.position) > playerPolicy.maxAbsInventory) {
     add('POSITION_LIMIT', `player position ${player.portfolio.position} exceeds +/-${playerPolicy.maxAbsInventory}`);
+  }
+
+  // Reserve/release: rebuild open orders from accept, fill, cancel and expiry events alone.
+  const open = new Map<string, { actor: string; side: string; price: number | null; remaining: number }>();
+  for (const e of events) {
+    if (e.type === 'order_accepted') {
+      open.set(e.order.id, { actor: e.order.actorId, side: e.order.side, price: e.order.kind === 'limit' ? e.order.priceTicks : null, remaining: e.order.quantity });
+    } else if (e.type === 'fill') {
+      for (const id of [e.fill.makerOrderId, e.fill.takerOrderId]) {
+        const o = open.get(id);
+        if (o === undefined) {
+          add('OPEN_ORDERS_MISMATCH', `fill ${e.fill.id} touches order ${id}, which is not open in the event log`);
+          continue;
+        }
+        o.remaining -= e.fill.quantity;
+        if (o.remaining < 0) add('OPEN_ORDERS_MISMATCH', `order ${id} overfilled by fill ${e.fill.id}`);
+        if (o.remaining <= 0) open.delete(id);
+      }
+    } else if (e.type === 'order_canceled' || e.type === 'order_expired') {
+      if (!open.delete(e.orderId)) add('OPEN_ORDERS_MISMATCH', `${e.type} for order ${e.orderId}, which is not open in the event log`);
+    }
+  }
+  const resting = [...book.bids, ...book.asks].flatMap((level) => level.orders);
+  for (const o of resting) {
+    const r = open.get(o.id);
+    if (r === undefined) add('OPEN_ORDERS_MISMATCH', `order ${o.id} rests in the book but is not open in the event log`);
+    else if (r.remaining !== o.remaining || r.actor !== o.actorId || r.side !== o.side || r.price !== o.priceTicks) {
+      add('OPEN_ORDERS_MISMATCH', `order ${o.id}: book has ${o.side} ${o.remaining}@${o.priceTicks}, event log has ${r.side} ${r.remaining}@${r.price ?? 'market'}`);
+    }
+  }
+  const restingIds = new Set(resting.map((o) => o.id as string));
+  for (const id of open.keys()) if (!restingIds.has(id)) add('OPEN_ORDERS_MISMATCH', `order ${id} is open in the event log but not in the book`);
+
+  // Reservations must stay covered: free cash and (without shorts) free inventory never negative.
+  for (const [actor, account] of Object.entries(ledger.accounts)) {
+    const policy = actor === PLAYER_ACTOR_ID ? playerPolicy : agentPolicy;
+    if (policy === undefined) continue;
+    const exposure = exposureOf(book, actor as ActorId, policy);
+    if (!exposure.ok) {
+      add('RESERVATION_COVERAGE', `${actor}: reservation cannot be computed (${exposure.rejection.code})`);
+      continue;
+    }
+    const x = exposure.value;
+    const p = account.portfolio;
+    if (x.reservedCashMinor > p.cashMinor) add('RESERVATION_COVERAGE', `${actor}: reserved cash ${x.reservedCashMinor} exceeds cash ${p.cashMinor}`);
+    if (!policy.shortAllowed && x.reservedPosition > p.position) add('RESERVATION_COVERAGE', `${actor}: reserved inventory ${x.reservedPosition} exceeds position ${p.position}`);
+    if (p.position + x.restingBuyQuantity > policy.maxAbsInventory) add('RESERVATION_COVERAGE', `${actor}: position ${p.position} plus open buys ${x.restingBuyQuantity} exceeds ${policy.maxAbsInventory}`);
+    if (policy.shortAllowed && p.position - x.restingSellQuantity < -policy.maxAbsInventory) add('RESERVATION_COVERAGE', `${actor}: position ${p.position} minus open sells ${x.restingSellQuantity} is below -${policy.maxAbsInventory}`);
   }
   return out;
 }

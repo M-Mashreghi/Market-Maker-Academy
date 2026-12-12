@@ -126,3 +126,55 @@ describe('invariant diagnostics name the broken rule', () => {
     for (const code of expected) expect(found, `expected ${code}`).toContain(code);
   });
 });
+
+describe('reserve/release invariants (TASK-1.10.5)', () => {
+  const variant = GOLDEN_VARIANTS[0];
+  if (variant === undefined) throw new Error('variant');
+  const api = createEngine({ invariantProbe: strictInvariantProbe });
+  const created = api.createRun(variant.scenario, 'reserve');
+  if (isRejection(created)) throw new Error(created.code);
+  let s = must(api.advanceUntil(must(api.start(created)), 20_000));
+  s = must(api.submitAction(s, { kind: 'place_limit', orderId: 'rb' as OrderId, side: 'buy', priceTicks: 9_000 as PriceTicks, quantity: 5 as Quantity }));
+  s = must(api.submitAction(s, { kind: 'place_limit', orderId: 'ra' as OrderId, side: 'sell', priceTicks: 11_000 as PriceTicks, quantity: 4 as Quantity }));
+  const run = inspectRun(s);
+  const playerPolicy = riskPolicyFromScenario(variant.scenario, ZERO_FEES);
+  const agentPolicy = { ...playerPolicy, maxAbsInventory: 1_000_000 };
+  const codes = (over: { ledger?: Ledger; events?: readonly DomainEvent[]; book?: typeof run.book }) =>
+    new Set(checkRunInvariants({ book: over.book ?? run.book, ledger: over.ledger ?? run.ledger, events: over.events ?? run.events, playerPolicy, agentPolicy }).map((d) => d.code));
+  const playerCash = (cash: number): Ledger => {
+    const a = run.ledger.accounts.player;
+    if (a === undefined) throw new Error('player');
+    return { ...run.ledger, accounts: { ...run.ledger.accounts, player: { ...a, portfolio: { ...a.portfolio, cashMinor: cash as never } } } };
+  };
+
+  it('a mid-run state with resting player and agent orders is healthy', () => {
+    expect(run.book.bids.length + run.book.asks.length).toBeGreaterThan(2);
+    expect(codes({})).toEqual(new Set());
+  });
+
+  it('detects an order the book still holds although the log canceled it', () => {
+    const extraCancel = { type: 'order_canceled', orderId: 'rb', actorId: 'player', seq: run.events.length, at: 20_000, visibility: { scope: 'private' } } as unknown as DomainEvent;
+    expect(codes({ events: [...run.events, extraCancel] })).toContain('OPEN_ORDERS_MISMATCH');
+  });
+
+  it('detects a book remainder that differs from the log', () => {
+    const book = { ...run.book, bids: run.book.bids.map((l) => ({ ...l, orders: l.orders.map((o) => (o.id === 'rb' ? { ...o, remaining: 4 } : o)) })) };
+    expect(codes({ book })).toContain('OPEN_ORDERS_MISMATCH');
+  });
+
+  it('detects a fill that touches an order the log never opened', () => {
+    const fill = run.events.find((e) => e.type === 'fill');
+    if (fill?.type !== 'fill') throw new Error('fill');
+    const ghost = { ...fill, seq: run.events.length, fill: { ...fill.fill, id: 'F-ghost', makerOrderId: 'ghost' } } as DomainEvent;
+    expect(codes({ events: [...run.events, ghost] })).toContain('OPEN_ORDERS_MISMATCH');
+  });
+
+  it('detects reserved cash above cash and reserved inventory above position', () => {
+    expect(codes({ ledger: playerCash(44_999) })).toContain('RESERVATION_COVERAGE');
+    expect(codes({ ledger: playerCash(45_000) }).has('RESERVATION_COVERAGE')).toBe(false);
+    const a = run.ledger.accounts.player;
+    if (a === undefined) throw new Error('player');
+    const ledger = { ...run.ledger, accounts: { ...run.ledger.accounts, player: { ...a, portfolio: { ...a.portfolio, position: 3 as never } } } };
+    expect(codes({ ledger })).toContain('RESERVATION_COVERAGE');
+  });
+});

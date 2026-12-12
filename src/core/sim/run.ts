@@ -76,13 +76,14 @@ export interface InvariantSnapshot {
   readonly book: OrderBook;
   readonly ledger: Ledger;
   readonly playerPolicy: RiskPolicy;
+  readonly agentPolicy: RiskPolicy;
   /** Full event log including this step (built on demand; it is O(events)). */
   readonly allEvents: () => readonly DomainEvent[];
 }
 
 /** Probe that checks every run invariant (book, ledger, double entry, event log). Use in tests and audits. */
 export const strictInvariantProbe = (snap: InvariantSnapshot): readonly string[] =>
-  formatDiagnostics(checkRunInvariants({ book: snap.book, ledger: snap.ledger, events: snap.allEvents(), playerPolicy: snap.playerPolicy }));
+  formatDiagnostics(checkRunInvariants({ book: snap.book, ledger: snap.ledger, events: snap.allEvents(), playerPolicy: snap.playerPolicy, agentPolicy: snap.agentPolicy }));
 
 export interface EngineOptions {
   /** Maker/taker fees; scenario v1 has no fee field, so the default is zero. */
@@ -290,7 +291,7 @@ function begin(s: Internal): Work {
 }
 
 function commit(s: Internal, w: Work, rejection: DomainRejection | null): Transition {
-  const problems = s.config.probe({ now: w.now, book: w.book, ledger: w.ledger, playerPolicy: s.config.playerPolicy, allEvents: () => [...s.events, ...w.newEvents] });
+  const problems = s.config.probe({ now: w.now, book: w.book, ledger: w.ledger, playerPolicy: s.config.playerPolicy, agentPolicy: s.config.agentPolicy, allEvents: () => [...s.events, ...w.newEvents] });
   if (problems.length > 0) return faulted(s, problems.join('; '));
   const fresh = projectPlayerEvents(w.newEvents, s.visibleCount, s.playerFillCount);
   const next: Internal = Object.freeze({
