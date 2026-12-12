@@ -85,3 +85,14 @@ The project is a **teaching sandbox**. Explain simplifications: synthetic price 
 - **Integrity:** a fill id applies once (`DUPLICATE_FILL`); unknown actors (`UNKNOWN_ACCOUNT`), self-fills (`SELF_TRADE`), negative fees and any overflow reject with no mutation. A journal records each side's cash, position and fee delta; `reconcile` recomputes every balance from initial state + journal and checks cash conservation (accounts + fee sink), inventory conservation and lot totals.
 - **Valuation:** `equity = cash + position * mark * tickValue`; `pnl = equity - initialEquity`, where initial equity is captured at account opening at the initial public mark. Realized and unrealized P&L use FIFO lots at integer prices (initial inventory is a lot at the opening mark), so `pnl = realized + unrealized - fees` holds exactly; tests check it after every random trace.
 - Both accounting golden fixtures reproduce through the real ledger.
+
+## Implemented fair value, volatility and news (TASK-1.5)
+
+`src/core/market/fairValue.ts`. Stylized and synthetic; no calibration or predictive claim.
+
+- **Step rule** (integers, every `stepIntervalMs`): `pull = trunc((anchor - value) * meanReversionPerMille / 1000)`; `noise` uniform in `[-vol, +vol]` from the active volatility regime; `drift = sign(driftPerMille)` with probability `|driftPerMille|/1000`; `value = clamp(value + pull + noise + drift, minTicks, maxTicks)`.
+- **Regimes:** `{fromMs, volatilityTicks}` list starting at 0, strictly increasing.
+- **Shocks:** `{id, atMs, deltaTicks, headline, visibility}` applied exactly at `atMs` (before a step at the same time is impossible: shocks strictly before a step apply first, shocks at a step time apply after it). The anchor moves with the shock so reversion does not undo news. Each shock emits a `news` event (public or private) and a private `fair_value_update`. `shockDiagnostics` reports value before, after and over a window.
+- **Exogenous:** the path is generated up front from the PRNG substream `fair-value`; player actions cannot change it.
+- **Information boundary:** every fair-value event is private; `publicMarketEvents` keeps only public events. The observable price is derived from the public book (`observableMidHalfTicks = bestBid + bestAsk`, an integer in half-ticks).
+- **Validation:** `validateFairValueConfig` returns every problem (non-finite, fractional, out-of-range, inconsistent bounds, unordered regimes, duplicate or out-of-run shocks, more than 100,000 steps). `fairValueConfigFromScenario` maps a v1 scenario's `eventModel` (bounds +/-50% of the initial mid, 1 s steps, reversion 20 per mille for `calm`).

@@ -32,7 +32,7 @@ Run `python scripts/next_task.py` for next eligible task and `python scripts/che
 - [x] **TASK-1.2** — [Seeded random generator and virtual clock](./tasks/TASK-1.2.md) — depends: `1.1`
 - [x] **TASK-1.3** — [Price-time priority order book](./tasks/TASK-1.3.md) — depends: `1.1`; `1.2`
 - [x] **TASK-1.4** — [Portfolio and cash ledger](./tasks/TASK-1.4.md) — depends: `1.1`; `1.3`
-- [ ] **TASK-1.5** — [Fair value, volatility and news processes](./tasks/TASK-1.5.md) — depends: `1.2`
+- [x] **TASK-1.5** — [Fair value, volatility and news processes](./tasks/TASK-1.5.md) — depends: `1.2`
 - [ ] **TASK-1.6** — [Pluggable market-agent system](./tasks/TASK-1.6.md) — depends: `1.3`; `1.5`
 - [ ] **TASK-1.7** — [Risk rules and position constraints](./tasks/TASK-1.7.md) — depends: `1.4`
 - [ ] **TASK-1.8** — [Market simulation orchestrator](./tasks/TASK-1.8.md) — depends: `1.4`; `1.6`; `1.7`
@@ -46,6 +46,8 @@ Run `python scripts/next_task.py` for next eligible task and `python scripts/che
 **Evidence (2026-12-12):** TASK-1.3 verified with `npm run typecheck`, `npm run lint`, `npm run test` (180 tests), `npm run build`, `npm run test:e2e` (7 tests), `python scripts/check_plan.py`, `python scripts/verify_examples.py`, `python scripts/check_governance.py`, `python -m unittest discover -s scripts/tests` (30 tests), `python scripts/reference/prng_reference.py`, all exit 0.
 
 **Evidence (2026-12-12):** TASK-1.4 verified with `npm run typecheck`, `npm run lint`, `npm run test` (200 tests), `npm run build`, `npm run test:e2e` (7 tests), `python scripts/check_plan.py`, `python scripts/verify_examples.py`, `python scripts/check_governance.py`, `python -m unittest discover -s scripts/tests` (30 tests), `python scripts/reference/prng_reference.py`, all exit 0.
+
+**Evidence (2026-12-12):** TASK-1.5 verified with `npm run typecheck`, `npm run lint`, `npm run test` (230 tests), `npm run build`, `npm run test:e2e` (7 tests), `python scripts/check_plan.py`, `python scripts/verify_examples.py`, `python scripts/check_governance.py`, `python -m unittest discover -s scripts/tests` (30 tests), `python scripts/reference/prng_reference.py`, all exit 0 on the final run.
 
 **Phase verification:** Not run. **Phase sign-off:** Pending.
 
