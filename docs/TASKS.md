@@ -29,7 +29,7 @@ Run `python scripts/next_task.py` for next eligible task and `python scripts/che
 ## Phase 1 — Deterministic simulation engine
 
 - [x] **TASK-1.1** — [Exact-price market domain primitives](./tasks/TASK-1.1.md) — depends: `0.3`; `0.4`
-- [ ] **TASK-1.2** — [Seeded random generator and virtual clock](./tasks/TASK-1.2.md) — depends: `1.1`
+- [x] **TASK-1.2** — [Seeded random generator and virtual clock](./tasks/TASK-1.2.md) — depends: `1.1`
 - [ ] **TASK-1.3** — [Price-time priority order book](./tasks/TASK-1.3.md) — depends: `1.1`; `1.2`
 - [ ] **TASK-1.4** — [Portfolio and cash ledger](./tasks/TASK-1.4.md) — depends: `1.1`; `1.3`
 - [ ] **TASK-1.5** — [Fair value, volatility and news processes](./tasks/TASK-1.5.md) — depends: `1.2`
@@ -40,6 +40,8 @@ Run `python scripts/next_task.py` for next eligible task and `python scripts/che
 - [ ] **TASK-1.10** — [Order reservation and ledger reconciliation](./tasks/TASK-1.10.md) — depends: `1.7`; `1.9`; `0.7`
 
 **Evidence (2026-12-12):** TASK-1.1 verified with `npm run typecheck`, `npm run lint`, `npm run test` (138 tests), `npm run build`, `npm run test:e2e` (7 tests), `python scripts/check_plan.py`, `python scripts/verify_examples.py`, `python scripts/check_governance.py`, `python -m unittest discover -s scripts/tests`, all exit 0.
+
+**Evidence (2026-12-12):** TASK-1.2 verified with `npm run typecheck`, `npm run lint`, `npm run test` (164 tests), `npm run build`, `npm run test:e2e` (7 tests), `python scripts/check_plan.py`, `python scripts/verify_examples.py`, `python scripts/check_governance.py`, `python -m unittest discover -s scripts/tests` (30 tests), `python scripts/reference/prng_reference.py`, all exit 0.
 
 **Phase verification:** Not run. **Phase sign-off:** Pending.
 

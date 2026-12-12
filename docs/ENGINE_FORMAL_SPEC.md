@@ -57,3 +57,10 @@ Fidelity expectations: three entry modes (calm, storm, informed), ten authored s
 
 ## 9. Scientific honesty
 The project is a **teaching sandbox**. Explain simplifications: synthetic price processes, order arrival assumptions, simplified latency, single instrument, no real exchange routing, no market impact calibration, and local-only scores. No strategy promises profits in real markets.
+
+## Implemented determinism primitives (TASK-1.2)
+
+- **PRNG `mma-sfc32-v1`** (`src/core/engine/prng.ts`): seed = 1..256 Unicode code points, no lone surrogates. State word `i` (0..3) = 32-bit FNV-1a of the UTF-8 bytes of `"mma-sfc32-v1#" + i + ":" + seed`; then 12 discarded sfc32 outputs. Substream `name` uses seed text `seed + "/" + name`. State is an immutable value. Bounded integers use rejection sampling (`limit = 2^32 - 2^32 mod bound`), so draws are unbiased and the number of raw outputs consumed is deterministic. No floating-point draws exist yet.
+- **Pinned vectors** in `src/core/engine/prng-vectors.json` (3 seeds x 20 outputs, 2 substreams, 2 bounded sequences) are reproduced by the TypeScript engine and by the independent Python reference `scripts/reference/prng_reference.py`. Any change needs a new algorithm id and an engine version bump.
+- **Virtual clock** (`clock.ts`): integer milliseconds; `advanceTo` never moves backwards (`CLOCK_REGRESSION`); `issueSeq` is gap-free from 0.
+- **Event queue** (`eventQueue.ts`): ordered by `(at, priorityClass 0..15, seq)`, with `seq` issued at scheduling time; `drainUntil(t)` returns every event with `at <= t`. Tests prove draining in 1 ms, 16 ms, 33 ms or one 5 s step yields the identical event vector, i.e. order is independent of UI frame rate.
