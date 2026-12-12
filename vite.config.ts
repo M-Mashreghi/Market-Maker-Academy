@@ -1,18 +1,20 @@
 /// <reference types="vitest/config" />
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
+import { BASE_PATH_ENV, resolveBasePath } from './config/basePath';
 
-// Static, server-free build. `base` is relative so the bundle works from any
-// sub-path (for example a GitHub Pages project site) without configuration.
+// Static, server-free build. `base` is relative by default so the bundle works
+// from any sub-path (for example a GitHub Pages project site) without
+// configuration; MMA_BASE_PATH pins an absolute base (config/basePath.ts).
 export default defineConfig({
-  base: './',
+  base: resolveBasePath(process.env[BASE_PATH_ENV]),
   plugins: [react()],
   build: {
     outDir: 'dist',
     sourcemap: true,
   },
   test: {
-    include: ['src/**/*.test.{ts,tsx}'],
+    include: ['src/**/*.test.{ts,tsx}', 'config/**/*.test.ts'],
     // Engine simulations replay thousands of steps; under full-suite load some take over 5 s.
     testTimeout: 60_000,
     environment: 'node',

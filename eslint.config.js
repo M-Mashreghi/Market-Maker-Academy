@@ -51,7 +51,7 @@ export default tseslint.config(
     rules: corePurity,
   },
   {
-    files: ['vite.config.ts', 'playwright.config.ts', 'e2e/**/*.ts', 'eslint.config.js'],
+    files: ['vite.config.ts', 'playwright.config.ts', 'e2e/**/*.ts', 'config/**/*.ts', 'eslint.config.js'],
     languageOptions: { globals: globals.node },
   },
 );
