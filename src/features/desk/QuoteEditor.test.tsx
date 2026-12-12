@@ -81,8 +81,8 @@ describe('QuoteEditor keyboard and exact parsing', () => {
     ['hex', '0x63', /digits only/],
     ['plus sign', '+99', /digits only/],
     ['grouping', '9 999', /digits only/],
-    ['full-width digits', '９９', /digits only/],
-    ['Arabic-Indic digits', '٩٩', /digits only/],
+    ['full-width digits', String.fromCharCode(0xff19, 0xff19), /digits only/],
+    ['Arabic-Indic digits', String.fromCharCode(0x669, 0x669), /digits only/],
     ['negative', '-5', /Out of range/],
     ['unsafe integer', '9007199254740993', /Out of range/],
   ])('rejects %s without changing the value', async (_name, raw, message) => {
