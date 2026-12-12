@@ -1,6 +1,6 @@
 # Information architecture and visual system
 
-Status: specified in TASK-0.5 (2026-12-12). The route catalog, design tokens and base components below exist in code and are tested. **The screens themselves are not built yet**: the shell renders only the home page. TASK-2.1 wires the catalog into navigation; TASK-0.6 chooses the static-safe router.
+Status: specified in TASK-0.5 (2026-12-12); the navigation spine is implemented in TASK-0.6 and TASK-2.1. Every route below renders through the hash router (`src/app/router.ts`), the shared shell (`src/app/AppShell.tsx`) and its screen (`src/app/screens.tsx`). Screens whose features arrive in later tasks show the empty state from this table; none shows placeholder numbers.
 
 Sources of truth:
 
@@ -8,6 +8,7 @@ Sources of truth:
 |---|---|---|
 | Route catalog and screen success criteria | `src/app/routes.ts` | `src/app/routes.test.ts` |
 | Design tokens (light/dark, spacing, type, color semantics) | `src/styles/tokens.css` | `src/test/tokens-contrast.test.ts`, `e2e/design-system.spec.ts` |
+| Shell, navigation, focus and titles | `src/app/AppShell.tsx`, `src/app/App.tsx`, `src/app/screens.tsx` | `src/app/App.test.tsx`, `src/app/screens.test.tsx`, `e2e/navigation.spec.ts`, `e2e/no-account.spec.ts` |
 | Base components | `src/shared/ui/` | `src/shared/ui/components.test.tsx`, `src/shared/ui/parseIntegerInput.test.ts` |
 
 If this document and the code disagree, the code and its tests win; fix this document in the same change.
@@ -113,7 +114,7 @@ Defined in `src/styles/tokens.css`. Components reference semantic tokens only.
 ### Accessibility notes
 
 - Landmarks on every screen: skip link first in tab order, `header`, `nav` (labelled "Primary"), `main` (`id="main"`, focusable), `footer`; exactly one `h1` per screen.
-- On route change (TASK-2.1): move focus to the new `h1` and update `document.title` to "<Screen> - Market Maker Academy".
+- On route change (implemented in TASK-2.1): focus moves to the new `h1` (not on first load) and `document.title` becomes "<Screen> - Market Maker Academy" (Home: "Market Maker Academy"). The active primary link has `aria-current="page"`.
 - Mobile order puts risk and quote controls before observation so key inputs and exposure stay visible (PLAYER_EXPERIENCE.md); no horizontal scrolling at 360px.
 - Every financial input has a visible label with its unit; errors are text, linked to the input, and say what is allowed.
 - The chart always has a text/table alternative; the event tape is a list of text rows. Live regions announce only fills, rejections and round end.
