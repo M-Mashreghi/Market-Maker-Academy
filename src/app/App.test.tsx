@@ -82,4 +82,33 @@ describe('App shell', () => {
     render(<App />);
     expect(screen.getByRole('link', { name: 'Play free' })).toHaveAttribute('href', '#/play');
   });
+
+  it('names the screen in the document title', () => {
+    render(<App />);
+    expect(document.title).toBe('Market Maker Academy');
+    goTo('#/exams');
+    expect(document.title).toBe('Exams - Market Maker Academy');
+    goTo('#/nowhere');
+    expect(document.title).toBe('Page not found - Market Maker Academy');
+  });
+
+  it('moves focus to the new heading on route change but not on first render', () => {
+    render(<App />);
+    expect(screen.getByRole('heading', { level: 1 })).not.toHaveFocus();
+    goTo('#/scenarios');
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Scenarios');
+    expect(screen.getByRole('heading', { level: 1 })).toHaveFocus();
+  });
+
+  it('has one banner, primary navigation, main and contentinfo landmark on every route', () => {
+    render(<App />);
+    for (const hash of ['#/', '#/play', '#/learn', '#/result/r1', '#/nowhere']) {
+      goTo(hash);
+      expect(screen.getAllByRole('banner')).toHaveLength(1);
+      expect(screen.getAllByRole('navigation')).toHaveLength(1);
+      expect(screen.getAllByRole('main')).toHaveLength(1);
+      expect(screen.getAllByRole('contentinfo')).toHaveLength(1);
+      expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
+    }
+  });
 });
