@@ -1,17 +1,21 @@
 # Claude Code execution handoff
 
-**Project state:** Phase 0 foundation in progress. A Vite + React + strict TypeScript scaffold, domain type contracts, test infrastructure, a route catalog, design tokens, base UI components and a standard-library contract validator exist. Engine work has started: exact-price domain primitives (`src/core/domain`) the seeded PRNG, virtual clock and event queue (`src/core/engine`) a price-time order book (`src/core/orderbook`) a cash/inventory ledger (`src/core/portfolio`) the fair-value/news process (`src/core/market`) pre-trade risk rules (`src/core/risk`) pluggable market agents (`src/core/agents`) and a run orchestrator implementing `EngineApi` with replay digests, `replayRun` and coded run invariants (`src/core/sim`), verified by 100 golden replay cases in Node and Chromium, seeded property tests and adversarial reservation traces. **Phase 1 engine tasks 1.1-1.10 are all verified; phase sign-off is still pending.** **The engine runs headless in tests only; no playable game UI exists yet.** The static build is hash-routed and proven on a nested repository path; a manual-only GitHub Pages workflow exists but Pages is not enabled. No CI pipeline. **17/95 tasks verified.**
+**Project state:** Phase 0 foundation in progress. A Vite + React + strict TypeScript scaffold, domain type contracts, test infrastructure, a route catalog, design tokens, base UI components and a standard-library contract validator exist. Engine work has started: exact-price domain primitives (`src/core/domain`) the seeded PRNG, virtual clock and event queue (`src/core/engine`) a price-time order book (`src/core/orderbook`) a cash/inventory ledger (`src/core/portfolio`) the fair-value/news process (`src/core/market`) pre-trade risk rules (`src/core/risk`) pluggable market agents (`src/core/agents`) and a run orchestrator implementing `EngineApi` with replay digests, `replayRun` and coded run invariants (`src/core/sim`), verified by 100 golden replay cases in Node and Chromium, seeded property tests and adversarial reservation traces. **Phase 1 engine tasks 1.1-1.10 are all verified; phase sign-off is still pending.** **The engine runs headless in tests only; no playable game UI exists yet.** The app shell, primary navigation and every catalog route exist with truthful empty states (TASK-2.1). The static build is hash-routed and proven on a nested repository path; a manual-only GitHub Pages workflow exists but Pages is not enabled. No CI pipeline. **18/95 tasks verified.**
 
 | Field | Value |
 |---|---|
-| Last verified task | TASK-0.6 (2026-12-12) |
+| Last verified task | TASK-2.1 (2026-12-12) |
 | Active task | None |
-| Next eligible task | Run `python scripts/next_task.py` (TASK-2.1 Application shell and navigation). |
+| Next eligible task | Run `python scripts/next_task.py` (TASK-2.2 Guest onboarding and game mode selection). |
 | Active milestone | M0 engineering foundation / start of Phase 2 |
 | Branch | `main`. Since 2026-12-12 the owner asked for direct pushes to `main` (no branches or PRs); never force-push. |
 | Blockers | None. Owner step, not an agent step: enable GitHub Pages (Settings → Pages → Source: GitHub Actions) and run the "Deploy to GitHub Pages" workflow when they want the site published. |
-| Test commands last run | `npm run typecheck`, `npm run lint`, `npm run test` (506 tests), `npm run build`, `npm run test:e2e` (10 tests), `python scripts/check_plan.py`, `python scripts/verify_examples.py`, `python scripts/check_governance.py`, `python -m unittest discover -s scripts/tests` (30 tests), `python scripts/reference/prng_reference.py`: all exit 0 on 2026-12-12 |
+| Test commands last run | `npm run typecheck`, `npm run lint`, `npm run test` (531 tests), `npm run build`, `npm run test:e2e` (15 tests), `python scripts/check_plan.py`, `python scripts/verify_examples.py`, `python scripts/check_governance.py`, `python -m unittest discover -s scripts/tests` (30 tests), `python scripts/reference/prng_reference.py`: all exit 0 on 2026-12-12 |
 | Production deployment | Not deployed |
+
+## Session log — 2026-12-12 (UTC), TASK-2.1
+- Task: TASK-2.1 Application shell and navigation, one commit per subtask on `main`. Key files: `src/app/{AppShell,App,screens}.tsx`, `e2e/navigation.spec.ts`, `e2e/no-account.spec.ts`.
+- Decisions: screens not yet built render the empty state from INFORMATION_ARCHITECTURE.md; focus moves to the `h1` only after a route change; Home's title is the bare app name. One unexplained e2e timeout run under load (not reproduced in four reruns).
 
 ## Session log — 2026-12-12 (UTC), TASK-0.6
 - Task: TASK-0.6 Static deploy proof-of-concept, one commit per subtask, pushed directly to `main` at the owner's request. Key files: `config/basePath.ts`, `src/app/router.ts`, `src/app/App.tsx`, `.github/workflows/pages.yml`, `e2e/nested-path.spec.ts`, `docs/DEPLOYMENT.md`.
