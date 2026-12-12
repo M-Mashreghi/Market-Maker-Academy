@@ -46,6 +46,16 @@ describe('screens', () => {
     expect(screen.getByRole('link', { name: 'Go to the Academy' })).toHaveAttribute('href', '#/learn');
   });
 
+  it('play explains a round in three steps before any mode is chosen', () => {
+    const match = matchRoute('#/play');
+    if (match === null) throw new Error('play');
+    render(<>{screenFor(match).body}</>);
+    const region = screen.getByRole('region', { name: 'How a round works' });
+    expect(region.querySelectorAll('ol > li')).toHaveLength(3);
+    expect(region.textContent).toMatch(/bid.*ask.*size/s);
+    expect(region.textContent).toMatch(/No account, no real money/);
+  });
+
   it('not-found shows the path as text with links to Home and Play', () => {
     const content = notFoundScreen('/<img src=x onerror=alert(1)>');
     const { container } = render(<>{content.body}</>);

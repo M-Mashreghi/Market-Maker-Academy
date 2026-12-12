@@ -99,3 +99,6 @@ main, .site-header, .site-footer { max-width: var(--reading-max); margin: 0 auto
 .screen-links { padding-left: var(--space-6); }
 h1:focus { outline: none; }
 h1:focus-visible { outline: var(--focus-width) solid var(--color-focus); outline-offset: 2px; }
+.muted { color: var(--color-text-muted); }
+.quick-start { padding-left: var(--space-6); }
+.quick-start li { margin-block: var(--space-2); }

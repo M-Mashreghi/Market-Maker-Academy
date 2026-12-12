@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { QuickStart } from '../features/play/QuickStart';
 import { Feedback, Panel } from '../shared/ui';
 import { hrefFor, type RouteMatch } from './routes';
 
@@ -79,6 +80,7 @@ export function screenFor(match: RouteMatch): ScreenContent {
         body: (
           <>
             <p>Choose a game mode, read its rules, then quote a bid and an ask in a simulated market.</p>
+            <QuickStart />
             <Feedback tone="info">
               No game mode is available yet: the trading screen is still being built. Meanwhile, the Academy explains
               the basics.
