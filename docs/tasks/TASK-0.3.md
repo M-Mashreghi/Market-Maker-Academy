@@ -4,7 +4,7 @@
 |---|---|
 | **ID** | `TASK-0.3` |
 | **Phase** | 0 — Governance, UX strategy and repository foundation |
-| **Status** | `[ ]` Pending *(see authoritative status in [TASKS.md](../TASKS.md))* |
+| **Status** | `[x]` Verified *(see authoritative status in [TASKS.md](../TASKS.md))* |
 | **Priority** | P0 core |
 | **Dependencies** | [TASK-0.1](./TASK-0.1.md) |
 | **Rules** | [CLAUDE.md](../../CLAUDE.md) · [RULES.md](../RULES.md) |
@@ -26,10 +26,10 @@ Freeze initial domain vocabulary and immutable data contracts.
 
 ## 3. Concrete subtasks (complete each)
 
-- [ ] **0.3.1** — Write ADRs for static-first architecture and deterministic engine.
-- [ ] **0.3.2** — Define Event, Order, Fill, Portfolio, Scenario, Quote contracts.
-- [ ] **0.3.3** — Specify prices as integer ticks and cash as integer minor units.
-- [ ] **0.3.4** — Specify adapter boundary between pure engine and UI.
+- [x] **0.3.1** — Write ADRs for static-first architecture and deterministic engine.
+- [x] **0.3.2** — Define Event, Order, Fill, Portfolio, Scenario, Quote contracts.
+- [x] **0.3.3** — Specify prices as integer ticks and cash as integer minor units.
+- [x] **0.3.4** — Specify adapter boundary between pure engine and UI.
 
 ## 4. Deliverables
 
@@ -40,11 +40,11 @@ Freeze initial domain vocabulary and immutable data contracts.
 
 ## 5. Acceptance criteria — **NOT optional**
 
-- [ ] Type contracts compile and have representative fixtures.
-- [ ] Architecture rules prohibit UI code in engine.
-- [ ] No regression in relevant existing code, content or routes; changes respect deterministic/local-first architecture.
-- [ ] User-visible errors (where relevant) are accurate; hidden market information stays out of the player view.
-- [ ] New behavior has concrete test coverage and can be demonstrated from a clean local checkout.
+- [x] Type contracts compile and have representative fixtures.
+- [x] Architecture rules prohibit UI code in engine.
+- [x] No regression in relevant existing code, content or routes; changes respect deterministic/local-first architecture.
+- [x] User-visible errors (where relevant) are accurate; hidden market information stays out of the player view.
+- [x] New behavior has concrete test coverage and can be demonstrated from a clean local checkout.
 
 ## 6. Test plan and evidence to collect
 
@@ -62,25 +62,25 @@ Freeze initial domain vocabulary and immutable data contracts.
 
 ## 8. Completion checkpoint and verification log
 
-**Unverified at blueprint creation — fill this only after execution.**
+**Verified on 2026-12-12 by execution agent.**
 
 | Field | Execution agent entry |
 |---|---|
-| Implementation summary | _Pending_ |
-| Files created/modified | _Pending_ |
-| Tests and exact commands | _Not run_ |
-| Test outputs / exit codes | _Not run_ |
-| Edge cases covered | _Pending_ |
-| Documentation updated | _Pending_ |
-| Remaining risks / blockers | _Pending_ |
-| Completed date | _Pending_ |
+| Implementation summary | Domain contracts in `src/core/types/` (branded units, LIMITS, orders, quotes, fills, portfolio/valuation, ScenarioDefinition, DomainEvent with visibility, error codes, EngineApi/PlayerAction/PublicRunView/RunResult) plus `GameAdapter` boundary in `src/app/adapter.ts`. ADR-0007 records units, checked-arithmetic overflow policy, `mma-sfc32-v1` PRNG encoding, information boundary and adapter boundary; ADR-0001/0002 accepted. Core purity enforced by ESLint rules and `src/test/core-boundary.test.ts`. |
+| Files created/modified | src/core/types/{units,order,fill,portfolio,scenario,errors,events,engine-api,index,fixtures}.ts; src/core/types/contracts.test.ts; src/app/adapter.ts; src/test/boundary.ts; src/test/core-boundary.test.ts; eslint.config.js; docs/DECISIONS/ADR-0007.md (new); docs/DECISIONS/ADR-0001.md; docs/DECISIONS/ADR-0002.md; docs/ARCHITECTURE.md; docs/DATA_CONTRACTS.md |
+| Tests and exact commands | `npm run typecheck` (exit 0); `npm run lint` (exit 0); `npm run test` (exit 0, 3 files / 29 tests); `npm run build` (exit 0); `npm run test:e2e` (exit 0, 3 Playwright tests); `python3 scripts/check_plan.py` (exit 0); `python3 scripts/verify_examples.py` (exit 0); `python3 scripts/check_governance.py` (exit 0); negative lint check: a temporary `src/core/types/zz-bad.ts` importing React and calling `Math.random()`/`Date.now()` made `npx eslint src/core --max-warnings 0` exit 1 with 4 errors (file then removed) |
+| Test outputs / exit codes | All listed commands exited 0 except the intentional negative checks noted above. |
+| Edge cases covered | S01 example and accounting golden checked against contracts; action kinds and seed/action-log limits checked against the run-manifest schema; fair value events must be private; LIMITS proven to need checked multiplication; boundary scanner rejects 10 forbidden source patterns and ignores comments. |
+| Documentation updated | docs/DECISIONS/ADR-0007.md, ADR-0001, ADR-0002, docs/ARCHITECTURE.md, docs/DATA_CONTRACTS.md |
+| Remaining risks / blockers | Runtime constructors/validators for branded units are TASK-1.1; PRNG implementation and pinned vectors are TASK-1.2. |
+| Completed date | 2026-12-12 |
 
 After verification, update status **in `docs/TASKS.md` first**, then reflect it here and set next eligible task in `docs/HANDOFF.md`.
 
 ## 9. Strengthened behavior contract (Advanced English Edition)
 
-- [ ] Define `PriceTicks`, `tickValueMinor`, `CashMinor`, `OrderId`, `ActorId`, and domain event schemas explicitly.
-- [ ] Specify engine/public DTO information boundary and domain error codes.
-- [ ] Decide integer overflow and stable PRNG encoding before feature implementation.
+- [x] Define `PriceTicks`, `tickValueMinor`, `CashMinor`, `OrderId`, `ActorId`, and domain event schemas explicitly.
+- [x] Specify engine/public DTO information boundary and domain error codes.
+- [x] Decide integer overflow and stable PRNG encoding before feature implementation.
 
 These items are mandatory acceptance obligations, not optional suggestions.

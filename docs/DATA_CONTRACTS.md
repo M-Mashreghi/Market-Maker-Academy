@@ -10,6 +10,10 @@
 
 The schema files are **blueprint contracts, not an implemented parser**. TypeScript runtime validation must match their requirements once developed; use a schema validator with explicit bounded data semantics. Schema major versions and engine versions must be pinned for replay compatibility.
 
+## TypeScript domain contracts
+
+The compile-time contracts for prices, quantities, cash, orders, fills, quotes, portfolios, scenarios, events, rejection codes and the engine API live in `src/core/types/` and are specified in [ADR-0007](./DECISIONS/ADR-0007.md). `ScenarioDefinition` mirrors the scenario JSON schema and `PlayerAction['kind']` mirrors the run-manifest action kinds; `src/core/types/contracts.test.ts` fails if they drift.
+
 ## Run manifest example
 
 ```json
