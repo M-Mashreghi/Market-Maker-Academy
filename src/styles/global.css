@@ -102,3 +102,22 @@ h1:focus-visible { outline: var(--focus-width) solid var(--color-focus); outline
 .muted { color: var(--color-text-muted); }
 .quick-start { padding-left: var(--space-6); }
 .quick-start li { margin-block: var(--space-2); }
+
+/* Mode cards (TASK-2.2): a radio group styled as cards. */
+.mode-picker { border: 0; padding: 0; margin: var(--space-4) 0; display: grid; gap: var(--space-3); }
+.mode-picker legend { font-size: var(--text-lg); font-weight: var(--weight-bold); margin-bottom: var(--space-2); padding: 0; }
+.mode-card {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--space-1) var(--space-3);
+  align-items: start;
+  padding: var(--space-3) var(--space-4);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  cursor: pointer;
+}
+.mode-card[data-selected='true'] { border-color: var(--color-accent); border-width: 2px; }
+.mode-card input { grid-row: span 2; width: 1.25rem; height: 1.25rem; margin: 0.15rem 0 0; accent-color: var(--color-accent); }
+.mode-card__title { font-weight: var(--weight-bold); }
+.mode-card__summary { color: var(--color-text-muted); }

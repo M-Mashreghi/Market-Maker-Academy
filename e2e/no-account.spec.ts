@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 /**
- * Guest-only access (TASK-2.1.4): the demo path Home -> "Play free" -> Play
+ * Guest-only access (TASK-2.1.4): the demo path Home -> "Play free" -> Play (mode cards)
  * works for a visitor with no account, even when the browser blocks all
  * storage. Nothing asks for sign-in, sets cookies, writes storage or calls
  * another host.
@@ -32,7 +32,8 @@ test('the demo path works without an account and with storage blocked', async ({
   await page.getByRole('link', { name: 'Play free' }).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Play');
   await expect(page.getByRole('heading', { level: 1 })).toBeFocused();
-  await page.getByRole('link', { name: 'Go to the Academy' }).click();
+  await expect(page.getByRole('group', { name: 'Choose a game mode' })).toBeVisible();
+  await page.getByRole('navigation', { name: 'Primary' }).getByRole('link', { name: 'Academy' }).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Academy');
 
   const text = await page.locator('body').innerText();

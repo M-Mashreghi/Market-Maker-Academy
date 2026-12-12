@@ -38,14 +38,6 @@ describe('screens', () => {
     expect(screen.getByRole('link', { name: linkName })).toHaveAttribute('href', href);
   });
 
-  it('play explains why no mode is available and links to the academy', () => {
-    const match = matchRoute('#/play');
-    if (match === null) throw new Error('play');
-    render(<>{screenFor(match).body}</>);
-    expect(screen.getByRole('status')).toHaveTextContent(/No game mode is available yet/);
-    expect(screen.getByRole('link', { name: 'Go to the Academy' })).toHaveAttribute('href', '#/learn');
-  });
-
   it('play explains a round in three steps before any mode is chosen', () => {
     const match = matchRoute('#/play');
     if (match === null) throw new Error('play');
