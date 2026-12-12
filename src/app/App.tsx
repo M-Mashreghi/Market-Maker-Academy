@@ -1,7 +1,9 @@
+import { Feedback, Panel } from '../shared/ui';
+
 /**
- * Application shell placeholder (TASK-0.2). It intentionally shows no market
- * data: the deterministic engine does not exist yet, and the UI must never
- * display fake fills or P&L.
+ * Application shell placeholder. It intentionally shows no market data: the
+ * deterministic engine does not exist yet, and the UI must never display fake
+ * fills or P&L. Routing over the catalog in ./routes.ts arrives in TASK-2.1.
  */
 export function App() {
   return (
@@ -18,12 +20,11 @@ export function App() {
           A free, open-source game where you quote buy and sell prices in a simulated market and learn from every
           fill. No account, no download and no real money.
         </p>
-        <section aria-labelledby="status-heading" className="status">
-          <h2 id="status-heading">Project status</h2>
-          <p role="status">
+        <Panel title="Project status">
+          <Feedback tone="info">
             Early development. The simulated market engine is not built yet, so there is nothing to play today.
-          </p>
-        </section>
+          </Feedback>
+        </Panel>
       </main>
       <footer className="site-footer">
         <p>All markets in this game are synthetic. Nothing here is investment advice.</p>

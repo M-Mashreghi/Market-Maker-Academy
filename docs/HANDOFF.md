@@ -1,19 +1,25 @@
 # Claude Code execution handoff
 
-**Project state:** Phase 0 foundation in progress. A Vite + React + strict TypeScript scaffold, domain type contracts and test infrastructure exist. **No market engine, order book or playable game exists yet.** No CI pipeline or deployment. **4/95 tasks verified.**
+**Project state:** Phase 0 foundation in progress. A Vite + React + strict TypeScript scaffold, domain type contracts, test infrastructure, a route catalog, design tokens and base UI components exist. **No market engine, order book or playable game exists yet.** No CI pipeline or deployment. **5/95 tasks verified.**
 
 | Field | Value |
 |---|---|
-| Last verified task | TASK-0.4 (batch TASK-0.1–0.4, 2026-12-12) |
+| Last verified task | TASK-0.5 (2026-12-12) |
 | Active task | None |
-| Next eligible task | TASK-0.5 (Information architecture and visual system); TASK-0.7 is also dependency-ready |
+| Next eligible task | TASK-0.6 (needs user approval for GitHub Pages); TASK-0.7 is dependency-ready |
 | Active milestone | M0 engineering foundation |
 | Branch | `claude/project-thread-1n8lj6` (pushed for review; not merged to `main`) |
 | Blockers | None. TASK-0.6 (GitHub Pages) needs user approval before enabling Pages or adding a deploy workflow. |
-| Test commands last run | `npm run typecheck`, `npm run lint`, `npm run test` (29 tests), `npm run build`, `npm run test:e2e` (3 tests), `python3 scripts/check_plan.py`, `python3 scripts/verify_examples.py`, `python3 scripts/check_governance.py`: all exit 0 on 2026-12-12 |
+| Test commands last run | `npm run typecheck`, `npm run lint`, `npm run test` (85 tests), `npm run build`, `npm run test:e2e` (7 tests), `python scripts/check_plan.py`, `python scripts/verify_examples.py`, `python scripts/check_governance.py`: all exit 0 on 2026-12-12 |
 | Production deployment | Not deployed |
 
-## Session log — 2026-12-12 (UTC)
+## Session log — 2026-12-12 (UTC), TASK-0.5
+- Task: TASK-0.5 Information architecture and visual system, run on the owner's local checkout (Windows, Node 24, Python 3.11).
+- Key files: `docs/INFORMATION_ARCHITECTURE.md`, `src/app/routes.ts`, `src/styles/tokens.css`, `src/styles/global.css`, `src/shared/ui/*`, `src/test/tokens-contrast.test.ts`, `e2e/design-system.spec.ts`.
+- Decisions: own typed route catalog (no router dependency yet; TASK-0.6 picks the static-safe router, TASK-2.1 wires it); integer inputs use `type="text"` + `inputMode="numeric"` with `parseIntegerInput` for locale independence; themes follow the system with a `data-theme` override.
+- Note: `check_plan.py` rejects Arabic-script characters anywhere in source, including test literals; use `\u` escapes.
+
+## Session log — 2026-12-12 (UTC), TASK-0.1–0.4
 - Tasks: TASK-0.1, 0.2, 0.3, 0.4 completed as a user-requested bounded batch.
 - Key files: `scripts/check_governance.py`, `package.json`, `vite.config.ts`, `eslint.config.js`, `tsconfig*.json`, `playwright.config.ts`, `e2e/smoke.spec.ts`, `src/app/*`, `src/core/types/*`, `src/test/*`, `docs/DECISIONS/ADR-0007.md`.
 - Decisions: ADR-0007 fixes units, checked-arithmetic overflow policy, `mma-sfc32-v1` PRNG encoding (implement in TASK-1.2), the `PublicRunView` information boundary and the `GameAdapter` boundary.

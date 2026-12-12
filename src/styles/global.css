@@ -1,29 +1,82 @@
-/* Minimal baseline styles. The full visual system is TASK-0.5. */
-:root {
-  color-scheme: light dark;
-  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  line-height: 1.5;
-  --fg: #111827;
-  --bg: #ffffff;
-  --muted: #4b5563;
-  --focus: #1d4ed8;
-}
-@media (prefers-color-scheme: dark) {
-  :root {
-    --fg: #f3f4f6;
-    --bg: #0b1220;
-    --muted: #cbd5e1;
-    --focus: #93c5fd;
-  }
-}
+/* Global base styles and reusable component classes (TASK-0.5). Tokens live in tokens.css. */
+@import './tokens.css';
+
 * { box-sizing: border-box; }
-body { margin: 0; color: var(--fg); background: var(--bg); }
-main, .site-header, .site-footer { max-width: 48rem; margin: 0 auto; padding: 1rem; }
-.brand { font-weight: 700; margin: 0; }
-.site-footer { color: var(--muted); font-size: 0.875rem; }
-:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+html { font-family: var(--font-sans); line-height: var(--leading-normal); }
+body { margin: 0; color: var(--color-text); background: var(--color-bg); font-size: var(--text-md); }
+h1, h2, h3 { line-height: var(--leading-tight); margin: 0 0 var(--space-3); }
+h1 { font-size: var(--text-2xl); }
+h2 { font-size: var(--text-xl); }
+h3 { font-size: var(--text-lg); }
+p { margin: 0 0 var(--space-4); }
+a { color: var(--color-accent); }
+
+main, .site-header, .site-footer { max-width: var(--reading-max); margin: 0 auto; padding: var(--space-4); }
+.brand { font-weight: var(--weight-bold); margin: 0; }
+.site-footer { color: var(--color-text-muted); font-size: var(--text-sm); }
+
+:focus-visible { outline: var(--focus-width) solid var(--color-focus); outline-offset: 2px; }
 .skip-link { position: absolute; left: -9999px; }
-.skip-link:focus { left: 1rem; top: 1rem; padding: 0.5rem 1rem; background: var(--bg); color: var(--fg); }
+.skip-link:focus { left: var(--space-4); top: var(--space-4); padding: var(--space-2) var(--space-4); background: var(--color-bg); color: var(--color-text); }
+
+/* Panel */
+.ui-panel {
+  background: var(--color-surface);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: var(--space-4);
+  margin-block: var(--space-4);
+}
+.ui-panel__title { font-size: var(--text-lg); }
+
+/* Button */
+.ui-button {
+  min-height: var(--hit-target);
+  min-width: var(--hit-target);
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-sm);
+  border: var(--border-width) solid var(--color-accent);
+  font: inherit;
+  font-weight: var(--weight-semibold);
+  cursor: pointer;
+  transition: background-color var(--duration-fast) var(--easing);
+}
+.ui-button--primary { background: var(--color-accent); color: var(--color-accent-text); }
+.ui-button--secondary { background: transparent; color: var(--color-accent); }
+.ui-button:disabled { cursor: not-allowed; opacity: 0.6; }
+
+/* Number input */
+.ui-field { display: grid; gap: var(--space-1); margin-block: var(--space-3); }
+.ui-field__label { font-weight: var(--weight-semibold); }
+.ui-field__hint { color: var(--color-text-muted); font-size: var(--text-sm); margin: 0; }
+.ui-field__error { color: var(--color-error); font-size: var(--text-sm); margin: 0; }
+.ui-number-input {
+  min-height: var(--hit-target);
+  max-width: 16rem;
+  padding: var(--space-2) var(--space-3);
+  font: inherit;
+  font-family: var(--font-mono);
+  color: var(--color-text);
+  background: var(--color-bg);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-sm);
+}
+.ui-number-input[aria-invalid='true'] { border-color: var(--color-error); border-width: 2px; }
+
+/* Feedback */
+.ui-feedback {
+  border-left: 4px solid currentColor;
+  border-radius: var(--radius-sm);
+  padding: var(--space-3) var(--space-4);
+  margin-block: var(--space-3);
+}
+.ui-feedback p { margin: 0; }
+.ui-feedback__label { font-weight: var(--weight-bold); }
+.ui-feedback--info { color: var(--color-info); background: var(--color-info-bg); }
+.ui-feedback--success { color: var(--color-success); background: var(--color-success-bg); }
+.ui-feedback--warning { color: var(--color-warning); background: var(--color-warning-bg); }
+.ui-feedback--error { color: var(--color-error); background: var(--color-error-bg); }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
