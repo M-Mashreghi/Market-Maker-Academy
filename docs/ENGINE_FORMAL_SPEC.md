@@ -57,3 +57,75 @@ Fidelity expectations: three entry modes (calm, storm, informed), ten authored s
 
 ## 9. Scientific honesty
 The project is a **teaching sandbox**. Explain simplifications: synthetic price processes, order arrival assumptions, simplified latency, single instrument, no real exchange routing, no market impact calibration, and local-only scores. No strategy promises profits in real markets.
+
+## Implemented determinism primitives (TASK-1.2)
+
+- **PRNG `mma-sfc32-v1`** (`src/core/engine/prng.ts`): seed = 1..256 Unicode code points, no lone surrogates. State word `i` (0..3) = 32-bit FNV-1a of the UTF-8 bytes of `"mma-sfc32-v1#" + i + ":" + seed`; then 12 discarded sfc32 outputs. Substream `name` uses seed text `seed + "/" + name`. State is an immutable value. Bounded integers use rejection sampling (`limit = 2^32 - 2^32 mod bound`), so draws are unbiased and the number of raw outputs consumed is deterministic. No floating-point draws exist yet.
+- **Pinned vectors** in `src/core/engine/prng-vectors.json` (3 seeds x 20 outputs, 2 substreams, 2 bounded sequences) are reproduced by the TypeScript engine and by the independent Python reference `scripts/reference/prng_reference.py`. Any change needs a new algorithm id and an engine version bump.
+- **Virtual clock** (`clock.ts`): integer milliseconds; `advanceTo` never moves backwards (`CLOCK_REGRESSION`); `issueSeq` is gap-free from 0.
+- **Event queue** (`eventQueue.ts`): ordered by `(at, priorityClass 0..15, seq)`, with `seq` issued at scheduling time; `drainUntil(t)` returns every event with `at <= t`. Tests prove draining in 1 ms, 16 ms, 33 ms or one 5 s step yields the identical event vector, i.e. order is independent of UI frame rate.
+
+## Implemented order book (TASK-1.3)
+
+`src/core/orderbook/book.ts` implements section 3 as pure functions over a frozen `OrderBook` (`submitOrder`, `cancelOrder`, `findOrder`, `bestBid`, `bestAsk`, `depth`, `checkBookInvariants`).
+
+- **Self-trade policy: reject incoming.** If an incoming order would execute against a resting order of the same actor before it is filled, the whole incoming order is rejected with `SELF_TRADE` and the book is unchanged. Resting orders of the same actor that the order would not reach do not matter.
+- **Duplicate ids:** an id that is currently resting is rejected with `DUPLICATE_ORDER_ID`. Uniqueness across the whole run (including filled or canceled ids) is enforced by the orchestrator (TASK-1.8).
+- **Cancel:** only the owner (`NOT_ORDER_OWNER`); unknown, filled, expired or already-canceled ids are `UNKNOWN_ORDER`. Canceling a partially filled order cancels the remainder.
+- **Outputs:** `Execution` records (maker/taker ids and actors, aggressor side, resting price, quantity, maker remaining). Fees and cash are applied by the ledger (TASK-1.4).
+- **Public depth** aggregates price, size and order count only; it never exposes order ids or actors.
+- **Invariants** (checked after every operation in tests, including a 2,000-action seeded random trace): levels strictly sorted, no empty levels, 0 < remaining <= quantity, FIFO by arrival sequence, no duplicate resting ids, never crossed. Quantity conservation: submitted = resting + canceled + expired + 2 x executed.
+
+## Implemented ledger (TASK-1.4)
+
+`src/core/portfolio/ledger.ts` implements sections 2 and 4.
+
+- **Only fills move money.** `applyFill` moves notional cash buyer -> seller, inventory seller -> buyer, and each side's fee to the venue fee sink (`FEE_SINK_ACTOR_ID = "venue"`, not a tradable account). Buyer cash delta = -(notional + fee); seller cash delta = notional - fee.
+- **Fees:** maker and taker rates in integer basis points; `fee = floor(n/10000)*bps + ceil((n mod 10000)*bps/10000)` = ceiling of `n*bps/10000` toward the payer, with no intermediate overflow. `fillFromExecution` turns a book `Execution` into a `Fill` with both fees.
+- **Integrity:** a fill id applies once (`DUPLICATE_FILL`); unknown actors (`UNKNOWN_ACCOUNT`), self-fills (`SELF_TRADE`), negative fees and any overflow reject with no mutation. A journal records each side's cash, position and fee delta; `reconcile` recomputes every balance from initial state + journal and checks cash conservation (accounts + fee sink), inventory conservation and lot totals.
+- **Valuation:** `equity = cash + position * mark * tickValue`; `pnl = equity - initialEquity`, where initial equity is captured at account opening at the initial public mark. Realized and unrealized P&L use FIFO lots at integer prices (initial inventory is a lot at the opening mark), so `pnl = realized + unrealized - fees` holds exactly; tests check it after every random trace.
+- Both accounting golden fixtures reproduce through the real ledger.
+
+## Implemented fair value, volatility and news (TASK-1.5)
+
+`src/core/market/fairValue.ts`. Stylized and synthetic; no calibration or predictive claim.
+
+- **Step rule** (integers, every `stepIntervalMs`): `pull = trunc((anchor - value) * meanReversionPerMille / 1000)`; `noise` uniform in `[-vol, +vol]` from the active volatility regime; `drift = sign(driftPerMille)` with probability `|driftPerMille|/1000`; `value = clamp(value + pull + noise + drift, minTicks, maxTicks)`.
+- **Regimes:** `{fromMs, volatilityTicks}` list starting at 0, strictly increasing.
+- **Shocks:** `{id, atMs, deltaTicks, headline, visibility}` applied exactly at `atMs` (before a step at the same time is impossible: shocks strictly before a step apply first, shocks at a step time apply after it). The anchor moves with the shock so reversion does not undo news. Each shock emits a `news` event (public or private) and a private `fair_value_update`. `shockDiagnostics` reports value before, after and over a window.
+- **Exogenous:** the path is generated up front from the PRNG substream `fair-value`; player actions cannot change it.
+- **Information boundary:** every fair-value event is private; `publicMarketEvents` keeps only public events. The observable price is derived from the public book (`observableMidHalfTicks = bestBid + bestAsk`, an integer in half-ticks).
+- **Validation:** `validateFairValueConfig` returns every problem (non-finite, fractional, out-of-range, inconsistent bounds, unordered regimes, duplicate or out-of-run shocks, more than 100,000 steps). `fairValueConfigFromScenario` maps a v1 scenario's `eventModel` (bounds +/-50% of the initial mid, 1 s steps, reversion 20 per mille for `calm`).
+
+## Implemented risk rules (TASK-1.7)
+
+`src/core/risk/risk.ts` implements section 5. All checks are pure and run before the book, so rejected actions never mutate state.
+
+- **Default policy:** no leverage; no short position unless the scenario sets `shortAllowed`; `maxAbsInventory` from the scenario.
+- **Reservations** are derived from the actor's resting orders (`exposureOf`), never stored separately: each resting bid reserves `remaining * limit * tickValue` plus the fee at the higher of the maker/taker rates (rounded up); resting asks reserve their remaining size.
+- **Order check** (`checkOrderRisk`), in this fixed order: (1) position limit: `position + resting buys + new buy <= maxAbsInventory`, or with shorts `position - resting sells - new sell >= -maxAbsInventory` (`POSITION_LIMIT`); (2) buys: worst-case cost `<= cash - reserved cash` (`INSUFFICIENT_CASH`); a market buy's worst case walks other actors' current asks with per-fill taker fees; (3) sells without shorts: `position - resting sells >= new sell` (`INSUFFICIENT_INVENTORY`).
+- **Quotes** (`checkQuoteRisk`): bid must be strictly below ask (`CROSSED_QUOTE`); both sides are assumed to fill at once and each must be covered on its own.
+- **Session end:** every resting order of the actor is canceled (reservations released). No liquidation trades are invented; remaining inventory is valued at the scenario's final public mark by the ledger.
+- Shorting with `shortAllowed` has no margin model in v1 beyond the position limit; a scenario that enables shorts must state that.
+
+## Implemented agents (TASK-1.6)
+
+`src/core/agents/`. Agents are data (`AgentSpec`) plus a pure `decide(spec, observation, rng)`; they never touch engine state.
+
+- **Observation** (`observeFor`) is the only view an agent gets: public depth (10 levels), last trade, public reference price, its own position, free cash and resting orders. There is no fair-value field. Only `informed_trader` receives `signal`, filled with the exogenous fair value as of `now - signalDelayMs` (never a future value; null before enough time has passed).
+- **Types and default parameters** (stylized): `noise_taker` (market orders, random side, size 1-3, trades on 80% of wake-ups; all takers together arrive at the scenario `activityPerMinute`); `uninformed_maker` (cancels and requotes +/-4 ticks around the public mid with a +/-1 tick jitter, size 1-5); `inventory_maker` (+/-3 ticks, skews 1 tick per unit of position against its inventory, size 1-4); `informed_trader` (2 s signal delay, buys at market when the signal is >= 3 ticks above the best ask, sells when >= 3 below the best bid, size 1-3). At most 6 intents per wake-up.
+- **Determinism:** wake times are exogenous and pre-generated from `agent/<id>/wake` (gaps uniform in [mean/2, 3*mean/2]); decisions use `agent/<id>/decide`. Ties at the same time run in agent-list order.
+- **Same paths as the player:** intents carry no ids; the orchestrator assigns ids and sends them through validation, risk, the book and the ledger. Agent order and fill events are logged with **private** visibility, so the play UI sees only aggregated depth and the last trade price; they can be shown after the run only if the scenario's reveal policy allows.
+
+## Implemented orchestrator (TASK-1.8)
+
+`src/core/sim/run.ts` implements `EngineApi` (`createEngine(options)`, default instance `engine`). Pure TypeScript with no browser, React, storage, timers or wall clock.
+
+- **Lifecycle:** `createRun` validates the scenario and seed and returns a `ready` run (setup). `start` moves to `running` and emits `run_started`; `pause` / `resume` toggle `paused` without moving time; reaching the session-end tape item (or `finish`) ends the run. `error` is terminal (see ADR-0008 addendum). Trading and advancing outside `running` return `RUN_NOT_RUNNING` with the same state object.
+- **Exogenous tape** (built once from the seed): fair-value and news events (priority 1), agent wake-ups (priority 5, agent-list order on ties) and the session end at `durationVirtualSec` (priority 15), ordered by `(time, priority, order)`. Player actions never change it; a cursor records progress. `advance(n)` runs exactly `n` items (1..10000); `advanceUntil(t)` runs every item at or before `t` and then sets the clock to `t`.
+- **Endogenous effects:** every order, player or agent, goes through validation, run-wide unique id check, risk check (TASK-1.7; agents use a no-short policy with large limits), matching, then fill accounting on a trial ledger. Any rejection, including a numeric overflow while accounting fills, leaves book and ledger untouched and emits only `order_rejected`. Agent order ids are `<agentId>:<n>`, skipping any id already used.
+- **Events:** one global gap-free sequence. Visibility: `run_started`, `run_finished` and public news are public; the player's order, cancel, rejection and fill events are visible to the player; fair value, private news and agent-only activity are private.
+- **Player projection:** `getPlayerView` and transition events drop private events, renumber sequences over visible events (no gaps that reveal hidden activity), renumber the player's fill ids (`fill-<n>`) and anonymize the counterparty actor and order id as `market`. The view has no field for fair value or signals. A post-finish reveal is not implemented yet.
+- **Session end:** the final mark is the book mid (rounded down), else the last trade, else the initial mid, taken before every actor's resting orders are canceled. No liquidation trades. An early `finish` ends the session at the current virtual time; `finish` never changes the stored state.
+- **Result and digests:** `RunResult` includes the action log (each player command with its virtual time and tape cursor, rejected ones included), `initialStateDigest` (engine version, scenario, seed, fees, shocks), `finalEventDigest` (all events, private included) and `finalResultDigest` (the result without its own digest), each SHA-256 of canonical JSON (sorted keys, integers only in practice). `finish` also reconciles the ledger and throws if it does not balance.
+- **Invariant probe:** after every committed step the engine runs a probe (default: order-book invariants); a reported problem moves the run to `error`.

@@ -4,7 +4,7 @@
 |---|---|
 | **ID** | `TASK-1.7` |
 | **Phase** | 1 — Deterministic market simulation core |
-| **Status** | `[ ]` Pending *(see authoritative status in [TASKS.md](../TASKS.md))* |
+| **Status** | `[x]` Verified *(see authoritative status in [TASKS.md](../TASKS.md))* |
 | **Priority** | P0 core |
 | **Dependencies** | [TASK-1.4](./TASK-1.4.md) |
 | **Rules** | [CLAUDE.md](../../CLAUDE.md) · [RULES.md](../RULES.md) |
@@ -26,11 +26,11 @@ Prevent illegal positions and explain rejections.
 
 ## 3. Concrete subtasks (complete each)
 
-- [ ] **1.7.1** — Implement configurable max absolute inventory.
-- [ ] **1.7.2** — Validate player bid/ask, size, tick and available cash for no-leverage mode.
-- [ ] **1.7.3** — Check potential worst-case fill exposure under simultaneous quotes.
-- [ ] **1.7.4** — Return typed actionable rejection reasons.
-- [ ] **1.7.5** — Specify cancellation and liquidation at session end.
+- [x] **1.7.1** — Implement configurable max absolute inventory.
+- [x] **1.7.2** — Validate player bid/ask, size, tick and available cash for no-leverage mode.
+- [x] **1.7.3** — Check potential worst-case fill exposure under simultaneous quotes.
+- [x] **1.7.4** — Return typed actionable rejection reasons.
+- [x] **1.7.5** — Specify cancellation and liquidation at session end.
 
 ## 4. Deliverables
 
@@ -41,11 +41,11 @@ Prevent illegal positions and explain rejections.
 
 ## 5. Acceptance criteria — **NOT optional**
 
-- [ ] Boundary tests for exact limits pass.
-- [ ] Rejected actions never mutate state.
-- [ ] No regression in relevant existing code, content or routes; changes respect deterministic/local-first architecture.
-- [ ] User-visible errors (where relevant) are accurate; hidden market information stays out of the player view.
-- [ ] New behavior has concrete test coverage and can be demonstrated from a clean local checkout.
+- [x] Boundary tests for exact limits pass.
+- [x] Rejected actions never mutate state.
+- [x] No regression in relevant existing code, content or routes; changes respect deterministic/local-first architecture.
+- [x] User-visible errors (where relevant) are accurate; hidden market information stays out of the player view.
+- [x] New behavior has concrete test coverage and can be demonstrated from a clean local checkout.
 
 ## 6. Test plan and evidence to collect
 
@@ -63,18 +63,18 @@ Prevent illegal positions and explain rejections.
 
 ## 8. Completion checkpoint and verification log
 
-**Unverified at blueprint creation — fill this only after execution.**
+**Verified on 2026-12-12 by execution agent.**
 
 | Field | Execution agent entry |
 |---|---|
-| Implementation summary | _Pending_ |
-| Files created/modified | _Pending_ |
-| Tests and exact commands | _Not run_ |
-| Test outputs / exit codes | _Not run_ |
-| Edge cases covered | _Pending_ |
-| Documentation updated | _Pending_ |
-| Remaining risks / blockers | _Pending_ |
-| Completed date | _Pending_ |
+| Implementation summary | Pure pre-trade risk layer: scenario-driven policy (max absolute inventory, no shorts by default, no leverage), reservations derived from resting orders (bid notional at limit + worst-case fee; ask size), order checks in a fixed order (position limit, then cash or inventory) with `POSITION_LIMIT` / `INSUFFICIENT_CASH` / `INSUFFICIENT_INVENTORY`, worst-case market-buy cost by walking other actors' asks with per-fill fees, two-sided quote checks assuming simultaneous fills with `CROSSED_QUOTE`, portfolio reservation view, and an end-of-session cancel-all with valuation at the final public mark (no invented liquidation trades). |
+| Files created/modified | src/core/risk/{risk,index}.ts; src/core/risk/risk.test.ts; docs/ENGINE_FORMAL_SPEC.md (implemented risk rules and session-end policy) |
+| Tests and exact commands | `npm run typecheck` (exit 0); `npm run lint` (exit 0); `npm run test` (exit 0, 15 files / 246 tests); `npm run build` (exit 0); `npm run test:e2e` (exit 0, 7 tests); `python scripts/check_plan.py` (exit 0); `python scripts/verify_examples.py` (exit 0); `python scripts/check_governance.py` (exit 0); `python -m unittest discover -s scripts/tests` (exit 0, 30 tests); `python scripts/reference/prng_reference.py` (exit 0) |
+| Test outputs / exit codes | All exit 0. |
+| Edge cases covered | Exact-boundary pairs: cash equal to cost passes, one minor unit less fails (with and without fees); position exactly at the limit passes, one over fails (with and without resting buys); inventory exactly covered passes, one more fails (with resting sells); short limit exactly at -25 passes, -26 fails; market-buy worst case with per-fill fee rounding (521) and limited liquidity; check order deterministic (position before cash); crossed and locked quotes; bid not allowed to fund the ask; wrong-side quote legs; rejected checks leave account and book byte-identical; session end cancels only that actor's orders and releases all reservations. |
+| Documentation updated | docs/ENGINE_FORMAL_SPEC.md, docs/TASKS.md, docs/HANDOFF.md |
+| Remaining risks / blockers | Wiring these checks into the run (reject before mutation, emit `order_rejected`) is the orchestrator (TASK-1.8); ledger-vs-reservation reconciliation over a run is TASK-1.10. No margin model for shorts in v1. |
+| Completed date | 2026-12-12 |
 
 After verification, update status **in `docs/TASKS.md` first**, then reflect it here and set next eligible task in `docs/HANDOFF.md`.
 

@@ -29,6 +29,8 @@ Many finance learners cannot intuitively see how spread, fill probability, inven
 | `/#/daily` | Daily Challenge | Join UTC daily seeded game, share challenge | v1 |
 | `/#/settings` | Preferences | Language, accessibility, export/delete local records | v1 |
 
+The authoritative route catalog, per-screen success criteria, design tokens and wireframes are in [INFORMATION_ARCHITECTURE.md](./INFORMATION_ARCHITECTURE.md) and `src/app/routes.ts` (TASK-0.5).
+
 ## UX commitments
 - Responsive, high polish, first useful action within three interactions, no forced account, no blocking modal, strong keyboard support.
 - Two interacting channels: **Quote** (inputs and risk) and **Observe** (chart, book, fills, explainers), with a one-click Simplified/Advanced display switch later.

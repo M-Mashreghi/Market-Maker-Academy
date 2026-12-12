@@ -1,6 +1,6 @@
 # Task ledger — one authoritative status entry per atomic task
 
-**Planning package, not a completed application.** Every task is pending until implemented and independently verified.
+**Not a completed application.** Phase 0 foundation work has started; the market engine and game are not implemented yet. A task is pending until implemented and verified.
 
 States: `[ ]` pending · `[-]` actively in progress or blocked (explain in handoff) · `[x]` verified completed.
 
@@ -8,13 +8,19 @@ Run `python scripts/next_task.py` for next eligible task and `python scripts/che
 
 ## Phase 0 — Project governance and architecture
 
-- [ ] **TASK-0.1** — [Project governance & task protocol](./tasks/TASK-0.1.md) — depends: none
-- [ ] **TASK-0.2** — [Repository and Vite/React scaffold](./tasks/TASK-0.2.md) — depends: `0.1`
-- [ ] **TASK-0.3** — [Domain contracts and architecture decisions](./tasks/TASK-0.3.md) — depends: `0.1`
-- [ ] **TASK-0.4** — [Unit and browser test infrastructure](./tasks/TASK-0.4.md) — depends: `0.2`; `0.3`
-- [ ] **TASK-0.5** — [Information architecture and visual system](./tasks/TASK-0.5.md) — depends: `0.2`
+- [x] **TASK-0.1** — [Project governance & task protocol](./tasks/TASK-0.1.md) — depends: none
+- [x] **TASK-0.2** — [Repository and Vite/React scaffold](./tasks/TASK-0.2.md) — depends: `0.1`
+- [x] **TASK-0.3** — [Domain contracts and architecture decisions](./tasks/TASK-0.3.md) — depends: `0.1`
+- [x] **TASK-0.4** — [Unit and browser test infrastructure](./tasks/TASK-0.4.md) — depends: `0.2`; `0.3`
+- [x] **TASK-0.5** — [Information architecture and visual system](./tasks/TASK-0.5.md) — depends: `0.2`
 - [ ] **TASK-0.6** — [Static deploy proof-of-concept](./tasks/TASK-0.6.md) — depends: `0.4`; `0.5`
-- [ ] **TASK-0.7** — [Blueprint schemas, example contracts and validation](./tasks/TASK-0.7.md) — depends: `0.3`; `0.4`
+- [x] **TASK-0.7** — [Blueprint schemas, example contracts and validation](./tasks/TASK-0.7.md) — depends: `0.3`; `0.4`
+
+**Evidence (2026-12-12):** TASK-0.1–0.4 verified with `npm run typecheck`, `npm run lint`, `npm run test` (29 tests), `npm run build`, `npm run test:e2e` (3 tests), `python3 scripts/check_plan.py`, `python3 scripts/verify_examples.py`, `python3 scripts/check_governance.py`, all exit 0. Details in each task file's verification log.
+
+**Evidence (2026-12-12):** TASK-0.5 verified with `npm run typecheck`, `npm run lint`, `npm run test` (85 tests), `npm run build`, `npm run test:e2e` (7 tests), `python scripts/check_plan.py`, `python scripts/verify_examples.py`, `python scripts/check_governance.py`, all exit 0.
+
+**Evidence (2026-12-12):** TASK-0.7 verified with `python scripts/verify_examples.py` (exit 0), `python -m unittest discover -s scripts/tests` (27 tests, exit 0), `python scripts/check_plan.py` (exit 0) and the full npm suite (85 unit, 7 E2E tests, all exit 0); tampered fixtures exit 1 as intended.
 
 **Phase verification:** Not run. **Phase sign-off:** Pending.
 
@@ -22,16 +28,32 @@ Run `python scripts/next_task.py` for next eligible task and `python scripts/che
 
 ## Phase 1 — Deterministic simulation engine
 
-- [ ] **TASK-1.1** — [Exact-price market domain primitives](./tasks/TASK-1.1.md) — depends: `0.3`; `0.4`
-- [ ] **TASK-1.2** — [Seeded random generator and virtual clock](./tasks/TASK-1.2.md) — depends: `1.1`
-- [ ] **TASK-1.3** — [Price-time priority order book](./tasks/TASK-1.3.md) — depends: `1.1`; `1.2`
-- [ ] **TASK-1.4** — [Portfolio and cash ledger](./tasks/TASK-1.4.md) — depends: `1.1`; `1.3`
-- [ ] **TASK-1.5** — [Fair value, volatility and news processes](./tasks/TASK-1.5.md) — depends: `1.2`
-- [ ] **TASK-1.6** — [Pluggable market-agent system](./tasks/TASK-1.6.md) — depends: `1.3`; `1.5`
-- [ ] **TASK-1.7** — [Risk rules and position constraints](./tasks/TASK-1.7.md) — depends: `1.4`
-- [ ] **TASK-1.8** — [Market simulation orchestrator](./tasks/TASK-1.8.md) — depends: `1.4`; `1.6`; `1.7`
+- [x] **TASK-1.1** — [Exact-price market domain primitives](./tasks/TASK-1.1.md) — depends: `0.3`; `0.4`
+- [x] **TASK-1.2** — [Seeded random generator and virtual clock](./tasks/TASK-1.2.md) — depends: `1.1`
+- [x] **TASK-1.3** — [Price-time priority order book](./tasks/TASK-1.3.md) — depends: `1.1`; `1.2`
+- [x] **TASK-1.4** — [Portfolio and cash ledger](./tasks/TASK-1.4.md) — depends: `1.1`; `1.3`
+- [x] **TASK-1.5** — [Fair value, volatility and news processes](./tasks/TASK-1.5.md) — depends: `1.2`
+- [x] **TASK-1.6** — [Pluggable market-agent system](./tasks/TASK-1.6.md) — depends: `1.3`; `1.5`
+- [x] **TASK-1.7** — [Risk rules and position constraints](./tasks/TASK-1.7.md) — depends: `1.4`
+- [x] **TASK-1.8** — [Market simulation orchestrator](./tasks/TASK-1.8.md) — depends: `1.4`; `1.6`; `1.7`
 - [ ] **TASK-1.9** — [Determinism and invariant verification](./tasks/TASK-1.9.md) — depends: `1.8`
 - [ ] **TASK-1.10** — [Order reservation and ledger reconciliation](./tasks/TASK-1.10.md) — depends: `1.7`; `1.9`; `0.7`
+
+**Evidence (2026-12-12):** TASK-1.1 verified with `npm run typecheck`, `npm run lint`, `npm run test` (138 tests), `npm run build`, `npm run test:e2e` (7 tests), `python scripts/check_plan.py`, `python scripts/verify_examples.py`, `python scripts/check_governance.py`, `python -m unittest discover -s scripts/tests`, all exit 0.
+
+**Evidence (2026-12-12):** TASK-1.2 verified with `npm run typecheck`, `npm run lint`, `npm run test` (164 tests), `npm run build`, `npm run test:e2e` (7 tests), `python scripts/check_plan.py`, `python scripts/verify_examples.py`, `python scripts/check_governance.py`, `python -m unittest discover -s scripts/tests` (30 tests), `python scripts/reference/prng_reference.py`, all exit 0.
+
+**Evidence (2026-12-12):** TASK-1.3 verified with `npm run typecheck`, `npm run lint`, `npm run test` (180 tests), `npm run build`, `npm run test:e2e` (7 tests), `python scripts/check_plan.py`, `python scripts/verify_examples.py`, `python scripts/check_governance.py`, `python -m unittest discover -s scripts/tests` (30 tests), `python scripts/reference/prng_reference.py`, all exit 0.
+
+**Evidence (2026-12-12):** TASK-1.4 verified with `npm run typecheck`, `npm run lint`, `npm run test` (200 tests), `npm run build`, `npm run test:e2e` (7 tests), `python scripts/check_plan.py`, `python scripts/verify_examples.py`, `python scripts/check_governance.py`, `python -m unittest discover -s scripts/tests` (30 tests), `python scripts/reference/prng_reference.py`, all exit 0.
+
+**Evidence (2026-12-12):** TASK-1.5 verified with `npm run typecheck`, `npm run lint`, `npm run test` (230 tests), `npm run build`, `npm run test:e2e` (7 tests), `python scripts/check_plan.py`, `python scripts/verify_examples.py`, `python scripts/check_governance.py`, `python -m unittest discover -s scripts/tests` (30 tests), `python scripts/reference/prng_reference.py`, all exit 0 on the final run.
+
+**Evidence (2026-12-12):** TASK-1.7 verified with `npm run typecheck`, `npm run lint`, `npm run test` (246 tests), `npm run build`, `npm run test:e2e` (7 tests), `python scripts/check_plan.py`, `python scripts/verify_examples.py`, `python scripts/check_governance.py`, `python -m unittest discover -s scripts/tests` (30 tests), `python scripts/reference/prng_reference.py`, all exit 0.
+
+**Evidence (2026-12-12):** TASK-1.6 verified with `npm run typecheck`, `npm run lint`, `npm run test` (254 tests), `npm run build`, `npm run test:e2e` (7 tests), `python scripts/check_plan.py`, `python scripts/verify_examples.py`, `python scripts/check_governance.py`, `python -m unittest discover -s scripts/tests` (30 tests), `python scripts/reference/prng_reference.py`, all exit 0 after fixing a first-run type error.
+
+**Evidence (2026-12-12):** TASK-1.8 verified with `npm run typecheck`, `npm run lint`, `npm run test` (301 tests), `npm run build`, `npm run test:e2e` (7 tests), `python scripts/check_plan.py`, `python scripts/verify_examples.py`, `python scripts/check_governance.py`, `python -m unittest discover -s scripts/tests` (30 tests), `python scripts/reference/prng_reference.py`, all exit 0 after fixing first-run type errors in the new tests.
 
 **Phase verification:** Not run. **Phase sign-off:** Pending.
 

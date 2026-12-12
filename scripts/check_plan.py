@@ -64,7 +64,7 @@ for t in tasks:
         errors.append(f"{tid}: wrong task header")
     if "## 3. Concrete subtasks" not in body or "## 8. Completion checkpoint" not in body:
         errors.append(f"{tid}: missing task checklist/checkpoint")
-    if body.count("- [ ]") < 4:
+    if len(re.findall(r"^- \[[ x-]\]", body, flags=re.M)) < 4:
         errors.append(f"{tid}: too few actionable checklist items")
     for dep in t.get("depends_on", []):
         if dep not in by_id:

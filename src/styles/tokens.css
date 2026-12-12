@@ -1,0 +1,125 @@
+/*
+ * Design tokens (TASK-0.5). Documented in docs/INFORMATION_ARCHITECTURE.md.
+ * Components use semantic tokens only, never raw hex values.
+ *
+ * Theme selection: system preference by default; `data-theme="light"` or
+ * `data-theme="dark"` on <html> forces a theme (wired to Settings later).
+ * Every text/background pair below is checked for WCAG 2.2 AA contrast
+ * (>= 4.5:1) by src/shared/ui/tokens.test.ts.
+ */
+:root {
+  /* Typography */
+  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: ui-monospace, 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-md: 1rem;
+  --text-lg: 1.25rem;
+  --text-xl: 1.5rem;
+  --text-2xl: 2rem;
+  --leading-tight: 1.25;
+  --leading-normal: 1.5;
+  --weight-regular: 400;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+
+  /* Spacing scale (4px base) */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-12: 3rem;
+
+  /* Shape and layout */
+  --radius-sm: 0.25rem;
+  --radius-md: 0.5rem;
+  --border-width: 1px;
+  --focus-width: 3px;
+  --hit-target: 2.75rem; /* 44px minimum pointer target */
+  --content-max: 72rem;
+  --reading-max: 48rem;
+
+  /* Motion: never affects results; disabled under prefers-reduced-motion */
+  --duration-fast: 120ms;
+  --easing: cubic-bezier(0.2, 0, 0, 1);
+}
+
+/* Light theme colors (default) */
+:root,
+:root[data-theme='light'] {
+  color-scheme: light;
+  --color-bg: #ffffff;
+  --color-surface: #f5f7fa;
+  --color-border: #6b7280;
+  --color-text: #111827;
+  --color-text-muted: #4b5563;
+  --color-focus: #1d4ed8;
+  --color-accent: #1d4ed8;
+  --color-accent-text: #ffffff;
+  /* Semantic trading colors: always paired with a text label, never color alone */
+  --color-buy: #1d4ed8;
+  --color-sell: #b45309;
+  --color-gain: #047857;
+  --color-loss: #b91c1c;
+  /* Feedback states */
+  --color-info: #1e40af;
+  --color-info-bg: #eff6ff;
+  --color-success: #065f46;
+  --color-success-bg: #ecfdf5;
+  --color-warning: #92400e;
+  --color-warning-bg: #fffbeb;
+  --color-error: #991b1b;
+  --color-error-bg: #fef2f2;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    color-scheme: dark;
+    --color-bg: #0b1220;
+    --color-surface: #111a2e;
+    --color-border: #94a3b8;
+    --color-text: #f3f4f6;
+    --color-text-muted: #cbd5e1;
+    --color-focus: #93c5fd;
+    --color-accent: #93c5fd;
+    --color-accent-text: #0b1220;
+    --color-buy: #93c5fd;
+    --color-sell: #fbbf24;
+    --color-gain: #6ee7b7;
+    --color-loss: #fca5a5;
+    --color-info: #bfdbfe;
+    --color-info-bg: #172554;
+    --color-success: #a7f3d0;
+    --color-success-bg: #052e2b;
+    --color-warning: #fde68a;
+    --color-warning-bg: #3b2506;
+    --color-error: #fecaca;
+    --color-error-bg: #3f0d0d;
+  }
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --color-bg: #0b1220;
+  --color-surface: #111a2e;
+  --color-border: #94a3b8;
+  --color-text: #f3f4f6;
+  --color-text-muted: #cbd5e1;
+  --color-focus: #93c5fd;
+  --color-accent: #93c5fd;
+  --color-accent-text: #0b1220;
+  --color-buy: #93c5fd;
+  --color-sell: #fbbf24;
+  --color-gain: #6ee7b7;
+  --color-loss: #fca5a5;
+  --color-info: #bfdbfe;
+  --color-info-bg: #172554;
+  --color-success: #a7f3d0;
+  --color-success-bg: #052e2b;
+  --color-warning: #fde68a;
+  --color-warning-bg: #3b2506;
+  --color-error: #fecaca;
+  --color-error-bg: #3f0d0d;
+}

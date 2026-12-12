@@ -1,0 +1,11 @@
+{
+  "scenario-S01-inventory-over-limit.json": "exceeds maxAbsInventory 25",
+  "scenario-S01-fractional-ticks.json": "$.asset.initialMidTicks: expected integer, found number 100.5",
+  "question-Q001-unknown-answer.json": "\"E\" is not an option id",
+  "run-manifest-future-version.json": "unsupported run-manifest schema version 2",
+  "run-manifest-sequence-gap.json": "$.actionLog[1].seq: expected 1 (gap-free from 0), found 5",
+  "lesson-L01-unexpected-html.json": "unexpected property \"html\"",
+  "accounting-tampered-pnl.json": "but recomputation gives",
+  "fifo-queue-jumping.json": "but price-time matching gives",
+  "scenario-S01-duplicate-key.json": "duplicate key \"id\""
+}

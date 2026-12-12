@@ -4,7 +4,7 @@
 |---|---|
 | **ID** | `TASK-0.1` |
 | **Phase** | 0 — Governance, UX strategy and repository foundation |
-| **Status** | `[ ]` Pending *(see authoritative status in [TASKS.md](../TASKS.md))* |
+| **Status** | `[x]` Verified *(see authoritative status in [TASKS.md](../TASKS.md))* |
 | **Priority** | P0 core |
 | **Dependencies** | None (initial task) |
 | **Rules** | [CLAUDE.md](../../CLAUDE.md) · [RULES.md](../RULES.md) |
@@ -26,10 +26,10 @@ Define scope and agent execution rules before implementation.
 
 ## 3. Concrete subtasks (complete each)
 
-- [ ] **0.1.1** — Create root CLAUDE.md and compatibility .cursorrules.
-- [ ] **0.1.2** — Establish one-task-at-a-time workflow and status legend.
-- [ ] **0.1.3** — Define acceptance evidence, blocker handling and change control.
-- [ ] **0.1.4** — Create docs/DECISIONS for architecture decisions.
+- [x] **0.1.1** — Create root CLAUDE.md and compatibility .cursorrules.
+- [x] **0.1.2** — Establish one-task-at-a-time workflow and status legend.
+- [x] **0.1.3** — Define acceptance evidence, blocker handling and change control.
+- [x] **0.1.4** — Create docs/DECISIONS for architecture decisions.
 
 ## 4. Deliverables
 
@@ -40,11 +40,11 @@ Define scope and agent execution rules before implementation.
 
 ## 5. Acceptance criteria — **NOT optional**
 
-- [ ] Check all required governance files exist.
-- [ ] Verify task ledger begins with every task pending.
-- [ ] No regression in relevant existing code, content or routes; changes respect deterministic/local-first architecture.
-- [ ] User-visible errors (where relevant) are accurate; hidden market information stays out of the player view.
-- [ ] New behavior has concrete test coverage and can be demonstrated from a clean local checkout.
+- [x] Check all required governance files exist.
+- [x] Verify task ledger begins with every task pending.
+- [x] No regression in relevant existing code, content or routes; changes respect deterministic/local-first architecture.
+- [x] User-visible errors (where relevant) are accurate; hidden market information stays out of the player view.
+- [x] New behavior has concrete test coverage and can be demonstrated from a clean local checkout.
 
 ## 6. Test plan and evidence to collect
 
@@ -62,17 +62,17 @@ Define scope and agent execution rules before implementation.
 
 ## 8. Completion checkpoint and verification log
 
-**Unverified at blueprint creation — fill this only after execution.**
+**Verified on 2026-12-12 by execution agent.**
 
 | Field | Execution agent entry |
 |---|---|
-| Implementation summary | _Pending_ |
-| Files created/modified | _Pending_ |
-| Tests and exact commands | _Not run_ |
-| Test outputs / exit codes | _Not run_ |
-| Edge cases covered | _Pending_ |
-| Documentation updated | _Pending_ |
-| Remaining risks / blockers | _Pending_ |
-| Completed date | _Pending_ |
+| Implementation summary | Governance files already present from the blueprint (CLAUDE.md, .cursorrules, RULES.md workflow and status legend, CLAUDE_WORKFLOW.md blocker handling, docs/DECISIONS with ADR-0001..0006) were audited. Added `scripts/check_governance.py` which verifies them and has a `--self-test` that proves a missing `.cursorrules` is rejected. `check_plan.py` now counts completed `[x]` checklist items so finished task files still validate. |
+| Files created/modified | scripts/check_governance.py (new); scripts/check_plan.py; docs/tasks/TASK-0.1.md; docs/TASKS.md; docs/HANDOFF.md |
+| Tests and exact commands | `python3 scripts/check_governance.py` (exit 0); `python3 scripts/check_governance.py --self-test` (exit 0); `git show main:docs/TASKS.md | grep -cE '^- \[ \] \*\*TASK-'` -> 95 and `grep -cE '^- \[(x|-)\] \*\*TASK-'` -> 0 (exit 1, no matches) proving the ledger began all-pending; `python3 scripts/check_plan.py` (exit 0) |
+| Test outputs / exit codes | All listed commands exited 0 except the intentional negative checks noted above. |
+| Edge cases covered | Missing governance file (self-test), ADR without Status/Decision, missing status legend tokens. |
+| Documentation updated | docs/TASKS.md, docs/HANDOFF.md |
+| Remaining risks / blockers | None. |
+| Completed date | 2026-12-12 |
 
 After verification, update status **in `docs/TASKS.md` first**, then reflect it here and set next eligible task in `docs/HANDOFF.md`.

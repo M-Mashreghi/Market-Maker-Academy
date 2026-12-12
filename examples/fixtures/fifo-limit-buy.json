@@ -1,0 +1,70 @@
+{
+  "caseId": "B002",
+  "description": "Limit buy sweeps cheaper asks in price-time order and stops at its limit",
+  "book": [
+    {
+      "orderId": "C",
+      "side": "sell",
+      "priceTicks": 10010,
+      "quantity": 1,
+      "arrivalSeq": 1
+    },
+    {
+      "orderId": "A",
+      "side": "sell",
+      "priceTicks": 10005,
+      "quantity": 2,
+      "arrivalSeq": 2
+    },
+    {
+      "orderId": "B",
+      "side": "sell",
+      "priceTicks": 10005,
+      "quantity": 3,
+      "arrivalSeq": 3
+    },
+    {
+      "orderId": "D",
+      "side": "sell",
+      "priceTicks": 10020,
+      "quantity": 1,
+      "arrivalSeq": 4
+    },
+    {
+      "orderId": "E",
+      "side": "buy",
+      "priceTicks": 9990,
+      "quantity": 4,
+      "arrivalSeq": 5
+    }
+  ],
+  "incoming": {
+    "side": "buy",
+    "kind": "limit",
+    "limitTicks": 10010,
+    "quantity": 8
+  },
+  "expectedFills": [
+    {
+      "restingOrderId": "A",
+      "quantity": 2,
+      "priceTicks": 10005
+    },
+    {
+      "restingOrderId": "B",
+      "quantity": 3,
+      "priceTicks": 10005
+    },
+    {
+      "restingOrderId": "C",
+      "quantity": 1,
+      "priceTicks": 10010
+    }
+  ],
+  "expectedRemaining": [
+    {
+      "orderId": "D",
+      "quantity": 1
+    }
+  ]
+}

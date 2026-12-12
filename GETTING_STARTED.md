@@ -25,4 +25,4 @@ python scripts/next_task.py
 python scripts/verify_examples.py
 ```
 
-After Phase 0 scaffolds the actual app, the usual validation commands are `npm run typecheck`, `npm run lint`, `npm test`, `npm run build`, and browser tests when available. Do not claim these commands have passed in the planning-only archive.
+The Vite + React + TypeScript app scaffold exists (TASK-0.2). Use `npm ci`, then `npm run verify` (typecheck, lint, test, build) and `npm run test:e2e`. See [docs/setup/LOCAL_DEVELOPMENT.md](docs/setup/LOCAL_DEVELOPMENT.md). The market engine and game are not implemented yet; see `docs/TASKS.md` for real status.

@@ -1,0 +1,31 @@
+{
+  "caseId": "A002",
+  "description": "Fees reduce cash; selling below zero inventory is recorded as a short",
+  "tickValueMinor": 10,
+  "initial": {
+    "cashMinor": 500000,
+    "inventory": 1,
+    "markTicks": 1000
+  },
+  "fills": [
+    {
+      "side": "sell",
+      "quantity": 3,
+      "priceTicks": 1010,
+      "feeMinor": 15
+    },
+    {
+      "side": "buy",
+      "quantity": 1,
+      "priceTicks": 995,
+      "feeMinor": 5
+    }
+  ],
+  "finalMarkTicks": 990,
+  "expected": {
+    "cashMinor": 520330,
+    "inventory": -1,
+    "equityMinor": 510430,
+    "pnlMinor": 430
+  }
+}

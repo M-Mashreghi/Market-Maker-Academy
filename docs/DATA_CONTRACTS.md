@@ -8,7 +8,38 @@
 - [Run manifest v1](../specs/schemas/run-manifest-v1.schema.json)
 - [Reference examples](../examples/README.md)
 
-The schema files are **blueprint contracts, not an implemented parser**. TypeScript runtime validation must match their requirements once developed; use a schema validator with explicit bounded data semantics. Schema major versions and engine versions must be pinned for replay compatibility.
+The schema files are contracts. The standard-library reference validator `scripts/contract_validator.py` (run by `python scripts/verify_examples.py`) enforces them for the examples and fixtures; the TypeScript runtime import validator (TASK-6.7 and content tasks) must reject everything it rejects. Schema major versions and engine versions must be pinned for replay compatibility.
+
+## Schema v1 and version compatibility
+
+**Versions.** Every contract file carries `schemaVersion` (an integer). It identifies the *shape* of the file. Content files additionally carry `version`, the *content revision* of that scenario or lesson; a run manifest pins `scenarioId` + `scenarioVersion` + `engineVersion` + `seed`.
+
+| Kind | File name prefix | Supported `schemaVersion` | Schema |
+|---|---|---|---|
+| Scenario | `scenario-` | 1 | [scenario-v1](../specs/schemas/scenario-v1.schema.json) |
+| Lesson | `lesson-` | 1 | [lesson-v1](../specs/schemas/lesson-v1.schema.json) |
+| Question | `question-` | 1 | [question-v1](../specs/schemas/question-v1.schema.json) |
+| Run manifest | `run-manifest-` | 1 | [run-manifest-v1](../specs/schemas/run-manifest-v1.schema.json) |
+
+**Compatibility rules.**
+
+1. Readers accept only the `schemaVersion` values they list as supported. An unknown (for example newer) version is rejected with a message naming the supported versions; readers never guess at a best-effort parse.
+2. All v1 objects use `additionalProperties: false`. Therefore **any** new field, removed field, renamed field, narrowed range or changed meaning is a new schema version. There are no silent "minor" changes within v1.
+3. A new version keeps the previous schema file and adds an explicit, pure, tested migration `vN -> vN+1`. Old saved files are migrated on read, never rewritten silently.
+4. Changing scenario behaviour without changing its shape bumps the scenario's `version`, not `schemaVersion`. Replay refuses a manifest whose `scenarioVersion` or `engineVersion` does not match what is loaded.
+5. Schema files use only this JSON Schema 2020-12 subset: `type` (object, array, integer, boolean, string), `const`, `enum`, `required`, `properties`, `additionalProperties: false`, `items`, `minItems`, `maxItems`, `minLength`, `maxLength`, `pattern`, `minimum`, `maximum`, plus annotations `$schema`, `$id`, `title`, `description`. The validator **fails closed**: any other keyword is a schema error, so a constraint can never be silently ignored.
+
+**Bounded-data rules (all imports).** At most 256 KiB per file and 32 levels of nesting; no duplicate object keys; no `NaN` or `Infinity`; integers must be JSON integers (`100`, not `100.0`) within +/-(2^53 - 1); every string pattern is anchored.
+
+**Semantic rules beyond the schema.** Scenario `initialInventory <= maxAbsInventory` and initial cash plus inventory value is a safe integer. Question option ids are unique, every `correctIds` entry is an option id, `single_select` has exactly one correct id. Lesson `checkQuestionIds` are unique. Run-manifest `seq` is gap-free from 0 and `virtualTimestamp` never decreases. Cross-file: a lesson's `exercise.scenarioId` and `checkQuestionIds` exist and those questions point back to the lesson; a question's `lessonId` exists; a manifest's `scenarioId`/`scenarioVersion` match a scenario file.
+
+**Error messages** name the file, the JSON path, the expectation and what was found, e.g. `scenario-S01-fractional-ticks.json: $.asset.initialMidTicks: expected integer, found number 100.5`.
+
+**Golden fixtures** in `examples/fixtures/` (`accounting-*`, `fifo-*`) are recomputed independently by the validator from inputs, never trusted from their `expected` fields. **Negative fixtures** in `examples/invalid/` must each fail with the message fragment recorded in `examples/invalid/expected-errors.json`; a tampered file that passes is itself a failure.
+
+## TypeScript domain contracts
+
+The compile-time contracts for prices, quantities, cash, orders, fills, quotes, portfolios, scenarios, events, rejection codes and the engine API live in `src/core/types/` and are specified in [ADR-0007](./DECISIONS/ADR-0007.md). `ScenarioDefinition` mirrors the scenario JSON schema and `PlayerAction['kind']` mirrors the run-manifest action kinds; `src/core/types/contracts.test.ts` fails if they drift.
 
 ## Run manifest example
 

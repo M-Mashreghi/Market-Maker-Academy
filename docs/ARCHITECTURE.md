@@ -22,9 +22,13 @@ src/
   app/                 # Router, composition and state adapters
   core/
     types/             # PriceTicks/CashMinor/Order/Fill/Event types
+    domain/            # Runtime unit constructors, checked arithmetic, order validation (ADR-0008)
     orderbook/         # Pure matching, cancellation and FIFO queue
     engine/            # Deterministic queue, seeded PRNG, virtual time
     agents/            # Bots, no cross-boundary hidden info
+    market/            # Seeded fair value, volatility regimes, news shocks (private by default)
+    risk/              # Pre-trade risk checks and derived reservations (TASK-1.7)
+    sim/               # Run orchestrator implementing EngineApi, canonical JSON + SHA-256 digests (TASK-1.8)
     portfolio/         # Cash, inventory, mark-to-market, fees
     metrics/           # Drawdown, fill ratio, markouts
     policies/          # Risk/quote validation
@@ -56,7 +60,7 @@ content/                # Contributor-facing authored schemas
 3. **Order book.** Best price then FIFO among resting orders. Aggressive limit orders match to completion/cap, remainder rests. Market order unfilled residual cancels. Trade price follows resting maker order; maker/taker fees explicit. Partial fills, duplicate IDs, invalid cancellations and self-trade policy defined in tests.
 4. **Reproducibility.** Versioned scenario+engine, seeded PRNG with substreams, event IDs/timestamps and ordered player actions. No UI frames affecting logic. Store normalized action log; replay may reconstruct by running engine from seed. Same inputs -> same output. Define deterministic behavior of floating calculation for *non-cash* indicators too if used in score.
 5. **Fairness and hidden state.** Synthetic fair value and exogenous arrivals can be generated before play. Uninformed agents see only their allowed information. Player can change endogenous fills/book; clarify counterfactual comparisons use shared exogenous tape, not guaranteed exact market equivalence.
-6. **Core public interface (illustrative; finalize in TASK-0.3):** `createRun(config, seed): RunState`, `dispatch(runState, PlayerAction): Transition`, `step(runState): Transition`, `finalize(runState): Result`.
+6. **Core public interface (finalized in TASK-0.3, [ADR-0007](./DECISIONS/ADR-0007.md)):** `EngineApi` in `src/core/types/engine-api.ts` — `createRun(scenario, seed)`, `submitAction(state, action): Transition`, `advance(state, maxEvents): Transition`, `finish(state): RunResult`, `getPlayerView(state): PublicRunView`. The UI talks only to `GameAdapter` (`src/app/adapter.ts`).
 7. **Persistence.** IndexedDB stores versioned run manifests, player actions, optional snapshots, progress. `localStorage` for tiny preferences if needed. Validate all imports; support migrations/export/delete; gracefully degrade if storage denied.
 8. **Content as data.** Versioned schemas for lessons/scenarios/questions with build-time validation; no JS from community scenario files.
 9. **UI.** React app consumes immutable public views/snapshots via adapter. Charts/timers are not authoritative, and reveal-only data is separated by DTO. Use hash routing for GitHub Pages repo subpaths.

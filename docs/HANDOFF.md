@@ -1,16 +1,69 @@
 # Claude Code execution handoff
 
-**Project state:** Documentation/specification package only. No application features, CI pipelines or production deployments are claimed. **0/95 tasks complete.**
+**Project state:** Phase 0 foundation in progress. A Vite + React + strict TypeScript scaffold, domain type contracts, test infrastructure, a route catalog, design tokens, base UI components and a standard-library contract validator exist. Engine work has started: exact-price domain primitives (`src/core/domain`) the seeded PRNG, virtual clock and event queue (`src/core/engine`) a price-time order book (`src/core/orderbook`) a cash/inventory ledger (`src/core/portfolio`) the fair-value/news process (`src/core/market`) pre-trade risk rules (`src/core/risk`) pluggable market agents (`src/core/agents`) and a run orchestrator implementing `EngineApi` with replay digests (`src/core/sim`). **The engine runs headless in tests only; no playable game UI exists yet.** No CI pipeline or deployment. **14/95 tasks verified.**
 
 | Field | Value |
 |---|---|
-| Last verified task | None |
+| Last verified task | TASK-1.8 (2026-12-12) |
 | Active task | None |
-| Next eligible task | TASK-0.1 |
+| Next eligible task | Run `python scripts/next_task.py` (it lists TASK-0.6 first; skip it) and take TASK-1.9 (determinism and invariant verification). Work is paused after TASK-1.8 so the owner can review PR #1 first. TASK-0.6 is **deferred by the owner** (2026-12-12): GitHub settings stay unchanged until they ask for publishing. |
 | Active milestone | M0 engineering foundation |
-| Blockers | None in planning package |
-| Test commands last run | Blueprint validation only; see invoking session output |
+| Branch | `claude/project-thread-1n8lj6` (pushed for review; not merged to `main`) |
+| Blockers | None. TASK-0.6 (GitHub Pages) deferred by the owner; it stays `[ ]` and needs their approval before enabling Pages or adding a deploy workflow. |
+| Test commands last run | `npm run typecheck`, `npm run lint`, `npm run test` (301 tests), `npm run build`, `npm run test:e2e` (7 tests), `python scripts/check_plan.py`, `python scripts/verify_examples.py`, `python scripts/check_governance.py`, `python -m unittest discover -s scripts/tests` (30 tests), `python scripts/reference/prng_reference.py`: all exit 0 on 2026-12-12 |
 | Production deployment | Not deployed |
+
+## Session log — 2026-12-12 (UTC), TASK-1.8
+- Task: TASK-1.8 Market simulation orchestrator. Key files: `src/core/sim/*`, `src/core/types/engine-api.ts`, `src/core/types/errors.ts`, ADR-0008 addendum, `docs/ENGINE_FORMAL_SPEC.md`.
+- Decisions: exogenous tape built once from the seed with a cursor; all orders (player and agent) share validation, risk, matching and trial-ledger accounting; player view drops private events, renumbers sequences and anonymizes counterparties; `error` is a terminal phase for failed invariants only; actions logged with virtual time and tape cursor for TASK-1.9 replay.
+
+## Session log — 2026-12-12 (UTC), TASK-1.6
+- Task: TASK-1.6 Pluggable market-agent system. Key files: `src/core/agents/*`, `docs/ENGINE_FORMAL_SPEC.md`.
+- Decisions: agents are pure `decide()` functions over a restricted observation; only the informed agent gets a delayed fair-value signal; wake times are an exogenous seeded schedule; submitting intents and logging them as private events is the orchestrator's job (TASK-1.8).
+
+## Session log — 2026-12-12 (UTC), TASK-1.7
+- Task: TASK-1.7 Risk rules and position constraints. Key files: `src/core/risk/*`, `docs/ENGINE_FORMAL_SPEC.md`.
+- Decisions: reservations are derived from resting orders, not stored; check order is position limit then cash/inventory; quote sides must each be covered alone; session end cancels and marks, no liquidation trades.
+
+## Session log — 2026-12-12 (UTC), TASK-1.5
+- Task: TASK-1.5 Fair value, volatility and news processes. Key files: `src/core/market/*`, `docs/ENGINE_FORMAL_SPEC.md`.
+- Decisions: integer-only process with clamp; shocks move the anchor; fair value always private; observable mid in half-ticks from the book; shocks passed explicitly until the scenario schema has them.
+
+## Session log — 2026-12-12 (UTC), TASK-1.4
+- Task: TASK-1.4 Portfolio and cash ledger. Key files: `src/core/portfolio/*`, `docs/ENGINE_FORMAL_SPEC.md`, ADR-0008 addendum.
+- Decisions: fees go to a non-tradable venue sink; realized/unrealized via FIFO lots with initial inventory as a lot at the opening mark; reservations deferred to TASK-1.7/1.10.
+
+## Session log — 2026-12-12 (UTC), TASK-1.3
+- Task: TASK-1.3 Price-time priority order book. Key files: `src/core/orderbook/*`, `docs/ENGINE_FORMAL_SPEC.md`.
+- Decisions: self-trade policy is "reject incoming" (whole order, no mutation); the book emits `Execution` records without fees; run-wide id uniqueness is left to the orchestrator.
+
+## Session log — 2026-12-12 (UTC), TASK-1.2
+- Task: TASK-1.2 Seeded random generator and virtual clock. Key files: `src/core/engine/*`, `scripts/reference/prng_reference.py`, `docs/ENGINE_FORMAL_SPEC.md`.
+- Decisions: PRNG state is an immutable value (draws return the next state); seed length counts code points; vectors are generated by the Python reference and must match the TypeScript engine.
+
+## Session log — 2026-12-12 (UTC), TASK-1.1
+- Owner decision: skip TASK-0.6 (GitHub Pages) for now and start the engine.
+- Task: TASK-1.1 Exact-price market domain primitives. Key files: `src/core/domain/*`, `src/core/types/errors.ts`, `docs/DECISIONS/ADR-0008.md`.
+- Decisions (ADR-0008): constructors return `Result<T>` and never throw for untrusted input; five additive error codes; fixed validation order for order requests.
+
+## Session log — 2026-12-12 (UTC), TASK-0.7
+- Task: TASK-0.7 Blueprint schemas, example contracts and validation.
+- Key files: `scripts/contract_validator.py`, `scripts/verify_examples.py`, `scripts/tests/*`, `examples/invalid/*`, `examples/fixtures/{accounting-fees-short,fifo-limit-buy}.json`, `docs/DATA_CONTRACTS.md`.
+- Decisions: validator fails closed on unsupported schema keywords; any shape change is a new `schemaVersion` because v1 uses `additionalProperties: false`; negative fixtures must fail with a recorded message fragment.
+- Windows note: `npm run check:plan` uses `python3`, which is the Microsoft Store stub on the owner's machine; run `python scripts/...` directly.
+
+## Session log — 2026-12-12 (UTC), TASK-0.5
+- Task: TASK-0.5 Information architecture and visual system, run on the owner's local checkout (Windows, Node 24, Python 3.11).
+- Key files: `docs/INFORMATION_ARCHITECTURE.md`, `src/app/routes.ts`, `src/styles/tokens.css`, `src/styles/global.css`, `src/shared/ui/*`, `src/test/tokens-contrast.test.ts`, `e2e/design-system.spec.ts`.
+- Decisions: own typed route catalog (no router dependency yet; TASK-0.6 picks the static-safe router, TASK-2.1 wires it); integer inputs use `type="text"` + `inputMode="numeric"` with `parseIntegerInput` for locale independence; themes follow the system with a `data-theme` override.
+- Note: `check_plan.py` rejects Arabic-script characters anywhere in source, including test literals; use `\u` escapes.
+
+## Session log — 2026-12-12 (UTC), TASK-0.1–0.4
+- Tasks: TASK-0.1, 0.2, 0.3, 0.4 completed as a user-requested bounded batch.
+- Key files: `scripts/check_governance.py`, `package.json`, `vite.config.ts`, `eslint.config.js`, `tsconfig*.json`, `playwright.config.ts`, `e2e/smoke.spec.ts`, `src/app/*`, `src/core/types/*`, `src/test/*`, `docs/DECISIONS/ADR-0007.md`.
+- Decisions: ADR-0007 fixes units, checked-arithmetic overflow policy, `mma-sfc32-v1` PRNG encoding (implement in TASK-1.2), the `PublicRunView` information boundary and the `GameAdapter` boundary.
+- Tooling note: `scripts/check_plan.py` now counts `[x]` checklist items so completed task files still validate.
+- Resume: `npm ci && npm run verify && npm run test:e2e`, then `python3 scripts/next_task.py`.
 
 ## Update after every atomic task
 - UTC timestamp and actual task id.
