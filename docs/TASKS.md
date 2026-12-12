@@ -1,6 +1,6 @@
 # Task ledger — one authoritative status entry per atomic task
 
-**Planning package, not a completed application.** Every task is pending until implemented and independently verified.
+**Not a completed application.** Phase 0 foundation work has started; the market engine and game are not implemented yet. A task is pending until implemented and verified.
 
 States: `[ ]` pending · `[-]` actively in progress or blocked (explain in handoff) · `[x]` verified completed.
 
@@ -8,13 +8,15 @@ Run `python scripts/next_task.py` for next eligible task and `python scripts/che
 
 ## Phase 0 — Project governance and architecture
 
-- [ ] **TASK-0.1** — [Project governance & task protocol](./tasks/TASK-0.1.md) — depends: none
-- [ ] **TASK-0.2** — [Repository and Vite/React scaffold](./tasks/TASK-0.2.md) — depends: `0.1`
-- [ ] **TASK-0.3** — [Domain contracts and architecture decisions](./tasks/TASK-0.3.md) — depends: `0.1`
-- [ ] **TASK-0.4** — [Unit and browser test infrastructure](./tasks/TASK-0.4.md) — depends: `0.2`; `0.3`
+- [x] **TASK-0.1** — [Project governance & task protocol](./tasks/TASK-0.1.md) — depends: none
+- [x] **TASK-0.2** — [Repository and Vite/React scaffold](./tasks/TASK-0.2.md) — depends: `0.1`
+- [x] **TASK-0.3** — [Domain contracts and architecture decisions](./tasks/TASK-0.3.md) — depends: `0.1`
+- [x] **TASK-0.4** — [Unit and browser test infrastructure](./tasks/TASK-0.4.md) — depends: `0.2`; `0.3`
 - [ ] **TASK-0.5** — [Information architecture and visual system](./tasks/TASK-0.5.md) — depends: `0.2`
 - [ ] **TASK-0.6** — [Static deploy proof-of-concept](./tasks/TASK-0.6.md) — depends: `0.4`; `0.5`
 - [ ] **TASK-0.7** — [Blueprint schemas, example contracts and validation](./tasks/TASK-0.7.md) — depends: `0.3`; `0.4`
+
+**Evidence (2026-12-12):** TASK-0.1–0.4 verified with `npm run typecheck`, `npm run lint`, `npm run test` (29 tests), `npm run build`, `npm run test:e2e` (3 tests), `python3 scripts/check_plan.py`, `python3 scripts/verify_examples.py`, `python3 scripts/check_governance.py`, all exit 0. Details in each task file's verification log.
 
 **Phase verification:** Not run. **Phase sign-off:** Pending.
 
