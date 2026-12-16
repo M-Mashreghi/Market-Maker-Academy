@@ -2,8 +2,9 @@ import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { createGameAdapter } from '../../app/gameAdapter';
 import { createSessionClock } from '../../app/sessionClock';
 import { hrefFor } from '../../app/routes';
-import { formatMinor } from '../../core/domain';
 import { Feedback, Panel } from '../../shared/ui';
+import { AccountPanel } from '../account/AccountPanel';
+import { TradeLog } from '../account/TradeLog';
 import { DepthView } from '../market/DepthView';
 import { PriceChart } from '../market/PriceChart';
 import { TradingDesk } from '../desk/TradingDesk';
@@ -46,7 +47,7 @@ function LiveRun({ run, mode }: { readonly run: StartedRun; readonly mode: GameM
     const created = createGameAdapter(run.api, run.state);
     return { adapter: created, clock: createSessionClock(created, durationMs) };
   });
-  const { view, samples } = useSyncExternalStore(adapter.subscribe, adapter.getSnapshot);
+  const { view, samples, events } = useSyncExternalStore(adapter.subscribe, adapter.getSnapshot);
   const clockState = useSyncExternalStore(clock.subscribe, clock.getState);
   useEffect(() => () => clock.dispose(), [clock]);
   const { metadata } = run;
@@ -60,18 +61,7 @@ function LiveRun({ run, mode }: { readonly run: StartedRun; readonly mode: GameM
       <RoundControls clock={clock} state={clockState} now={view.now} durationMs={durationMs} />
       <div className="desk-layout">
         <div>
-          <Panel title="Your account">
-            <dl className="mode-facts">
-              <div>
-                <dt>Cash</dt>
-                <dd>{formatMinor(view.portfolio.cashMinor)}</dd>
-              </div>
-              <div>
-                <dt>Inventory</dt>
-                <dd>{view.portfolio.position} units</dd>
-              </div>
-            </dl>
-          </Panel>
+          <AccountPanel view={view} events={events} scenario={scenario} />
           <TradingDesk adapter={adapter} view={view} scenario={scenario} fees={mode.engineOptions.fees} />
         </div>
         <div>
@@ -79,6 +69,7 @@ function LiveRun({ run, mode }: { readonly run: StartedRun; readonly mode: GameM
           <PriceChart samples={samples} durationMs={durationMs} initialTicks={scenario.asset.initialMidTicks} myOrders={view.myOrders} myFills={view.myFills} />
         </div>
       </div>
+      <TradeLog events={events} samples={samples} scenario={scenario} />
       <Panel title="Run record">
         <dl className="mode-facts">
           <div>

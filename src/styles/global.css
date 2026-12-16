@@ -178,3 +178,16 @@ tbody th { font-weight: var(--weight-regular); }
   body:has(.desk-layout) :is(main, .site-header, .site-footer) { max-width: 80rem; }
   .desk-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 var(--space-4); align-items: start; }
 }
+
+/* Account and event log (TASK-2.6) */
+.term__button { min-width: 1.5rem; min-height: 1.5rem; padding: 0; border: var(--border-width) solid var(--color-border); border-radius: 50%; background: transparent; color: var(--color-accent); font: inherit; font-size: var(--text-sm); cursor: pointer; }
+.term__text { display: block; font-weight: var(--weight-regular); color: var(--color-text-muted); font-size: var(--text-sm); }
+.term__text[hidden] { display: none; }
+.text-button { border: 0; padding: var(--space-1); min-height: 1.5rem; background: transparent; color: var(--color-accent); font: inherit; text-decoration: underline; cursor: pointer; white-space: nowrap; }
+.check { display: inline-flex; align-items: center; gap: var(--space-2); min-height: var(--hit-target); }
+.check input { width: 1.25rem; height: 1.25rem; accent-color: var(--color-accent); }
+.event-log { list-style: none; padding: 0; margin: 0 0 var(--space-4); }
+.event-log li { padding: var(--space-1) var(--space-2); border-bottom: 1px solid var(--color-grid); }
+.event-log__you { box-shadow: inset 3px 0 0 var(--color-text); }
+.event-log__time { font-variant-numeric: tabular-nums; }
+.open-orders li { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin-block: var(--space-2); }

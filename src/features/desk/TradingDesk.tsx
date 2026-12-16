@@ -3,7 +3,7 @@ import type { GameAdapter } from '../../app/adapter';
 import { submitQuote, type QuoteOutcome } from '../../app/gameAdapter';
 import type { FeeSchedule } from '../../core/portfolio/ledger';
 import { explainRejection, exposureSummary } from '../../core/sim';
-import type { PublicRunView, RunStatus, ScenarioDefinition } from '../../core/types';
+import type { OrderId, PublicRunView, RunStatus, ScenarioDefinition } from '../../core/types';
 import { Button, Feedback, Panel, singleClick } from '../../shared/ui';
 import { analyzeQuote, initialDraft } from './quote';
 import { QuoteEditor } from './QuoteEditor';
@@ -58,7 +58,7 @@ export function TradingDesk({ adapter, view, scenario, fees }: TradingDeskProps)
       </p>
       <p id="desk-closed">{CLOSED_REASON[view.status]}</p>
       {submitted !== null && <SubmitResult submitted={submitted} view={view} scenario={scenario} />}
-      <OpenOrders view={view} />
+      <OpenOrders adapter={adapter} view={view} />
     </>
   );
 }
@@ -91,7 +91,14 @@ function exposureLimits(scenario: ScenarioDefinition) {
   return { maxAbsInventory: scenario.portfolio.maxAbsInventory, shortAllowed: scenario.portfolio.shortAllowed };
 }
 
-function OpenOrders({ view }: { readonly view: PublicRunView }) {
+/** Open orders with cancel buttons (TASK-2.6.1). Canceling releases the cash or units an order reserves. */
+function OpenOrders({ adapter, view }: { readonly adapter: GameAdapter; readonly view: PublicRunView }) {
+  const [message, setMessage] = useState<string | null>(null);
+  const running = view.status === 'running';
+  const cancel = (ids: readonly OrderId[]) => {
+    const failed = ids.filter((orderId) => adapter.dispatch({ kind: 'cancel', orderId }) !== null);
+    setMessage(failed.length > 0 ? `Could not cancel ${failed.join(', ')}: no longer open.` : `Canceled ${ids.join(' and ')}.`);
+  };
   return (
     <Panel title="Your open orders">
       {view.myOrders.length === 0 ? (
@@ -101,10 +108,19 @@ function OpenOrders({ view }: { readonly view: PublicRunView }) {
           {view.myOrders.map((o) => (
             <li key={o.id}>
               {o.side === 'buy' ? 'Buy' : 'Sell'} {o.remaining} of {o.quantity} at {o.kind === 'limit' ? `${o.priceTicks} ticks` : 'market'} <span className="muted">({o.id})</span>
+              <Button variant="secondary" disabled={!running} aria-label={`Cancel order ${o.id}`} onClick={singleClick(() => cancel([o.id]))}>
+                Cancel
+              </Button>
             </li>
           ))}
         </ul>
       )}
+      {view.myOrders.length > 1 && (
+        <Button variant="secondary" disabled={!running} onClick={singleClick(() => cancel(view.myOrders.map((o) => o.id)))}>
+          Cancel all {view.myOrders.length} orders
+        </Button>
+      )}
+      <p role="status">{message}</p>
     </Panel>
   );
 }

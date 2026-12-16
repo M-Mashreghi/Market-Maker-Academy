@@ -77,3 +77,18 @@ describe('submitting a quote', () => {
     expect(screen.getByRole('button', { name: 'Submit quote' })).toBeDisabled();
   });
 });
+
+describe('canceling orders', () => {
+  it('cancels one order or all of them and releases what they reserved', async () => {
+    const user = userEvent.setup();
+    render(<RunScreen runId="classic-00010f10ffab" />);
+    await user.click(screen.getByRole('button', { name: 'Submit quote' }));
+    const account = screen.getByRole('region', { name: 'Your account' });
+    expect(account).toHaveTextContent('reserved by open buy orders');
+    await user.click(screen.getByRole('button', { name: 'Cancel order q1-bid' }));
+    expect(screen.getByText('Canceled q1-bid.')).toBeInTheDocument();
+    expect(account).not.toHaveTextContent('reserved by open buy orders');
+    await user.click(screen.getByRole('button', { name: 'Cancel order q1-ask' }));
+    expect(screen.getByText('No open orders.')).toBeInTheDocument();
+  });
+});
