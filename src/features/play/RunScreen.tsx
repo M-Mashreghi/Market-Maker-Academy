@@ -1,12 +1,14 @@
-import { useMemo, useState, useSyncExternalStore } from 'react';
+import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { createGameAdapter } from '../../app/gameAdapter';
+import { createSessionClock } from '../../app/sessionClock';
 import { hrefFor } from '../../app/routes';
 import { formatMinor } from '../../core/domain';
 import { Feedback, Panel } from '../../shared/ui';
 import { DepthView } from '../market/DepthView';
 import { PriceChart } from '../market/PriceChart';
 import { TradingDesk } from '../desk/TradingDesk';
-import { findMode } from './modes';
+import { findMode, type GameMode } from './modes';
+import { RoundControls } from './RoundControls';
 import { startRunFromId, type StartedRun } from './runSetup';
 
 /**
@@ -33,41 +35,50 @@ export function RunScreen({ runId }: { readonly runId: string }) {
     );
   }
 
-  return <LiveRun key={runId} run={run} />;
+  const mode = findMode(run.metadata.modeId);
+  return mode === undefined ? null : <LiveRun key={runId} run={run} mode={mode} />;
 }
 
-function LiveRun({ run }: { readonly run: StartedRun }) {
-  const [adapter] = useState(() => createGameAdapter(run.api, run.state));
+function LiveRun({ run, mode }: { readonly run: StartedRun; readonly mode: GameMode }) {
+  const { scenario } = mode;
+  const durationMs = scenario.durationVirtualSec * 1_000;
+  const [{ adapter, clock }] = useState(() => {
+    const created = createGameAdapter(run.api, run.state);
+    return { adapter: created, clock: createSessionClock(created, durationMs) };
+  });
   const { view, samples } = useSyncExternalStore(adapter.subscribe, adapter.getSnapshot);
+  const clockState = useSyncExternalStore(clock.subscribe, clock.getState);
+  useEffect(() => () => clock.dispose(), [clock]);
   const { metadata } = run;
-  const mode = findMode(metadata.modeId);
-  const scenario = mode?.scenario;
   return (
     <>
-      <Feedback tone="success">
-        {metadata.modeTitle}: round 1 is ready. The market opens at simulated time 0.
-      </Feedback>
-      <DepthView view={view} />
-      {scenario !== undefined && (
-        <PriceChart samples={samples} durationMs={scenario.durationVirtualSec * 1_000} initialTicks={scenario.asset.initialMidTicks} myOrders={view.myOrders} myFills={view.myFills} />
+      {view.now === 0 && clockState.phase === 'held' && (
+        <Feedback tone="success">
+          {metadata.modeTitle}: round 1 is ready. Place a quote, then start the clock.
+        </Feedback>
       )}
-      <Panel title="Your account">
-        <dl className="mode-facts">
-          <div>
-            <dt>Cash</dt>
-            <dd>{formatMinor(view.portfolio.cashMinor)}</dd>
-          </div>
-          <div>
-            <dt>Inventory</dt>
-            <dd>{view.portfolio.position} units</dd>
-          </div>
-        </dl>
-      </Panel>
-      {scenario !== undefined && <TradingDesk adapter={adapter} view={view} scenario={scenario} fees={mode?.engineOptions.fees} />}
-      <Feedback tone="info">
-        The market clock does not advance yet in this build, so open orders wait at simulated time 0. Round controls
-        come next.
-      </Feedback>
+      <RoundControls clock={clock} state={clockState} now={view.now} durationMs={durationMs} />
+      <div className="desk-layout">
+        <div>
+          <Panel title="Your account">
+            <dl className="mode-facts">
+              <div>
+                <dt>Cash</dt>
+                <dd>{formatMinor(view.portfolio.cashMinor)}</dd>
+              </div>
+              <div>
+                <dt>Inventory</dt>
+                <dd>{view.portfolio.position} units</dd>
+              </div>
+            </dl>
+          </Panel>
+          <TradingDesk adapter={adapter} view={view} scenario={scenario} fees={mode.engineOptions.fees} />
+        </div>
+        <div>
+          <DepthView view={view} />
+          <PriceChart samples={samples} durationMs={durationMs} initialTicks={scenario.asset.initialMidTicks} myOrders={view.myOrders} myFills={view.myFills} />
+        </div>
+      </div>
       <Panel title="Run record">
         <dl className="mode-facts">
           <div>

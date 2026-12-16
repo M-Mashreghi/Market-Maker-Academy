@@ -3,8 +3,8 @@ import type { GameAdapter } from '../../app/adapter';
 import { submitQuote, type QuoteOutcome } from '../../app/gameAdapter';
 import type { FeeSchedule } from '../../core/portfolio/ledger';
 import { explainRejection, exposureSummary } from '../../core/sim';
-import type { PublicRunView, ScenarioDefinition } from '../../core/types';
-import { Button, Feedback, Panel } from '../../shared/ui';
+import type { PublicRunView, RunStatus, ScenarioDefinition } from '../../core/types';
+import { Button, Feedback, Panel, singleClick } from '../../shared/ui';
 import { analyzeQuote, initialDraft } from './quote';
 import { QuoteEditor } from './QuoteEditor';
 import { QuoteProblems } from './QuoteProblems';
@@ -52,15 +52,22 @@ export function TradingDesk({ adapter, view, scenario, fees }: TradingDeskProps)
       <QuoteSummary analysis={analysis} maxAbsInventory={scenario.portfolio.maxAbsInventory} shortAllowed={scenario.portfolio.shortAllowed} />
       <QuoteProblems analysis={analysis} id="quote-problems" />
       <p>
-        <Button onClick={submit} disabled={!canSubmit} aria-describedby="quote-problems">
+        <Button onClick={singleClick(submit)} disabled={!canSubmit} aria-describedby="quote-problems desk-closed">
           Submit quote
         </Button>
       </p>
+      <p id="desk-closed">{CLOSED_REASON[view.status]}</p>
       {submitted !== null && <SubmitResult submitted={submitted} view={view} scenario={scenario} />}
       <OpenOrders view={view} />
     </>
   );
 }
+
+/** Why orders are refused right now, whatever the quote says. */
+const CLOSED_REASON: Partial<Record<RunStatus, string>> = {
+  paused: 'The clock is paused. Resume it, or play one round, to place orders.',
+  finished: 'The session is over, so no more orders are accepted.',
+};
 
 function SubmitResult({ submitted, view, scenario }: { readonly submitted: Submitted; readonly view: PublicRunView; readonly scenario: ScenarioDefinition }) {
   const { outcome, bid, ask, size } = submitted;

@@ -170,3 +170,11 @@ tbody th { font-weight: var(--weight-regular); }
 .depth__bar--bid { background: var(--color-chart-bid); }
 .depth__bar--ask { background: var(--color-chart-ask); }
 .depth + h3 { margin-top: var(--space-4); }
+
+/* Trading desk layout (TASK-2.5): one column on small screens with the clock and quote first. */
+.quote-controls + p { margin-top: var(--space-3); }
+.clock { font-variant-numeric: tabular-nums; }
+@media (min-width: 64rem) {
+  body:has(.desk-layout) :is(main, .site-header, .site-footer) { max-width: 80rem; }
+  .desk-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 var(--space-4); align-items: start; }
+}
