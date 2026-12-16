@@ -17,7 +17,7 @@ describe('RunScreen', () => {
     const account = screen.getByRole('region', { name: 'Your account' });
     expect(account).toHaveTextContent('10000.00');
     expect(account).toHaveTextContent('10 units');
-    expect(screen.getByRole('region', { name: 'Market now' })).toHaveTextContent(/Best bid/);
+    expect(screen.getByRole('region', { name: 'Market depth' })).toHaveTextContent(/No buy orders/);
   });
 
   it('shows the same market for the same link', () => {

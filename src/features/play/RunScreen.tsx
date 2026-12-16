@@ -3,6 +3,7 @@ import { createGameAdapter } from '../../app/gameAdapter';
 import { hrefFor } from '../../app/routes';
 import { formatMinor } from '../../core/domain';
 import { Feedback, Panel } from '../../shared/ui';
+import { DepthView } from '../market/DepthView';
 import { PriceChart } from '../market/PriceChart';
 import { TradingDesk } from '../desk/TradingDesk';
 import { findMode } from './modes';
@@ -41,25 +42,12 @@ function LiveRun({ run }: { readonly run: StartedRun }) {
   const { metadata } = run;
   const mode = findMode(metadata.modeId);
   const scenario = mode?.scenario;
-  const bestBid = view.bids[0];
-  const bestAsk = view.asks[0];
   return (
     <>
       <Feedback tone="success">
         {metadata.modeTitle}: round 1 is ready. The market opens at simulated time 0.
       </Feedback>
-      <Panel title="Market now">
-        <dl className="mode-facts">
-          <div>
-            <dt>Best bid</dt>
-            <dd>{bestBid === undefined ? 'No buy orders' : `${bestBid.priceTicks} ticks for ${bestBid.quantity} units`}</dd>
-          </div>
-          <div>
-            <dt>Best ask</dt>
-            <dd>{bestAsk === undefined ? 'No sell orders' : `${bestAsk.priceTicks} ticks for ${bestAsk.quantity} units`}</dd>
-          </div>
-        </dl>
-      </Panel>
+      <DepthView view={view} />
       {scenario !== undefined && (
         <PriceChart samples={samples} durationMs={scenario.durationVirtualSec * 1_000} initialTicks={scenario.asset.initialMidTicks} myOrders={view.myOrders} myFills={view.myFills} />
       )}

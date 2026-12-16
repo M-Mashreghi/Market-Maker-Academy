@@ -56,7 +56,7 @@ describe('submitting a quote', () => {
     const open = screen.getByRole('region', { name: 'Your open orders' });
     expect(open).toHaveTextContent('Buy 4 of 4 at 9995 ticks');
     expect(open).toHaveTextContent('Sell 4 of 4 at 10006 ticks');
-    expect(screen.getByRole('region', { name: 'Market now' })).toHaveTextContent('9995 ticks for 4 units');
+    expect(screen.getByRole('region', { name: 'Market depth' })).toHaveTextContent('9995 ticks for 4 units');
   });
 
   it('disables Submit while the quote has a problem', async () => {

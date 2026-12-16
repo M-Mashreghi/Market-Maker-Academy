@@ -58,9 +58,9 @@ test('a submitted quote rests in the book at exactly the displayed prices', asyn
   const open = page.getByRole('region', { name: 'Your open orders' });
   await expect(open).toContainText('Buy 3 of 3 at 9996 ticks');
   await expect(open).toContainText('Sell 3 of 3 at 10005 ticks');
-  const market = page.getByRole('region', { name: 'Market now' });
-  await expect(market).toContainText('Best bid9996 ticks for 3 units');
-  await expect(market).toContainText('Best ask10005 ticks for 3 units');
+  const market = page.getByRole('region', { name: 'Market depth' });
+  await expect(market).toContainText('Best bid 9996 ticks for 3 units');
+  await expect(market).toContainText('Best ask 10005 ticks for 3 units');
 
   await page.getByLabel('Bid price (ticks)').fill('10006');
   await expect(page.getByRole('button', { name: 'Submit quote' })).toBeDisabled();
