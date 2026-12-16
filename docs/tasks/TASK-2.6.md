@@ -4,7 +4,7 @@
 |---|---|
 | **ID** | `TASK-2.6` |
 | **Phase** | 2 — Playable browser game and market terminal |
-| **Status** | `[ ]` Pending *(see authoritative status in [TASKS.md](../TASKS.md))* |
+| **Status** | `[x]` Verified *(see authoritative status in [TASKS.md](../TASKS.md))* |
 | **Priority** | P0 core |
 | **Dependencies** | [TASK-2.4](./TASK-2.4.md), [TASK-2.5](./TASK-2.5.md) |
 | **Rules** | [CLAUDE.md](../../CLAUDE.md) · [RULES.md](../RULES.md) |
@@ -26,11 +26,11 @@ Explain visible consequences of player actions.
 
 ## 3. Concrete subtasks (complete each)
 
-- [ ] **2.6.1** — Render fills, cancels, rejects and event timeline.
-- [ ] **2.6.2** — Display cash, inventory, mark price and equity.
-- [ ] **2.6.3** — Distinguish player trades from external agents.
-- [ ] **2.6.4** — Provide plain-language risk alerts and tooltips.
-- [ ] **2.6.5** — Link each fill to its source order.
+- [x] **2.6.1** — Render fills, cancels, rejects and event timeline.
+- [x] **2.6.2** — Display cash, inventory, mark price and equity.
+- [x] **2.6.3** — Distinguish player trades from external agents.
+- [x] **2.6.4** — Provide plain-language risk alerts and tooltips.
+- [x] **2.6.5** — Link each fill to its source order.
 
 ## 4. Deliverables
 
@@ -41,11 +41,11 @@ Explain visible consequences of player actions.
 
 ## 5. Acceptance criteria — **NOT optional**
 
-- [ ] Displayed portfolio matches engine snapshot after each fill.
-- [ ] No hidden market information shown before reveal.
-- [ ] No regression in relevant existing code, content or routes; changes respect deterministic/local-first architecture.
-- [ ] User-visible errors (where relevant) are accurate; hidden market information stays out of the player view.
-- [ ] New behavior has concrete test coverage and can be demonstrated from a clean local checkout.
+- [x] Displayed portfolio matches engine snapshot after each fill.
+- [x] No hidden market information shown before reveal.
+- [x] No regression in relevant existing code, content or routes; changes respect deterministic/local-first architecture.
+- [x] User-visible errors (where relevant) are accurate; hidden market information stays out of the player view.
+- [x] New behavior has concrete test coverage and can be demonstrated from a clean local checkout.
 
 ## 6. Test plan and evidence to collect
 
@@ -63,17 +63,12 @@ Explain visible consequences of player actions.
 
 ## 8. Completion checkpoint and verification log
 
-**Unverified at blueprint creation — fill this only after execution.**
-
-| Field | Execution agent entry |
+| Item | Actual execution evidence |
 |---|---|
-| Implementation summary | _Pending_ |
-| Files created/modified | _Pending_ |
-| Tests and exact commands | _Not run_ |
-| Test outputs / exit codes | _Not run_ |
-| Edge cases covered | _Pending_ |
-| Documentation updated | _Pending_ |
-| Remaining risks / blockers | _Pending_ |
-| Completed date | _Pending_ |
-
-After verification, update status **in `docs/TASKS.md` first**, then reflect it here and set next eligible task in `docs/HANDOFF.md`.
+| Files changed | src/features/account/{account.ts, timeline.ts, AccountPanel.tsx, TradeLog.tsx, Term.tsx} and tests; src/features/desk/TradingDesk.tsx (cancel buttons); src/features/play/RunScreen.tsx; src/styles/global.css. One commit on `main` with all five subtasks, then this log. |
+| Commands and exit codes | `npm run typecheck`, `npm run lint`, `npm run test` (649 tests), `npm run build`, `npm run test:e2e` (21 tests), `python scripts/check_plan.py`, `python scripts/verify_examples.py`, `python scripts/check_governance.py`, `python -m unittest discover -s scripts/tests` (30 tests), `python scripts/reference/prng_reference.py`: all exit 0 on the final run. |
+| Scenario/fixture or E2E evidence | In all three modes, with quotes refreshed every 5 seconds of market time, the fill table's running cash and inventory equal the engine portfolio at every check, the rendered panel matches after every new fill, and the final equity and P&L equal `RunResult.valuation`. A run with maker and taker fees reconciles too. Every fill resolves to the event that accepted its order. |
+| Security/accessibility notes | Tests confirm that the rendered account and log contain no fair value, private headline or agent id, even after the end. Explanations open with a button (touch and keyboard) and close with Escape. Signs and words carry gain, loss and side, not color. |
+| Changes to contracts or ADRs | None. Trades between other traders are inferred from changes in the public last price, so two such trades in a row at one price show as one; the log has no event number for them. |
+| Remaining blockers | None. |
+| Review / completion date | 2026-12-16 |
