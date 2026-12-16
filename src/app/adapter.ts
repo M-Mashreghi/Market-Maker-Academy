@@ -1,4 +1,26 @@
-import type { DomainRejection, PlayerAction, PublicRunView, RunResult } from '../core/types';
+import type { DomainEvent, DomainRejection, PlayerAction, PublicRunView, RunResult } from '../core/types';
+
+/** Public market and account numbers right after one engine step (TASK-2.4). */
+export interface MarketSample {
+  /** Virtual time in milliseconds. Samples never go back in time. */
+  readonly at: number;
+  readonly bidTicks: number | null;
+  readonly askTicks: number | null;
+  readonly lastTradeTicks: number | null;
+  /** Price of a trade between other traders seen in this step (the public last price changed without a player fill). */
+  readonly othersTradeTicks: number | null;
+  readonly cashMinor: number;
+  readonly position: number;
+}
+
+/** Everything React may render. The object is replaced, never mutated, once per command. */
+export interface RunSnapshot {
+  readonly view: PublicRunView;
+  /** Every sample since the run opened, oldest first. */
+  readonly samples: readonly MarketSample[];
+  /** Every player-visible event since the run opened, oldest first (the view keeps only recent ones). */
+  readonly events: readonly DomainEvent[];
+}
 
 /**
  * Boundary between the pure core and React (ADR-0007, ARCHITECTURE rule 1 and 9).
@@ -11,10 +33,17 @@ import type { DomainRejection, PlayerAction, PublicRunView, RunResult } from '..
  *   translate into explicit `advance` actions; they never affect results.
  */
 export interface GameAdapter {
-  /** Current player-visible snapshot. Referentially stable until the next change. */
+  /** Current player-visible view. Referentially stable until the next change. */
   getView(): PublicRunView;
+  /** View plus full sample and event history. Referentially stable until the next change. */
+  getSnapshot(): RunSnapshot;
   /** Submit a validated player command; returns a rejection or null. */
   dispatch(action: PlayerAction): DomainRejection | null;
+  /**
+   * Move the market clock to `virtualMs`. The engine processes every event one
+   * by one and each is sampled, but subscribers are told once, at the end.
+   */
+  advanceTo(virtualMs: number): DomainRejection | null;
   /** Subscribe to snapshot changes; returns an unsubscribe function. */
   subscribe(listener: (view: PublicRunView) => void): () => void;
   /** Finish the run and return the final, event-backed result. */

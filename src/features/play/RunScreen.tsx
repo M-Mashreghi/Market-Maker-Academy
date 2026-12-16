@@ -3,6 +3,7 @@ import { createGameAdapter } from '../../app/gameAdapter';
 import { hrefFor } from '../../app/routes';
 import { formatMinor } from '../../core/domain';
 import { Feedback, Panel } from '../../shared/ui';
+import { PriceChart } from '../market/PriceChart';
 import { TradingDesk } from '../desk/TradingDesk';
 import { findMode } from './modes';
 import { startRunFromId, type StartedRun } from './runSetup';
@@ -36,7 +37,7 @@ export function RunScreen({ runId }: { readonly runId: string }) {
 
 function LiveRun({ run }: { readonly run: StartedRun }) {
   const [adapter] = useState(() => createGameAdapter(run.api, run.state));
-  const view = useSyncExternalStore(adapter.subscribe, adapter.getView);
+  const { view, samples } = useSyncExternalStore(adapter.subscribe, adapter.getSnapshot);
   const { metadata } = run;
   const mode = findMode(metadata.modeId);
   const scenario = mode?.scenario;
@@ -59,6 +60,9 @@ function LiveRun({ run }: { readonly run: StartedRun }) {
           </div>
         </dl>
       </Panel>
+      {scenario !== undefined && (
+        <PriceChart samples={samples} durationMs={scenario.durationVirtualSec * 1_000} initialTicks={scenario.asset.initialMidTicks} myOrders={view.myOrders} myFills={view.myFills} />
+      )}
       <Panel title="Your account">
         <dl className="mode-facts">
           <div>

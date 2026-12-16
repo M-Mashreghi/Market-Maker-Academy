@@ -1,27 +1,74 @@
-import type { DomainRejection, EngineApi, OrderId, PlayerAction, PriceTicks, PublicRunView, Quantity, RunResult, RunState } from '../core/types';
-import type { GameAdapter } from './adapter';
+import type { DomainRejection, EngineApi, OrderId, PlayerAction, PriceTicks, PublicRunView, Quantity, RunResult, RunState, Transition } from '../core/types';
+import type { GameAdapter, MarketSample, RunSnapshot } from './adapter';
+
+function sampleOf(view: PublicRunView, previous: MarketSample | undefined, ownFill: boolean): MarketSample {
+  const last = view.lastTradeTicks;
+  return {
+    at: view.now,
+    bidTicks: view.bids[0]?.priceTicks ?? null,
+    askTicks: view.asks[0]?.priceTicks ?? null,
+    lastTradeTicks: last,
+    othersTradeTicks: !ownFill && previous !== undefined && last !== previous.lastTradeTicks ? last : null,
+    cashMinor: view.portfolio.cashMinor,
+    position: view.portfolio.position,
+  };
+}
 
 /**
  * The one implementation of `GameAdapter` (TASK-2.3.5). It owns the opaque
  * run state, is the only UI-side caller of the engine, and hands React
- * immutable player views. A view object stays the same until a command
+ * immutable snapshots. A snapshot stays the same object until a command
  * changes the run, so `useSyncExternalStore` re-renders only on change.
+ *
+ * Rendering is throttled here, never the simulation: one `advanceTo` may run
+ * hundreds of engine steps, all sampled and logged, and notifies once.
  */
 export function createGameAdapter(api: EngineApi, initial: RunState): GameAdapter {
   let state = initial;
-  let view = api.getPlayerView(state);
+  const firstView = api.getPlayerView(state);
+  let snapshot: RunSnapshot = { view: firstView, samples: [sampleOf(firstView, undefined, false)], events: firstView.recentEvents };
   const listeners = new Set<(view: PublicRunView) => void>();
-  const commit = (next: RunState) => {
-    state = next;
-    view = api.getPlayerView(state);
+
+  /** Apply engine transitions in order, then publish one new snapshot. */
+  const commit = (transitions: readonly Transition[]) => {
+    const samples = [...snapshot.samples];
+    const events = [...snapshot.events];
+    let { view } = snapshot;
+    for (const t of transitions) {
+      state = t.state;
+      view = api.getPlayerView(state);
+      const ownFill = t.events.some((e) => e.type === 'fill');
+      samples.push(sampleOf(view, samples[samples.length - 1], ownFill));
+      events.push(...t.events);
+    }
+    snapshot = { view, samples, events };
     for (const listener of listeners) listener(view);
   };
+
   return {
-    getView: () => view,
+    getView: () => snapshot.view,
+    getSnapshot: () => snapshot,
     dispatch(action: PlayerAction): DomainRejection | null {
       const t = api.submitAction(state, action);
-      commit(t.state);
+      commit([t]);
       return t.rejection;
+    },
+    advanceTo(virtualMs: number): DomainRejection | null {
+      const transitions: Transition[] = [];
+      let current = state;
+      for (;;) {
+        const step = api.advance(current, 1);
+        if (step.rejection !== null) return finishAdvance(transitions, step.rejection);
+        const view = api.getPlayerView(step.state);
+        // The engine state is immutable, so a step past the target is simply dropped.
+        if (view.now > virtualMs) break;
+        transitions.push(step);
+        current = step.state;
+        if (view.status !== 'running') return finishAdvance(transitions, null);
+      }
+      const rest = api.advanceUntil(current, virtualMs);
+      if (rest.rejection === null) transitions.push(rest);
+      return finishAdvance(transitions, rest.rejection);
     },
     subscribe(listener) {
       listeners.add(listener);
@@ -31,6 +78,11 @@ export function createGameAdapter(api: EngineApi, initial: RunState): GameAdapte
       return api.finish(state);
     },
   };
+
+  function finishAdvance(transitions: readonly Transition[], rejection: DomainRejection | null): DomainRejection | null {
+    if (transitions.length > 0) commit(transitions);
+    return rejection;
+  }
 }
 
 export interface QuoteOrder {

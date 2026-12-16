@@ -54,3 +54,45 @@ describe('game adapter', () => {
     expect(adapter.getView().portfolio.reservedCashMinor).toBe(0);
   });
 });
+
+describe('advancing the clock', () => {
+  it('samples every engine step but notifies once, and ends exactly where the engine does', () => {
+    const api = createEngine({});
+    const created = api.createRun(S01, 'adapter');
+    if (isRejection(created)) throw new Error(created.code);
+    const started = api.start(created).state;
+    const adapter = createGameAdapter(api, started);
+    let notified = 0;
+    adapter.subscribe(() => (notified += 1));
+    expect(adapter.advanceTo(60_000)).toBeNull();
+    expect(notified).toBe(1);
+    expect(adapter.getSnapshot().samples.length).toBeGreaterThan(50);
+    expect(adapter.getView()).toEqual(api.getPlayerView(api.advanceUntil(started, 60_000).state));
+    const times = adapter.getSnapshot().samples.map((x) => x.at);
+    expect(times).toEqual([...times].sort((a, b) => a - b));
+    expect(times[times.length - 1]).toBe(60_000);
+  });
+
+  it('keeps every player-visible event, in order and without gaps, however the clock is cut up', () => {
+    const run = (cuts: number[]) => {
+      const adapter = adapterAt();
+      submitQuote(adapter, { bid: 9_998, ask: 10_002, size: 2 }, 1);
+      for (const t of cuts) adapter.advanceTo(t);
+      return adapter.getSnapshot();
+    };
+    const whole = run([120_000]);
+    const pieces = run(Array.from({ length: 24 }, (_, i) => (i + 1) * 5_000));
+    expect(pieces.events).toEqual(whole.events);
+    expect(whole.events.map((e) => e.seq)).toEqual(whole.events.map((_, i) => i));
+    expect(whole.view.status).toBe('finished');
+    expect(whole.events.some((e) => e.type === 'fill')).toBe(true);
+  });
+
+  it('refuses to advance a finished run and leaves the snapshot alone', () => {
+    const adapter = adapterAt();
+    adapter.advanceTo(120_000);
+    const before = adapter.getSnapshot();
+    expect(adapter.advanceTo(130_000)).not.toBeNull();
+    expect(adapter.getSnapshot()).toBe(before);
+  });
+});
