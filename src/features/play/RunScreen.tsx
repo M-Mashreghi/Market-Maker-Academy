@@ -4,7 +4,7 @@ import { createSessionClock } from '../../app/sessionClock';
 import { hrefFor } from '../../app/routes';
 import { Button, Feedback, Panel, singleClick } from '../../shared/ui';
 import { AccountPanel } from '../account/AccountPanel';
-import { TradeLog } from '../account/TradeLog';
+import { TradeLog, type EventRequest } from '../account/TradeLog';
 import { Coach } from '../coach/Coach';
 import { DepthView } from '../market/DepthView';
 import { PriceChart } from '../market/PriceChart';
@@ -54,6 +54,7 @@ function LiveRun({ run, mode, onRestart }: { readonly run: StartedRun; readonly 
   const clockState = useSyncExternalStore(clock.subscribe, clock.getState);
   useEffect(() => () => clock.dispose(), [clock]);
   const { metadata } = run;
+  const [eventRequest, setEventRequest] = useState<EventRequest | null>(null);
   const finished = clockState.phase === 'finished';
   const debriefLink = useRef<HTMLAnchorElement>(null);
   useEffect(() => {
@@ -80,7 +81,7 @@ function LiveRun({ run, mode, onRestart }: { readonly run: StartedRun; readonly 
           </Button>
         </p>
       )}
-      <Coach events={events} now={view.now} status={view.status} />
+      <Coach events={events} view={view} scenario={scenario} fees={mode.engineOptions.fees} onShowEvent={(seq) => setEventRequest({ seq })} />
       <div className="desk-layout">
         <div>
           <AccountPanel view={view} events={events} scenario={scenario} />
@@ -91,7 +92,7 @@ function LiveRun({ run, mode, onRestart }: { readonly run: StartedRun; readonly 
           <PriceChart samples={samples} durationMs={durationMs} initialTicks={scenario.asset.initialMidTicks} myOrders={view.myOrders} myFills={view.myFills} />
         </div>
       </div>
-      <TradeLog events={events} samples={samples} scenario={scenario} />
+      <TradeLog events={events} samples={samples} scenario={scenario} request={eventRequest} />
       <Panel title="Run record">
         <dl className="mode-facts">
           <div>

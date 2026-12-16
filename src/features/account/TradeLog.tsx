@@ -10,17 +10,29 @@ export interface TradeLogProps {
   readonly events: readonly DomainEvent[];
   readonly samples: readonly MarketSample[];
   readonly scenario: ScenarioDefinition;
+  /** Show and focus this event; pass a new object to ask again. */
+  readonly request?: EventRequest | null;
+}
+
+export interface EventRequest {
+  readonly seq: number;
 }
 
 const SHOWN = 20;
 
 /** Every fill with its effect and source order, then the full event log (TASK-2.6.1, 2.6.3, 2.6.5). */
-export function TradeLog({ events, samples, scenario }: TradeLogProps) {
+export function TradeLog({ events, samples, scenario, request = null }: TradeLogProps) {
   const rows = useMemo(() => fillRows(events, scenario), [events, scenario]);
   const items = useMemo(() => timeline(events, samples, scenario), [events, samples, scenario]);
   const [others, setOthers] = useState(true);
   const [all, setAll] = useState(false);
-  const [target, setTarget] = useState<{ readonly seq: number } | null>(null);
+  const [target, setTarget] = useState<EventRequest | null>(null);
+  const [handled, setHandled] = useState<EventRequest | null>(null);
+  if (request !== null && request !== handled) {
+    setHandled(request);
+    setAll(true);
+    setTarget(request);
+  }
   const list = useRef<HTMLOListElement>(null);
 
   // After "Show order": the row is in the list by now, so move focus to it.

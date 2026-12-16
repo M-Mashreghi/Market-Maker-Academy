@@ -52,6 +52,7 @@ main, .site-header, .site-footer { max-width: var(--reading-max); margin: 0 auto
 .ui-field__error { color: var(--color-error); font-size: var(--text-sm); margin: 0; }
 .ui-number-input {
   min-height: var(--hit-target);
+  width: 100%;
   max-width: 16rem;
   padding: var(--space-2) var(--space-3);
   font: inherit;
@@ -130,7 +131,7 @@ h1:focus-visible { outline: var(--focus-width) solid var(--color-focus); outline
 @media (max-width: 30rem) { .mode-facts div { grid-template-columns: 1fr; gap: 0; } }
 
 /* Trading desk quote editor (TASK-2.3) */
-.quote-grid { display: grid; gap: 0 var(--space-4); grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); }
+.quote-grid { display: grid; gap: 0 var(--space-4); grid-template-columns: repeat(auto-fit, minmax(min(12rem, 100%), 1fr)); }
 .quote-controls { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-2); }
 .problem-list { display: block; margin-top: var(--space-1); }
 .problem-list__item { display: list-item; margin-left: var(--space-6); }
@@ -162,7 +163,7 @@ caption { text-align: left; color: var(--color-text-muted); font-size: var(--tex
 th, td { text-align: right; padding: var(--space-1) var(--space-2); border-bottom: 1px solid var(--color-grid); }
 th:first-child, td:first-child { text-align: left; }
 tbody th { font-weight: var(--weight-regular); }
-.depth { display: grid; gap: var(--space-4); grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); align-items: start; }
+.depth { overflow-x: auto; display: grid; gap: var(--space-4); grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr)); align-items: start; }
 .depth__mine { box-shadow: inset 3px 0 0 var(--color-text); }
 .depth__mine th, .depth__mine td { font-weight: var(--weight-semibold); }
 .depth__quantity { position: relative; width: 45%; }
@@ -199,3 +200,10 @@ tbody th { font-weight: var(--weight-regular); }
 .measures td:last-child { color: var(--color-text-muted); }
 .digest { overflow-wrap: anywhere; }
 .measures { min-width: 34rem; }
+
+/* Guide (TASK-2.8) */
+.coach__moment { border-top: 1px solid var(--color-grid); padding-top: var(--space-3); margin-top: var(--space-4); }
+/* Grid children may shrink below their content, so large text wraps instead of widening the page. */
+.ui-panel, .ui-field, .depth > *, .desk-layout > * { min-width: 0; }
+.ui-button { max-width: 100%; }
+body { overflow-wrap: break-word; }
