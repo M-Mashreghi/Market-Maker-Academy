@@ -1,6 +1,6 @@
 # Engine assumptions and known limitations
 
-This page states what the simulated market does and does not model, for engine version `0.2.0` (`src/core/sim/run.ts`, `ENGINE_VERSION`). It is written for players, teachers and contributors. The formal rules are in [ENGINE_FORMAL_SPEC.md](./ENGINE_FORMAL_SPEC.md); the agent catalog is in [AGENT_AND_MARKET_MODELS.md](./AGENT_AND_MARKET_MODELS.md).
+This page states what the simulated market does and does not model, for engine version `0.3.0` (`src/core/sim/run.ts`, `ENGINE_VERSION`). It is written for players, teachers and contributors. The formal rules are in [ENGINE_FORMAL_SPEC.md](./ENGINE_FORMAL_SPEC.md); the agent catalog is in [AGENT_AND_MARKET_MODELS.md](./AGENT_AND_MARKET_MODELS.md).
 
 **This is a teaching sandbox.** The market is synthetic. Nothing here is calibrated to a real exchange or asset, and nothing in it predicts real prices or profits.
 
@@ -25,7 +25,7 @@ This page states what the simulated market does and does not model, for engine v
 
 ### Price process and agents
 - Fair value is an integer random walk with optional mean reversion, volatility regimes and authored news shocks. Shocks move the long-run anchor. Fair value is never shown to the player.
-- Agents are stylized: noise takers trade at random times and sizes, and only at prices within a random tolerance (1 to 16 ticks) of a public anchor; two market-maker types quote around the credible visible mid (one skews against its inventory change, up to 8 ticks); the informed trader sees fair value 2 seconds late and trades only on a clear edge. Agent parameters are teaching defaults, not estimates.
+- Agents are stylized: noise takers trade at random times and sizes, and only at prices within a random tolerance (1 to 16 ticks) of a public anchor; two market-maker types quote around the credible visible mid (one skews against its inventory change, up to 8 ticks); the informed trader sees fair value 2 seconds late and trades only on a clear edge. Everyone reads public headlines from their timestamp on and treats older quotes as stale; private news and fair value never reach uninformed agents. Agent parameters are teaching defaults, not estimates.
 - Agents start with 1,000 units and cash worth 2,000 units at the initial mid; they cannot short. They use the same validation, risk, matching and accounting paths as the player.
 - The player's own orders do not change the exogenous tape, but they do change which orders trade (endogenous effects). Two runs with the same seed and different player actions can therefore differ in agent fills and prices.
 
@@ -53,10 +53,10 @@ All of the following run in `npm run test` (Vitest) and, for the browser case, `
 | Every invariant failure carries a code and a message (`BOOK_STRUCTURE`, `LEDGER_RECONCILE`, `EVENT_SEQUENCE`, `FILL_DOUBLE_ENTRY`, `FILL_EVENT_MISMATCH`, `REBUILD_MISMATCH`, `NEGATIVE_CASH`, `SHORT_POSITION`, `POSITION_LIMIT`, `OPEN_ORDERS_MISMATCH`, `RESERVATION_COVERAGE`) | `checkRunInvariants` |
 | Reservations: per-order worst case, cancel/replace and partial fills without double reservation, fee boundaries, 36 adversarial traces | `src/core/risk/reservations.test.ts`, `src/core/sim/{reservations,fees,adversarial}.test.ts` |
 
-## Known limitations (engine 0.2.0)
+## Known limitations (engine 0.3.0)
 - The app plays whole sessions through the game adapter (TASK-2.7), but shows no post-run reveal of private events yet.
-- **Uninformed agents ignore public news.** A public shock moves hidden fair value, but noise takers and makers do not read headlines, so without an informed trader the traded price does not follow it (Volatility Storm, for example).
-- Noise takers never trade more than 16 ticks from their public anchor (three parts last trade, one part starting price), so traded prices stay within a limited range of the start unless informed traders move them. See [ADR-0009](./DECISIONS/ADR-0009.md).
+- **All traders agree on what a public headline means.** They react within seconds and by the authored size, with no disagreement, rumor or overreaction. The player sees the headline but not its size. See [ADR-0010](./DECISIONS/ADR-0010.md).
+- Noise takers never trade more than 16 ticks from their public anchor (three parts last trade, one part starting price plus public news), so traded prices stay within a limited range of that reference unless informed traders move them. See [ADR-0009](./DECISIONS/ADR-0009.md).
 - No atomic two-sided quote command in the player API; a quote is two limit orders checked one after the other against the same exposure (equivalent for the budget). An atomic command needs a run-manifest schema v2.
 - No post-finish reveal of private data, even when a scenario's reveal policy allows it.
 - Scenario schema v1 cannot express fees, shocks, volatility regimes or agent parameters; these come from engine options or defaults.

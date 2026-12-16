@@ -43,6 +43,8 @@ export interface AgentSpec {
 export interface PublicLevel {
   readonly priceTicks: number;
   readonly quantity: number;
+  /** Part of `quantity` quoted since the latest public headline (all of it when there was none). */
+  readonly freshQuantity: number;
 }
 
 export interface OwnOrder {
@@ -50,14 +52,17 @@ export interface OwnOrder {
   readonly side: 'buy' | 'sell';
   readonly priceTicks: number;
   readonly remaining: number;
+  /** False when a public headline came out after this order was placed. */
+  readonly fresh: boolean;
 }
 
 export interface AgentObservation {
   readonly now: number;
   readonly bids: readonly PublicLevel[];
   readonly asks: readonly PublicLevel[];
+  /** Last trade, restated for public headlines its resting quote did not know about. */
   readonly lastTradeTicks: number | null;
-  /** Public reference price (scenario initial mid), used when the book is empty. */
+  /** Public reference price: scenario initial mid plus the impact of public headlines so far. */
   readonly referenceTicks: number;
   readonly position: number;
   /** Inventory this agent wants to hold (what it started with). */
@@ -135,8 +140,8 @@ export function wakeSchedule(agent: AgentSpec, rng: PrngState, durationMs: numbe
 
 /**
  * Public price belief of an uninformed agent: three parts last trade, one part
- * the public starting price. It follows real trading, but because part of it
- * never moves, a chain of trades that each go a bounded distance further
+ * the public reference price (starting price plus public news). It follows real trading, but because part of it
+ * moves only with news, a chain of trades that each go a bounded distance further
  * cannot carry the price away without limit (ADR-0009).
  */
 export function publicAnchor(obs: Pick<AgentObservation, 'lastTradeTicks' | 'referenceTicks'>): number {
@@ -149,15 +154,16 @@ export const MAKER_BAND_TICKS = 25;
 /**
  * Center of a maker's quote before skew: the midpoint of the best credible
  * prices, else the last trade (uninformed maker) or the anchor (inventory
- * maker). Quotes outside the band are ignored, so an absurd quote in an empty
+ * maker). Quotes older than the latest public headline are stale and ignored.
+ * Quotes outside the band are ignored, so an absurd quote in an empty
  * book cannot drag the market. The inventory maker also ignores its own
  * orders: they already contain its skew, and centering on them would add the
  * skew again at every requote.
  */
 function makerReference(obs: AgentObservation, inventoryMaker: boolean): number {
   const anchor = publicAnchor(obs);
-  const ownAt = (priceTicks: number) => (inventoryMaker ? obs.myOrders.reduce((n, o) => (o.priceTicks === priceTicks ? n + o.remaining : n), 0) : 0);
-  const best = (levels: readonly PublicLevel[]) => levels.find((l) => Math.abs(l.priceTicks - anchor) <= MAKER_BAND_TICKS && l.quantity > ownAt(l.priceTicks))?.priceTicks;
+  const ownAt = (priceTicks: number) => (inventoryMaker ? obs.myOrders.reduce((n, o) => (o.fresh && o.priceTicks === priceTicks ? n + o.remaining : n), 0) : 0);
+  const best = (levels: readonly PublicLevel[]) => levels.find((l) => Math.abs(l.priceTicks - anchor) <= MAKER_BAND_TICKS && l.freshQuantity > ownAt(l.priceTicks))?.priceTicks;
   const bid = best(obs.bids);
   const ask = best(obs.asks);
   if (bid !== undefined && ask !== undefined) return Math.floor((bid + ask) / 2);

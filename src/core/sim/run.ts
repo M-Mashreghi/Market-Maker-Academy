@@ -52,7 +52,7 @@ import {
 import { digestOf } from './digest';
 import { checkRunInvariants, formatDiagnostics } from './invariants';
 
-export const ENGINE_VERSION = '0.2.0';
+export const ENGINE_VERSION = '0.3.0';
 export const MAX_ADVANCE_EVENTS = 10_000;
 export const RECENT_EVENT_LIMIT = 50;
 /** Agents start with this inventory and cash worth this many units at the initial mid. */
@@ -131,6 +131,7 @@ interface Internal {
   readonly agentOrderCounter: number;
   readonly fillCounter: number;
   readonly lastTradeTicks: number | null;
+  readonly lastTradeQuotedAt: number;
   readonly usedOrderIds: ReadonlySet<string>;
   readonly events: readonly DomainEvent[];
   readonly actionLog: readonly ActionRecord[];
@@ -152,6 +153,7 @@ interface Work {
   agentOrderCounter: number;
   fillCounter: number;
   lastTradeTicks: number | null;
+  lastTradeQuotedAt: number;
   used: Set<string>;
   newEvents: DomainEvent[];
   newActions: ActionRecord[];
@@ -260,6 +262,7 @@ function createRunInternal(scenario: ScenarioDefinition, seed: string, options: 
     agentOrderCounter: 0,
     fillCounter: 0,
     lastTradeTicks: null,
+    lastTradeQuotedAt: 0,
     usedOrderIds: new Set<string>(),
     events: Object.freeze([]),
     actionLog: Object.freeze([]),
@@ -284,6 +287,7 @@ function begin(s: Internal): Work {
     agentOrderCounter: s.agentOrderCounter,
     fillCounter: s.fillCounter,
     lastTradeTicks: s.lastTradeTicks,
+    lastTradeQuotedAt: s.lastTradeQuotedAt,
     used: new Set(s.usedOrderIds),
     newEvents: [],
     newActions: [],
@@ -306,6 +310,7 @@ function commit(s: Internal, w: Work, rejection: DomainRejection | null): Transi
     agentOrderCounter: w.agentOrderCounter,
     fillCounter: w.fillCounter,
     lastTradeTicks: w.lastTradeTicks,
+    lastTradeQuotedAt: w.lastTradeQuotedAt,
     usedOrderIds: w.used,
     events: w.newEvents.length === 0 ? s.events : Object.freeze([...s.events, ...w.newEvents]),
     actionLog: w.newActions.length === 0 ? s.actionLog : Object.freeze([...s.actionLog, ...w.newActions]),
@@ -396,6 +401,9 @@ function placeOrder(w: Work, config: RunConfig, actor: ActorId, raw: Record<stri
     if (emit(w, { type: 'fill', fill }, vis) !== fill.seq) throw new EngineFault('fill sequence drift');
     w.lastTradeTicks = fill.priceTicks;
   }
+  const lastMaker = out.value.executions.at(-1)?.makerOrderId;
+  // Read from the book before the trade: a fully filled quote is gone afterwards.
+  if (lastMaker !== undefined) w.lastTradeQuotedAt = [...w.book.bids, ...w.book.asks].flatMap((l) => l.orders).find((o) => o.id === lastMaker)?.acceptedAt ?? w.now;
   if (out.value.expiredQuantity > 0) emit(w, { type: 'order_expired', orderId: order.id, unfilled: out.value.expiredQuantity }, visibilityFor(actor));
   w.book = out.value.book;
   w.ledger = ledger;
@@ -440,6 +448,7 @@ function wakeAgent(w: Work, config: RunConfig, agentIndex: number): void {
     account,
     reservedCashMinor: exposure.value.reservedCashMinor,
     lastTradeTicks: w.lastTradeTicks,
+    lastTradeQuotedAt: w.lastTradeQuotedAt,
     referenceTicks: config.initialMidTicks,
     targetPosition: AGENT_START_INVENTORY,
     fairValuePath: config.fairValuePath,

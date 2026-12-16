@@ -39,7 +39,7 @@ function runAgents(seed: string, agents: readonly AgentSpec[], path: readonly Ma
   let lastTrade: number | null = null;
   let counter = 0;
   for (const wake of wakes) {
-    const obs = observeFor(wake.agent, { now: wake.at, book, account: ledger.accounts[wake.agent.id] as Account, reservedCashMinor: 0, lastTradeTicks: lastTrade, referenceTicks: 10_000, targetPosition: 10_000, fairValuePath: path });
+    const obs = observeFor(wake.agent, { now: wake.at, book, account: ledger.accounts[wake.agent.id] as Account, reservedCashMinor: 0, lastTradeTicks: lastTrade, lastTradeQuotedAt: wake.at, referenceTicks: 10_000, targetPosition: 10_000, fairValuePath: path });
     const d = decide(wake.agent, obs, decideRng.get(wake.agent.id) as PrngState);
     decideRng.set(wake.agent.id, d.rng);
     for (const intent of d.intents) {
@@ -117,7 +117,7 @@ describe('information boundary', () => {
   const path = generateFairValuePath(fvConfig([{ id: 'up', atMs: 20_000, deltaTicks: 40, headline: 'Private upgrade', visibility: 'private' }]), unwrap(deriveStream('x', 'fair-value')));
   const ledger = unwrap(openAccount(createLedger(1 as TickValueMinor), 'informed-trader-1' as ActorId, 1_000, 0, 10_000 as PriceTicks));
   const ledger2 = unwrap(openAccount(ledger, 'uninformed-maker-1' as ActorId, 1_000, 0, 10_000 as PriceTicks));
-  const inputs = (now: number, id: string) => ({ now, book: EMPTY_BOOK, account: ledger2.accounts[id] as never, reservedCashMinor: 0, lastTradeTicks: null, referenceTicks: 10_000, targetPosition: 10_000, fairValuePath: path });
+  const inputs = (now: number, id: string) => ({ now, book: EMPTY_BOOK, account: ledger2.accounts[id] as never, reservedCashMinor: 0, lastTradeTicks: null, lastTradeQuotedAt: 0, referenceTicks: 10_000, targetPosition: 10_000, fairValuePath: path });
 
   it('uninformed agents get no signal and no fair value anywhere in their observation', () => {
     const obs = observeFor(maker, inputs(30_000, 'uninformed-maker-1'));
@@ -133,7 +133,7 @@ describe('information boundary', () => {
   });
 
   it('the informed trader buys when its signal is above the ask by the threshold and sells when below the bid', () => {
-    const base: AgentObservation = { now: 0, bids: [{ priceTicks: 99, quantity: 5 }], asks: [{ priceTicks: 101, quantity: 5 }], lastTradeTicks: null, referenceTicks: 100, position: 0, targetPosition: 0, freeCashMinor: 1e6, myOrders: [], signal: null };
+    const base: AgentObservation = { now: 0, bids: [{ priceTicks: 99, quantity: 5, freshQuantity: 5 }], asks: [{ priceTicks: 101, quantity: 5, freshQuantity: 5 }], lastTradeTicks: null, referenceTicks: 100, position: 0, targetPosition: 0, freeCashMinor: 1e6, myOrders: [], signal: null };
     const rng = unwrap(deriveStream('i', 'agent/informed-trader-1/decide'));
     expect(decide(informed, { ...base, signal: { fairValueTicks: 104, observedAtMs: 0 } }, rng).intents[0]).toMatchObject({ kind: 'market', side: 'buy' });
     expect(decide(informed, { ...base, signal: { fairValueTicks: 96, observedAtMs: 0 } }, rng).intents[0]).toMatchObject({ kind: 'market', side: 'sell' });
@@ -142,7 +142,7 @@ describe('information boundary', () => {
   });
 
   it('makers requote around the public mid and the inventory maker skews against its position', () => {
-    const obs: AgentObservation = { now: 0, bids: [{ priceTicks: 98, quantity: 1 }], asks: [{ priceTicks: 102, quantity: 1 }], lastTradeTicks: null, referenceTicks: 100, position: 0, targetPosition: 0, freeCashMinor: 1e6, myOrders: [{ id: 'old', side: 'buy', priceTicks: 90, remaining: 1 }], signal: null };
+    const obs: AgentObservation = { now: 0, bids: [{ priceTicks: 98, quantity: 1, freshQuantity: 1 }], asks: [{ priceTicks: 102, quantity: 1, freshQuantity: 1 }], lastTradeTicks: null, referenceTicks: 100, position: 0, targetPosition: 0, freeCashMinor: 1e6, myOrders: [{ id: 'old', side: 'buy', priceTicks: 90, remaining: 1, fresh: true }], signal: null };
     const rng = unwrap(deriveStream('m', 'agent/maker/decide'));
     const d = decide(maker, obs, rng);
     expect(d.intents[0]).toEqual({ kind: 'cancel', orderId: 'old' });
@@ -159,7 +159,7 @@ describe('information boundary', () => {
 describe('price-sensitive takers (ADR-0009)', () => {
   const noise: AgentSpec = { id: 'noise-taker-1', type: 'noise_taker', params: { ...defaultParams('noise_taker', 16, 1), tradeChancePerMille: 1_000 } };
   const base: AgentObservation = { now: 0, bids: [], asks: [], lastTradeTicks: null, referenceTicks: 10_000, position: 1_000, targetPosition: 1_000, freeCashMinor: 1e9, myOrders: [], signal: null };
-  const at = (distance: number, quantity = 5): AgentObservation => ({ ...base, bids: [{ priceTicks: 10_000 - distance, quantity }], asks: [{ priceTicks: 10_000 + distance, quantity }] });
+  const at = (distance: number, quantity = 5): AgentObservation => ({ ...base, bids: [{ priceTicks: 10_000 - distance, quantity, freshQuantity: quantity }], asks: [{ priceTicks: 10_000 + distance, quantity, freshQuantity: quantity }] });
   const tradesIn = (agent: AgentSpec, obs: AgentObservation) => {
     let rng = unwrap(deriveStream('tolerance', 'agent/x/decide'));
     const intents: AgentIntent[] = [];
@@ -180,7 +180,7 @@ describe('price-sensitive takers (ADR-0009)', () => {
   });
 
   it('size a market order to the acceptable depth, so it never walks into an absurd level', () => {
-    const obs = { ...base, bids: [{ priceTicks: 9_999, quantity: 1 }, { priceTicks: 5_000, quantity: 50 }], asks: [{ priceTicks: 10_001, quantity: 1 }, { priceTicks: 15_000, quantity: 50 }] };
+    const obs = { ...base, bids: [{ priceTicks: 9_999, quantity: 1, freshQuantity: 1 }, { priceTicks: 5_000, quantity: 50, freshQuantity: 50 }], asks: [{ priceTicks: 10_001, quantity: 1, freshQuantity: 1 }, { priceTicks: 15_000, quantity: 50, freshQuantity: 50 }] };
     const sizes = (agent: AgentSpec, o: AgentObservation) => new Set(tradesIn(agent, o).map((i) => (i.kind === 'market' ? i.quantity : 0)));
     expect(sizes(noise, obs)).toEqual(new Set([1]));
     expect(sizes(informed, { ...obs, signal: { fairValueTicks: 10_010, observedAtMs: 0 } })).toEqual(new Set([1]));
@@ -211,13 +211,40 @@ describe('inventory maker (ADR-0009)', () => {
   it('does not compound its skew when it requotes around its own orders', () => {
     const long = { ...base, position: 1_005 };
     const first = bidOf(long);
-    const own = { ...long, bids: [{ priceTicks: first, quantity: 2 }], asks: [{ priceTicks: first + 6, quantity: 2 }], myOrders: [{ id: 'b', side: 'buy' as const, priceTicks: first, remaining: 2 }, { id: 'a', side: 'sell' as const, priceTicks: first + 6, remaining: 2 }] };
+    const own = { ...long, bids: [{ priceTicks: first, quantity: 2, freshQuantity: 2 }], asks: [{ priceTicks: first + 6, quantity: 2, freshQuantity: 2 }], myOrders: [{ id: 'b', side: 'buy' as const, priceTicks: first, remaining: 2, fresh: true }, { id: 'a', side: 'sell' as const, priceTicks: first + 6, remaining: 2, fresh: true }] };
     expect(bidOf(own)).toBe(first);
   });
 
   it('is not dragged by an absurd quote in an otherwise empty book', () => {
-    const absurd = { ...base, bids: [{ priceTicks: 1, quantity: 9 }], asks: [{ priceTicks: 10_010, quantity: 9 }] };
+    const absurd = { ...base, bids: [{ priceTicks: 1, quantity: 9, freshQuantity: 9 }], asks: [{ priceTicks: 10_010, quantity: 9, freshQuantity: 9 }] };
     expect(bidOf(absurd)).toBe(bidOf(base));
     expect(decide(maker, absurd, rng).intents).toEqual(decide(maker, base, rng).intents);
+  });
+});
+
+describe('reading public headlines (ADR-0010)', () => {
+  const shock = (visibility: 'public' | 'private') => generateFairValuePath(fvConfig([{ id: 'n', atMs: 20_000, deltaTicks: -30, headline: 'Some headline', visibility }]), unwrap(deriveStream('x', 'fair-value')));
+  const account = unwrap(openAccount(createLedger(1 as TickValueMinor), 'm' as ActorId, 1_000, 0, 10_000 as PriceTicks)).accounts.m as Account;
+  const order = (id: string, side: 'buy' | 'sell', priceTicks: number, at: number) =>
+    acceptOrder(unwrap(validateOrderRequest(DEFAULT_INSTRUMENT_RULES, { kind: 'limit', id, actorId: 'm', side, quantity: 2, priceTicks })), unwrap(eventSeq(at)), unwrap(virtualTimeMs(at)));
+  const book = [order('old', 'buy', 9_996, 10_000), order('new', 'sell', 9_974, 21_000)].reduce((b, o) => ({ ...b, [o.side === 'buy' ? 'bids' : 'asks']: unwrap(submitOrder(EMPTY_BOOK, o)).book[o.side === 'buy' ? 'bids' : 'asks'] }), EMPTY_BOOK);
+  const see = (now: number, visibility: 'public' | 'private', lastTradeQuotedAt = 10_000) =>
+    observeFor({ ...maker, id: 'm' }, { now, book, account, reservedCashMinor: 0, lastTradeTicks: 10_004, lastTradeQuotedAt, referenceTicks: 10_000, targetPosition: 0, fairValuePath: shock(visibility) });
+
+  it('restates the reference and an older trade from the headline time on, never before', () => {
+    expect(see(19_999, 'public')).toMatchObject({ referenceTicks: 10_000, lastTradeTicks: 10_004 });
+    expect(see(20_000, 'public')).toMatchObject({ referenceTicks: 9_970, lastTradeTicks: 9_974 });
+    expect(see(25_000, 'public', 21_000)).toMatchObject({ referenceTicks: 9_970, lastTradeTicks: 10_004 });
+  });
+
+  it('marks quotes placed before the headline as stale', () => {
+    const obs = see(25_000, 'public');
+    expect(obs.bids).toEqual([{ priceTicks: 9_996, quantity: 2, freshQuantity: 0 }]);
+    expect(obs.asks).toEqual([{ priceTicks: 9_974, quantity: 2, freshQuantity: 2 }]);
+    expect(obs.myOrders.map((o) => [o.id, o.fresh])).toEqual([['old', false], ['new', true]]);
+  });
+
+  it('shows no trace of private news', () => {
+    expect(see(25_000, 'private')).toMatchObject({ referenceTicks: 10_000, lastTradeTicks: 10_004, signal: null, bids: [{ freshQuantity: 2 }] });
   });
 });

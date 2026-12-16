@@ -48,7 +48,24 @@ export interface FairValueConfig {
 
 export type MarketEvent =
   | { readonly type: 'fair_value_update'; readonly at: number; readonly fairValueTicks: PriceTicks; readonly cause: 'step' | 'shock'; readonly shockId?: string; readonly visibility: Visibility }
-  | { readonly type: 'news'; readonly at: number; readonly shockId: string; readonly headline: string; readonly visibility: Visibility };
+  | { readonly type: 'news'; readonly at: number; readonly shockId: string; readonly headline: string; readonly publicImpactTicks: number | null; readonly visibility: Visibility };
+
+/**
+ * Sum of the price impacts announced by PUBLIC headlines up to and including
+ * `at`, plus the time of the latest one. This is the authored, public meaning
+ * of the headline; it never reads fair value, and private news has no impact here.
+ */
+export function publicNewsAt(path: readonly MarketEvent[], at: number): { readonly impactTicks: number; readonly latestAt: number | null } {
+  let impactTicks = 0;
+  let latestAt: number | null = null;
+  for (const e of path) {
+    if (e.at > at) break;
+    if (e.type !== 'news' || e.visibility.scope !== 'public' || e.publicImpactTicks === null) continue;
+    impactTicks += e.publicImpactTicks;
+    latestAt = e.at;
+  }
+  return { impactTicks, latestAt };
+}
 
 const MAX_TICKS = 100_000_000;
 const MAX_DURATION_MS = 1_800_000; // scenario schema: 1800 virtual seconds
@@ -155,7 +172,7 @@ export function generateFairValuePath(config: FairValueConfig, rng: PrngState): 
       value = clamp(value + s.deltaTicks, config.minTicks, config.maxTicks);
       anchor = clamp(anchor + s.deltaTicks, config.minTicks, config.maxTicks);
       const vis = s.visibility === 'public' ? PUBLIC : PRIVATE;
-      events.push(Object.freeze({ type: 'news', at: s.atMs, shockId: s.id, headline: s.headline, visibility: vis }));
+      events.push(Object.freeze({ type: 'news', at: s.atMs, shockId: s.id, headline: s.headline, publicImpactTicks: s.visibility === 'public' ? s.deltaTicks : null, visibility: vis }));
       events.push(Object.freeze({ type: 'fair_value_update', at: s.atMs, fairValueTicks: value as PriceTicks, cause: 'shock', shockId: s.id, visibility: PRIVATE }));
     }
   };
