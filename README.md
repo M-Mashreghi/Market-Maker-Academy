@@ -1,6 +1,6 @@
 # Market Maker Academy — Open-Source Browser Game
 
-**Advanced English Edition — Claude Code implementation blueprint (not an implemented game).**
+**Advanced English Edition — implementation blueprint with an early playable build (Phase 2; not a release).**
 
 > Play a synthetic market maker. Quote both sides, face simulated order flow, manage inventory, understand execution and risk, and improve through interactive lessons and replay. Entirely free, open source and playable in the browser without an account when implemented.
 
@@ -46,7 +46,7 @@ A detailed, English-only engineering plan for Claude Code: **95 atomic tasks in 
 
 ## Status and honesty
 
-The archive includes specifications, machine-readable examples and blueprint validation scripts. There is **no `src/` application**, no verified deployed demo, and no app test suite yet. Claude Code should create and validate those incrementally. Do not replace genuine implementation with screenshots, placeholders or fabricated test reports.
+The archive includes specifications, machine-readable examples and blueprint validation scripts. The `src/` application plays full sessions in three modes locally (`npm install`, then `npm run dev`) and has unit and browser tests; lessons, exams and saved progress are not built, and there is no deployed demo. Claude Code should create and validate those incrementally. Do not replace genuine implementation with screenshots, placeholders or fabricated test reports.
 
 ## Licensing
 
