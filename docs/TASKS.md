@@ -74,7 +74,7 @@ Run `python scripts/next_task.py` for next eligible task and `python scripts/che
 - [x] **TASK-2.5** — [Round controls and virtual-time presentation](./tasks/TASK-2.5.md) — depends: `2.3`; `1.8`
 - [x] **TASK-2.6** — [Trade tape, inventory and event feedback](./tasks/TASK-2.6.md) — depends: `2.4`; `2.5`
 - [x] **TASK-2.7** — [Complete first playable game loop](./tasks/TASK-2.7.md) — depends: `2.6`; `1.9`
-- [ ] **TASK-2.8** — [Guided play hints and accessible event debrief](./tasks/TASK-2.8.md) — depends: `2.7`; `1.10`
+- [x] **TASK-2.8** — [Guided play hints and accessible event debrief](./tasks/TASK-2.8.md) — depends: `2.7`; `1.10`
 
 **Evidence (2026-12-12):** TASK-2.1 verified with `npm run typecheck`, `npm run lint`, `npm run test` (531 tests), `npm run build`, `npm run test:e2e` (15 tests), `python scripts/check_plan.py`, `python scripts/verify_examples.py`, `python scripts/check_governance.py`, `python -m unittest discover -s scripts/tests` (30 tests), `python scripts/reference/prng_reference.py`, all exit 0 (one earlier e2e run timed out under load; not reproduced).
 
@@ -89,6 +89,8 @@ Evidence (TASK-2.5, 2026-12-16): typecheck, lint, 635 unit tests, build, 21 brow
 Evidence (TASK-2.6, 2026-12-16): typecheck, lint, 649 unit tests, build, 21 browser tests and all Python checks exit 0; see [TASK-2.6](./tasks/TASK-2.6.md).
 
 Evidence (TASK-2.7, 2026-12-16): typecheck, lint, 661 unit tests, build, 22 browser tests and all Python checks exit 0; see [TASK-2.7](./tasks/TASK-2.7.md).
+
+Evidence (TASK-2.8, 2026-12-16): typecheck, lint, 668 unit tests, build, 25 browser tests and all Python checks exit 0; see [TASK-2.8](./tasks/TASK-2.8.md).
 
 **Phase verification:** Not run. **Phase sign-off:** Pending.
 
