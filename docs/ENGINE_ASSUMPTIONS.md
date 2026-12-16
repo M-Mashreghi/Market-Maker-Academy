@@ -55,6 +55,7 @@ All of the following run in `npm run test` (Vitest) and, for the browser case, `
 
 ## Known limitations (engine 0.1.0)
 - Not connected to the app yet: there is no playable screen.
+- **The `inventory_maker` agent is not usable in a playable scenario yet.** It skews its quote by its whole position (which starts positive) around the public midpoint, and that midpoint is set by its own quotes, so the skew compounds at every requote and the price falls to a few ticks in every seed tried (30 of 30, found 2026-12-16). Cash, FIFO and replay stay correct; only the price path is unrealistic. The Informed Traders mode dropped it (S04 version 2). Fixing the agent changes golden replay digests and needs an engine version bump; do it before any Phase 4 scenario uses a competing maker (TASK-4.5).
 - No atomic two-sided quote command in the player API; a quote is two limit orders checked one after the other against the same exposure (equivalent for the budget). An atomic command needs a run-manifest schema v2.
 - No post-finish reveal of private data, even when a scenario's reveal policy allows it.
 - Scenario schema v1 cannot express fees, shocks, volatility regimes or agent parameters; these come from engine options or defaults.

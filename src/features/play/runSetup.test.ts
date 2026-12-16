@@ -40,7 +40,7 @@ describe('run setup', () => {
       modeId: 'informed',
       modeTitle: 'Informed Traders',
       scenarioId: 'S04',
-      scenarioVersion: 1,
+      scenarioVersion: 2,
       engineVersion: ENGINE_VERSION,
       seed: '00010f10ffab',
     });

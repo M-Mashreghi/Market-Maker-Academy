@@ -30,6 +30,23 @@ describe('game modes', () => {
     expect(text).toContain(secs % 60 === 0 ? `${secs / 60} minutes of simulated time` : `${secs} seconds of simulated time`);
   });
 
+  it.each(GAME_MODES.map((m) => [m.id, m] as const))('%s keeps a believable price on 40 seeds', (_id, mode) => {
+    const start = mode.scenario.asset.initialMidTicks;
+    for (let i = 0; i < 40; i += 1) {
+      const api = createEngine(mode.engineOptions);
+      const created = api.createRun(mode.scenario, `price-${i}`);
+      if (isRejection(created)) throw new Error(created.code);
+      let state = api.start(created).state;
+      for (let t = 10_000; t <= mode.scenario.durationVirtualSec * 1_000; t += 10_000) {
+        state = api.advanceUntil(state, t).state;
+        const view = api.getPlayerView(state);
+        for (const price of [view.bids[0]?.priceTicks, view.asks[0]?.priceTicks]) {
+          if (price !== undefined) expect(Math.abs(price - start), `${mode.id} seed price-${i} at ${t} ms`).toBeLessThan(300);
+        }
+      }
+    }
+  });
+
   it('never describes when or how far a private shock moves the price', () => {
     for (const mode of GAME_MODES) {
       const publicText = [mode.summary, mode.goal, ...mode.rules].join(' ');
