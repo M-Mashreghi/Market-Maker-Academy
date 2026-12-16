@@ -71,7 +71,7 @@ Run `python scripts/next_task.py` for next eligible task and `python scripts/che
 - [x] **TASK-2.2** — [Guest onboarding and game mode selection](./tasks/TASK-2.2.md) — depends: `2.1`; `1.8`
 - [x] **TASK-2.3** — [Accessible bid/ask quote editor](./tasks/TASK-2.3.md) — depends: `2.2`; `1.8`
 - [x] **TASK-2.4** — [Price chart and market depth view](./tasks/TASK-2.4.md) — depends: `2.3`
-- [ ] **TASK-2.5** — [Round controls and virtual-time presentation](./tasks/TASK-2.5.md) — depends: `2.3`; `1.8`
+- [x] **TASK-2.5** — [Round controls and virtual-time presentation](./tasks/TASK-2.5.md) — depends: `2.3`; `1.8`
 - [ ] **TASK-2.6** — [Trade tape, inventory and event feedback](./tasks/TASK-2.6.md) — depends: `2.4`; `2.5`
 - [ ] **TASK-2.7** — [Complete first playable game loop](./tasks/TASK-2.7.md) — depends: `2.6`; `1.9`
 - [ ] **TASK-2.8** — [Guided play hints and accessible event debrief](./tasks/TASK-2.8.md) — depends: `2.7`; `1.10`
@@ -83,6 +83,8 @@ Run `python scripts/next_task.py` for next eligible task and `python scripts/che
 **Evidence (2026-12-12):** TASK-2.3 verified with `npm run typecheck`, `npm run lint`, `npm run test` (596 tests), `npm run build`, `npm run test:e2e` (20 tests), `python scripts/check_plan.py`, `python scripts/verify_examples.py`, `python scripts/check_governance.py`, `python -m unittest discover -s scripts/tests` (30 tests), `python scripts/reference/prng_reference.py`, all exit 0.
 
 Evidence (TASK-2.4, 2026-12-16): typecheck, lint, 618 unit tests, build, 20 browser tests and all Python checks exit 0; see [TASK-2.4](./tasks/TASK-2.4.md).
+
+Evidence (TASK-2.5, 2026-12-16): typecheck, lint, 635 unit tests, build, 21 browser tests and all Python checks exit 0; see [TASK-2.5](./tasks/TASK-2.5.md).
 
 **Phase verification:** Not run. **Phase sign-off:** Pending.
 
