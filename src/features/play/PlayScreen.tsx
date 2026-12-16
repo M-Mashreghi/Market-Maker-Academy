@@ -5,6 +5,7 @@ import { ModeDetails } from './ModeDetails';
 import { ModePicker } from './ModePicker';
 import { findMode, GAME_MODES, type GameModeId } from './modes';
 import { QuickStart } from './QuickStart';
+import { SeedForm } from './SeedForm';
 import { newSeed, runIdFor } from './runSetup';
 
 const browserRandomBytes = (length: number) => crypto.getRandomValues(new Uint8Array(length));
@@ -31,6 +32,7 @@ export function PlayScreen({ randomBytes = browserRandomBytes }: { readonly rand
           <p>
             <Button onClick={start}>Start {mode.title}</Button>
           </p>
+          <SeedForm mode={mode} />
         </>
       )}
     </>

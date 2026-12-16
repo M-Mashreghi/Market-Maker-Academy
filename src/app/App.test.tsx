@@ -31,7 +31,7 @@ describe('App shell', () => {
 
   it('states honestly that the game is not playable yet and shows no money figures', () => {
     const { container } = render(<App />);
-    expect(screen.getByRole('status')).toHaveTextContent(/no playable screen yet/i);
+    expect(screen.getByRole('status')).toHaveTextContent(/play full sessions in three modes/i);
     expect(container.textContent).not.toMatch(/\$\s?\d|P&L|profit of/i);
   });
 

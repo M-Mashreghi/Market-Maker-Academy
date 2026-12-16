@@ -1,9 +1,11 @@
 import { Button, NumberInput, Panel } from '../../shared/ui';
-import { adjustSpread, parsePrice, parseSize, PRICE_BOUNDS, shiftQuote, SIZE_BOUNDS, type QuoteDraft } from './quote';
+import { adjustSpread, centerQuote, parsePrice, parseSize, PRICE_BOUNDS, shiftQuote, SIZE_BOUNDS, type QuoteDraft } from './quote';
 
 export interface QuoteEditorProps {
   readonly draft: QuoteDraft;
   readonly onChange: (draft: QuoteDraft) => void;
+  /** Market midpoint in ticks, or null when one side of the book is empty. */
+  readonly marketMid: number | null;
 }
 
 /**
@@ -12,7 +14,7 @@ export interface QuoteEditorProps {
  * shift (skew) the whole quote by one tick. Buttons that cannot act because a
  * price is not valid yet are disabled.
  */
-export function QuoteEditor({ draft, onChange }: QuoteEditorProps) {
+export function QuoteEditor({ draft, onChange, marketMid }: QuoteEditorProps) {
   const apply = (next: QuoteDraft | null) => {
     if (next !== null) onChange(next);
   };
@@ -66,6 +68,9 @@ export function QuoteEditor({ draft, onChange }: QuoteEditorProps) {
         </Button>
         <Button variant="secondary" disabled={!pricesValid} onClick={() => apply(shiftQuote(draft, -1))}>
           Shift down 1 tick
+        </Button>
+        <Button variant="secondary" disabled={!pricesValid || marketMid === null} onClick={() => marketMid !== null && apply(centerQuote(draft, marketMid))}>
+          Center on market
         </Button>
       </div>
     </Panel>

@@ -1,0 +1,23 @@
+/**
+ * Finished runs of this page visit (TASK-2.7). Memory only: nothing is stored,
+ * so a reload forgets them. Saved history arrives with the storage tasks.
+ */
+import type { RunSnapshot } from '../../app/adapter';
+import type { RunResult } from '../../core/types';
+
+export interface FinishedRun {
+  readonly runId: string;
+  readonly result: RunResult;
+  readonly snapshot: RunSnapshot;
+}
+
+const runs = new Map<string, FinishedRun>();
+
+/** Keep the latest attempt per run id. */
+export function rememberFinishedRun(run: FinishedRun): void {
+  runs.set(run.runId, run);
+}
+
+export function findFinishedRun(runId: string): FinishedRun | undefined {
+  return runs.get(runId);
+}

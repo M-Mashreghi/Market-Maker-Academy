@@ -1,13 +1,15 @@
-import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { createGameAdapter } from '../../app/gameAdapter';
 import { createSessionClock } from '../../app/sessionClock';
 import { hrefFor } from '../../app/routes';
-import { Feedback, Panel } from '../../shared/ui';
+import { Button, Feedback, Panel, singleClick } from '../../shared/ui';
 import { AccountPanel } from '../account/AccountPanel';
 import { TradeLog } from '../account/TradeLog';
+import { Coach } from '../coach/Coach';
 import { DepthView } from '../market/DepthView';
 import { PriceChart } from '../market/PriceChart';
 import { TradingDesk } from '../desk/TradingDesk';
+import { rememberFinishedRun } from '../result/finishedRuns';
 import { findMode, type GameMode } from './modes';
 import { RoundControls } from './RoundControls';
 import { startRunFromId, type StartedRun } from './runSetup';
@@ -20,6 +22,7 @@ import { startRunFromId, type StartedRun } from './runSetup';
  */
 export function RunScreen({ runId }: { readonly runId: string }) {
   const run = useMemo(() => startRunFromId(runId), [runId]);
+  const [attempt, setAttempt] = useState(1);
 
   if ('error' in run) {
     return (
@@ -37,10 +40,10 @@ export function RunScreen({ runId }: { readonly runId: string }) {
   }
 
   const mode = findMode(run.metadata.modeId);
-  return mode === undefined ? null : <LiveRun key={runId} run={run} mode={mode} />;
+  return mode === undefined ? null : <LiveRun key={`${runId}/${attempt}`} run={run} mode={mode} onRestart={() => setAttempt(attempt + 1)} />;
 }
 
-function LiveRun({ run, mode }: { readonly run: StartedRun; readonly mode: GameMode }) {
+function LiveRun({ run, mode, onRestart }: { readonly run: StartedRun; readonly mode: GameMode; readonly onRestart: () => void }) {
   const { scenario } = mode;
   const durationMs = scenario.durationVirtualSec * 1_000;
   const [{ adapter, clock }] = useState(() => {
@@ -51,6 +54,14 @@ function LiveRun({ run, mode }: { readonly run: StartedRun; readonly mode: GameM
   const clockState = useSyncExternalStore(clock.subscribe, clock.getState);
   useEffect(() => () => clock.dispose(), [clock]);
   const { metadata } = run;
+  const finished = clockState.phase === 'finished';
+  const debriefLink = useRef<HTMLAnchorElement>(null);
+  useEffect(() => {
+    if (!finished) return;
+    rememberFinishedRun({ runId: metadata.runId, result: adapter.finish(), snapshot: adapter.getSnapshot() });
+    // The pressed button is gone now; keep keyboard users next to what comes next.
+    if (document.activeElement === null || document.activeElement === document.body) debriefLink.current?.focus();
+  }, [finished, adapter, metadata.runId]);
   return (
     <>
       {view.now === 0 && clockState.phase === 'held' && (
@@ -59,6 +70,17 @@ function LiveRun({ run, mode }: { readonly run: StartedRun; readonly mode: GameM
         </Feedback>
       )}
       <RoundControls clock={clock} state={clockState} now={view.now} durationMs={durationMs} />
+      {finished && (
+        <p className="quote-controls">
+          <a ref={debriefLink} className="ui-button ui-button--primary link-button" href={hrefFor('result', { runId: metadata.runId })}>
+            See your debrief
+          </a>
+          <Button variant="secondary" onClick={singleClick(onRestart)}>
+            Play the same market again
+          </Button>
+        </p>
+      )}
+      <Coach events={events} now={view.now} status={view.status} />
       <div className="desk-layout">
         <div>
           <AccountPanel view={view} events={events} scenario={scenario} />

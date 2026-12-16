@@ -191,3 +191,11 @@ tbody th { font-weight: var(--weight-regular); }
 .event-log__you { box-shadow: inset 3px 0 0 var(--color-text); }
 .event-log__time { font-variant-numeric: tabular-nums; }
 .open-orders li { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin-block: var(--space-2); }
+
+/* Debrief (TASK-2.7) */
+.headline { font-size: var(--text-xl); font-weight: var(--weight-bold); }
+.table-scroll--full { max-height: none; }
+.measures th, .measures td { text-align: left; vertical-align: top; }
+.measures td:last-child { color: var(--color-text-muted); }
+.digest { overflow-wrap: anywhere; }
+.measures { min-width: 34rem; }

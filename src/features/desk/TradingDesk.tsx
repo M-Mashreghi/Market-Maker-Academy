@@ -48,7 +48,7 @@ export function TradingDesk({ adapter, view, scenario, fees }: TradingDeskProps)
 
   return (
     <>
-      <QuoteEditor draft={draft} onChange={setDraft} />
+      <QuoteEditor draft={draft} onChange={setDraft} marketMid={analysis.marketMid} />
       <QuoteSummary analysis={analysis} maxAbsInventory={scenario.portfolio.maxAbsInventory} shortAllowed={scenario.portfolio.shortAllowed} />
       <QuoteProblems analysis={analysis} id="quote-problems" />
       <p>

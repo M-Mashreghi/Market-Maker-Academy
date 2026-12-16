@@ -1,0 +1,142 @@
+import { useMemo } from 'react';
+import { hrefFor } from '../../app/routes';
+import { Feedback, Panel } from '../../shared/ui';
+import { money, signedMoney } from '../account/account';
+import { TradeLog } from '../account/TradeLog';
+import { PriceChart } from '../market/PriceChart';
+import { clockText } from '../market/series';
+import { findMode, type GameMode } from '../play/modes';
+import { parseRunId } from '../play/runSetup';
+import { debriefOf, type Debrief } from './debrief';
+import { findFinishedRun, type FinishedRun } from './finishedRuns';
+
+/** Debrief of a finished run (TASK-2.7.4). */
+export function ResultScreen({ runId }: { readonly runId: string }) {
+  const run = findFinishedRun(runId);
+  const parsed = parseRunId(runId);
+  if (run === undefined || !parsed.ok) {
+    return (
+      <>
+        <Feedback tone="warning">
+          No finished run <code>{runId}</code> exists in this browser tab. Results are kept only until you reload or
+          close the page.
+        </Feedback>
+        <ul className="screen-links">
+          {parsed.ok && (
+            <li>
+              <a href={hrefFor('play-run', { runId })}>Play this market from the start</a>
+            </li>
+          )}
+          <li>
+            <a href={hrefFor('play')}>Start a new run</a>
+          </li>
+        </ul>
+      </>
+    );
+  }
+  const mode = findMode(parsed.mode.id) as GameMode;
+  return <DebriefView run={run} mode={mode} />;
+}
+
+function DebriefView({ run, mode }: { readonly run: FinishedRun; readonly mode: GameMode }) {
+  const d = useMemo(() => debriefOf(run.snapshot, run.result, mode), [run, mode]);
+  const { result } = d;
+  const { view, samples, events } = run.snapshot;
+  const { scenario } = mode;
+  const durationMs = scenario.durationVirtualSec * 1_000;
+  const pnl = result.valuation.pnlMinor;
+  return (
+    <>
+      <p className="headline">
+        {pnl === 0 ? 'You finished level.' : `You ${pnl > 0 ? 'made' : 'lost'} ${money(Math.abs(pnl))}.`}
+      </p>
+      <p>
+        {mode.title}, {result.endedAtMs < durationMs ? `ended early at ${clockText(result.endedAtMs)}` : `full session of ${clockText(durationMs)}`}, {result.fillCount} {result.fillCount === 1 ? 'fill' : 'fills'}.
+      </p>
+      <Panel title="One thing to work on">
+        <p>{d.lesson}</p>
+      </Panel>
+      <p className="quote-controls">
+        <a className="ui-button ui-button--primary link-button" href={hrefFor('play-run', { runId: run.runId })}>
+          Play the same market again
+        </a>
+        <a className="ui-button ui-button--secondary link-button" href={hrefFor('play')}>
+          Choose a new run
+        </a>
+      </p>
+      <Panel title="Final account">
+        <dl className="mode-facts">
+          <Fact name="Cash">{money(result.finalPortfolio.cashMinor)}</Fact>
+          <Fact name="Inventory">{result.finalPortfolio.position} units</Fact>
+          <Fact name="Final price">{result.valuation.markTicks} ticks</Fact>
+          <Fact name="Equity">{money(result.valuation.equityMinor)}</Fact>
+          <Fact name="Profit or loss">{signedMoney(pnl)}</Fact>
+          <Fact name="Fees paid">{money(result.totalFeesMinor)}</Fact>
+        </dl>
+        <p className="muted">Units you still hold are valued at the final price, not sold.</p>
+      </Panel>
+      <Measures d={d} max={scenario.portfolio.maxAbsInventory} />
+      {scenario.revealPolicy === 'reveal_private_after_finish' && (
+        <Feedback tone="info">
+          This mode has hidden information that is meant to be explained after the run. That explanation is not built
+          yet, so this page uses public data only.
+        </Feedback>
+      )}
+      <PriceChart samples={samples} durationMs={durationMs} initialTicks={scenario.asset.initialMidTicks} myOrders={view.myOrders} myFills={view.myFills} />
+      <TradeLog events={events} samples={samples} scenario={scenario} />
+      <Panel title="Run record">
+        <dl className="mode-facts">
+          <Fact name="Scenario">{result.scenarioId}, version {result.scenarioVersion}</Fact>
+          <Fact name="Engine version">{result.engineVersion}</Fact>
+          <Fact name="Seed"><code>{result.seed}</code></Fact>
+          <Fact name="Result digest"><code className="digest">{result.finalResultDigest}</code></Fact>
+        </dl>
+        <p className="muted">This result was computed in your browser. It is not verified or ranked.</p>
+      </Panel>
+    </>
+  );
+}
+
+function Fact({ name, children }: { readonly name: string; readonly children: React.ReactNode }) {
+  return (
+    <div>
+      <dt>{name}</dt>
+      <dd>{children}</dd>
+    </div>
+  );
+}
+
+const percent = (share: number) => `${Math.round(share * 100)}%`;
+
+function Measures({ d, max }: { readonly d: Debrief; readonly max: number }) {
+  const { stats } = d;
+  const rows: readonly (readonly [string, string, string])[] = [
+    ['Compared with doing nothing', d.doNothingPnlMinor === null ? 'Not available' : `${signedMoney(d.result.valuation.pnlMinor - d.doNothingPnlMinor)} (doing nothing: ${signedMoney(d.doNothingPnlMinor)})`, 'The same market and seed, run again without any of your orders. Your orders change the market a little, so the two runs are not identical apart from you.'],
+    ['Largest fall in equity', money(d.drawdownMinor), 'The biggest drop from an earlier high point of your equity. Smaller means a steadier session.'],
+    ['Time quoting both sides', percent(d.twoSidedShare), 'Share of the session with at least one buy and one sell order open. A market maker aims to keep this high.'],
+    ['Share of quantity filled', stats.quantityPlaced === 0 ? 'No orders placed' : `${percent(stats.quantityFilled / stats.quantityPlaced)} (${stats.quantityFilled} of ${stats.quantityPlaced} units)`, 'Units traded out of all units in accepted orders, canceled orders included.'],
+    ['Largest position', `${d.largestPosition} units (limit ${max})`, 'The most units you held or were short at any moment, starting units included.'],
+    ['Price move after your fills', d.averageMarkoutTicks === null ? 'Not available' : `${d.averageMarkoutTicks > 0 ? '+' : ''}${d.averageMarkoutTicks.toFixed(1)} ticks on average (${d.markoutCount} ${d.markoutCount === 1 ? 'fill' : 'fills'})`, 'Public price 10 seconds after each fill against your fill price. Plus is in your favor. Fills in the last 10 seconds are left out. A minus is a warning sign, not proof that someone knew more.'],
+  ];
+  return (
+    <Panel title="How this result is measured">
+      <p>
+        Profit alone can be luck, so there is no single score. Read these together: a good session quotes both sides,
+        keeps the position small and does not depend on the price going your way.
+      </p>
+      <div className="table-scroll table-scroll--full" tabIndex={0} role="region" aria-label="Result measures">
+        <table className="measures">
+          <caption>Your measures and what they mean</caption>
+          <thead>
+            <tr><th scope="col">Measure</th><th scope="col">You</th><th scope="col">What it means</th></tr>
+          </thead>
+          <tbody>
+            {rows.map(([name, value, meaning]) => (
+              <tr key={name}><th scope="row">{name}</th><td>{value}</td><td>{meaning}</td></tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </Panel>
+  );
+}

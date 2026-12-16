@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { PlayScreen } from '../features/play/PlayScreen';
 import { RunScreen } from '../features/play/RunScreen';
+import { ResultScreen } from '../features/result/ResultScreen';
 import { Feedback, Panel } from '../shared/ui';
 import { hrefFor, type RouteMatch } from './routes';
 
@@ -68,8 +69,8 @@ export function screenFor(match: RouteMatch): ScreenContent {
             </p>
             <Panel title="Project status">
               <Feedback tone="info">
-                Early development. The simulated market engine is built and tested, but there is no playable screen
-                yet.
+                Early development. You can play full sessions in three modes and read a debrief. Lessons, exams and
+                saved progress are not built yet.
               </Feedback>
             </Panel>
           </>
@@ -80,17 +81,7 @@ export function screenFor(match: RouteMatch): ScreenContent {
     case 'play-run':
       return { heading: 'Trading desk', body: <RunScreen runId={params.runId ?? ''} /> };
     case 'result':
-      return {
-        heading: 'Debrief',
-        body: (
-          <>
-            <Feedback tone="warning">
-              No finished run <code>{params.runId}</code> exists in this browser, so there is nothing to debrief.
-            </Feedback>
-            <Links items={[['Start a new run', PLAY]]} />
-          </>
-        ),
-      };
+      return { heading: 'Debrief', body: <ResultScreen runId={params.runId ?? ''} /> };
     case 'learn':
       return {
         heading: 'Academy',

@@ -10,7 +10,7 @@ afterEach(cleanup);
 
 function Harness({ start }: { readonly start: QuoteDraft }) {
   const [draft, setDraft] = useState(start);
-  return <QuoteEditor draft={draft} onChange={setDraft} />;
+  return <QuoteEditor marketMid={null} draft={draft} onChange={setDraft} />;
 }
 
 describe('QuoteEditor', () => {

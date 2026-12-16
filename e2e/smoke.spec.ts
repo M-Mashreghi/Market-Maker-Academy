@@ -18,7 +18,7 @@ test.describe('static app smoke', () => {
     await expect(page).toHaveTitle('Market Maker Academy');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Learn market making by playing');
     await expect(page.getByRole('main')).toBeVisible();
-    await expect(page.getByRole('status')).toContainText('no playable screen yet');
+    await expect(page.getByRole('status')).toContainText('play full sessions in three modes');
     expect(consoleErrors).toEqual([]);
     expect(externalRequests).toEqual([]);
   });

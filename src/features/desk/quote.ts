@@ -157,6 +157,14 @@ export function shiftQuote(draft: QuoteDraft, ticks: number): QuoteDraft | null 
   return { ...draft, bid: String(clampPrice(bid.value + ticks)), ask: String(clampPrice(ask.value + ticks)) };
 }
 
+/** Move the quote so it sits around `mid`, keeping its spread; null when a price is not valid. */
+export function centerQuote(draft: QuoteDraft, mid: number): QuoteDraft | null {
+  const bid = parsePrice(draft.bid);
+  const ask = parsePrice(draft.ask);
+  if (!bid.ok || !ask.ok) return null;
+  return shiftQuote(draft, Math.round(mid - (bid.value + ask.value) / 2));
+}
+
 function clampPrice(value: number): number {
   return Math.min(PRICE_BOUNDS.max, Math.max(PRICE_BOUNDS.min, value));
 }
