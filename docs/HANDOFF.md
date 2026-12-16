@@ -5,13 +5,17 @@
 | Field | Value |
 |---|---|
 | Last verified task | TASK-2.8 (2026-12-16) |
-| Active task | None |
+| Active task | None. Engine 0.2.0 fix done (ADR-0009). The owner asked for it before Phase 3; wait for their go-ahead before TASK-3.1. |
 | Next eligible task | Run `python scripts/next_task.py`. Phase 2 sign-off is pending the owner's review. |
 | Active milestone | M0 engineering foundation / start of Phase 2 |
 | Branch | `main`. Since 2026-12-12 the owner asked for direct pushes to `main` (no branches or PRs); never force-push. |
 | Blockers | None. Owner step, not an agent step: enable GitHub Pages (Settings → Pages → Source: GitHub Actions) and run the "Deploy to GitHub Pages" workflow when they want the site published. |
-| Test commands last run | `npm run typecheck`, `npm run lint`, `npm run test` (668 tests), `npm run build`, `npm run test:e2e` (25 tests), `python scripts/check_plan.py`, `python scripts/verify_examples.py`, `python scripts/check_governance.py`, `python -m unittest discover -s scripts/tests` (30 tests), `python scripts/reference/prng_reference.py`: all exit 0 on 2026-12-16 |
+| Test commands last run | `npm run typecheck`, `npm run lint`, `npm run test` (681 tests), `npm run build`, `npm run test:e2e` (25 tests), `python scripts/check_plan.py`, `python scripts/verify_examples.py`, `python scripts/check_governance.py`, `python -m unittest discover -s scripts/tests` (30 tests), `python scripts/reference/prng_reference.py`: all exit 0 on 2026-12-16 |
 | Production deployment | Not deployed |
+
+## Session log — 2026-12-16 (UTC), engine 0.2.0
+- Owner-approved fix between Phase 2 and Phase 3. Key files: `src/core/agents/agents.ts`, `src/core/sim/run.ts`, `src/test/agent-economics.test.ts`, [ADR-0009](./DECISIONS/ADR-0009.md).
+- Decisions: takers have a bounded price tolerance; the inventory maker skews by its inventory change and is back in Informed Traders (S04 version 3); the engine owns the public mark and ignores the player's own orders. Golden replays were regenerated on purpose. Open: uninformed agents do not react to public news.
 
 ## Session log — 2026-12-16 (UTC), TASK-2.8
 - Task: TASK-2.8 Guided play hints and accessible event debrief. Key files: `src/features/coach/*`, `e2e/guided-play.spec.ts`.
