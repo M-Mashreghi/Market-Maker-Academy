@@ -53,12 +53,12 @@ describe('PriceChart', () => {
   });
 
   it('says so when there is no two-sided market yet instead of inventing a price', () => {
-    const empty: MarketSample = { at: 0, bidTicks: null, askTicks: null, lastTradeTicks: null, othersTradeTicks: null, cashMinor: 0, position: 0 };
+    const empty: MarketSample = { at: 0, bidTicks: null, askTicks: null, lastTradeTicks: null, markTicks: 10_000, othersTradeTicks: null, cashMinor: 0, position: 0 };
     expect(summarizeHistory([empty], [])).toBe('No two-sided market yet, so there is no midpoint to plot. You have no fills yet.');
   });
 
   it('keeps the drawing small for a very long history', () => {
-    const samples = Array.from({ length: 50_000 }, (_, i): MarketSample => ({ at: i * 2, bidTicks: 9_990 + (i % 9), askTicks: 10_000 + (i % 9), lastTradeTicks: null, othersTradeTicks: null, cashMinor: 0, position: 0 }));
+    const samples = Array.from({ length: 50_000 }, (_, i): MarketSample => ({ at: i * 2, bidTicks: 9_990 + (i % 9), askTicks: 10_000 + (i % 9), lastTradeTicks: null, markTicks: 10_000, othersTradeTicks: null, cashMinor: 0, position: 0 }));
     const { container } = render(<PriceChart samples={samples} durationMs={100_000} initialTicks={10_000} myOrders={[]} myFills={[]} />);
     expect(container.querySelector('.chart__line--bid')?.getAttribute('d')?.length).toBeLessThan(30_000);
   });

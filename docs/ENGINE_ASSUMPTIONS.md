@@ -1,6 +1,6 @@
 # Engine assumptions and known limitations
 
-This page states what the simulated market does and does not model, for engine version `0.1.0` (`src/core/sim/run.ts`, `ENGINE_VERSION`). It is written for players, teachers and contributors. The formal rules are in [ENGINE_FORMAL_SPEC.md](./ENGINE_FORMAL_SPEC.md); the agent catalog is in [AGENT_AND_MARKET_MODELS.md](./AGENT_AND_MARKET_MODELS.md).
+This page states what the simulated market does and does not model, for engine version `0.2.0` (`src/core/sim/run.ts`, `ENGINE_VERSION`). It is written for players, teachers and contributors. The formal rules are in [ENGINE_FORMAL_SPEC.md](./ENGINE_FORMAL_SPEC.md); the agent catalog is in [AGENT_AND_MARKET_MODELS.md](./AGENT_AND_MARKET_MODELS.md).
 
 **This is a teaching sandbox.** The market is synthetic. Nothing here is calibrated to a real exchange or asset, and nothing in it predicts real prices or profits.
 
@@ -13,7 +13,7 @@ This page states what the simulated market does and does not model, for engine v
 
 ### Trading rules
 - Price-time priority. Trades happen at the resting order's price. Market orders never rest; any unfilled part expires.
-- Market orders have **no price protection**: a market order walks the book as far as needed. In thin books, agents' market orders can trade far from the mid (a test run has seen a noise trader's market sell fill a bid about 10% below the initial mid).
+- Market orders have **no price protection**: a player's market order walks the book as far as needed. Simulated traders size theirs to the depth they find acceptable, so they never walk into a bad price.
 - Self-trade policy: an incoming order that would trade with its owner's resting order is rejected whole.
 - No leverage. Buys must be covered by free cash at their limit price plus the worst-case fee; sells must be covered by free inventory unless the scenario allows shorts. Shorts, where allowed, have only a position limit; there is no margin model.
 - Order ids are unique for the whole run. A canceled or filled id cannot be reused.
@@ -25,12 +25,12 @@ This page states what the simulated market does and does not model, for engine v
 
 ### Price process and agents
 - Fair value is an integer random walk with optional mean reversion, volatility regimes and authored news shocks. Shocks move the long-run anchor. Fair value is never shown to the player.
-- Agents are stylized: noise takers trade at random times and sizes; two market-maker types quote around the visible mid (one skews against its inventory); the informed trader sees fair value 2 seconds late and trades only on a clear edge. Agent parameters are teaching defaults, not estimates.
+- Agents are stylized: noise takers trade at random times and sizes, and only at prices within a random tolerance (1 to 16 ticks) of a public anchor; two market-maker types quote around the credible visible mid (one skews against its inventory change, up to 8 ticks); the informed trader sees fair value 2 seconds late and trades only on a clear edge. Agent parameters are teaching defaults, not estimates.
 - Agents start with 1,000 units and cash worth 2,000 units at the initial mid; they cannot short. They use the same validation, risk, matching and accounting paths as the player.
 - The player's own orders do not change the exogenous tape, but they do change which orders trade (endogenous effects). Two runs with the same seed and different player actions can therefore differ in agent fills and prices.
 
 ### Session end and valuation
-- At the end, the final mark is taken first: the book mid rounded down to a whole tick, else the last trade price, else the initial mid. Then every resting order is canceled. No liquidation trades are invented; remaining inventory is valued at the mark.
+- At the end, the final mark is taken first: the midpoint of the other traders' best prices rounded down to a whole tick (the player's own orders never count), else the last trade price, else the initial mid. Then every resting order is canceled. No liquidation trades are invented; remaining inventory is valued at the mark.
 - P&L is equity minus initial equity, both measured in cash plus inventory at a mark. Fees are included.
 
 ### Information boundary
@@ -53,10 +53,10 @@ All of the following run in `npm run test` (Vitest) and, for the browser case, `
 | Every invariant failure carries a code and a message (`BOOK_STRUCTURE`, `LEDGER_RECONCILE`, `EVENT_SEQUENCE`, `FILL_DOUBLE_ENTRY`, `FILL_EVENT_MISMATCH`, `REBUILD_MISMATCH`, `NEGATIVE_CASH`, `SHORT_POSITION`, `POSITION_LIMIT`, `OPEN_ORDERS_MISMATCH`, `RESERVATION_COVERAGE`) | `checkRunInvariants` |
 | Reservations: per-order worst case, cancel/replace and partial fills without double reservation, fee boundaries, 36 adversarial traces | `src/core/risk/reservations.test.ts`, `src/core/sim/{reservations,fees,adversarial}.test.ts` |
 
-## Known limitations (engine 0.1.0)
+## Known limitations (engine 0.2.0)
 - The app plays whole sessions through the game adapter (TASK-2.7), but shows no post-run reveal of private events yet.
-- **The `inventory_maker` agent is not usable in a playable scenario yet.** It skews its quote by its whole position (which starts positive) around the public midpoint, and that midpoint is set by its own quotes, so the skew compounds at every requote and the price falls to a few ticks in every seed tried (30 of 30, found 2026-12-16). Cash, FIFO and replay stay correct; only the price path is unrealistic. The Informed Traders mode dropped it (S04 version 2). Fixing the agent changes golden replay digests and needs an engine version bump; do it before any Phase 4 scenario uses a competing maker (TASK-4.5).
-- **Noise takers accept any price.** They send market orders with no price limit, so when the other makers' side of the book is empty or used up, a player quote thousands of ticks away still fills. Measured on 40 seeds per mode (2026-12-16, size 2, requoted every 10 seconds, profit against doing nothing): in Classic, quoting 2 ticks from the midpoint earns a median of 0.55, quoting 5,000 ticks away earns 399.30; the other modes behave alike. The debrief flags fills 100 ticks or more from the public price as a simulation gap, but the incentive remains until takers get a price limit. That engine change alters golden replay digests and needs an engine version bump; do it together with the `inventory_maker` fix, before any scoring (Phase 3) or daily challenge relies on P&L.
+- **Uninformed agents ignore public news.** A public shock moves hidden fair value, but noise takers and makers do not read headlines, so without an informed trader the traded price does not follow it (Volatility Storm, for example).
+- Noise takers never trade more than 16 ticks from their public anchor (three parts last trade, one part starting price), so traded prices stay within a limited range of the start unless informed traders move them. See [ADR-0009](./DECISIONS/ADR-0009.md).
 - No atomic two-sided quote command in the player API; a quote is two limit orders checked one after the other against the same exposure (equivalent for the budget). An atomic command needs a run-manifest schema v2.
 - No post-finish reveal of private data, even when a scenario's reveal policy allows it.
 - Scenario schema v1 cannot express fees, shocks, volatility regimes or agent parameters; these come from engine options or defaults.

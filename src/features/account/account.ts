@@ -11,39 +11,20 @@ export const money = (minor: number) => formatMinor(minor as CashMinor);
 export const signedMoney = (minor: number) => (minor > 0 ? `+${money(minor)}` : money(minor));
 export const signed = (n: number) => (n > 0 ? `+${n}` : String(n));
 
-export interface Mark {
-  readonly ticks: number;
-  readonly source: string;
-}
-
-/**
- * The public price used to value inventory: the engine's own final mark once
- * the session is over, otherwise the same rule applied to the book right now
- * (midpoint rounded down, else last trade, else the starting price).
- */
-export function publicMark(view: PublicRunView, events: readonly DomainEvent[], scenario: ScenarioDefinition): Mark {
-  const last = events[events.length - 1];
-  if (last?.type === 'run_finished') return { ticks: last.markTicks, source: 'final price of the session' };
-  const bid = view.bids[0];
-  const ask = view.asks[0];
-  if (bid !== undefined && ask !== undefined) return { ticks: Math.floor((bid.priceTicks + ask.priceTicks) / 2), source: 'midpoint of the best bid and ask' };
-  if (view.lastTradeTicks !== null) return { ticks: view.lastTradeTicks, source: 'last trade, because one side of the book is empty' };
-  return { ticks: scenario.asset.initialMidTicks, source: 'starting price, because nothing has traded yet' };
-}
-
 export interface AccountValue {
-  readonly mark: Mark;
+  readonly markTicks: number;
   readonly inventoryMinor: number;
   readonly equityMinor: number;
   readonly pnlMinor: number;
 }
 
-export function accountValue(view: PublicRunView, events: readonly DomainEvent[], scenario: ScenarioDefinition): AccountValue {
+/** Equity at the engine's public mark. */
+export function accountValue(view: PublicRunView, scenario: ScenarioDefinition): AccountValue {
   const { asset, portfolio: start } = scenario;
-  const mark = publicMark(view, events, scenario);
-  const inventoryMinor = view.portfolio.position * mark.ticks * asset.tickValueMinor;
+  const { markTicks } = view;
+  const inventoryMinor = view.portfolio.position * markTicks * asset.tickValueMinor;
   const equityMinor = view.portfolio.cashMinor + inventoryMinor;
-  return { mark, inventoryMinor, equityMinor, pnlMinor: equityMinor - (start.initialCashMinor + start.initialInventory * asset.initialMidTicks * asset.tickValueMinor) };
+  return { markTicks, inventoryMinor, equityMinor, pnlMinor: equityMinor - (start.initialCashMinor + start.initialInventory * asset.initialMidTicks * asset.tickValueMinor) };
 }
 
 export interface FillRow {

@@ -1,22 +1,21 @@
 import type { ReactNode } from 'react';
 import { exposureSummary } from '../../core/sim';
-import type { DomainEvent, PublicRunView, ScenarioDefinition } from '../../core/types';
+import type { PublicRunView, ScenarioDefinition } from '../../core/types';
 import { Feedback, Panel } from '../../shared/ui';
 import { accountValue, money, riskAlerts, signedMoney } from './account';
 import { Term } from './Term';
 
 export interface AccountPanelProps {
   readonly view: PublicRunView;
-  readonly events: readonly DomainEvent[];
   readonly scenario: ScenarioDefinition;
 }
 
 /** Cash, inventory, mark price, equity and risk alerts (TASK-2.6.2, 2.6.4). */
-export function AccountPanel({ view, events, scenario }: AccountPanelProps) {
+export function AccountPanel({ view, scenario }: AccountPanelProps) {
   const { portfolio: p } = view;
   const limits = { maxAbsInventory: scenario.portfolio.maxAbsInventory, shortAllowed: scenario.portfolio.shortAllowed };
   const s = exposureSummary(view, limits);
-  const value = accountValue(view, events, scenario);
+  const value = accountValue(view, scenario);
   const alerts = riskAlerts(view, scenario);
   const floor = limits.shortAllowed ? -limits.maxAbsInventory : 0;
   return (
@@ -31,8 +30,8 @@ export function AccountPanel({ view, events, scenario }: AccountPanelProps) {
           {p.reservedPosition > 0 && <span className="muted"> ({s.freeInventory} free, {p.reservedPosition} reserved by open sell orders)</span>}
           <span className="muted"> · allowed {floor} to {limits.maxAbsInventory}</span>
         </Row>
-        <Row name="Mark price" help="The public price used to value your units. It is not a hidden or 'true' value, and you may not be able to trade at it.">
-          {value.mark.ticks} ticks <span className="muted">({value.mark.source})</span>
+        <Row name="Mark price" help="The public price used to value your units: the midpoint of the other traders' best prices, or the last trade when one side is empty. Your own orders do not count. It is not a hidden or 'true' value, and you may not be able to trade at it.">
+          {value.markTicks} ticks
         </Row>
         <Row name="Equity" help="Cash plus your inventory valued at the mark price. It moves with the mark even when you do not trade.">
           {money(value.equityMinor)}

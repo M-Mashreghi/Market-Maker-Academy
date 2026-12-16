@@ -44,17 +44,17 @@ describe('account panel', () => {
       if (last !== undefined) expect([last.cashAfterMinor, last.positionAfter]).toEqual([view.portfolio.cashMinor, view.portfolio.position]);
       if (rows.length === fills) return;
       fills = rows.length;
-      render(<AccountPanel view={view} events={events} scenario={mode.scenario} />);
+      render(<AccountPanel view={view} scenario={mode.scenario} />);
       const panel = screen.getByRole('region', { name: 'Your account' });
       expect(field(panel, 'cash').startsWith(money(view.portfolio.cashMinor))).toBe(true);
       expect(field(panel, 'inventory').startsWith(`${view.portfolio.position} units`)).toBe(true);
       cleanup();
     });
     expect(fills).toBeGreaterThan(3);
-    const { view, events } = adapter.getSnapshot();
+    const { view } = adapter.getSnapshot();
     const result = adapter.finish();
-    const value = accountValue(view, events, mode.scenario);
-    expect({ markTicks: value.mark.ticks, equityMinor: value.equityMinor, pnlMinor: value.pnlMinor }).toEqual(result.valuation);
+    const value = accountValue(view, mode.scenario);
+    expect({ markTicks: value.markTicks, equityMinor: value.equityMinor, pnlMinor: value.pnlMinor }).toEqual(result.valuation);
   });
 
   it('accounts for fees in every fill row', () => {
@@ -70,8 +70,8 @@ describe('account panel', () => {
   it('explains a term on request and closes it with Escape', () => {
     const run = startRunFromId('classic-00010f10ffab');
     if ('error' in run) throw new Error(run.error);
-    const { view, events } = createGameAdapter(run.api, run.state).getSnapshot();
-    render(<AccountPanel view={view} events={events} scenario={(GAME_MODES[0] as GameMode).scenario} />);
+    const { view } = createGameAdapter(run.api, run.state).getSnapshot();
+    render(<AccountPanel view={view} scenario={(GAME_MODES[0] as GameMode).scenario} />);
     const help = screen.getByText(/The public price used to value your units/);
     expect(help).not.toBeVisible();
     const button = screen.getByRole('button', { name: 'What is mark price?' });
@@ -145,7 +145,7 @@ describe('trade log', () => {
     expect(events.some((e) => e.type === 'fair_value_update' || e.visibility.scope === 'private')).toBe(false);
     const { container } = render(
       <>
-        <AccountPanel view={view} events={events} scenario={mode.scenario} />
+        <AccountPanel view={view} scenario={mode.scenario} />
         <TradeLog events={events} samples={samples} scenario={mode.scenario} />
       </>,
     );

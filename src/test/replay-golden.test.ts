@@ -1,7 +1,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { replayRun } from '../core/sim';
+import { ENGINE_VERSION, replayRun } from '../core/sim';
 import { GOLDEN_CASE_COUNT, GOLDEN_VARIANTS, runAllGoldenCases, runGoldenCase, type GoldenOutcome } from './replayGolden';
 
 const FIXTURE = join(import.meta.dirname, 'replay-golden.json');
@@ -35,7 +35,7 @@ describe('seeded replay golden cases', () => {
   it('rejects a replay with a different engine version or a tampered action log', () => {
     const variant = GOLDEN_VARIANTS[0];
     if (variant === undefined) throw new Error('no variant');
-    const base = { scenario: variant.scenario, seed: 's', engineVersion: '0.1.0', endedAtMs: 120_000, endTapeCursor: 0 };
+    const base = { scenario: variant.scenario, seed: 's', engineVersion: ENGINE_VERSION, endedAtMs: 120_000, endTapeCursor: 0 };
     const code = (r: ReturnType<typeof replayRun>) => ('code' in r ? r.code : 'ok');
     expect(code(replayRun({ ...base, engineVersion: '9.9.9', actionLog: [] }))).toBe('VERSION_MISMATCH');
     const action = { seq: 0, virtualTimestamp: 5_000, kind: 'cancel' as const, payload: { tapeCursor: 3, orderId: 'x' } };

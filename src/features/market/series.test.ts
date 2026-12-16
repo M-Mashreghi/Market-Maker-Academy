@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { MarketSample } from '../../app/adapter';
 import { clockText, priceScale, sampleAt, stepPath, thinSeries } from './series';
 
-const sample = (at: number, bid: number | null): MarketSample => ({ at, bidTicks: bid, askTicks: bid === null ? null : bid + 4, lastTradeTicks: null, othersTradeTicks: null, cashMinor: 0, position: 0 });
+const sample = (at: number, bid: number | null): MarketSample => ({ at, bidTicks: bid, askTicks: bid === null ? null : bid + 4, lastTradeTicks: null, markTicks: 10_000, othersTradeTicks: null, cashMinor: 0, position: 0 });
 
 describe('chart series', () => {
   it('thins a 50,000-step history to a bounded size and keeps its extremes, gaps and ends', () => {

@@ -12,17 +12,12 @@ import type { GameMode } from '../play/modes';
 
 export const MARKOUT_MS = 10_000;
 
-/** The public price of one sample, by the engine's own mark rule. */
-export function markOf(s: MarketSample, scenario: ScenarioDefinition): number {
-  return s.bidTicks !== null && s.askTicks !== null ? Math.floor((s.bidTicks + s.askTicks) / 2) : (s.lastTradeTicks ?? scenario.asset.initialMidTicks);
-}
-
 /** Largest fall of equity from an earlier peak, in minor units (zero or more). */
 export function maxDrawdown(samples: readonly MarketSample[], scenario: ScenarioDefinition): number {
   let peak = -Infinity;
   let worst = 0;
   for (const s of samples) {
-    const equity = s.cashMinor + s.position * markOf(s, scenario) * scenario.asset.tickValueMinor;
+    const equity = s.cashMinor + s.position * s.markTicks * scenario.asset.tickValueMinor;
     peak = Math.max(peak, equity);
     worst = Math.max(worst, peak - equity);
   }
@@ -81,11 +76,11 @@ export interface Markout {
 }
 
 /** Public price ten seconds after each fill against the fill price; fills too close to the end are left out. */
-export function markouts(rows: readonly FillRow[], samples: readonly MarketSample[], endMs: number, scenario: ScenarioDefinition): readonly Markout[] {
+export function markouts(rows: readonly FillRow[], samples: readonly MarketSample[], endMs: number): readonly Markout[] {
   return rows.flatMap((row) => {
     const later = row.at + MARKOUT_MS <= endMs ? sampleAt(samples, row.at + MARKOUT_MS) : undefined;
     if (later === undefined) return [];
-    const laterTicks = markOf(later, scenario);
+    const laterTicks = later.markTicks;
     return [{ row, laterTicks, edgeTicks: (laterTicks - row.priceTicks) * (row.side === 'buy' ? 1 : -1) }];
   });
 }
@@ -96,22 +91,6 @@ export function doNothingPnl(mode: GameMode, result: RunResult): number | null {
   const created = api.createRun(mode.scenario, result.seed);
   if (isRejection(created)) return null;
   return api.finish(api.advanceUntil(api.start(created).state, result.endedAtMs).state).valuation.pnlMinor;
-}
-
-/** A fill this far from the public price just before it (1% of the starting price) is a gap in the simulated market. */
-export const GAP_TICKS = 100;
-
-/**
- * Fills in the player's favor far away from the public price. Simulated
- * takers accept any price when the book is thin (docs/ENGINE_ASSUMPTIONS.md),
- * so this profit says nothing about quoting skill and the debrief says so.
- */
-export function gapFills(rows: readonly FillRow[], samples: readonly MarketSample[], scenario: ScenarioDefinition): readonly FillRow[] {
-  return rows.filter((row) => {
-    const before = sampleAt(samples, row.at - 1) ?? samples[0];
-    if (before === undefined) return false;
-    return (markOf(before, scenario) - row.priceTicks) * (row.side === 'buy' ? 1 : -1) >= GAP_TICKS;
-  });
 }
 
 export interface Debrief {
@@ -132,7 +111,7 @@ export function debriefOf(snapshot: RunSnapshot, result: RunResult, mode: GameMo
   const { scenario } = mode;
   const rows = fillRows(events, scenario);
   const stats = orderStats(events, result.endedAtMs, rows);
-  const outs = markouts(rows, samples, result.endedAtMs, scenario);
+  const outs = markouts(rows, samples, result.endedAtMs);
   const twoSidedShare = result.endedAtMs === 0 ? 0 : stats.twoSidedMs / result.endedAtMs;
   const largestPosition = samples.reduce((m, s) => Math.max(m, Math.abs(s.position)), 0);
   return {
@@ -145,12 +124,11 @@ export function debriefOf(snapshot: RunSnapshot, result: RunResult, mode: GameMo
     averageMarkoutTicks: outs.length === 0 ? null : outs.reduce((n, o) => n + o.edgeTicks, 0) / outs.length,
     markoutCount: outs.length,
     doNothingPnlMinor: doNothingPnl(mode, result),
-    lesson: mainLesson({ gaps: gapFills(rows, samples, scenario), stats, outs, twoSidedShare, largestPosition, max: scenario.portfolio.maxAbsInventory, events, samples, scenario }),
+    lesson: mainLesson({ stats, outs, twoSidedShare, largestPosition, max: scenario.portfolio.maxAbsInventory, events, samples }),
   };
 }
 
 interface LessonInput {
-  readonly gaps: readonly FillRow[];
   readonly stats: OrderStats;
   readonly outs: readonly Markout[];
   readonly twoSidedShare: number;
@@ -158,13 +136,12 @@ interface LessonInput {
   readonly max: number;
   readonly events: readonly DomainEvent[];
   readonly samples: readonly MarketSample[];
-  readonly scenario: ScenarioDefinition;
 }
 
 const BAD_MARKOUT_TICKS = -3;
 
 /** One thing to improve, chosen by fixed rules and always tied to recorded events. */
-function mainLesson({ gaps, stats, outs, twoSidedShare, largestPosition, max, events, samples, scenario }: LessonInput): string {
+function mainLesson({ stats, outs, twoSidedShare, largestPosition, max, events, samples }: LessonInput): string {
   if (stats.placed === 0) {
     return stats.rejected > 0
       ? `Nothing traded because none of your ${stats.rejected} orders was accepted. The event log gives the reason for each.`
@@ -174,15 +151,11 @@ function mainLesson({ gaps, stats, outs, twoSidedShare, largestPosition, max, ev
     const distances = events.flatMap((e) => {
       if (e.type !== 'order_accepted' || e.order.kind !== 'limit') return [];
       const s = sampleAt(samples, e.at);
-      return s === undefined ? [] : [{ id: e.order.id, seq: e.seq, gap: Math.abs(e.order.priceTicks - markOf(s, scenario)) }];
+      return s === undefined ? [] : [{ id: e.order.id, seq: e.seq, gap: Math.abs(e.order.priceTicks - s.markTicks) }];
     });
     const closest = distances.reduce<(typeof distances)[number] | null>((m, g) => (m === null || g.gap < m.gap ? g : m), null);
     const distance = closest === null ? '' : ` Your closest order, ${closest.id} (event ${closest.seq}), was ${closest.gap} ticks from the public price when you placed it.`;
     return `Nothing traded: nobody accepted your prices while your orders were open.${distance} Prices closer to the market, or kept open longer, are more likely to fill.`;
-  }
-  const gap = gaps[0];
-  if (gap !== undefined) {
-    return `${gaps.length} of your fills happened ${GAP_TICKS} ticks or more away from the public price, for example event ${gap.eventSeq}, order ${gap.orderId}: ${gap.side === 'buy' ? 'bought' : 'sold'} at ${gap.priceTicks} ticks. The simulated traders accept any price when few orders are open, which real traders would not do. Treat that profit as a gap in this simulation, not as a good quote, and try again closer to the midpoint.`;
   }
   const quoteMore = `You had both a buy and a sell order open for ${Math.round(twoSidedShare * 100)}% of the session. Quoting both sides more of the time gives you more chances to earn the spread.`;
   // With so little quoting, one bad fill is not the main point.

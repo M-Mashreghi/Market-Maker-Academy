@@ -23,6 +23,10 @@ export interface AgentParams {
   readonly halfSpreadTicks: number;
   /** Inventory maker: price skew in ticks per unit of position. */
   readonly skewTicksPerUnit: number;
+  /** Inventory maker: largest skew in either direction. */
+  readonly maxSkewTicks: number;
+  /** Noise taker: largest distance from the public anchor it ever accepts; each trade draws its own limit. */
+  readonly maxToleranceTicks: number;
   /** Informed trader: signal delay and edge threshold in ticks. */
   readonly signalDelayMs: number;
   readonly edgeThresholdTicks: number;
@@ -56,6 +60,8 @@ export interface AgentObservation {
   /** Public reference price (scenario initial mid), used when the book is empty. */
   readonly referenceTicks: number;
   readonly position: number;
+  /** Inventory this agent wants to hold (what it started with). */
+  readonly targetPosition: number;
   readonly freeCashMinor: number;
   readonly myOrders: readonly OwnOrder[];
   /** Informed traders only: fair value as of `observedAtMs <= now - delay`. Null for everyone else. */
@@ -81,6 +87,8 @@ export function defaultParams(type: AgentType, activityPerMinute: number, takerC
     maxOrderQuantity: 5,
     halfSpreadTicks: 3,
     skewTicksPerUnit: 0,
+    maxSkewTicks: 0,
+    maxToleranceTicks: 0,
     signalDelayMs: 0,
     edgeThresholdTicks: 2,
     tradeChancePerMille: 1000,
@@ -88,11 +96,11 @@ export function defaultParams(type: AgentType, activityPerMinute: number, takerC
   switch (type) {
     case 'noise_taker':
       // Taker arrivals across all noise takers match the scenario activity rate.
-      return { ...base, meanIntervalMs: Math.max(250, Math.round((60_000 * Math.max(1, takerCount)) / Math.max(1, activityPerMinute))), maxOrderQuantity: 3, tradeChancePerMille: 800 };
+      return { ...base, meanIntervalMs: Math.max(250, Math.round((60_000 * Math.max(1, takerCount)) / Math.max(1, activityPerMinute))), maxOrderQuantity: 3, tradeChancePerMille: 800, maxToleranceTicks: 16 };
     case 'uninformed_maker':
       return { ...base, meanIntervalMs: 4_000, maxOrderQuantity: 5, halfSpreadTicks: 4 };
     case 'inventory_maker':
-      return { ...base, meanIntervalMs: 3_000, maxOrderQuantity: 4, halfSpreadTicks: 3, skewTicksPerUnit: 1 };
+      return { ...base, meanIntervalMs: 3_000, maxOrderQuantity: 4, halfSpreadTicks: 3, skewTicksPerUnit: 1, maxSkewTicks: 8 };
     case 'informed_trader':
       return { ...base, meanIntervalMs: 3_000, maxOrderQuantity: 3, signalDelayMs: 2_000, edgeThresholdTicks: 3 };
   }
@@ -125,11 +133,40 @@ export function wakeSchedule(agent: AgentSpec, rng: PrngState, durationMs: numbe
   return Object.freeze(times);
 }
 
-function publicReference(obs: AgentObservation): number {
-  const bid = obs.bids[0]?.priceTicks;
-  const ask = obs.asks[0]?.priceTicks;
+/**
+ * Public price belief of an uninformed agent: three parts last trade, one part
+ * the public starting price. It follows real trading, but because part of it
+ * never moves, a chain of trades that each go a bounded distance further
+ * cannot carry the price away without limit (ADR-0009).
+ */
+export function publicAnchor(obs: Pick<AgentObservation, 'lastTradeTicks' | 'referenceTicks'>): number {
+  return Math.floor((3 * (obs.lastTradeTicks ?? obs.referenceTicks) + obs.referenceTicks) / 4);
+}
+
+/** Makers ignore quotes further than this from the public anchor. */
+export const MAKER_BAND_TICKS = 25;
+
+/**
+ * Center of a maker's quote before skew: the midpoint of the best credible
+ * prices, else the last trade (uninformed maker) or the anchor (inventory
+ * maker). Quotes outside the band are ignored, so an absurd quote in an empty
+ * book cannot drag the market. The inventory maker also ignores its own
+ * orders: they already contain its skew, and centering on them would add the
+ * skew again at every requote.
+ */
+function makerReference(obs: AgentObservation, inventoryMaker: boolean): number {
+  const anchor = publicAnchor(obs);
+  const ownAt = (priceTicks: number) => (inventoryMaker ? obs.myOrders.reduce((n, o) => (o.priceTicks === priceTicks ? n + o.remaining : n), 0) : 0);
+  const best = (levels: readonly PublicLevel[]) => levels.find((l) => Math.abs(l.priceTicks - anchor) <= MAKER_BAND_TICKS && l.quantity > ownAt(l.priceTicks))?.priceTicks;
+  const bid = best(obs.bids);
+  const ask = best(obs.asks);
   if (bid !== undefined && ask !== undefined) return Math.floor((bid + ask) / 2);
-  return obs.lastTradeTicks ?? obs.referenceTicks;
+  return inventoryMaker ? anchor : (obs.lastTradeTicks ?? obs.referenceTicks);
+}
+
+/** Units available at acceptable prices, best first. */
+function acceptableDepth(levels: readonly PublicLevel[], accepts: (priceTicks: number) => boolean): number {
+  return levels.reduce((n, l) => (accepts(l.priceTicks) ? n + l.quantity : n), 0);
 }
 
 function clampQty(q: number, max: number): number {
@@ -150,7 +187,13 @@ export function decide(agent: AgentSpec, obs: AgentObservation, rng: PrngState):
     case 'noise_taker': {
       if (draw(1000) < p.tradeChancePerMille) {
         const side = draw(2) === 0 ? 'buy' : 'sell';
-        if ((side === 'buy' ? obs.asks : obs.bids).length > 0) intents.push({ kind: 'market', side, quantity: clampQty(1 + draw(p.maxOrderQuantity), p.maxOrderQuantity) });
+        const wanted = clampQty(1 + draw(p.maxOrderQuantity), p.maxOrderQuantity);
+        // A private limit for this trade. It sizes the order to the acceptable depth, so a
+        // market order never reaches a worse price: decision and execution are one step.
+        const tolerance = 1 + draw(p.maxToleranceTicks);
+        const anchor = publicAnchor(obs);
+        const available = side === 'buy' ? acceptableDepth(obs.asks, (t) => t <= anchor + tolerance) : acceptableDepth(obs.bids, (t) => t >= anchor - tolerance);
+        if (available > 0) intents.push({ kind: 'market', side, quantity: Math.min(wanted, available) });
       }
       break;
     }
@@ -158,8 +201,10 @@ export function decide(agent: AgentSpec, obs: AgentObservation, rng: PrngState):
     case 'inventory_maker': {
       // Requote: cancel own resting orders, then post a fresh two-sided quote.
       for (const o of obs.myOrders) intents.push({ kind: 'cancel', orderId: o.id });
-      const skew = agent.type === 'inventory_maker' ? -obs.position * p.skewTicksPerUnit : 0;
-      const center = Math.max(p.halfSpreadTicks + 2, publicReference(obs) + skew + (draw(3) - 1));
+      const inventory = agent.type === 'inventory_maker';
+      const rawSkew = inventory ? -(obs.position - obs.targetPosition) * p.skewTicksPerUnit : 0;
+      const skew = Math.max(-p.maxSkewTicks, Math.min(p.maxSkewTicks, rawSkew));
+      const center = Math.max(p.halfSpreadTicks + 2, makerReference(obs, inventory) + skew + (draw(3) - 1));
       const size = clampQty(1 + draw(p.maxOrderQuantity), p.maxOrderQuantity);
       intents.push({ kind: 'limit', side: 'buy', priceTicks: center - p.halfSpreadTicks, quantity: size });
       intents.push({ kind: 'limit', side: 'sell', priceTicks: center + p.halfSpreadTicks, quantity: size });
@@ -167,12 +212,13 @@ export function decide(agent: AgentSpec, obs: AgentObservation, rng: PrngState):
     }
     case 'informed_trader': {
       const signal = obs.signal;
-      const bestAsk = obs.asks[0]?.priceTicks;
-      const bestBid = obs.bids[0]?.priceTicks;
       if (signal !== null) {
         const size = clampQty(1 + draw(p.maxOrderQuantity), p.maxOrderQuantity);
-        if (bestAsk !== undefined && signal.fairValueTicks - bestAsk >= p.edgeThresholdTicks) intents.push({ kind: 'market', side: 'buy', quantity: size });
-        else if (bestBid !== undefined && bestBid - signal.fairValueTicks >= p.edgeThresholdTicks) intents.push({ kind: 'market', side: 'sell', quantity: size });
+        // Sized to the depth that still has an edge, so it never walks into a bad price.
+        const cheap = acceptableDepth(obs.asks, (t) => signal.fairValueTicks - t >= p.edgeThresholdTicks);
+        const rich = acceptableDepth(obs.bids, (t) => t - signal.fairValueTicks >= p.edgeThresholdTicks);
+        if (cheap > 0) intents.push({ kind: 'market', side: 'buy', quantity: Math.min(size, cheap) });
+        else if (rich > 0) intents.push({ kind: 'market', side: 'sell', quantity: Math.min(size, rich) });
       }
       break;
     }

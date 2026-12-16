@@ -28,7 +28,7 @@ const debrief = (r: ReturnType<typeof finish>, mode = classic) => debriefOf(r.sn
 
 describe('debrief measures', () => {
   it('measures the largest fall from an earlier peak, not from the start', () => {
-    const s = (cashMinor: number): MarketSample => ({ at: 0, bidTicks: null, askTicks: null, lastTradeTicks: null, othersTradeTicks: null, cashMinor, position: 0 });
+    const s = (cashMinor: number): MarketSample => ({ at: 0, bidTicks: null, askTicks: null, lastTradeTicks: null, markTicks: 10_000, othersTradeTicks: null, cashMinor, position: 0 });
     expect(maxDrawdown([s(100), s(150), s(120), s(160), s(90), s(200)], classic.scenario)).toBe(70);
     expect(maxDrawdown([s(1), s(2)], classic.scenario)).toBe(0);
   });
@@ -62,14 +62,6 @@ describe('debrief measures', () => {
     }));
     expect(far.rows).toEqual([]);
     expect(far.lesson).toMatch(/q1-(bid|ask) \(event [12]\), was \d+ ticks/);
-  });
-
-  it('does not present profit from absurd prices as skill', () => {
-    const d = debrief(finish('classic-00010f10ffab', (a) => submitQuote(a, { bid: 5_000, ask: 15_000, size: 2 }, 1)));
-    expect(d.rows.length).toBeGreaterThan(0);
-    expect(d.lesson).toContain('a gap in this simulation, not as a good quote');
-    const normal = debrief(finish('classic-00010f10ffab', (a) => submitQuote(a, { bid: 9_998, ask: 10_002, size: 2 }, 1)));
-    expect(normal.lesson).not.toContain('gap in this simulation');
   });
 
   it('ties the main lesson to a real fill event and never claims to know who traded', () => {

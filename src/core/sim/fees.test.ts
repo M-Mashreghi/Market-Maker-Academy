@@ -80,7 +80,7 @@ describe('the fee path', () => {
 
   it('a resting ask filled as maker receives proceeds minus the maker fee', () => {
     let s = startAt(api, S01, 'fees', AT);
-    const price = bestAsk - 1;
+    const price = bestBid + 1;
     s = must(api.submitAction(s, ask('rest-ask', price, 6)));
     s = advanceUntilTrue(api, s, (v) => v.myFills.length > 0);
     const v = api.getPlayerView(s);

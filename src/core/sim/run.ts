@@ -20,7 +20,7 @@ import { reject } from '../domain/result';
 import { basisPoints, checkedMul, orderId as parseOrderId, priceTicks as parsePriceTicks, tickValueMinor as parseTickValue } from '../domain/units';
 import { deriveStream, type PrngState } from '../engine/prng';
 import { fairValueConfigFromScenario, generateFairValuePath, type MarketEvent, type NewsShock } from '../market/fairValue';
-import { bestAsk, bestBid, cancelOrder, checkBookInvariants, depth, EMPTY_BOOK, submitOrder, type OrderBook } from '../orderbook/book';
+import { cancelOrder, checkBookInvariants, depth, EMPTY_BOOK, submitOrder, type OrderBook } from '../orderbook/book';
 import { applyFill, createLedger, fillFromExecution, openAccount, reconcile, valueAccount, ZERO_FEES, type FeeSchedule, type Ledger } from '../portfolio/ledger';
 import { cancelAllForActor, checkOrderRisk, exposureOf, riskPolicyFromScenario, withReservations, type RiskPolicy } from '../risk/risk';
 import {
@@ -52,7 +52,7 @@ import {
 import { digestOf } from './digest';
 import { checkRunInvariants, formatDiagnostics } from './invariants';
 
-export const ENGINE_VERSION = '0.1.0';
+export const ENGINE_VERSION = '0.2.0';
 export const MAX_ADVANCE_EVENTS = 10_000;
 export const RECENT_EVENT_LIMIT = 50;
 /** Agents start with this inventory and cash worth this many units at the initial mid. */
@@ -441,6 +441,7 @@ function wakeAgent(w: Work, config: RunConfig, agentIndex: number): void {
     reservedCashMinor: exposure.value.reservedCashMinor,
     lastTradeTicks: w.lastTradeTicks,
     referenceTicks: config.initialMidTicks,
+    targetPosition: AGENT_START_INVENTORY,
     fairValuePath: config.fairValuePath,
   });
   const decision = decide(agent, obs, rng);
@@ -451,17 +452,22 @@ function wakeAgent(w: Work, config: RunConfig, agentIndex: number): void {
   }
 }
 
-/** Final public mark: book mid (rounded down), else last trade, else the initial mid. */
-function finalMark(w: Work, config: RunConfig): PriceTicks {
-  const bid = bestBid(w.book);
-  const ask = bestAsk(w.book);
-  if (bid !== null && ask !== null) return Math.floor((bid + ask) / 2) as PriceTicks;
-  return (w.lastTradeTicks ?? config.initialMidTicks) as PriceTicks;
+/**
+ * Public mark: midpoint of the other traders' best prices (rounded down), else
+ * the last trade, else the initial mid. The player's own resting orders never
+ * count: a far-away quote must not change what the player's inventory is worth.
+ */
+function markOfBook(book: OrderBook, lastTradeTicks: number | null, config: RunConfig): PriceTicks {
+  const best = (levels: OrderBook['bids']) => levels.find((l) => l.orders.some((o) => o.actorId !== PLAYER_ACTOR_ID))?.priceTicks;
+  const bid = best(book.bids);
+  const ask = best(book.asks);
+  if (bid !== undefined && ask !== undefined) return Math.floor((bid + ask) / 2) as PriceTicks;
+  return (lastTradeTicks ?? config.initialMidTicks) as PriceTicks;
 }
 
 /** Session end: mark first, then cancel every resting order (releasing reservations). No liquidation trades. */
 function endSession(w: Work, config: RunConfig): void {
-  const mark = finalMark(w, config);
+  const mark = markOfBook(w.book, w.lastTradeTicks, config);
   for (const actor of [PLAYER_ACTOR_ID, ...config.agents.map((a) => a.id as ActorId)]) {
     const r = cancelAllForActor(w.book, actor);
     w.book = r.book;
@@ -559,6 +565,7 @@ function playerView(s: Internal): PublicRunView {
     .flatMap((level) => level.orders)
     .filter((o) => o.actorId === PLAYER_ACTOR_ID)
     .map((o) => Object.freeze({ ...o, arrivalSeq: projection.orderSeq.get(o.id) ?? (0 as EventSeq) }));
+  const end = s.events[s.events.length - 1];
   const levels = (side: 'buy' | 'sell') => Object.freeze(depth(s.book, side, 10).map((l) => Object.freeze({ priceTicks: l.priceTicks, quantity: l.quantity as never, orderCount: l.orderCount })));
   return Object.freeze({
     status: s.status,
@@ -568,6 +575,7 @@ function playerView(s: Internal): PublicRunView {
     bids: levels('buy'),
     asks: levels('sell'),
     lastTradeTicks: s.lastTradeTicks as PriceTicks | null,
+    markTicks: end?.type === 'run_finished' ? end.markTicks : markOfBook(s.book, s.lastTradeTicks, s.config),
     myOrders: Object.freeze(myOrders),
     myFills: Object.freeze(projection.fills),
     portfolio: withReservations(account.portfolio, exposure.value),

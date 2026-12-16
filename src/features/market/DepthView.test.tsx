@@ -42,12 +42,11 @@ describe('DepthView', () => {
 
   it('counts only the resting part of a partly filled order as the player share', () => {
     const adapter = runOf('classic');
-    submitQuote(adapter, { bid: 9_998, ask: 10_002, size: 2 }, 1);
-    adapter.advanceTo(40_000);
-    const row = depthOf(adapter.getView()).asks.find((r) => r.priceTicks === 10_002);
+    submitQuote(adapter, { bid: 9_998, ask: 10_002, size: 3 }, 1);
+    adapter.advanceTo(11_000);
+    const row = depthOf(adapter.getView()).bids.find((r) => r.priceTicks === 9_998);
     expect(row?.mine).toBe(1);
     render(<DepthView view={adapter.getView()} />);
-    expect(screen.getByText('0:36: you sold 1 at 10002 ticks')).toBeInTheDocument();
     expect(screen.getByText('0:10: you bought 2 at 9998 ticks')).toBeInTheDocument();
   });
 

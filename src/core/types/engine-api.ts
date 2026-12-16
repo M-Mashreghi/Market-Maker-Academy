@@ -63,6 +63,12 @@ export interface PublicRunView {
   readonly bids: readonly BookLevel[];
   readonly asks: readonly BookLevel[];
   readonly lastTradeTicks: PriceTicks | null;
+  /**
+   * Public price used to value inventory: midpoint of the other traders' best
+   * prices, else the last trade, else the starting price. After the end it is
+   * the final mark of the session.
+   */
+  readonly markTicks: PriceTicks;
   /** The player's open (resting) orders. */
   readonly myOrders: readonly Order[];
   /** The player's fills; the counterparty's actor and order ids are anonymized. */

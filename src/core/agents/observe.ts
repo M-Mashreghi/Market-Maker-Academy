@@ -17,6 +17,8 @@ export interface ObservationInputs {
   readonly reservedCashMinor: number;
   readonly lastTradeTicks: number | null;
   readonly referenceTicks: number;
+  /** Inventory the agent started with. */
+  readonly targetPosition: number;
   readonly fairValuePath: readonly MarketEvent[];
 }
 
@@ -40,6 +42,7 @@ export function observeFor(agent: AgentSpec, inputs: ObservationInputs): AgentOb
     lastTradeTicks: inputs.lastTradeTicks,
     referenceTicks: inputs.referenceTicks,
     position: account.portfolio.position,
+    targetPosition: inputs.targetPosition,
     freeCashMinor: account.portfolio.cashMinor - inputs.reservedCashMinor,
     myOrders: Object.freeze(myOrders),
     signal,

@@ -84,7 +84,7 @@ function LiveRun({ run, mode, onRestart }: { readonly run: StartedRun; readonly 
       <Coach events={events} view={view} scenario={scenario} fees={mode.engineOptions.fees} onShowEvent={(seq) => setEventRequest({ seq })} />
       <div className="desk-layout">
         <div>
-          <AccountPanel view={view} events={events} scenario={scenario} />
+          <AccountPanel view={view} scenario={scenario} />
           <TradingDesk adapter={adapter} view={view} scenario={scenario} fees={mode.engineOptions.fees} />
         </div>
         <div>

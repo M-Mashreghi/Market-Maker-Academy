@@ -7,12 +7,12 @@
       "seed": "golden-0",
       "actions": 9,
       "rejections": 4,
-      "playerFills": 6,
+      "playerFills": 7,
       "endedAtMs": 120000,
-      "finalEventDigest": "679313e7a701c68a1f9f715e5bfb7d38571a1f5ff5ff181e89eff5afdede2cf0",
-      "finalResultDigest": "4a88792fb22fb56d9fbc53425167fcdb0aea553aae1b015d7bf3715d86763b62",
-      "replayEventDigest": "679313e7a701c68a1f9f715e5bfb7d38571a1f5ff5ff181e89eff5afdede2cf0",
-      "replayResultDigest": "4a88792fb22fb56d9fbc53425167fcdb0aea553aae1b015d7bf3715d86763b62"
+      "finalEventDigest": "b6de1958037a3283927c89575c8aff38da147b54ab817aa9f0a5085f3554a826",
+      "finalResultDigest": "6a790e2229a764f8ee6c1eb3abd8d65f70beac28a53ae218507528fab0455612",
+      "replayEventDigest": "b6de1958037a3283927c89575c8aff38da147b54ab817aa9f0a5085f3554a826",
+      "replayResultDigest": "6a790e2229a764f8ee6c1eb3abd8d65f70beac28a53ae218507528fab0455612"
     },
     {
       "index": 1,
@@ -20,25 +20,25 @@
       "seed": "golden-1",
       "actions": 4,
       "rejections": 0,
-      "playerFills": 4,
+      "playerFills": 5,
       "endedAtMs": 95361,
-      "finalEventDigest": "f6d66dd87376bbc277779cf09837da225ef776240f6995f0cdc208c41eecc16e",
-      "finalResultDigest": "991f6a6301a8e38888424bcb2211765efcddd849939c4ff4a2fe99749d6ea75a",
-      "replayEventDigest": "f6d66dd87376bbc277779cf09837da225ef776240f6995f0cdc208c41eecc16e",
-      "replayResultDigest": "991f6a6301a8e38888424bcb2211765efcddd849939c4ff4a2fe99749d6ea75a"
+      "finalEventDigest": "9c7cedee0421c8d12bbe0218c87e6ed48cb61c6ec81882172cb8fef5ed6c7806",
+      "finalResultDigest": "7af914141647cb22bcd227c0c08bbf4ab435d83cd75abc3bb48351e631861386",
+      "replayEventDigest": "9c7cedee0421c8d12bbe0218c87e6ed48cb61c6ec81882172cb8fef5ed6c7806",
+      "replayResultDigest": "7af914141647cb22bcd227c0c08bbf4ab435d83cd75abc3bb48351e631861386"
     },
     {
       "index": 2,
       "variant": "storm-shorts",
       "seed": "golden-2",
       "actions": 6,
-      "rejections": 2,
-      "playerFills": 5,
+      "rejections": 1,
+      "playerFills": 3,
       "endedAtMs": 72954,
-      "finalEventDigest": "93a6c1312c2176b5c0062df417d8f0859c33fb151f1dea8391b8d01fb9da5ae2",
-      "finalResultDigest": "286858ad91074858a105907ec3e0c203585ff4a66051e731342b64298bc1ceb8",
-      "replayEventDigest": "93a6c1312c2176b5c0062df417d8f0859c33fb151f1dea8391b8d01fb9da5ae2",
-      "replayResultDigest": "286858ad91074858a105907ec3e0c203585ff4a66051e731342b64298bc1ceb8"
+      "finalEventDigest": "126f3436643a1ef5309d3201651ce25bcb4c3d160ad24ef2291134d5c2fb56fc",
+      "finalResultDigest": "730e37e77d7a64514194f2e8b87c0894ee7e714a40e5b8b3ee109cbe999e093b",
+      "replayEventDigest": "126f3436643a1ef5309d3201651ce25bcb4c3d160ad24ef2291134d5c2fb56fc",
+      "replayResultDigest": "730e37e77d7a64514194f2e8b87c0894ee7e714a40e5b8b3ee109cbe999e093b"
     },
     {
       "index": 3,
@@ -46,12 +46,12 @@
       "seed": "golden-3",
       "actions": 4,
       "rejections": 0,
-      "playerFills": 5,
+      "playerFills": 4,
       "endedAtMs": 120000,
-      "finalEventDigest": "c51b8fcfd1f7a2bb5ed2ecd95bbb61912c60f9ae0a74edad3a6d3189ef186387",
-      "finalResultDigest": "0e6d3351fbafd43baf239149c325eb9f64ed7918cfd80e451f11e10480deef09",
-      "replayEventDigest": "c51b8fcfd1f7a2bb5ed2ecd95bbb61912c60f9ae0a74edad3a6d3189ef186387",
-      "replayResultDigest": "0e6d3351fbafd43baf239149c325eb9f64ed7918cfd80e451f11e10480deef09"
+      "finalEventDigest": "d2c46bbd09ce9013e7eeae32f7ee818ba4fed60af7c45ce221ff8099b1819f45",
+      "finalResultDigest": "bcb87d3412cfea1a4c085f7762bcbdcfee4e35eb7383e7f8d231aecee604301c",
+      "replayEventDigest": "d2c46bbd09ce9013e7eeae32f7ee818ba4fed60af7c45ce221ff8099b1819f45",
+      "replayResultDigest": "bcb87d3412cfea1a4c085f7762bcbdcfee4e35eb7383e7f8d231aecee604301c"
     },
     {
       "index": 4,
@@ -61,10 +61,10 @@
       "rejections": 0,
       "playerFills": 4,
       "endedAtMs": 120000,
-      "finalEventDigest": "30c3c16c59c4a1d5cc50320aa491989e5ff27996dd6159ac5d0d2614a7c2c227",
-      "finalResultDigest": "4c4d8397510b8079ae2e41657a48241ebabe770227bf7c1bde1cf32009bf0d16",
-      "replayEventDigest": "30c3c16c59c4a1d5cc50320aa491989e5ff27996dd6159ac5d0d2614a7c2c227",
-      "replayResultDigest": "4c4d8397510b8079ae2e41657a48241ebabe770227bf7c1bde1cf32009bf0d16"
+      "finalEventDigest": "50d1d76d4b0de4d68ebbb270c7b2660f2c3db79115d374c851b472a3800abc54",
+      "finalResultDigest": "9c435d613326652e1252d5a1de918cdb4c5e9cde040ca831de256883ba24d950",
+      "replayEventDigest": "50d1d76d4b0de4d68ebbb270c7b2660f2c3db79115d374c851b472a3800abc54",
+      "replayResultDigest": "9c435d613326652e1252d5a1de918cdb4c5e9cde040ca831de256883ba24d950"
     },
     {
       "index": 5,
@@ -74,10 +74,10 @@
       "rejections": 0,
       "playerFills": 0,
       "endedAtMs": 90000,
-      "finalEventDigest": "9aa49adc7e0a8ba3132af4989d3ef94da7e0194d91960b4025f8e2e96dc919a2",
-      "finalResultDigest": "124d3ccb2a08ed6ac7372a3492995f224a3a93a8cecee7bdf503a58d94a8d344",
-      "replayEventDigest": "9aa49adc7e0a8ba3132af4989d3ef94da7e0194d91960b4025f8e2e96dc919a2",
-      "replayResultDigest": "124d3ccb2a08ed6ac7372a3492995f224a3a93a8cecee7bdf503a58d94a8d344"
+      "finalEventDigest": "e2b8b8b1536e10d25efbb01a38ef72f26a47d7e6cb15d6991ddcf09d7e4c3c0f",
+      "finalResultDigest": "5394642f4a81e2cc694e09ed3a4de4d3f44041540c69b275b3ccce589a95909c",
+      "replayEventDigest": "e2b8b8b1536e10d25efbb01a38ef72f26a47d7e6cb15d6991ddcf09d7e4c3c0f",
+      "replayResultDigest": "5394642f4a81e2cc694e09ed3a4de4d3f44041540c69b275b3ccce589a95909c"
     },
     {
       "index": 6,
@@ -85,12 +85,12 @@
       "seed": "golden-6",
       "actions": 4,
       "rejections": 1,
-      "playerFills": 2,
+      "playerFills": 3,
       "endedAtMs": 120000,
-      "finalEventDigest": "832e8381ad9843f9889e225304d6f597ba56cf78833b21dd8c4225ccc5e3f257",
-      "finalResultDigest": "84c7cf75cda7b6227d0d6f235be54147e38d46a6adbd2105d65e715da88c5dfe",
-      "replayEventDigest": "832e8381ad9843f9889e225304d6f597ba56cf78833b21dd8c4225ccc5e3f257",
-      "replayResultDigest": "84c7cf75cda7b6227d0d6f235be54147e38d46a6adbd2105d65e715da88c5dfe"
+      "finalEventDigest": "4d4639cc8db7499e7a2571a81e5872799c25f3108cb5c560d18f73a7cb76894c",
+      "finalResultDigest": "4abfa401cb0f14727cd59fad7b149e9ea7dcd5ab3b03d420dcc639023c44327f",
+      "replayEventDigest": "4d4639cc8db7499e7a2571a81e5872799c25f3108cb5c560d18f73a7cb76894c",
+      "replayResultDigest": "4abfa401cb0f14727cd59fad7b149e9ea7dcd5ab3b03d420dcc639023c44327f"
     },
     {
       "index": 7,
@@ -100,10 +100,10 @@
       "rejections": 0,
       "playerFills": 0,
       "endedAtMs": 120000,
-      "finalEventDigest": "b1b4fcd3f46ce1987c1be310e69f383e519bcdc5917d23edf30bdaa955c336ee",
-      "finalResultDigest": "856c81e4afa47a92014009d7aa046bd27c578e8c19d02751e7187afc4d009ed5",
-      "replayEventDigest": "b1b4fcd3f46ce1987c1be310e69f383e519bcdc5917d23edf30bdaa955c336ee",
-      "replayResultDigest": "856c81e4afa47a92014009d7aa046bd27c578e8c19d02751e7187afc4d009ed5"
+      "finalEventDigest": "77c86d680a53cf14d7575453ff8286a4480a0c059fbe382c2d40c898e4567646",
+      "finalResultDigest": "88e3260e0243a5ee57d2a596478f32ac5779329191aa6f30433d284e5ecf6a1b",
+      "replayEventDigest": "77c86d680a53cf14d7575453ff8286a4480a0c059fbe382c2d40c898e4567646",
+      "replayResultDigest": "88e3260e0243a5ee57d2a596478f32ac5779329191aa6f30433d284e5ecf6a1b"
     },
     {
       "index": 8,
@@ -113,10 +113,10 @@
       "rejections": 0,
       "playerFills": 4,
       "endedAtMs": 90000,
-      "finalEventDigest": "5c99055a18d38e4420b3478bb9bcff5d623d858798547d0c1ff3740ec5f41983",
-      "finalResultDigest": "130a3cb63f536e45b6859a69b8f8d8495d9eebb90754e1721cd8c9b6d3f98224",
-      "replayEventDigest": "5c99055a18d38e4420b3478bb9bcff5d623d858798547d0c1ff3740ec5f41983",
-      "replayResultDigest": "130a3cb63f536e45b6859a69b8f8d8495d9eebb90754e1721cd8c9b6d3f98224"
+      "finalEventDigest": "69964d2ba1565ce11cc2802d1674e00cd364ff2e6b97ab233b3255bf4b4ebff4",
+      "finalResultDigest": "ed511243fd9cea77be189172a9fc0f5d3c34509dd8908ea0df8bdf5ac99b5021",
+      "replayEventDigest": "69964d2ba1565ce11cc2802d1674e00cd364ff2e6b97ab233b3255bf4b4ebff4",
+      "replayResultDigest": "ed511243fd9cea77be189172a9fc0f5d3c34509dd8908ea0df8bdf5ac99b5021"
     },
     {
       "index": 9,
@@ -124,12 +124,12 @@
       "seed": "golden-9",
       "actions": 5,
       "rejections": 1,
-      "playerFills": 2,
+      "playerFills": 1,
       "endedAtMs": 120000,
-      "finalEventDigest": "aa271eeb0a7d05587d676142b37f143741d08103439a34b2b882459994bae62f",
-      "finalResultDigest": "a21e2d6eb8b858df5ceab78ecd890c50925bb2b1de29507cf6b4ce744c504fee",
-      "replayEventDigest": "aa271eeb0a7d05587d676142b37f143741d08103439a34b2b882459994bae62f",
-      "replayResultDigest": "a21e2d6eb8b858df5ceab78ecd890c50925bb2b1de29507cf6b4ce744c504fee"
+      "finalEventDigest": "b22758c21ba18420bba7aea4ed599ccfa7d3328b7c5c0fe8fe1a13d74d95e426",
+      "finalResultDigest": "c2da3c0166d1c40dd69bf971b5c3a6d66229720e2a48ce802cb72f91a395c3f6",
+      "replayEventDigest": "b22758c21ba18420bba7aea4ed599ccfa7d3328b7c5c0fe8fe1a13d74d95e426",
+      "replayResultDigest": "c2da3c0166d1c40dd69bf971b5c3a6d66229720e2a48ce802cb72f91a395c3f6"
     },
     {
       "index": 10,
@@ -137,12 +137,12 @@
       "seed": "golden-10",
       "actions": 6,
       "rejections": 3,
-      "playerFills": 3,
+      "playerFills": 4,
       "endedAtMs": 120000,
-      "finalEventDigest": "df177b6bf2f704ddfd8bc98344907cd7910611526260faed169032b43b401e60",
-      "finalResultDigest": "7861fa43b47f620b3047a7704d9b65042fcbb578c2d7994d904c39756e67106e",
-      "replayEventDigest": "df177b6bf2f704ddfd8bc98344907cd7910611526260faed169032b43b401e60",
-      "replayResultDigest": "7861fa43b47f620b3047a7704d9b65042fcbb578c2d7994d904c39756e67106e"
+      "finalEventDigest": "d3f04a7144f7652a19b1965fb298c6f0a1deaba6cf0e67cfafd51b130c500298",
+      "finalResultDigest": "d45ab3b6b106cb029fd615f0ce07b32a7efbeed22546c23d23f5ce16270f4ead",
+      "replayEventDigest": "d3f04a7144f7652a19b1965fb298c6f0a1deaba6cf0e67cfafd51b130c500298",
+      "replayResultDigest": "d45ab3b6b106cb029fd615f0ce07b32a7efbeed22546c23d23f5ce16270f4ead"
     },
     {
       "index": 11,
@@ -150,12 +150,12 @@
       "seed": "golden-11",
       "actions": 8,
       "rejections": 1,
-      "playerFills": 12,
+      "playerFills": 9,
       "endedAtMs": 87879,
-      "finalEventDigest": "1627a22ca71f69d14048afc355cd51dac223b85e26974e760b5da0c74d7397f8",
-      "finalResultDigest": "7d02482bf9865b2387f8e02d3d4af40830d9774d758a857aaf4acd6c7c91eff3",
-      "replayEventDigest": "1627a22ca71f69d14048afc355cd51dac223b85e26974e760b5da0c74d7397f8",
-      "replayResultDigest": "7d02482bf9865b2387f8e02d3d4af40830d9774d758a857aaf4acd6c7c91eff3"
+      "finalEventDigest": "3fd239883a359c67f6baec658b2aadd17314ee0d1fdc864ce806a9c53e211e10",
+      "finalResultDigest": "f7212e556739f26be59122bc337eb380378e05b5c81b0b497482f4b34eb3e974",
+      "replayEventDigest": "3fd239883a359c67f6baec658b2aadd17314ee0d1fdc864ce806a9c53e211e10",
+      "replayResultDigest": "f7212e556739f26be59122bc337eb380378e05b5c81b0b497482f4b34eb3e974"
     },
     {
       "index": 12,
@@ -163,38 +163,38 @@
       "seed": "golden-12",
       "actions": 8,
       "rejections": 5,
-      "playerFills": 3,
+      "playerFills": 2,
       "endedAtMs": 120000,
-      "finalEventDigest": "021db745b45edf6899c175b0010da302fbc4be47bad9209ed479bde48ff52284",
-      "finalResultDigest": "d12ef24608bdde25b98f372040ea6a52382ceab41d57a1bbfa603096b84f2e7d",
-      "replayEventDigest": "021db745b45edf6899c175b0010da302fbc4be47bad9209ed479bde48ff52284",
-      "replayResultDigest": "d12ef24608bdde25b98f372040ea6a52382ceab41d57a1bbfa603096b84f2e7d"
+      "finalEventDigest": "dd7d95296c12924f1433b5ccd78de66342eec0e3e664b79ced13803020edfc9b",
+      "finalResultDigest": "d73df40489df0781c2a80dfb773e1a120909e09d8879bf635ab4a518daaa1df2",
+      "replayEventDigest": "dd7d95296c12924f1433b5ccd78de66342eec0e3e664b79ced13803020edfc9b",
+      "replayResultDigest": "d73df40489df0781c2a80dfb773e1a120909e09d8879bf635ab4a518daaa1df2"
     },
     {
       "index": 13,
       "variant": "informed-fees",
       "seed": "golden-13",
       "actions": 4,
-      "rejections": 1,
-      "playerFills": 6,
+      "rejections": 0,
+      "playerFills": 3,
       "endedAtMs": 120000,
-      "finalEventDigest": "a07927f775eff1d017b95de235feb8466fceabd5a16470f79486505a19f19fd2",
-      "finalResultDigest": "cf4293290c3f2f92a4043242c7fac40c32c8e718ca312da0164523441d640eb9",
-      "replayEventDigest": "a07927f775eff1d017b95de235feb8466fceabd5a16470f79486505a19f19fd2",
-      "replayResultDigest": "cf4293290c3f2f92a4043242c7fac40c32c8e718ca312da0164523441d640eb9"
+      "finalEventDigest": "34910d8a833c42ca4e0515f245e0f9c26ba6c9da48620020d65176b8426a5cad",
+      "finalResultDigest": "9edc26f4ee02e45e31078d2e87a9cd3e8435d2e9e7c6a2e48b64d20393dc064a",
+      "replayEventDigest": "34910d8a833c42ca4e0515f245e0f9c26ba6c9da48620020d65176b8426a5cad",
+      "replayResultDigest": "9edc26f4ee02e45e31078d2e87a9cd3e8435d2e9e7c6a2e48b64d20393dc064a"
     },
     {
       "index": 14,
       "variant": "storm-shorts",
       "seed": "golden-14",
       "actions": 5,
-      "rejections": 2,
-      "playerFills": 7,
+      "rejections": 1,
+      "playerFills": 6,
       "endedAtMs": 90000,
-      "finalEventDigest": "93c7dad1fa518bb76d78ed33a18dd360f5be0da93c5b19d4bbfe0df5e4a77ec7",
-      "finalResultDigest": "4db950aa06d9c77645f2f506eeba726f6285a696550d54315adc48fd28db7e1a",
-      "replayEventDigest": "93c7dad1fa518bb76d78ed33a18dd360f5be0da93c5b19d4bbfe0df5e4a77ec7",
-      "replayResultDigest": "4db950aa06d9c77645f2f506eeba726f6285a696550d54315adc48fd28db7e1a"
+      "finalEventDigest": "c949b8ced125f2ce7e6e4345c90394bda27cb0977b03fc08f672d92eb7cee833",
+      "finalResultDigest": "2d19d0c1900c2619b6529be84922983b33529c003253bdc7ea1769315f35c36d",
+      "replayEventDigest": "c949b8ced125f2ce7e6e4345c90394bda27cb0977b03fc08f672d92eb7cee833",
+      "replayResultDigest": "2d19d0c1900c2619b6529be84922983b33529c003253bdc7ea1769315f35c36d"
     },
     {
       "index": 15,
@@ -202,12 +202,12 @@
       "seed": "golden-15",
       "actions": 4,
       "rejections": 0,
-      "playerFills": 2,
+      "playerFills": 3,
       "endedAtMs": 120000,
-      "finalEventDigest": "d75dc87d95a1b080c5412a6569ec99f6d930137b76d4e230faeeb46c8da9f465",
-      "finalResultDigest": "da5f8eb7683764f676668c83db5079d7f42bd44736de3281ccabfab1646ecf81",
-      "replayEventDigest": "d75dc87d95a1b080c5412a6569ec99f6d930137b76d4e230faeeb46c8da9f465",
-      "replayResultDigest": "da5f8eb7683764f676668c83db5079d7f42bd44736de3281ccabfab1646ecf81"
+      "finalEventDigest": "03f405c667019b03252416a9d324f40648ea986b13a31dc8e4139c6ab6e8d8a3",
+      "finalResultDigest": "65cbdefdf47b52043985eae7754bfb15f2cc1c4f47daaea7f86d38b2aaa9d02f",
+      "replayEventDigest": "03f405c667019b03252416a9d324f40648ea986b13a31dc8e4139c6ab6e8d8a3",
+      "replayResultDigest": "65cbdefdf47b52043985eae7754bfb15f2cc1c4f47daaea7f86d38b2aaa9d02f"
     },
     {
       "index": 16,
@@ -215,12 +215,12 @@
       "seed": "golden-16",
       "actions": 5,
       "rejections": 3,
-      "playerFills": 4,
+      "playerFills": 3,
       "endedAtMs": 120000,
-      "finalEventDigest": "7178d7b49a40806c0ed6d03a05ae8838e6698d36ffa330b675d0ef5f9a4fd7b1",
-      "finalResultDigest": "b4829fd04a55e03fce69505bdb8dce225ca5a518170011fa1885f9d5f293fff4",
-      "replayEventDigest": "7178d7b49a40806c0ed6d03a05ae8838e6698d36ffa330b675d0ef5f9a4fd7b1",
-      "replayResultDigest": "b4829fd04a55e03fce69505bdb8dce225ca5a518170011fa1885f9d5f293fff4"
+      "finalEventDigest": "eaff1dd8466c580bf25f77501a90f455ea54d6846e4cc6be7602ddf17c22f5d5",
+      "finalResultDigest": "42e60fe1c626f6bd8512f29484ae29a677c8ea639572d58026e782656ce3a72f",
+      "replayEventDigest": "eaff1dd8466c580bf25f77501a90f455ea54d6846e4cc6be7602ddf17c22f5d5",
+      "replayResultDigest": "42e60fe1c626f6bd8512f29484ae29a677c8ea639572d58026e782656ce3a72f"
     },
     {
       "index": 17,
@@ -228,12 +228,12 @@
       "seed": "golden-17",
       "actions": 6,
       "rejections": 0,
-      "playerFills": 5,
+      "playerFills": 7,
       "endedAtMs": 78277,
-      "finalEventDigest": "0c52b32cbf77071e990df1c0811b79448c97b71510d77bf988ed935ae70d08fb",
-      "finalResultDigest": "ede6f188de929130dfda825f5fa9729cbabca08b943050a3f9e7432ed7033808",
-      "replayEventDigest": "0c52b32cbf77071e990df1c0811b79448c97b71510d77bf988ed935ae70d08fb",
-      "replayResultDigest": "ede6f188de929130dfda825f5fa9729cbabca08b943050a3f9e7432ed7033808"
+      "finalEventDigest": "865971274e6bc7001222d2777ebb7b62b5dc25527004b3b49cf8d76fdd7a29fe",
+      "finalResultDigest": "b793731685ff88eccf4b26c6225f335d12ee02e739e4394d801cca36d838d824",
+      "replayEventDigest": "865971274e6bc7001222d2777ebb7b62b5dc25527004b3b49cf8d76fdd7a29fe",
+      "replayResultDigest": "b793731685ff88eccf4b26c6225f335d12ee02e739e4394d801cca36d838d824"
     },
     {
       "index": 18,
@@ -241,12 +241,12 @@
       "seed": "golden-18",
       "actions": 8,
       "rejections": 3,
-      "playerFills": 8,
+      "playerFills": 4,
       "endedAtMs": 120000,
-      "finalEventDigest": "33e53009a13fa1678f5c2a863c95b397d920955b8e942352e4a0c6ad33be9c92",
-      "finalResultDigest": "bfc78366ccb886e7c965655faf895ab37f62b3b399ea5f9a4aa7ff3537206721",
-      "replayEventDigest": "33e53009a13fa1678f5c2a863c95b397d920955b8e942352e4a0c6ad33be9c92",
-      "replayResultDigest": "bfc78366ccb886e7c965655faf895ab37f62b3b399ea5f9a4aa7ff3537206721"
+      "finalEventDigest": "90f98ce74798a157c835960602c022a64333c2f9d1f09249096124384041be94",
+      "finalResultDigest": "97fdc6b0b787e9804fe01d4e76908fe3151ea4329d98bbbe8679e619beca1979",
+      "replayEventDigest": "90f98ce74798a157c835960602c022a64333c2f9d1f09249096124384041be94",
+      "replayResultDigest": "97fdc6b0b787e9804fe01d4e76908fe3151ea4329d98bbbe8679e619beca1979"
     },
     {
       "index": 19,
@@ -256,10 +256,10 @@
       "rejections": 1,
       "playerFills": 1,
       "endedAtMs": 120000,
-      "finalEventDigest": "80b2f966af718cbf840484b53d11da2ccac5145087d66bcdbc07d8e4e5fb409f",
-      "finalResultDigest": "eb004b11b7bb53c944349f61092743a1c4b205ac08730e9f63aa664bdc7d4f0f",
-      "replayEventDigest": "80b2f966af718cbf840484b53d11da2ccac5145087d66bcdbc07d8e4e5fb409f",
-      "replayResultDigest": "eb004b11b7bb53c944349f61092743a1c4b205ac08730e9f63aa664bdc7d4f0f"
+      "finalEventDigest": "9795b56134ac119e70b77a8213fc25450384d969186abccb57d00820e596e03d",
+      "finalResultDigest": "e71da0a8cd531c6507b2ccf1f628f7aed7675e90a7aed82358216b42e2474dd2",
+      "replayEventDigest": "9795b56134ac119e70b77a8213fc25450384d969186abccb57d00820e596e03d",
+      "replayResultDigest": "e71da0a8cd531c6507b2ccf1f628f7aed7675e90a7aed82358216b42e2474dd2"
     },
     {
       "index": 20,
@@ -269,10 +269,10 @@
       "rejections": 0,
       "playerFills": 1,
       "endedAtMs": 90000,
-      "finalEventDigest": "ed1c44bb08000f769f4518c30456e1b4eb56e6f0b41cfb467a329350df7dff6e",
-      "finalResultDigest": "c9b38de16e59f3df322752ab29ad3cb2f0cfa8e3955e6896a627c7d2a7f0ded4",
-      "replayEventDigest": "ed1c44bb08000f769f4518c30456e1b4eb56e6f0b41cfb467a329350df7dff6e",
-      "replayResultDigest": "c9b38de16e59f3df322752ab29ad3cb2f0cfa8e3955e6896a627c7d2a7f0ded4"
+      "finalEventDigest": "417bbeb6f0e88f9f2330cedddc050eea0be416f2ea2e9fafae5901a2ad361b1c",
+      "finalResultDigest": "e20766d9c4da1a4ba521fee2908745bd9f976edb0b80463b367cba13855eaa67",
+      "replayEventDigest": "417bbeb6f0e88f9f2330cedddc050eea0be416f2ea2e9fafae5901a2ad361b1c",
+      "replayResultDigest": "e20766d9c4da1a4ba521fee2908745bd9f976edb0b80463b367cba13855eaa67"
     },
     {
       "index": 21,
@@ -280,12 +280,12 @@
       "seed": "golden-21",
       "actions": 9,
       "rejections": 3,
-      "playerFills": 5,
+      "playerFills": 7,
       "endedAtMs": 120000,
-      "finalEventDigest": "75d3652fd2e43f1ba67218fc19972068a2c5513cc860b60dd7f2cf61b3f52668",
-      "finalResultDigest": "85764b067ab1309211ce65836a1ec008ce85e30b689e2d1d77a2d4e0673ead63",
-      "replayEventDigest": "75d3652fd2e43f1ba67218fc19972068a2c5513cc860b60dd7f2cf61b3f52668",
-      "replayResultDigest": "85764b067ab1309211ce65836a1ec008ce85e30b689e2d1d77a2d4e0673ead63"
+      "finalEventDigest": "c3c9f21e70189a1920e1cc5c80c2ae4e9724a474e99d485f12e32c3e386646c0",
+      "finalResultDigest": "d398361d50822422297f901bb7111a33138237c693f05c9c88e5feea9b823a25",
+      "replayEventDigest": "c3c9f21e70189a1920e1cc5c80c2ae4e9724a474e99d485f12e32c3e386646c0",
+      "replayResultDigest": "d398361d50822422297f901bb7111a33138237c693f05c9c88e5feea9b823a25"
     },
     {
       "index": 22,
@@ -295,10 +295,10 @@
       "rejections": 0,
       "playerFills": 0,
       "endedAtMs": 120000,
-      "finalEventDigest": "03fcd962a93fbe569c0f9d4adab2360c14f2b5efcd431b109db247c0fe25c558",
-      "finalResultDigest": "50421231b37a6ab85a1e76854567f091a36b8e152d71463ac296a7011d41d4d8",
-      "replayEventDigest": "03fcd962a93fbe569c0f9d4adab2360c14f2b5efcd431b109db247c0fe25c558",
-      "replayResultDigest": "50421231b37a6ab85a1e76854567f091a36b8e152d71463ac296a7011d41d4d8"
+      "finalEventDigest": "f41121ab55dd0e4b8eac5f31e4640f683d29605af018fbf0cbf700345e13823f",
+      "finalResultDigest": "72cd5a6c52c609f590cb71626899c1ff6463431d3c87437fdabc585a39ed84a6",
+      "replayEventDigest": "f41121ab55dd0e4b8eac5f31e4640f683d29605af018fbf0cbf700345e13823f",
+      "replayResultDigest": "72cd5a6c52c609f590cb71626899c1ff6463431d3c87437fdabc585a39ed84a6"
     },
     {
       "index": 23,
@@ -308,10 +308,10 @@
       "rejections": 2,
       "playerFills": 4,
       "endedAtMs": 87750,
-      "finalEventDigest": "e543f48d2daec1387b49cc6c7a1a4a9375117c9e8d9c71e6f159707e76e29881",
-      "finalResultDigest": "a08834411e6d905531a624a68c2816344e8f51deb358c418dfdb6e35ba3b12b9",
-      "replayEventDigest": "e543f48d2daec1387b49cc6c7a1a4a9375117c9e8d9c71e6f159707e76e29881",
-      "replayResultDigest": "a08834411e6d905531a624a68c2816344e8f51deb358c418dfdb6e35ba3b12b9"
+      "finalEventDigest": "d2d37cfc75a334b66c88a9863f705506e3e658e28bb4772ed8e49826468850b5",
+      "finalResultDigest": "b9dfc472f9db404038a1e20a3224751d919c4e5df2f014d4c37d27e8a761e557",
+      "replayEventDigest": "d2d37cfc75a334b66c88a9863f705506e3e658e28bb4772ed8e49826468850b5",
+      "replayResultDigest": "b9dfc472f9db404038a1e20a3224751d919c4e5df2f014d4c37d27e8a761e557"
     },
     {
       "index": 24,
@@ -319,12 +319,12 @@
       "seed": "golden-24",
       "actions": 7,
       "rejections": 2,
-      "playerFills": 3,
+      "playerFills": 4,
       "endedAtMs": 120000,
-      "finalEventDigest": "5b435df9df2fbfed97f26a3cc8eb7e1d35e51c6e0681aefcffba4a388ff2e57c",
-      "finalResultDigest": "d7435e020fb8e412e9f47974e75bebe02352a7261f4942746962f10ce68c0b63",
-      "replayEventDigest": "5b435df9df2fbfed97f26a3cc8eb7e1d35e51c6e0681aefcffba4a388ff2e57c",
-      "replayResultDigest": "d7435e020fb8e412e9f47974e75bebe02352a7261f4942746962f10ce68c0b63"
+      "finalEventDigest": "9247681396b6883e2b64d0d027ba56a262ca15f329bb588355dc89b39a6a0467",
+      "finalResultDigest": "06733181acd470019653d417b3f4699deef44a02a0d32cd5e01926d0324a87cb",
+      "replayEventDigest": "9247681396b6883e2b64d0d027ba56a262ca15f329bb588355dc89b39a6a0467",
+      "replayResultDigest": "06733181acd470019653d417b3f4699deef44a02a0d32cd5e01926d0324a87cb"
     },
     {
       "index": 25,
@@ -332,12 +332,12 @@
       "seed": "golden-25",
       "actions": 6,
       "rejections": 0,
-      "playerFills": 6,
+      "playerFills": 7,
       "endedAtMs": 120000,
-      "finalEventDigest": "76529a59328b07928d591afd176629cb2e5bf2596930e66ceccc4c1beb2ee8bb",
-      "finalResultDigest": "a31e37a6a8092356ea587a72a1ffee6b5f2f5f11bf14e619f9c63fa01625e583",
-      "replayEventDigest": "76529a59328b07928d591afd176629cb2e5bf2596930e66ceccc4c1beb2ee8bb",
-      "replayResultDigest": "a31e37a6a8092356ea587a72a1ffee6b5f2f5f11bf14e619f9c63fa01625e583"
+      "finalEventDigest": "7e726e2f1e34f48529bc0a16115b9b8ed6f0d3bff3743eb63b8df66069858fa0",
+      "finalResultDigest": "c2daab88288465d69ae3c21b2433fe71d8f8e4c1375e7865a4449548fd147064",
+      "replayEventDigest": "7e726e2f1e34f48529bc0a16115b9b8ed6f0d3bff3743eb63b8df66069858fa0",
+      "replayResultDigest": "c2daab88288465d69ae3c21b2433fe71d8f8e4c1375e7865a4449548fd147064"
     },
     {
       "index": 26,
@@ -347,10 +347,10 @@
       "rejections": 0,
       "playerFills": 6,
       "endedAtMs": 90000,
-      "finalEventDigest": "c09385a0fe804dd84f2c950def16c7de3f384ea76cc5c3070387ea364e562dfb",
-      "finalResultDigest": "abcbca0de734c206e17bd4f7a590a9cf2c6c9f545f60b899bcbb0b7415c46386",
-      "replayEventDigest": "c09385a0fe804dd84f2c950def16c7de3f384ea76cc5c3070387ea364e562dfb",
-      "replayResultDigest": "abcbca0de734c206e17bd4f7a590a9cf2c6c9f545f60b899bcbb0b7415c46386"
+      "finalEventDigest": "84ca062b24d163cf9eaad20151a7c280837b166b4b091d9c8ce58b54798f0602",
+      "finalResultDigest": "e28232774d360ea0fa27d657b54df18d087c443ddc2d1b7a4351e205e062ebc8",
+      "replayEventDigest": "84ca062b24d163cf9eaad20151a7c280837b166b4b091d9c8ce58b54798f0602",
+      "replayResultDigest": "e28232774d360ea0fa27d657b54df18d087c443ddc2d1b7a4351e205e062ebc8"
     },
     {
       "index": 27,
@@ -360,23 +360,23 @@
       "rejections": 0,
       "playerFills": 0,
       "endedAtMs": 120000,
-      "finalEventDigest": "dbfdf562a005a3801c31194822cca8fae4b653c7836461f3b1088c822400b09c",
-      "finalResultDigest": "c3458a34a515f515dbdac27bfa0111d9da030880b6bbaa5a5217448da46d86cc",
-      "replayEventDigest": "dbfdf562a005a3801c31194822cca8fae4b653c7836461f3b1088c822400b09c",
-      "replayResultDigest": "c3458a34a515f515dbdac27bfa0111d9da030880b6bbaa5a5217448da46d86cc"
+      "finalEventDigest": "04613196bdefa1bd22270339b6e4f8e9895ee614aa160c2ba0cb406fad6eff32",
+      "finalResultDigest": "4bc209b178df4c83200ca01d22a239063f5c34b752fcebb3ef2edddcaa2898f8",
+      "replayEventDigest": "04613196bdefa1bd22270339b6e4f8e9895ee614aa160c2ba0cb406fad6eff32",
+      "replayResultDigest": "4bc209b178df4c83200ca01d22a239063f5c34b752fcebb3ef2edddcaa2898f8"
     },
     {
       "index": 28,
       "variant": "informed-fees",
       "seed": "golden-28",
       "actions": 8,
-      "rejections": 3,
+      "rejections": 2,
       "playerFills": 7,
       "endedAtMs": 120000,
-      "finalEventDigest": "3dc8066f8d152484815f0a976a535a649e4b344483eec28b95aa8ebf8c811ed9",
-      "finalResultDigest": "e15f13c02921f5bc9c0d799c96e49951b08b5f117d2a6e1100170dbacc0fe7b7",
-      "replayEventDigest": "3dc8066f8d152484815f0a976a535a649e4b344483eec28b95aa8ebf8c811ed9",
-      "replayResultDigest": "e15f13c02921f5bc9c0d799c96e49951b08b5f117d2a6e1100170dbacc0fe7b7"
+      "finalEventDigest": "f0d8f5cc05533478e7e95df990b3e9d00017fc1f7c8c345e2697387adc5f789a",
+      "finalResultDigest": "260b94225ba2bbc3047d67474343b03317cf6974a4f9933fe5b2feb3f2054a6a",
+      "replayEventDigest": "f0d8f5cc05533478e7e95df990b3e9d00017fc1f7c8c345e2697387adc5f789a",
+      "replayResultDigest": "260b94225ba2bbc3047d67474343b03317cf6974a4f9933fe5b2feb3f2054a6a"
     },
     {
       "index": 29,
@@ -384,12 +384,12 @@
       "seed": "golden-29",
       "actions": 7,
       "rejections": 1,
-      "playerFills": 6,
+      "playerFills": 8,
       "endedAtMs": 90000,
-      "finalEventDigest": "5bf76e5317c2f418ce5debacb42bcb69bb9891d506572a22cd38da55d37e5087",
-      "finalResultDigest": "cae6b41ebe13b44065ced658ce81d71595b72f62d3c79cb91e385ec7b082d491",
-      "replayEventDigest": "5bf76e5317c2f418ce5debacb42bcb69bb9891d506572a22cd38da55d37e5087",
-      "replayResultDigest": "cae6b41ebe13b44065ced658ce81d71595b72f62d3c79cb91e385ec7b082d491"
+      "finalEventDigest": "752f70ae61664fb977ccf16ec89a618b3c82c7394bee710f5b2cecc19f31dc81",
+      "finalResultDigest": "c32261223fe9cb7e97699ce790326beb0849e93b2b20101b18c9e4ba5f6236d8",
+      "replayEventDigest": "752f70ae61664fb977ccf16ec89a618b3c82c7394bee710f5b2cecc19f31dc81",
+      "replayResultDigest": "c32261223fe9cb7e97699ce790326beb0849e93b2b20101b18c9e4ba5f6236d8"
     },
     {
       "index": 30,
@@ -397,12 +397,12 @@
       "seed": "golden-30",
       "actions": 5,
       "rejections": 0,
-      "playerFills": 4,
+      "playerFills": 3,
       "endedAtMs": 101362,
-      "finalEventDigest": "f529d8acfdda123ddc8c5701f0243b3f95ce6a0e602742440471b84d0e6bf3ec",
-      "finalResultDigest": "a545749dfc73dc4fc2a51cfec9554f7e8f47fbeada5a2e375591f30dc9664b4b",
-      "replayEventDigest": "f529d8acfdda123ddc8c5701f0243b3f95ce6a0e602742440471b84d0e6bf3ec",
-      "replayResultDigest": "a545749dfc73dc4fc2a51cfec9554f7e8f47fbeada5a2e375591f30dc9664b4b"
+      "finalEventDigest": "631be72286efbc8999a9ef4294b50b4eafd53b5ec9ddef7ad730e3414c93592e",
+      "finalResultDigest": "e900a089a74ca369eda8f26aac518844d6dcbdbd99ed8dd1bc7eecbf195f0f12",
+      "replayEventDigest": "631be72286efbc8999a9ef4294b50b4eafd53b5ec9ddef7ad730e3414c93592e",
+      "replayResultDigest": "e900a089a74ca369eda8f26aac518844d6dcbdbd99ed8dd1bc7eecbf195f0f12"
     },
     {
       "index": 31,
@@ -410,12 +410,12 @@
       "seed": "golden-31",
       "actions": 2,
       "rejections": 1,
-      "playerFills": 2,
+      "playerFills": 1,
       "endedAtMs": 120000,
-      "finalEventDigest": "6560cf410e944dfe2ceb186bb3a2b1eb4d44f7a2c49fd09506696516f0e6c061",
-      "finalResultDigest": "8b87e708782055c7e4521ff4f65749be9c993aa9bcdb7ef3cc63927b0d96094a",
-      "replayEventDigest": "6560cf410e944dfe2ceb186bb3a2b1eb4d44f7a2c49fd09506696516f0e6c061",
-      "replayResultDigest": "8b87e708782055c7e4521ff4f65749be9c993aa9bcdb7ef3cc63927b0d96094a"
+      "finalEventDigest": "a6aec5cdc255c86c6988a87592124adaf7ecd497bad2e5ea7c3fd75faf70aa2e",
+      "finalResultDigest": "af32b52886f2d097fde59023c4fad12d93d06dfd235d1e67cb8254873f1f1cb2",
+      "replayEventDigest": "a6aec5cdc255c86c6988a87592124adaf7ecd497bad2e5ea7c3fd75faf70aa2e",
+      "replayResultDigest": "af32b52886f2d097fde59023c4fad12d93d06dfd235d1e67cb8254873f1f1cb2"
     },
     {
       "index": 32,
@@ -425,10 +425,10 @@
       "rejections": 1,
       "playerFills": 0,
       "endedAtMs": 90000,
-      "finalEventDigest": "333770274fa3da05ce9438f8b45b5e4e704d785b56ff594cef0f47c093c91f56",
-      "finalResultDigest": "661d68a6a6cca331c4289cc004fa941d270ca1ccfe660bf2501191f7cf09d577",
-      "replayEventDigest": "333770274fa3da05ce9438f8b45b5e4e704d785b56ff594cef0f47c093c91f56",
-      "replayResultDigest": "661d68a6a6cca331c4289cc004fa941d270ca1ccfe660bf2501191f7cf09d577"
+      "finalEventDigest": "84f76eab365cb894d195e0a9d38db563314508bffb5daeb9174573173ede33a3",
+      "finalResultDigest": "e8caac31de1e0329a05bd2bc21bc8eddd3bed94546e4dd32e7c2f2a4dbfb3979",
+      "replayEventDigest": "84f76eab365cb894d195e0a9d38db563314508bffb5daeb9174573173ede33a3",
+      "replayResultDigest": "e8caac31de1e0329a05bd2bc21bc8eddd3bed94546e4dd32e7c2f2a4dbfb3979"
     },
     {
       "index": 33,
@@ -438,23 +438,23 @@
       "rejections": 3,
       "playerFills": 0,
       "endedAtMs": 95549,
-      "finalEventDigest": "a6e4aa91d3286e13a462fa76725f440382cd995de06e1da3d34e183c8e3ef87b",
-      "finalResultDigest": "d54b178f37a45e732d4aa997a812e79a34b1aa1776ef2e6fb92d69546d7098eb",
-      "replayEventDigest": "a6e4aa91d3286e13a462fa76725f440382cd995de06e1da3d34e183c8e3ef87b",
-      "replayResultDigest": "d54b178f37a45e732d4aa997a812e79a34b1aa1776ef2e6fb92d69546d7098eb"
+      "finalEventDigest": "a62054505d63b0c2efc6096512481a2df9e493fb34ea9760d02de8db70a05a58",
+      "finalResultDigest": "ec0e779a705c97d90691432d5038d8324b306943aec9656520ace6437128462b",
+      "replayEventDigest": "a62054505d63b0c2efc6096512481a2df9e493fb34ea9760d02de8db70a05a58",
+      "replayResultDigest": "ec0e779a705c97d90691432d5038d8324b306943aec9656520ace6437128462b"
     },
     {
       "index": 34,
       "variant": "informed-fees",
       "seed": "golden-34",
       "actions": 6,
-      "rejections": 2,
-      "playerFills": 8,
+      "rejections": 1,
+      "playerFills": 6,
       "endedAtMs": 120000,
-      "finalEventDigest": "febe010a28eadcbf1a9e485abafb8caad516217287d6e8ee5ef2bd88048f901e",
-      "finalResultDigest": "2d7ce01beb54699ebb8fd81b28217d961db2cf64eecf79394b5b37adb6403b5b",
-      "replayEventDigest": "febe010a28eadcbf1a9e485abafb8caad516217287d6e8ee5ef2bd88048f901e",
-      "replayResultDigest": "2d7ce01beb54699ebb8fd81b28217d961db2cf64eecf79394b5b37adb6403b5b"
+      "finalEventDigest": "ac6f06546a9f6f11f3fdee9000c4f150deca9f4e356dbb75eb156aa77aeeab5b",
+      "finalResultDigest": "4cc582a579197a3df638898e77ad93b6c05124b66608a96df968cc25e4d51b8e",
+      "replayEventDigest": "ac6f06546a9f6f11f3fdee9000c4f150deca9f4e356dbb75eb156aa77aeeab5b",
+      "replayResultDigest": "4cc582a579197a3df638898e77ad93b6c05124b66608a96df968cc25e4d51b8e"
     },
     {
       "index": 35,
@@ -462,12 +462,12 @@
       "seed": "golden-35",
       "actions": 2,
       "rejections": 0,
-      "playerFills": 5,
+      "playerFills": 3,
       "endedAtMs": 90000,
-      "finalEventDigest": "b70509239ed075fba81bced13e86a1cdfebca1e46d5ec002b050aca625e6ac4a",
-      "finalResultDigest": "b053d83083dee9b4611a72221c6a91d21de165679ce1c4f48b9f26504849838c",
-      "replayEventDigest": "b70509239ed075fba81bced13e86a1cdfebca1e46d5ec002b050aca625e6ac4a",
-      "replayResultDigest": "b053d83083dee9b4611a72221c6a91d21de165679ce1c4f48b9f26504849838c"
+      "finalEventDigest": "3213aa163608b195d45d03b25b2b1a92c7f74718340ef2b121178c8278a64e32",
+      "finalResultDigest": "7c6293d4b1f882909b33c4e6be83157432b0d921815580f79fa1b63a9e740b03",
+      "replayEventDigest": "3213aa163608b195d45d03b25b2b1a92c7f74718340ef2b121178c8278a64e32",
+      "replayResultDigest": "7c6293d4b1f882909b33c4e6be83157432b0d921815580f79fa1b63a9e740b03"
     },
     {
       "index": 36,
@@ -477,10 +477,10 @@
       "rejections": 1,
       "playerFills": 1,
       "endedAtMs": 96514,
-      "finalEventDigest": "7e485f7b06e51516c604139b5bcf22fa368ea3301bcb00b4bfbf920ea61e5830",
-      "finalResultDigest": "ee35e655a407a7980d0ac0a8cf3b15be19336881b0e951177e3057fce1b66f1b",
-      "replayEventDigest": "7e485f7b06e51516c604139b5bcf22fa368ea3301bcb00b4bfbf920ea61e5830",
-      "replayResultDigest": "ee35e655a407a7980d0ac0a8cf3b15be19336881b0e951177e3057fce1b66f1b"
+      "finalEventDigest": "cf449b0bf3f64659fb65b0235e01cef165f38852aac7d74e4cedf0ee9dd3d818",
+      "finalResultDigest": "742427548a94dd83639e98a944fcb92f9d7b84bd8b5aeaef6bffc04055890818",
+      "replayEventDigest": "cf449b0bf3f64659fb65b0235e01cef165f38852aac7d74e4cedf0ee9dd3d818",
+      "replayResultDigest": "742427548a94dd83639e98a944fcb92f9d7b84bd8b5aeaef6bffc04055890818"
     },
     {
       "index": 37,
@@ -490,10 +490,10 @@
       "rejections": 0,
       "playerFills": 2,
       "endedAtMs": 120000,
-      "finalEventDigest": "a9321ae9d106d83e5baff08cdc119055655618c6775540bfe662226e29eef947",
-      "finalResultDigest": "bb644521b71de2b2045de50141840c74bb46bff0de93d98662f13d357c24624e",
-      "replayEventDigest": "a9321ae9d106d83e5baff08cdc119055655618c6775540bfe662226e29eef947",
-      "replayResultDigest": "bb644521b71de2b2045de50141840c74bb46bff0de93d98662f13d357c24624e"
+      "finalEventDigest": "979180bb459cb095e350685c866748d640653f367a3791dfd8886bf4b6166ae2",
+      "finalResultDigest": "92bc27c5223308c500aef5b81cbf8085cd73b73ee9430efbe87e6fcf2e8ccd53",
+      "replayEventDigest": "979180bb459cb095e350685c866748d640653f367a3791dfd8886bf4b6166ae2",
+      "replayResultDigest": "92bc27c5223308c500aef5b81cbf8085cd73b73ee9430efbe87e6fcf2e8ccd53"
     },
     {
       "index": 38,
@@ -503,10 +503,10 @@
       "rejections": 5,
       "playerFills": 5,
       "endedAtMs": 89071,
-      "finalEventDigest": "a4a80918f7d74c280b49d077e1e7b38afd73baaf08f1b924c3aa74dbb3f5f793",
-      "finalResultDigest": "93ca539c2870647c8147439b464764ef8348e3da6e4470d2489f32fb7f7b8c84",
-      "replayEventDigest": "a4a80918f7d74c280b49d077e1e7b38afd73baaf08f1b924c3aa74dbb3f5f793",
-      "replayResultDigest": "93ca539c2870647c8147439b464764ef8348e3da6e4470d2489f32fb7f7b8c84"
+      "finalEventDigest": "800f5187e088dbae743ada7048f434791d91f6b644a1e9ce08b4a77e3a2b61c0",
+      "finalResultDigest": "ac7d61e95798daa961937391c97b56f7a064407bfdcb58ae106a8b1c998c8b59",
+      "replayEventDigest": "800f5187e088dbae743ada7048f434791d91f6b644a1e9ce08b4a77e3a2b61c0",
+      "replayResultDigest": "ac7d61e95798daa961937391c97b56f7a064407bfdcb58ae106a8b1c998c8b59"
     },
     {
       "index": 39,
@@ -516,10 +516,10 @@
       "rejections": 0,
       "playerFills": 1,
       "endedAtMs": 80738,
-      "finalEventDigest": "9dfc1f7307bff4aa0838aa5728bed63e598a7d605bd7d483ea6082b7277deed8",
-      "finalResultDigest": "64ac8d6ff7ba8b74b85ea2c7d198a7bf0e525ea6a73a6cfc03be921d7bebaba7",
-      "replayEventDigest": "9dfc1f7307bff4aa0838aa5728bed63e598a7d605bd7d483ea6082b7277deed8",
-      "replayResultDigest": "64ac8d6ff7ba8b74b85ea2c7d198a7bf0e525ea6a73a6cfc03be921d7bebaba7"
+      "finalEventDigest": "f092b4b4d3bc77abf853d44bc3fbc0f7fb6e08e0eca2be1fef655a92be30f26c",
+      "finalResultDigest": "691418b252a399973cb5ce0fcc9ab3812b3bbb02a0740e468bb57197691e1d58",
+      "replayEventDigest": "f092b4b4d3bc77abf853d44bc3fbc0f7fb6e08e0eca2be1fef655a92be30f26c",
+      "replayResultDigest": "691418b252a399973cb5ce0fcc9ab3812b3bbb02a0740e468bb57197691e1d58"
     },
     {
       "index": 40,
@@ -529,10 +529,10 @@
       "rejections": 1,
       "playerFills": 1,
       "endedAtMs": 120000,
-      "finalEventDigest": "22d096b2b4ed2366be639129ad10757c16bfa7f5dffedac0c476418314519e4f",
-      "finalResultDigest": "fe2c6a2d5b5265b6068439586923de77e7a7ad7119886def8782327b99d38b57",
-      "replayEventDigest": "22d096b2b4ed2366be639129ad10757c16bfa7f5dffedac0c476418314519e4f",
-      "replayResultDigest": "fe2c6a2d5b5265b6068439586923de77e7a7ad7119886def8782327b99d38b57"
+      "finalEventDigest": "2a581baf1364abe98210ff4f7d9d291dcf687879088b437ce77a49e939cf61c3",
+      "finalResultDigest": "8cb2f8dfaefc2b0270d5114f1e5c6cd740db9cb0f74e10bd108ad0b467d386af",
+      "replayEventDigest": "2a581baf1364abe98210ff4f7d9d291dcf687879088b437ce77a49e939cf61c3",
+      "replayResultDigest": "8cb2f8dfaefc2b0270d5114f1e5c6cd740db9cb0f74e10bd108ad0b467d386af"
     },
     {
       "index": 41,
@@ -540,12 +540,12 @@
       "seed": "golden-41",
       "actions": 4,
       "rejections": 1,
-      "playerFills": 1,
+      "playerFills": 2,
       "endedAtMs": 90000,
-      "finalEventDigest": "bb715c0ae73692db9ad9c1736f52a38c830a69570a1caa5956876227f63b474b",
-      "finalResultDigest": "16d1e27ed7e12cfe26eb7e6d617a573764c03d9871f3f18cff23c84b044d957a",
-      "replayEventDigest": "bb715c0ae73692db9ad9c1736f52a38c830a69570a1caa5956876227f63b474b",
-      "replayResultDigest": "16d1e27ed7e12cfe26eb7e6d617a573764c03d9871f3f18cff23c84b044d957a"
+      "finalEventDigest": "ae3467ce44e070f8704000d6e5f79c5f61ec105fd2c480e0d3b431b7f61586bf",
+      "finalResultDigest": "7b3f3f4525d4fdac2b0d6318b4475629de69612411305ef9b68e5aa30f4a14f0",
+      "replayEventDigest": "ae3467ce44e070f8704000d6e5f79c5f61ec105fd2c480e0d3b431b7f61586bf",
+      "replayResultDigest": "7b3f3f4525d4fdac2b0d6318b4475629de69612411305ef9b68e5aa30f4a14f0"
     },
     {
       "index": 42,
@@ -553,12 +553,12 @@
       "seed": "golden-42",
       "actions": 1,
       "rejections": 0,
-      "playerFills": 2,
+      "playerFills": 3,
       "endedAtMs": 120000,
-      "finalEventDigest": "1a0531a422495a2dce2c1ca2bc6f74b5ee4fe652c4ed3ac94a0d32d62cc7ca39",
-      "finalResultDigest": "4ff9a89d5c3bf48bcf64dfe6e0c6a3b72af0d7d42de56c4aa26b0ad42be27a5b",
-      "replayEventDigest": "1a0531a422495a2dce2c1ca2bc6f74b5ee4fe652c4ed3ac94a0d32d62cc7ca39",
-      "replayResultDigest": "4ff9a89d5c3bf48bcf64dfe6e0c6a3b72af0d7d42de56c4aa26b0ad42be27a5b"
+      "finalEventDigest": "a2288c15cd945733c2130d3be59139f94fba25a50a24ed796386cc7b980d2164",
+      "finalResultDigest": "038bc1a034867fd6fe2bb7a777595f9fe4da88d237d939b3647449fbc83472e3",
+      "replayEventDigest": "a2288c15cd945733c2130d3be59139f94fba25a50a24ed796386cc7b980d2164",
+      "replayResultDigest": "038bc1a034867fd6fe2bb7a777595f9fe4da88d237d939b3647449fbc83472e3"
     },
     {
       "index": 43,
@@ -568,10 +568,10 @@
       "rejections": 0,
       "playerFills": 1,
       "endedAtMs": 120000,
-      "finalEventDigest": "9d03d3f0b894aadcaf18b9347d736a826e078e4c2807fbc72c953e781039d17b",
-      "finalResultDigest": "ba4a8d714bc37f437fe83a0cdcda98b5bc8801eb139ed0c1e32f238ffc09d66c",
-      "replayEventDigest": "9d03d3f0b894aadcaf18b9347d736a826e078e4c2807fbc72c953e781039d17b",
-      "replayResultDigest": "ba4a8d714bc37f437fe83a0cdcda98b5bc8801eb139ed0c1e32f238ffc09d66c"
+      "finalEventDigest": "a47cb8df7935ff3132b4cb4935aad0151c7ba0cf940d0766d366e178ea13f948",
+      "finalResultDigest": "7d6b0d9eee1766a6692b37f42803e4a1bbc208f0de41ab8a109215b2c2b7ada1",
+      "replayEventDigest": "a47cb8df7935ff3132b4cb4935aad0151c7ba0cf940d0766d366e178ea13f948",
+      "replayResultDigest": "7d6b0d9eee1766a6692b37f42803e4a1bbc208f0de41ab8a109215b2c2b7ada1"
     },
     {
       "index": 44,
@@ -581,10 +581,10 @@
       "rejections": 0,
       "playerFills": 4,
       "endedAtMs": 86117,
-      "finalEventDigest": "a92c694fdc8c8fe2df3b3f618c366b13e4fa66a2fdab69fdf37c9bbbb1a3a82f",
-      "finalResultDigest": "abbefa9aff301fbdc68c210669864e627b0e2354ac3921de3885c50c7d713509",
-      "replayEventDigest": "a92c694fdc8c8fe2df3b3f618c366b13e4fa66a2fdab69fdf37c9bbbb1a3a82f",
-      "replayResultDigest": "abbefa9aff301fbdc68c210669864e627b0e2354ac3921de3885c50c7d713509"
+      "finalEventDigest": "77828bedc2c82d59ff7ee55d1b08e8dd0f23aaedda854245dc441f3f085d70c2",
+      "finalResultDigest": "8a549ac98b5a9dc4baba3e58777742c511fe786b1377aa2a445ae29cf71d720b",
+      "replayEventDigest": "77828bedc2c82d59ff7ee55d1b08e8dd0f23aaedda854245dc441f3f085d70c2",
+      "replayResultDigest": "8a549ac98b5a9dc4baba3e58777742c511fe786b1377aa2a445ae29cf71d720b"
     },
     {
       "index": 45,
@@ -594,23 +594,23 @@
       "rejections": 2,
       "playerFills": 1,
       "endedAtMs": 76134,
-      "finalEventDigest": "0a8a2c43a2bbf4a57a736d9f663760669493eb814fb8547c9eb491c3eb779276",
-      "finalResultDigest": "1a9094abf665ec5aa4cd57a19e93fe49f3c02d017117f173448dea450cab5625",
-      "replayEventDigest": "0a8a2c43a2bbf4a57a736d9f663760669493eb814fb8547c9eb491c3eb779276",
-      "replayResultDigest": "1a9094abf665ec5aa4cd57a19e93fe49f3c02d017117f173448dea450cab5625"
+      "finalEventDigest": "65b2a0359146d8dccaa7bf4e49c04e823a755c533cdc1371580cd77ffd5176d2",
+      "finalResultDigest": "dac8952baca36fd31b41ff82cc4ec0f5c3325aa9a07e2044d2cf07dbc230c3a7",
+      "replayEventDigest": "65b2a0359146d8dccaa7bf4e49c04e823a755c533cdc1371580cd77ffd5176d2",
+      "replayResultDigest": "dac8952baca36fd31b41ff82cc4ec0f5c3325aa9a07e2044d2cf07dbc230c3a7"
     },
     {
       "index": 46,
       "variant": "informed-fees",
       "seed": "golden-46",
       "actions": 1,
-      "rejections": 1,
+      "rejections": 0,
       "playerFills": 0,
       "endedAtMs": 87407,
-      "finalEventDigest": "c33032ec48456fe5bad550ae29e7365b317e102d2d3430c0019919b794aff1ae",
-      "finalResultDigest": "5853ce1f23c6892b630a95da36cc2a18888c83794dab6fc1736ea8a48d90ada6",
-      "replayEventDigest": "c33032ec48456fe5bad550ae29e7365b317e102d2d3430c0019919b794aff1ae",
-      "replayResultDigest": "5853ce1f23c6892b630a95da36cc2a18888c83794dab6fc1736ea8a48d90ada6"
+      "finalEventDigest": "14f3747f4931127709cb3e522dbd1d826553edeeedc275b73c28fbd4a73ca4b4",
+      "finalResultDigest": "87b893665b9249adb5af114ee49849baf631dd4036d10dd44bc142cdda0db0a0",
+      "replayEventDigest": "14f3747f4931127709cb3e522dbd1d826553edeeedc275b73c28fbd4a73ca4b4",
+      "replayResultDigest": "87b893665b9249adb5af114ee49849baf631dd4036d10dd44bc142cdda0db0a0"
     },
     {
       "index": 47,
@@ -620,10 +620,10 @@
       "rejections": 0,
       "playerFills": 0,
       "endedAtMs": 90000,
-      "finalEventDigest": "f8a2b4fb8ca3b483f7eeac54ac3a568471ad95b2722d3ea26a1c921eae4e9e75",
-      "finalResultDigest": "458604dd021707267b8419d83f05ac0f711d082e8b6f81092581a4860e12b880",
-      "replayEventDigest": "f8a2b4fb8ca3b483f7eeac54ac3a568471ad95b2722d3ea26a1c921eae4e9e75",
-      "replayResultDigest": "458604dd021707267b8419d83f05ac0f711d082e8b6f81092581a4860e12b880"
+      "finalEventDigest": "b97c429a2bffa6618d43f8f547acc6891038bc7a0e92f178daa1b67fb4104584",
+      "finalResultDigest": "58db90f54921339299ddeee648799c7708f3bb0669745e00bec46db6760c976d",
+      "replayEventDigest": "b97c429a2bffa6618d43f8f547acc6891038bc7a0e92f178daa1b67fb4104584",
+      "replayResultDigest": "58db90f54921339299ddeee648799c7708f3bb0669745e00bec46db6760c976d"
     },
     {
       "index": 48,
@@ -631,12 +631,12 @@
       "seed": "golden-48",
       "actions": 7,
       "rejections": 3,
-      "playerFills": 6,
+      "playerFills": 4,
       "endedAtMs": 120000,
-      "finalEventDigest": "55e41aee3b95f97e7e52d0295cf0bebc0c5f435d7b8c8f94ec64560374ad6c52",
-      "finalResultDigest": "0a77775418d44bebadefbff1155cba495b16958bc17e67b06ead68b53c6ebdf7",
-      "replayEventDigest": "55e41aee3b95f97e7e52d0295cf0bebc0c5f435d7b8c8f94ec64560374ad6c52",
-      "replayResultDigest": "0a77775418d44bebadefbff1155cba495b16958bc17e67b06ead68b53c6ebdf7"
+      "finalEventDigest": "83e4585e07a154bd1cc553954d46b2caf295655da517911f10dd469579adaac5",
+      "finalResultDigest": "174ea7ce650c9869e0bb4efeacb3cd1ea69eae34a9d031888205397fc773f22a",
+      "replayEventDigest": "83e4585e07a154bd1cc553954d46b2caf295655da517911f10dd469579adaac5",
+      "replayResultDigest": "174ea7ce650c9869e0bb4efeacb3cd1ea69eae34a9d031888205397fc773f22a"
     },
     {
       "index": 49,
@@ -644,12 +644,12 @@
       "seed": "golden-49",
       "actions": 3,
       "rejections": 1,
-      "playerFills": 3,
+      "playerFills": 1,
       "endedAtMs": 120000,
-      "finalEventDigest": "6da326b680761f358c72136f6620d08cacebcc45d08b65ca18f8dda0a697b60d",
-      "finalResultDigest": "99b01855dfd9e76a1b41b4efd21e59c6de4b744964a1faf729fc77a3a9af263c",
-      "replayEventDigest": "6da326b680761f358c72136f6620d08cacebcc45d08b65ca18f8dda0a697b60d",
-      "replayResultDigest": "99b01855dfd9e76a1b41b4efd21e59c6de4b744964a1faf729fc77a3a9af263c"
+      "finalEventDigest": "08e5da24cb3226f9ae336b0c77d8a4b3b65f5d136b91ae1f66728ba33228ced1",
+      "finalResultDigest": "feabe4c53b44bb1b9059e740f4c7f877d412cd70a831329318eca5a45290afcc",
+      "replayEventDigest": "08e5da24cb3226f9ae336b0c77d8a4b3b65f5d136b91ae1f66728ba33228ced1",
+      "replayResultDigest": "feabe4c53b44bb1b9059e740f4c7f877d412cd70a831329318eca5a45290afcc"
     },
     {
       "index": 50,
@@ -659,23 +659,23 @@
       "rejections": 1,
       "playerFills": 6,
       "endedAtMs": 77108,
-      "finalEventDigest": "0135d60743707563be7ffbdb390133ab4fec8d2e76b46afb25895c3cdde0b97f",
-      "finalResultDigest": "bf9dd0f334ed4314742810a0c2a5dd25674b22898f6c0adb3d047a3da492d75b",
-      "replayEventDigest": "0135d60743707563be7ffbdb390133ab4fec8d2e76b46afb25895c3cdde0b97f",
-      "replayResultDigest": "bf9dd0f334ed4314742810a0c2a5dd25674b22898f6c0adb3d047a3da492d75b"
+      "finalEventDigest": "fdcc472ae564ccfc3e2b3160d3e9f5c21e35497a9dd35b76bd30254da6137221",
+      "finalResultDigest": "1c7a71fb65f83a73993b84106ad502ccb45bd20b037d38cbbac9f6b970062deb",
+      "replayEventDigest": "fdcc472ae564ccfc3e2b3160d3e9f5c21e35497a9dd35b76bd30254da6137221",
+      "replayResultDigest": "1c7a71fb65f83a73993b84106ad502ccb45bd20b037d38cbbac9f6b970062deb"
     },
     {
       "index": 51,
       "variant": "calm",
       "seed": "golden-51",
       "actions": 7,
-      "rejections": 1,
-      "playerFills": 6,
+      "rejections": 2,
+      "playerFills": 8,
       "endedAtMs": 120000,
-      "finalEventDigest": "464b286994c01542f0b5409fee9b50d4d56f963a2fda4e98d29eb7ab5d2318da",
-      "finalResultDigest": "bd0df051e33494c8446f422eb2e5c0ebd5d4a3570bc5e55d3d152491cd7951d6",
-      "replayEventDigest": "464b286994c01542f0b5409fee9b50d4d56f963a2fda4e98d29eb7ab5d2318da",
-      "replayResultDigest": "bd0df051e33494c8446f422eb2e5c0ebd5d4a3570bc5e55d3d152491cd7951d6"
+      "finalEventDigest": "a8df17d38980ef47829227b3a43de90374a138162d7ab5ec5dafd36ed124d827",
+      "finalResultDigest": "422c911ee2085cf3ea8d5d7b2d573a5090474e1692aa8c6420b466798f72ae9f",
+      "replayEventDigest": "a8df17d38980ef47829227b3a43de90374a138162d7ab5ec5dafd36ed124d827",
+      "replayResultDigest": "422c911ee2085cf3ea8d5d7b2d573a5090474e1692aa8c6420b466798f72ae9f"
     },
     {
       "index": 52,
@@ -683,12 +683,12 @@
       "seed": "golden-52",
       "actions": 9,
       "rejections": 4,
-      "playerFills": 10,
+      "playerFills": 7,
       "endedAtMs": 120000,
-      "finalEventDigest": "7c216ffe18d31e8ef78940b9cd39b8c1504a0f287cd6c1d265943d52327068ec",
-      "finalResultDigest": "f25ed2d81835b570426fbd058404b0e419feb11d2537faf121808d2067d51ee7",
-      "replayEventDigest": "7c216ffe18d31e8ef78940b9cd39b8c1504a0f287cd6c1d265943d52327068ec",
-      "replayResultDigest": "f25ed2d81835b570426fbd058404b0e419feb11d2537faf121808d2067d51ee7"
+      "finalEventDigest": "62d4cf255179cf4e048245e978da8ba5ef2c387bc3fdb2150bc14726ba4f26e5",
+      "finalResultDigest": "429aeefacf63ff4ec72a91f557b619aa2c8b858e5d93737fd975f82cdaeb458b",
+      "replayEventDigest": "62d4cf255179cf4e048245e978da8ba5ef2c387bc3fdb2150bc14726ba4f26e5",
+      "replayResultDigest": "429aeefacf63ff4ec72a91f557b619aa2c8b858e5d93737fd975f82cdaeb458b"
     },
     {
       "index": 53,
@@ -699,22 +699,22 @@
       "playerFills": 0,
       "endedAtMs": 1108,
       "finalEventDigest": "762cdc719a51cbd176397eeca6a498b94fa32a6259b63fae6f9f5a53d8b07674",
-      "finalResultDigest": "8ce8f2bcc05171a98a62596426a432ab79ef16630907746d685704e4b527892d",
+      "finalResultDigest": "caed3b5af5993147de8da743bbc8db508ba1781306f6fc5a7c74981e3d663d5a",
       "replayEventDigest": "762cdc719a51cbd176397eeca6a498b94fa32a6259b63fae6f9f5a53d8b07674",
-      "replayResultDigest": "8ce8f2bcc05171a98a62596426a432ab79ef16630907746d685704e4b527892d"
+      "replayResultDigest": "caed3b5af5993147de8da743bbc8db508ba1781306f6fc5a7c74981e3d663d5a"
     },
     {
       "index": 54,
       "variant": "calm",
       "seed": "golden-54",
       "actions": 9,
-      "rejections": 4,
-      "playerFills": 5,
+      "rejections": 3,
+      "playerFills": 6,
       "endedAtMs": 120000,
-      "finalEventDigest": "021d473a9a1777694d7bfb3d7748a30a82bf70a1154881987086b25faeaca2c6",
-      "finalResultDigest": "552ed44825f07d52b3a3e8d608ffbfe48c6a8a83a9068d3940be529614cd9a95",
-      "replayEventDigest": "021d473a9a1777694d7bfb3d7748a30a82bf70a1154881987086b25faeaca2c6",
-      "replayResultDigest": "552ed44825f07d52b3a3e8d608ffbfe48c6a8a83a9068d3940be529614cd9a95"
+      "finalEventDigest": "f1428f8d1e1abcc28e44e63a741f3baed41d8c90d9380716da081f7cc238f116",
+      "finalResultDigest": "284d7fc577b387307654b5bbe5e83388c791c2111a96e81a89a646fc3b95034b",
+      "replayEventDigest": "f1428f8d1e1abcc28e44e63a741f3baed41d8c90d9380716da081f7cc238f116",
+      "replayResultDigest": "284d7fc577b387307654b5bbe5e83388c791c2111a96e81a89a646fc3b95034b"
     },
     {
       "index": 55,
@@ -722,12 +722,12 @@
       "seed": "golden-55",
       "actions": 1,
       "rejections": 0,
-      "playerFills": 0,
+      "playerFills": 1,
       "endedAtMs": 120000,
-      "finalEventDigest": "cbd713883e5122eca0fafa4abe36ce00ac1b51620a92ddea57a032eb831febb7",
-      "finalResultDigest": "e94a46ce0a2bbd32d83e90cf8cf8390aa62c56a6c5708ae118286d3da0fe6c07",
-      "replayEventDigest": "cbd713883e5122eca0fafa4abe36ce00ac1b51620a92ddea57a032eb831febb7",
-      "replayResultDigest": "e94a46ce0a2bbd32d83e90cf8cf8390aa62c56a6c5708ae118286d3da0fe6c07"
+      "finalEventDigest": "8b382beddbbfc2c9a43581c448e314ec60a1f93f2478ac7da1164a34f8a3f9a6",
+      "finalResultDigest": "3d5a3d6b3bb6125f2bc5ba41e94fc227b8a8e7ce565b1acc784ca63122ab45b2",
+      "replayEventDigest": "8b382beddbbfc2c9a43581c448e314ec60a1f93f2478ac7da1164a34f8a3f9a6",
+      "replayResultDigest": "3d5a3d6b3bb6125f2bc5ba41e94fc227b8a8e7ce565b1acc784ca63122ab45b2"
     },
     {
       "index": 56,
@@ -735,12 +735,12 @@
       "seed": "golden-56",
       "actions": 4,
       "rejections": 0,
-      "playerFills": 4,
+      "playerFills": 3,
       "endedAtMs": 90000,
-      "finalEventDigest": "ba4765c6d73f73a60fa0ad69d07236a25f120b7401971a5e8b7ae96eae16bcce",
-      "finalResultDigest": "463f3b63223bf70b1aa151c1e7efb28f33e1e51386599966c02d4ef3ba84f967",
-      "replayEventDigest": "ba4765c6d73f73a60fa0ad69d07236a25f120b7401971a5e8b7ae96eae16bcce",
-      "replayResultDigest": "463f3b63223bf70b1aa151c1e7efb28f33e1e51386599966c02d4ef3ba84f967"
+      "finalEventDigest": "c8c97fbcdce40c12852f48fff3fad1f40aa36c7278d673e64a888b617172f6d6",
+      "finalResultDigest": "0b51b8ae996de5dd918820dcccfd50b9f59cabe1de76e2642f7cb4286e40cc25",
+      "replayEventDigest": "c8c97fbcdce40c12852f48fff3fad1f40aa36c7278d673e64a888b617172f6d6",
+      "replayResultDigest": "0b51b8ae996de5dd918820dcccfd50b9f59cabe1de76e2642f7cb4286e40cc25"
     },
     {
       "index": 57,
@@ -748,12 +748,12 @@
       "seed": "golden-57",
       "actions": 6,
       "rejections": 1,
-      "playerFills": 5,
+      "playerFills": 3,
       "endedAtMs": 94679,
-      "finalEventDigest": "4340a307af88280ee26ad98a4ab67f3d2b341ee1b1a4f832cc2fa8ee695d19f8",
-      "finalResultDigest": "89157f2cce4951eacb6b755e28b49a305efcc8c620d696ade3024e6942100e16",
-      "replayEventDigest": "4340a307af88280ee26ad98a4ab67f3d2b341ee1b1a4f832cc2fa8ee695d19f8",
-      "replayResultDigest": "89157f2cce4951eacb6b755e28b49a305efcc8c620d696ade3024e6942100e16"
+      "finalEventDigest": "dcee0fc4802bf85cd8faaf42f0cd53ec38b7930cfc7fd447d89f166f12cf99a4",
+      "finalResultDigest": "e4856383b7d6776308f564f58ca81981d6fe8fa8bd575249fb32e63ac45d3bda",
+      "replayEventDigest": "dcee0fc4802bf85cd8faaf42f0cd53ec38b7930cfc7fd447d89f166f12cf99a4",
+      "replayResultDigest": "e4856383b7d6776308f564f58ca81981d6fe8fa8bd575249fb32e63ac45d3bda"
     },
     {
       "index": 58,
@@ -763,10 +763,10 @@
       "rejections": 4,
       "playerFills": 6,
       "endedAtMs": 120000,
-      "finalEventDigest": "1c20c2b7c99165a320f874d01e30f12ac59f19623da4fa44396a51cf6a026ec6",
-      "finalResultDigest": "d26b2d73e3fde242edce4c91431a1a0bd90070a509320a02c008822f95a7bedf",
-      "replayEventDigest": "1c20c2b7c99165a320f874d01e30f12ac59f19623da4fa44396a51cf6a026ec6",
-      "replayResultDigest": "d26b2d73e3fde242edce4c91431a1a0bd90070a509320a02c008822f95a7bedf"
+      "finalEventDigest": "4d30cd856e9fee9e10cc7a827cbab98a3b436d7581935866ed8a76dbd6ffabb0",
+      "finalResultDigest": "2474f0d5d9389b7d01df1b51e05eeda5380fbf9663d7b8b4cb7d58f33b8eaec4",
+      "replayEventDigest": "4d30cd856e9fee9e10cc7a827cbab98a3b436d7581935866ed8a76dbd6ffabb0",
+      "replayResultDigest": "2474f0d5d9389b7d01df1b51e05eeda5380fbf9663d7b8b4cb7d58f33b8eaec4"
     },
     {
       "index": 59,
@@ -774,12 +774,12 @@
       "seed": "golden-59",
       "actions": 3,
       "rejections": 0,
-      "playerFills": 2,
+      "playerFills": 3,
       "endedAtMs": 90000,
-      "finalEventDigest": "50f99805d214da5b4c663109dfd37e7495d41ae20400967b6d2ead1bfac80feb",
-      "finalResultDigest": "e753c4eddf2e3180adcb7780f9cc1b1077c0a5c0fa413ce902a7f5888795e24d",
-      "replayEventDigest": "50f99805d214da5b4c663109dfd37e7495d41ae20400967b6d2ead1bfac80feb",
-      "replayResultDigest": "e753c4eddf2e3180adcb7780f9cc1b1077c0a5c0fa413ce902a7f5888795e24d"
+      "finalEventDigest": "8ba63920b5e16c716d1f04174c9570e8afc2ce3e9b78239616cb9b722f192b41",
+      "finalResultDigest": "5f4ec3854fe3e71c367f80933140fd885d733ccb1f6074caf28dffd5b904e210",
+      "replayEventDigest": "8ba63920b5e16c716d1f04174c9570e8afc2ce3e9b78239616cb9b722f192b41",
+      "replayResultDigest": "5f4ec3854fe3e71c367f80933140fd885d733ccb1f6074caf28dffd5b904e210"
     },
     {
       "index": 60,
@@ -789,23 +789,23 @@
       "rejections": 3,
       "playerFills": 3,
       "endedAtMs": 101170,
-      "finalEventDigest": "f4937653ba218372ce15889249be4dab0d11fedb5d4c4e813f02342b6e55b453",
-      "finalResultDigest": "fd62f98bf560ec892eda64933a4c070844ae89c68ddaf1e3c0147d7e8f8203da",
-      "replayEventDigest": "f4937653ba218372ce15889249be4dab0d11fedb5d4c4e813f02342b6e55b453",
-      "replayResultDigest": "fd62f98bf560ec892eda64933a4c070844ae89c68ddaf1e3c0147d7e8f8203da"
+      "finalEventDigest": "5bb60a5cd16c0a4a45692782e06205417ee399ab2d5e2f5f1770cd02614f1500",
+      "finalResultDigest": "69d70299afdafde9abd07c7b5f402114f99639e00298a9e0ed693ac3477fcb9a",
+      "replayEventDigest": "5bb60a5cd16c0a4a45692782e06205417ee399ab2d5e2f5f1770cd02614f1500",
+      "replayResultDigest": "69d70299afdafde9abd07c7b5f402114f99639e00298a9e0ed693ac3477fcb9a"
     },
     {
       "index": 61,
       "variant": "informed-fees",
       "seed": "golden-61",
       "actions": 6,
-      "rejections": 0,
-      "playerFills": 10,
+      "rejections": 1,
+      "playerFills": 6,
       "endedAtMs": 120000,
-      "finalEventDigest": "22a37a2455b2f4489e0eb1d4e92e914d412eae174a7c29ec8a339fd8db4efac5",
-      "finalResultDigest": "3d30fe516795144444e4eee9939cebf0c5c6f533bf11777cdde10789ceb85a00",
-      "replayEventDigest": "22a37a2455b2f4489e0eb1d4e92e914d412eae174a7c29ec8a339fd8db4efac5",
-      "replayResultDigest": "3d30fe516795144444e4eee9939cebf0c5c6f533bf11777cdde10789ceb85a00"
+      "finalEventDigest": "a1394410600651c52ce7228134891a5b9346070533af3e3b0b44e396cdd58f6a",
+      "finalResultDigest": "0bb7a3fd8bcf834aea039f9cecd2beb5b89a33e7b763f3424987d299bb187fbe",
+      "replayEventDigest": "a1394410600651c52ce7228134891a5b9346070533af3e3b0b44e396cdd58f6a",
+      "replayResultDigest": "0bb7a3fd8bcf834aea039f9cecd2beb5b89a33e7b763f3424987d299bb187fbe"
     },
     {
       "index": 62,
@@ -815,10 +815,10 @@
       "rejections": 4,
       "playerFills": 2,
       "endedAtMs": 90000,
-      "finalEventDigest": "6737e18281f454b81e391e36ebdf3b710d47174c96015f24153a78db97acfb87",
-      "finalResultDigest": "4802010331753a554774c712dd344ff06505458c783bf6e78538c2a192ab7697",
-      "replayEventDigest": "6737e18281f454b81e391e36ebdf3b710d47174c96015f24153a78db97acfb87",
-      "replayResultDigest": "4802010331753a554774c712dd344ff06505458c783bf6e78538c2a192ab7697"
+      "finalEventDigest": "fb406042dc750619e4ad731c750818d2a081ff66687a7295ae41245a28fafed4",
+      "finalResultDigest": "a0396c23b96bf085d366901ea6a81f3500fa6f0d83f6411d8f27f0306c06e9c8",
+      "replayEventDigest": "fb406042dc750619e4ad731c750818d2a081ff66687a7295ae41245a28fafed4",
+      "replayResultDigest": "a0396c23b96bf085d366901ea6a81f3500fa6f0d83f6411d8f27f0306c06e9c8"
     },
     {
       "index": 63,
@@ -826,25 +826,25 @@
       "seed": "golden-63",
       "actions": 5,
       "rejections": 1,
-      "playerFills": 4,
+      "playerFills": 5,
       "endedAtMs": 120000,
-      "finalEventDigest": "5ec810f08c5bd0b5484844e18f621976cd42cb74cee4e8dd55758f54a363a695",
-      "finalResultDigest": "8b87d1a952eee7a011a9bba036021422c27793871c4d475969d1ae8d6b173f8c",
-      "replayEventDigest": "5ec810f08c5bd0b5484844e18f621976cd42cb74cee4e8dd55758f54a363a695",
-      "replayResultDigest": "8b87d1a952eee7a011a9bba036021422c27793871c4d475969d1ae8d6b173f8c"
+      "finalEventDigest": "76e137c16a7e937506330f009cdb5cd901e828f6d5a658d9fae5929a120a8693",
+      "finalResultDigest": "81b6b1bf05125abcca00a2af408f29102e8235ac00e9380760d1148c3a861bab",
+      "replayEventDigest": "76e137c16a7e937506330f009cdb5cd901e828f6d5a658d9fae5929a120a8693",
+      "replayResultDigest": "81b6b1bf05125abcca00a2af408f29102e8235ac00e9380760d1148c3a861bab"
     },
     {
       "index": 64,
       "variant": "informed-fees",
       "seed": "golden-64",
       "actions": 2,
-      "rejections": 1,
-      "playerFills": 2,
+      "rejections": 0,
+      "playerFills": 0,
       "endedAtMs": 120000,
-      "finalEventDigest": "b2bc1738fd8ce678c0dcfba5cca4a8957a5b4101d5dc1d28902d997a4af4d4e2",
-      "finalResultDigest": "cb05dd613cdaeef4040c1befd02298c87930298857ff54f5744a31e0d7e5ed57",
-      "replayEventDigest": "b2bc1738fd8ce678c0dcfba5cca4a8957a5b4101d5dc1d28902d997a4af4d4e2",
-      "replayResultDigest": "cb05dd613cdaeef4040c1befd02298c87930298857ff54f5744a31e0d7e5ed57"
+      "finalEventDigest": "5a253b361d3414a54bb31f7752fb5038198a8f44600089d18bfbf8e28e6906fd",
+      "finalResultDigest": "b40e46c76625aa1395fb8cdca22a9f6b0fdf8d029d81940614ba6f5c9009ee92",
+      "replayEventDigest": "5a253b361d3414a54bb31f7752fb5038198a8f44600089d18bfbf8e28e6906fd",
+      "replayResultDigest": "b40e46c76625aa1395fb8cdca22a9f6b0fdf8d029d81940614ba6f5c9009ee92"
     },
     {
       "index": 65,
@@ -855,9 +855,9 @@
       "playerFills": 0,
       "endedAtMs": 1581,
       "finalEventDigest": "bbfa138f06e26dbc3653078ab0add69e629cb5fe9d17cc9dbc41f36d7c6fec20",
-      "finalResultDigest": "dcdefdb5ace140b2b2b2ff1107233be1dea1fa00307b83fc5c08ded11e756251",
+      "finalResultDigest": "4f5bb9d25f8aa939ce5af91370274bd9856bffa948e165b052bccab4b216af7d",
       "replayEventDigest": "bbfa138f06e26dbc3653078ab0add69e629cb5fe9d17cc9dbc41f36d7c6fec20",
-      "replayResultDigest": "dcdefdb5ace140b2b2b2ff1107233be1dea1fa00307b83fc5c08ded11e756251"
+      "replayResultDigest": "4f5bb9d25f8aa939ce5af91370274bd9856bffa948e165b052bccab4b216af7d"
     },
     {
       "index": 66,
@@ -867,10 +867,10 @@
       "rejections": 0,
       "playerFills": 0,
       "endedAtMs": 120000,
-      "finalEventDigest": "41af649a58b56ca87d339a4f3a2217735d95ef687e8140f5396bd3cf62f3e5e6",
-      "finalResultDigest": "2346345356cf91f88a275b92fce78a92c9016d48ec84bd19c23e7c774b44bd25",
-      "replayEventDigest": "41af649a58b56ca87d339a4f3a2217735d95ef687e8140f5396bd3cf62f3e5e6",
-      "replayResultDigest": "2346345356cf91f88a275b92fce78a92c9016d48ec84bd19c23e7c774b44bd25"
+      "finalEventDigest": "ab94122f612c41abded75f3cbfdc54d80a105b0b234142af9cc21ae2e2a008c0",
+      "finalResultDigest": "52900f3585ec71ff80fbda2e7ab59788276298fa1d33a17be52b644fd47362b4",
+      "replayEventDigest": "ab94122f612c41abded75f3cbfdc54d80a105b0b234142af9cc21ae2e2a008c0",
+      "replayResultDigest": "52900f3585ec71ff80fbda2e7ab59788276298fa1d33a17be52b644fd47362b4"
     },
     {
       "index": 67,
@@ -880,10 +880,10 @@
       "rejections": 1,
       "playerFills": 6,
       "endedAtMs": 120000,
-      "finalEventDigest": "7462f8f748c1c746e4174b2df003705e580c2dae56ae7c708c25fd518ed3696d",
-      "finalResultDigest": "57be7cd228ee5594da9c4acceed77d1af62ea21cf636fca81a27005b2231aa06",
-      "replayEventDigest": "7462f8f748c1c746e4174b2df003705e580c2dae56ae7c708c25fd518ed3696d",
-      "replayResultDigest": "57be7cd228ee5594da9c4acceed77d1af62ea21cf636fca81a27005b2231aa06"
+      "finalEventDigest": "2a15167ede2f07503d9f2f17060a75248eab159f971bb2fd5cb560de15e3dcab",
+      "finalResultDigest": "e00912286c84641adb4a161f0d77761e46e5024d2e641b5d9c23d079378b84bc",
+      "replayEventDigest": "2a15167ede2f07503d9f2f17060a75248eab159f971bb2fd5cb560de15e3dcab",
+      "replayResultDigest": "e00912286c84641adb4a161f0d77761e46e5024d2e641b5d9c23d079378b84bc"
     },
     {
       "index": 68,
@@ -891,12 +891,12 @@
       "seed": "golden-68",
       "actions": 3,
       "rejections": 0,
-      "playerFills": 3,
+      "playerFills": 4,
       "endedAtMs": 90000,
-      "finalEventDigest": "44b9cbfaaea5af38845f8bf38c563f21d678b9ed32bdf717cb25bcbd5ecb914e",
-      "finalResultDigest": "96fbd5ef8ec938b3a2517a43fc9e62efc6588c2f91d3df64cfdc0847c7b79cfd",
-      "replayEventDigest": "44b9cbfaaea5af38845f8bf38c563f21d678b9ed32bdf717cb25bcbd5ecb914e",
-      "replayResultDigest": "96fbd5ef8ec938b3a2517a43fc9e62efc6588c2f91d3df64cfdc0847c7b79cfd"
+      "finalEventDigest": "06d854a6b8cf15cac0b11bf27c8b0f3082cc8fe3beed4d9fe5f2a7873b8ec220",
+      "finalResultDigest": "379d6b497f13f744a91dc5ac3e0e7ac851267a57729ca05d710d8f1de7380d60",
+      "replayEventDigest": "06d854a6b8cf15cac0b11bf27c8b0f3082cc8fe3beed4d9fe5f2a7873b8ec220",
+      "replayResultDigest": "379d6b497f13f744a91dc5ac3e0e7ac851267a57729ca05d710d8f1de7380d60"
     },
     {
       "index": 69,
@@ -907,9 +907,9 @@
       "playerFills": 0,
       "endedAtMs": 1932,
       "finalEventDigest": "a4cb04ae521fa357e581c2f4ba31c6f2809819eaf3db52e929093ee76cac7ccb",
-      "finalResultDigest": "02b1d67ef2f25be78a33216402a2c3ae8c0f486b8caee1e20049832644e353b0",
+      "finalResultDigest": "822b36ad560ab84b74f1c3547cd0ead9711794a8987ef2e7765ce7b2dbe3efd8",
       "replayEventDigest": "a4cb04ae521fa357e581c2f4ba31c6f2809819eaf3db52e929093ee76cac7ccb",
-      "replayResultDigest": "02b1d67ef2f25be78a33216402a2c3ae8c0f486b8caee1e20049832644e353b0"
+      "replayResultDigest": "822b36ad560ab84b74f1c3547cd0ead9711794a8987ef2e7765ce7b2dbe3efd8"
     },
     {
       "index": 70,
@@ -919,10 +919,10 @@
       "rejections": 0,
       "playerFills": 0,
       "endedAtMs": 120000,
-      "finalEventDigest": "612e8c0d13f4469774321b0eef47a3dd6663e66cfa5d7aa797cff871a98fc377",
-      "finalResultDigest": "189225d36b3f57a0a8fdf81f7fe101e58a3b029209e574b5e3394359b1769e7d",
-      "replayEventDigest": "612e8c0d13f4469774321b0eef47a3dd6663e66cfa5d7aa797cff871a98fc377",
-      "replayResultDigest": "189225d36b3f57a0a8fdf81f7fe101e58a3b029209e574b5e3394359b1769e7d"
+      "finalEventDigest": "1c80d5a0d7b15b76ad7a4534f681669c3a072ac7804b54f277b6645db21476a7",
+      "finalResultDigest": "8d919316c75c803538f11c0d9cab357185feca44b78259ce4248b1272164eb1b",
+      "replayEventDigest": "1c80d5a0d7b15b76ad7a4534f681669c3a072ac7804b54f277b6645db21476a7",
+      "replayResultDigest": "8d919316c75c803538f11c0d9cab357185feca44b78259ce4248b1272164eb1b"
     },
     {
       "index": 71,
@@ -932,10 +932,10 @@
       "rejections": 0,
       "playerFills": 2,
       "endedAtMs": 90000,
-      "finalEventDigest": "11843a4b2aeef23fae01dd10f8377d2864fc3ffc52303c62f60804dc66c4a23e",
-      "finalResultDigest": "c41a39a4728f5884deb731afc24680f4402da868fe69b0a006ee73faea582d70",
-      "replayEventDigest": "11843a4b2aeef23fae01dd10f8377d2864fc3ffc52303c62f60804dc66c4a23e",
-      "replayResultDigest": "c41a39a4728f5884deb731afc24680f4402da868fe69b0a006ee73faea582d70"
+      "finalEventDigest": "a65b26d08c137a7750edf0fe10b3b1315d78e3f9d4c3cccff66c54d2bbfa7053",
+      "finalResultDigest": "43c112157d599d497f22fc8195e8a98de068ef394210c4712aba8fc60f54ed18",
+      "replayEventDigest": "a65b26d08c137a7750edf0fe10b3b1315d78e3f9d4c3cccff66c54d2bbfa7053",
+      "replayResultDigest": "43c112157d599d497f22fc8195e8a98de068ef394210c4712aba8fc60f54ed18"
     },
     {
       "index": 72,
@@ -945,10 +945,10 @@
       "rejections": 0,
       "playerFills": 0,
       "endedAtMs": 120000,
-      "finalEventDigest": "79ee2d53d6cfb100664e33aa25dd5c95509a481ae598df87391f0e50bbe9c4f1",
-      "finalResultDigest": "2dfa507506d4d81f89a01411d8bcc02bc306cdf21ce8a5751207f31c9420f703",
-      "replayEventDigest": "79ee2d53d6cfb100664e33aa25dd5c95509a481ae598df87391f0e50bbe9c4f1",
-      "replayResultDigest": "2dfa507506d4d81f89a01411d8bcc02bc306cdf21ce8a5751207f31c9420f703"
+      "finalEventDigest": "ca456a61a6ec94cd1c43205855d4eadc2cbb49c7c638f2d07c492a617f058cf2",
+      "finalResultDigest": "84f8510b6e482d55de22569f6e6cac59476843ebce5a18ecd5afb0c49254af24",
+      "replayEventDigest": "ca456a61a6ec94cd1c43205855d4eadc2cbb49c7c638f2d07c492a617f058cf2",
+      "replayResultDigest": "84f8510b6e482d55de22569f6e6cac59476843ebce5a18ecd5afb0c49254af24"
     },
     {
       "index": 73,
@@ -956,12 +956,12 @@
       "seed": "golden-73",
       "actions": 6,
       "rejections": 3,
-      "playerFills": 5,
+      "playerFills": 3,
       "endedAtMs": 120000,
-      "finalEventDigest": "5924d94dce0c41f77e7dd2d800426b42656d4de3335fefa1c934f7ae28791d2d",
-      "finalResultDigest": "018ae7cf3d9ce5e6fc2df04e569699c8a26bb112b11ab8c8b3c5ff6f25a19eca",
-      "replayEventDigest": "5924d94dce0c41f77e7dd2d800426b42656d4de3335fefa1c934f7ae28791d2d",
-      "replayResultDigest": "018ae7cf3d9ce5e6fc2df04e569699c8a26bb112b11ab8c8b3c5ff6f25a19eca"
+      "finalEventDigest": "67b29b9625ac52c30d427383216d6cd8725ba42eee1a2550cfdba427533bd9fe",
+      "finalResultDigest": "1f11ff1fde6458a6dc7bc176de7d1576671f70e5b4ee1be880e978ec8b7b5d3f",
+      "replayEventDigest": "67b29b9625ac52c30d427383216d6cd8725ba42eee1a2550cfdba427533bd9fe",
+      "replayResultDigest": "1f11ff1fde6458a6dc7bc176de7d1576671f70e5b4ee1be880e978ec8b7b5d3f"
     },
     {
       "index": 74,
@@ -971,23 +971,23 @@
       "rejections": 0,
       "playerFills": 4,
       "endedAtMs": 90000,
-      "finalEventDigest": "4cf4c27eacec4f24683c57c17828e54dd1fa2ad349ad5e56f3c4725dd8955205",
-      "finalResultDigest": "e2bfd4c62ce1ca84b16f0e0f99344e45555aa3fb5b83c485f3405037add466c0",
-      "replayEventDigest": "4cf4c27eacec4f24683c57c17828e54dd1fa2ad349ad5e56f3c4725dd8955205",
-      "replayResultDigest": "e2bfd4c62ce1ca84b16f0e0f99344e45555aa3fb5b83c485f3405037add466c0"
+      "finalEventDigest": "b656d92fe0d509ffa6dee0eed457f337af5e70fa7f363e61e69d72f6646ae547",
+      "finalResultDigest": "c620a445e374f781f32504e27c52a67ef0b94347500fb9fbe6d7afab544349ce",
+      "replayEventDigest": "b656d92fe0d509ffa6dee0eed457f337af5e70fa7f363e61e69d72f6646ae547",
+      "replayResultDigest": "c620a445e374f781f32504e27c52a67ef0b94347500fb9fbe6d7afab544349ce"
     },
     {
       "index": 75,
       "variant": "calm",
       "seed": "golden-75",
       "actions": 5,
-      "rejections": 0,
-      "playerFills": 7,
+      "rejections": 1,
+      "playerFills": 4,
       "endedAtMs": 88467,
-      "finalEventDigest": "042f0aaea6235172543ddb7e1fd38af09a65d4de8b92833c3450a5c84a7c3282",
-      "finalResultDigest": "93e5d446a109f2b26f129698491da3ce171f2c4cc0c00000f9e0bb216a02e1e3",
-      "replayEventDigest": "042f0aaea6235172543ddb7e1fd38af09a65d4de8b92833c3450a5c84a7c3282",
-      "replayResultDigest": "93e5d446a109f2b26f129698491da3ce171f2c4cc0c00000f9e0bb216a02e1e3"
+      "finalEventDigest": "42d391d1e914500cf90a77bc8396fea104d32da5953e17bec32f5b88ad6f4bb4",
+      "finalResultDigest": "a5801f7d3a08763aae79bcf6e0897990ed18757134346011b75ee589f38b5394",
+      "replayEventDigest": "42d391d1e914500cf90a77bc8396fea104d32da5953e17bec32f5b88ad6f4bb4",
+      "replayResultDigest": "a5801f7d3a08763aae79bcf6e0897990ed18757134346011b75ee589f38b5394"
     },
     {
       "index": 76,
@@ -997,10 +997,10 @@
       "rejections": 1,
       "playerFills": 4,
       "endedAtMs": 120000,
-      "finalEventDigest": "1988714b02774b2f9cb23359898468f6725a9e763c6d79116801c7675ce24f05",
-      "finalResultDigest": "f8bca38b283734e9b72885832d28538a6e18f20dddc3278239ecdd6b5b395607",
-      "replayEventDigest": "1988714b02774b2f9cb23359898468f6725a9e763c6d79116801c7675ce24f05",
-      "replayResultDigest": "f8bca38b283734e9b72885832d28538a6e18f20dddc3278239ecdd6b5b395607"
+      "finalEventDigest": "8f648ff4977eedef01edc7dc469e5125074dc8bd5c5b948f59cb1fafc4564ebb",
+      "finalResultDigest": "a97cbcbc510a90d30ec1cead38a353eb6e49a0142ad34c99c64d35cb218ffeab",
+      "replayEventDigest": "8f648ff4977eedef01edc7dc469e5125074dc8bd5c5b948f59cb1fafc4564ebb",
+      "replayResultDigest": "a97cbcbc510a90d30ec1cead38a353eb6e49a0142ad34c99c64d35cb218ffeab"
     },
     {
       "index": 77,
@@ -1008,25 +1008,25 @@
       "seed": "golden-77",
       "actions": 8,
       "rejections": 3,
-      "playerFills": 6,
+      "playerFills": 4,
       "endedAtMs": 90000,
-      "finalEventDigest": "7a95c573555171d3e4d13fa67d681552e43676f069bc574700440b2e2c392afa",
-      "finalResultDigest": "0afcd125d9d7a560eeaddf1cb38b257d075c503834c581a71c401853479de11a",
-      "replayEventDigest": "7a95c573555171d3e4d13fa67d681552e43676f069bc574700440b2e2c392afa",
-      "replayResultDigest": "0afcd125d9d7a560eeaddf1cb38b257d075c503834c581a71c401853479de11a"
+      "finalEventDigest": "7ee8ff6c9ca67b827fbe3d9f90a3f305f3fde3bf9d92b3bf0c3fa8030aa8b48e",
+      "finalResultDigest": "7355b0d6bff3836126318e34036831bc7469b99c469ea15320fda6416cd5666c",
+      "replayEventDigest": "7ee8ff6c9ca67b827fbe3d9f90a3f305f3fde3bf9d92b3bf0c3fa8030aa8b48e",
+      "replayResultDigest": "7355b0d6bff3836126318e34036831bc7469b99c469ea15320fda6416cd5666c"
     },
     {
       "index": 78,
       "variant": "calm",
       "seed": "golden-78",
       "actions": 8,
-      "rejections": 1,
-      "playerFills": 8,
+      "rejections": 0,
+      "playerFills": 10,
       "endedAtMs": 120000,
-      "finalEventDigest": "1bb64e3ac7286337925fddbf95982ee730c3b755c8254349d1796f2524b3f8ed",
-      "finalResultDigest": "34a5d42a1124b29cacf6a9e53b4dfa2d63a0a77d62e633eb8f1c187b5193f414",
-      "replayEventDigest": "1bb64e3ac7286337925fddbf95982ee730c3b755c8254349d1796f2524b3f8ed",
-      "replayResultDigest": "34a5d42a1124b29cacf6a9e53b4dfa2d63a0a77d62e633eb8f1c187b5193f414"
+      "finalEventDigest": "c9bb0e70a3c7c3724f74552d200d8aa7a2323a72c0a7f04f04b49c7561903e02",
+      "finalResultDigest": "600efd9c8f6936dbee47fe253760e7393b6ad27564fd91664146f541ea3c4aee",
+      "replayEventDigest": "c9bb0e70a3c7c3724f74552d200d8aa7a2323a72c0a7f04f04b49c7561903e02",
+      "replayResultDigest": "600efd9c8f6936dbee47fe253760e7393b6ad27564fd91664146f541ea3c4aee"
     },
     {
       "index": 79,
@@ -1034,12 +1034,12 @@
       "seed": "golden-79",
       "actions": 2,
       "rejections": 0,
-      "playerFills": 5,
+      "playerFills": 2,
       "endedAtMs": 120000,
-      "finalEventDigest": "86bea0b8d25e46e178a4b011663d76a238a60476ac534058ef2b8f1538aee01d",
-      "finalResultDigest": "7c2e13dea2187eca5c7d49b19511b63053d3f2e1a4218717d9c92d62fd5536c2",
-      "replayEventDigest": "86bea0b8d25e46e178a4b011663d76a238a60476ac534058ef2b8f1538aee01d",
-      "replayResultDigest": "7c2e13dea2187eca5c7d49b19511b63053d3f2e1a4218717d9c92d62fd5536c2"
+      "finalEventDigest": "cc649dd422d18f3fb0aaf36a815ca74243ad9760582532868f95bcba1ac78869",
+      "finalResultDigest": "f1e40c2252da2ec9d45b6c70a957d05482a0fa9c3df6c280bdc0ef63bddc46a6",
+      "replayEventDigest": "cc649dd422d18f3fb0aaf36a815ca74243ad9760582532868f95bcba1ac78869",
+      "replayResultDigest": "f1e40c2252da2ec9d45b6c70a957d05482a0fa9c3df6c280bdc0ef63bddc46a6"
     },
     {
       "index": 80,
@@ -1049,10 +1049,10 @@
       "rejections": 1,
       "playerFills": 3,
       "endedAtMs": 90000,
-      "finalEventDigest": "319437bfef7249667404164b3fb9336ab5d19f26f0544d76a785a64d1de36dab",
-      "finalResultDigest": "eeff7dd39c26a7fa9e3ff58bb05ceb3269a394ecd25214b460b51d2eedda5cb9",
-      "replayEventDigest": "319437bfef7249667404164b3fb9336ab5d19f26f0544d76a785a64d1de36dab",
-      "replayResultDigest": "eeff7dd39c26a7fa9e3ff58bb05ceb3269a394ecd25214b460b51d2eedda5cb9"
+      "finalEventDigest": "d4609be5afcc58bad4f08d8e48ff03de38d4222c8f9ba6dcbd61794f879e7e84",
+      "finalResultDigest": "5cd3b1f6989ac5134ada856ac4b1b86ee332f7525f386eee786a1665b3ec5bf6",
+      "replayEventDigest": "d4609be5afcc58bad4f08d8e48ff03de38d4222c8f9ba6dcbd61794f879e7e84",
+      "replayResultDigest": "5cd3b1f6989ac5134ada856ac4b1b86ee332f7525f386eee786a1665b3ec5bf6"
     },
     {
       "index": 81,
@@ -1062,23 +1062,23 @@
       "rejections": 0,
       "playerFills": 0,
       "endedAtMs": 72120,
-      "finalEventDigest": "51d19a9fca97742b89b35c2dfce1a318b627a5d9ada971111435853f32e397b7",
-      "finalResultDigest": "2bf1e4b62048571ea758882d94fee521489ad90faf8bb52ab8b4aeee147971a7",
-      "replayEventDigest": "51d19a9fca97742b89b35c2dfce1a318b627a5d9ada971111435853f32e397b7",
-      "replayResultDigest": "2bf1e4b62048571ea758882d94fee521489ad90faf8bb52ab8b4aeee147971a7"
+      "finalEventDigest": "c39addf7541fa020ff24e13f9fb5fe21d25212ecb8a34a10a7517478e96f8189",
+      "finalResultDigest": "ceddbf86d1a91448b397e77e93f08c6bdcb4fd1bf05a1f2139e6371af88f873d",
+      "replayEventDigest": "c39addf7541fa020ff24e13f9fb5fe21d25212ecb8a34a10a7517478e96f8189",
+      "replayResultDigest": "ceddbf86d1a91448b397e77e93f08c6bdcb4fd1bf05a1f2139e6371af88f873d"
     },
     {
       "index": 82,
       "variant": "informed-fees",
       "seed": "golden-82",
       "actions": 4,
-      "rejections": 2,
-      "playerFills": 2,
+      "rejections": 1,
+      "playerFills": 4,
       "endedAtMs": 120000,
-      "finalEventDigest": "75c9b8a6494a4ea12c47f1020e8d1ecffc0d6c7d3f3b676a51fb49cb9a830148",
-      "finalResultDigest": "e8404e22cf65782905c3a49757c4e37497cf97d8a2ec059661e9464f1b50734e",
-      "replayEventDigest": "75c9b8a6494a4ea12c47f1020e8d1ecffc0d6c7d3f3b676a51fb49cb9a830148",
-      "replayResultDigest": "e8404e22cf65782905c3a49757c4e37497cf97d8a2ec059661e9464f1b50734e"
+      "finalEventDigest": "b1514322e9aa28dab8c428c0313489596abc29b0022332d26fbcb3e25d3ba162",
+      "finalResultDigest": "7ad0d7fb7a4223cbd177fcf017efaa58f04bd95a8ecfa0a1fd483c7aec07399a",
+      "replayEventDigest": "b1514322e9aa28dab8c428c0313489596abc29b0022332d26fbcb3e25d3ba162",
+      "replayResultDigest": "7ad0d7fb7a4223cbd177fcf017efaa58f04bd95a8ecfa0a1fd483c7aec07399a"
     },
     {
       "index": 83,
@@ -1086,25 +1086,25 @@
       "seed": "golden-83",
       "actions": 8,
       "rejections": 3,
-      "playerFills": 3,
+      "playerFills": 2,
       "endedAtMs": 90000,
-      "finalEventDigest": "69c980adb621753957234b63e6713c50dcb39dce6d0d770dd3a0b72abccd4cc4",
-      "finalResultDigest": "642529ee965ad5266182a5a063f6f15955254039e92891e1d0307308d0de7af7",
-      "replayEventDigest": "69c980adb621753957234b63e6713c50dcb39dce6d0d770dd3a0b72abccd4cc4",
-      "replayResultDigest": "642529ee965ad5266182a5a063f6f15955254039e92891e1d0307308d0de7af7"
+      "finalEventDigest": "e89acd580a7acec61ab6a2cfab09c0d389fb341c16bf0ca905ae0e54006a49da",
+      "finalResultDigest": "9a1e64cabe7e5b60866e7afa063146ae4af6d9b20c72d8cab9705e81cdbd2c3e",
+      "replayEventDigest": "e89acd580a7acec61ab6a2cfab09c0d389fb341c16bf0ca905ae0e54006a49da",
+      "replayResultDigest": "9a1e64cabe7e5b60866e7afa063146ae4af6d9b20c72d8cab9705e81cdbd2c3e"
     },
     {
       "index": 84,
       "variant": "calm",
       "seed": "golden-84",
       "actions": 6,
-      "rejections": 2,
-      "playerFills": 5,
+      "rejections": 1,
+      "playerFills": 4,
       "endedAtMs": 120000,
-      "finalEventDigest": "3b66713f3b37fc9036679bd08e6a917bc226a59d64186f409848716af1d2b698",
-      "finalResultDigest": "3811430e0950dd7afdf73577a867b2ce210737715f5f2c2beca700ef4af653bd",
-      "replayEventDigest": "3b66713f3b37fc9036679bd08e6a917bc226a59d64186f409848716af1d2b698",
-      "replayResultDigest": "3811430e0950dd7afdf73577a867b2ce210737715f5f2c2beca700ef4af653bd"
+      "finalEventDigest": "2b431740b0aa1d60a5ab84478a7c5c65fb0a7ba41965eff7205bc42ea0c8d916",
+      "finalResultDigest": "510c0133805655f5aaae103c481d9c57a6a69e33e713ed1c1512fcffb253b82a",
+      "replayEventDigest": "2b431740b0aa1d60a5ab84478a7c5c65fb0a7ba41965eff7205bc42ea0c8d916",
+      "replayResultDigest": "510c0133805655f5aaae103c481d9c57a6a69e33e713ed1c1512fcffb253b82a"
     },
     {
       "index": 85,
@@ -1114,10 +1114,10 @@
       "rejections": 0,
       "playerFills": 3,
       "endedAtMs": 120000,
-      "finalEventDigest": "1a60342ea766679501f3006647fc1ccba84fd88e1c0ef2a97787ac7c876bb7ba",
-      "finalResultDigest": "ca03eb347667ca04fe6177d25892a8c0a90539f036608bac76498741ab57f4bb",
-      "replayEventDigest": "1a60342ea766679501f3006647fc1ccba84fd88e1c0ef2a97787ac7c876bb7ba",
-      "replayResultDigest": "ca03eb347667ca04fe6177d25892a8c0a90539f036608bac76498741ab57f4bb"
+      "finalEventDigest": "a44e7236ae61f19a84e922b6520a5d2d4191c05691db8f166b304669dbed04b0",
+      "finalResultDigest": "3be4a2a23c765c5ea90996d87fecdb34ea8750f277f53efb270292aaf4e96b79",
+      "replayEventDigest": "a44e7236ae61f19a84e922b6520a5d2d4191c05691db8f166b304669dbed04b0",
+      "replayResultDigest": "3be4a2a23c765c5ea90996d87fecdb34ea8750f277f53efb270292aaf4e96b79"
     },
     {
       "index": 86,
@@ -1127,10 +1127,10 @@
       "rejections": 2,
       "playerFills": 3,
       "endedAtMs": 90000,
-      "finalEventDigest": "417d9ac7b5bb19ff92a9ae6ae610e088e716e6408cf489ef942a5249f236ed0b",
-      "finalResultDigest": "0721f42139bbca2bdd2ed8abcb9398dcb8ad48fe9c31fed965152736745888ca",
-      "replayEventDigest": "417d9ac7b5bb19ff92a9ae6ae610e088e716e6408cf489ef942a5249f236ed0b",
-      "replayResultDigest": "0721f42139bbca2bdd2ed8abcb9398dcb8ad48fe9c31fed965152736745888ca"
+      "finalEventDigest": "40190a4a45f4d3a02c4a105510ccad6e16cbf2633ceaf49a12f9732b99aa9618",
+      "finalResultDigest": "4b9d689938fca2970b1b54abbf8b19f593a10633d198fa2d1b3725618db4e6bc",
+      "replayEventDigest": "40190a4a45f4d3a02c4a105510ccad6e16cbf2633ceaf49a12f9732b99aa9618",
+      "replayResultDigest": "4b9d689938fca2970b1b54abbf8b19f593a10633d198fa2d1b3725618db4e6bc"
     },
     {
       "index": 87,
@@ -1138,12 +1138,12 @@
       "seed": "golden-87",
       "actions": 5,
       "rejections": 1,
-      "playerFills": 5,
+      "playerFills": 4,
       "endedAtMs": 79184,
-      "finalEventDigest": "ec746d0ca413a673d2d44ed3528a52b7cdc7dd543fc9fd1ee34628ec1caae32c",
-      "finalResultDigest": "77c9d82086218cd47b788732d0cd9268c1aaab7949d9d1a3d458b667662c8333",
-      "replayEventDigest": "ec746d0ca413a673d2d44ed3528a52b7cdc7dd543fc9fd1ee34628ec1caae32c",
-      "replayResultDigest": "77c9d82086218cd47b788732d0cd9268c1aaab7949d9d1a3d458b667662c8333"
+      "finalEventDigest": "07d83f8d3b15c07b382c01c8eefd17be1d0392274d1ef7dbe6958c68e5aaa2ab",
+      "finalResultDigest": "0db1398dafc439cb4e4480ad771f7f54bf707ce434107c247cc4aef67b9307c8",
+      "replayEventDigest": "07d83f8d3b15c07b382c01c8eefd17be1d0392274d1ef7dbe6958c68e5aaa2ab",
+      "replayResultDigest": "0db1398dafc439cb4e4480ad771f7f54bf707ce434107c247cc4aef67b9307c8"
     },
     {
       "index": 88,
@@ -1151,12 +1151,12 @@
       "seed": "golden-88",
       "actions": 7,
       "rejections": 2,
-      "playerFills": 6,
+      "playerFills": 7,
       "endedAtMs": 120000,
-      "finalEventDigest": "3371cfa86f21d94826e2f8dacd8a553d96406de3390c69a8cdeb429b08fed009",
-      "finalResultDigest": "8d9ffd2950802aa323ef384844a56285ed4bc939431e1db33e7faa5dc20b6532",
-      "replayEventDigest": "3371cfa86f21d94826e2f8dacd8a553d96406de3390c69a8cdeb429b08fed009",
-      "replayResultDigest": "8d9ffd2950802aa323ef384844a56285ed4bc939431e1db33e7faa5dc20b6532"
+      "finalEventDigest": "1663c7ada7e8be528d9e3288014625b1baee14c4691c2f4c245da0d7158fe64f",
+      "finalResultDigest": "d5381810ddf839aa1d893535b4b741a552358a8a42009a0dcd63b5c00bdc29cd",
+      "replayEventDigest": "1663c7ada7e8be528d9e3288014625b1baee14c4691c2f4c245da0d7158fe64f",
+      "replayResultDigest": "d5381810ddf839aa1d893535b4b741a552358a8a42009a0dcd63b5c00bdc29cd"
     },
     {
       "index": 89,
@@ -1166,10 +1166,10 @@
       "rejections": 0,
       "playerFills": 0,
       "endedAtMs": 90000,
-      "finalEventDigest": "05ad8444ac9a86f1d409023056d6c46b0aceac061cd936aa3e95928ceb465ed0",
-      "finalResultDigest": "1eee470daf084d810de73ddb7bd9fc98957bfbc2296b097188b841a059dc3086",
-      "replayEventDigest": "05ad8444ac9a86f1d409023056d6c46b0aceac061cd936aa3e95928ceb465ed0",
-      "replayResultDigest": "1eee470daf084d810de73ddb7bd9fc98957bfbc2296b097188b841a059dc3086"
+      "finalEventDigest": "81078c9f55d3f3a40d8856115af602842540d8c131db9b95020e7a483f1c65a9",
+      "finalResultDigest": "3fbbc49f6285a8e83e6c9821bf18030c17ed8c0b6ab5b9ce6b0b3ff8e4fe4650",
+      "replayEventDigest": "81078c9f55d3f3a40d8856115af602842540d8c131db9b95020e7a483f1c65a9",
+      "replayResultDigest": "3fbbc49f6285a8e83e6c9821bf18030c17ed8c0b6ab5b9ce6b0b3ff8e4fe4650"
     },
     {
       "index": 90,
@@ -1177,12 +1177,12 @@
       "seed": "golden-90",
       "actions": 3,
       "rejections": 0,
-      "playerFills": 2,
+      "playerFills": 0,
       "endedAtMs": 120000,
-      "finalEventDigest": "8459fc2372c29f552e9029dec9997d2981457acc7640e3e63e52ed4487bc127e",
-      "finalResultDigest": "d0c3e68e11c3bd4cada09823767e64befe85d8a6af3a27421aab303f8f5af98d",
-      "replayEventDigest": "8459fc2372c29f552e9029dec9997d2981457acc7640e3e63e52ed4487bc127e",
-      "replayResultDigest": "d0c3e68e11c3bd4cada09823767e64befe85d8a6af3a27421aab303f8f5af98d"
+      "finalEventDigest": "154797482d4924cb8b190a87a011c75695939ae2cce3f4433ce0ab1ba6a03a72",
+      "finalResultDigest": "bd8322d60728fd3d7698e65b47d20389d920ffcecd2de3f9c870a52d0acbb481",
+      "replayEventDigest": "154797482d4924cb8b190a87a011c75695939ae2cce3f4433ce0ab1ba6a03a72",
+      "replayResultDigest": "bd8322d60728fd3d7698e65b47d20389d920ffcecd2de3f9c870a52d0acbb481"
     },
     {
       "index": 91,
@@ -1190,12 +1190,12 @@
       "seed": "golden-91",
       "actions": 5,
       "rejections": 2,
-      "playerFills": 5,
+      "playerFills": 3,
       "endedAtMs": 120000,
-      "finalEventDigest": "4b66180b588cb701b4e92ad5f662f208222bd6cbdbedcacfde1d673f26837531",
-      "finalResultDigest": "2b364d1e62f2f411c274078fc356cb1c9201130e4244fa66ee78af3b6390037e",
-      "replayEventDigest": "4b66180b588cb701b4e92ad5f662f208222bd6cbdbedcacfde1d673f26837531",
-      "replayResultDigest": "2b364d1e62f2f411c274078fc356cb1c9201130e4244fa66ee78af3b6390037e"
+      "finalEventDigest": "4c094b8129724f8d09e8c232dcd37d2b9ef9843aee2905e2e05d32ba792bc3e1",
+      "finalResultDigest": "b4d4e9e0ad61bd680e248d1cca46e8181635ceecbcd5588743e61f3045ded498",
+      "replayEventDigest": "4c094b8129724f8d09e8c232dcd37d2b9ef9843aee2905e2e05d32ba792bc3e1",
+      "replayResultDigest": "b4d4e9e0ad61bd680e248d1cca46e8181635ceecbcd5588743e61f3045ded498"
     },
     {
       "index": 92,
@@ -1205,10 +1205,10 @@
       "rejections": 2,
       "playerFills": 4,
       "endedAtMs": 90000,
-      "finalEventDigest": "0b34ddbb2996b1059f76a4ecd63ca8145472056a92afbcbe0f94099adeadf8b9",
-      "finalResultDigest": "c6fcc71c6391733bf10b0ab7009d0c7a62499fd30e7bac464bbb981af4ef370d",
-      "replayEventDigest": "0b34ddbb2996b1059f76a4ecd63ca8145472056a92afbcbe0f94099adeadf8b9",
-      "replayResultDigest": "c6fcc71c6391733bf10b0ab7009d0c7a62499fd30e7bac464bbb981af4ef370d"
+      "finalEventDigest": "016c8bff22af50438e6130ee38ab0e85811cac458b444da106aa44c130d9f52b",
+      "finalResultDigest": "2d3b09d0180ab8e51638396874d047b8d772cab708793391c01dce4fcad726d2",
+      "replayEventDigest": "016c8bff22af50438e6130ee38ab0e85811cac458b444da106aa44c130d9f52b",
+      "replayResultDigest": "2d3b09d0180ab8e51638396874d047b8d772cab708793391c01dce4fcad726d2"
     },
     {
       "index": 93,
@@ -1216,12 +1216,12 @@
       "seed": "golden-93",
       "actions": 4,
       "rejections": 2,
-      "playerFills": 2,
+      "playerFills": 3,
       "endedAtMs": 120000,
-      "finalEventDigest": "ba005837d472d3107bfbd22360b4cddf5a89809749a87e0b51c45258e8429f0f",
-      "finalResultDigest": "129a0be921e2be35aa31890cb3603fb8d069f8306a87bc8ee9a4ebdfe10665ec",
-      "replayEventDigest": "ba005837d472d3107bfbd22360b4cddf5a89809749a87e0b51c45258e8429f0f",
-      "replayResultDigest": "129a0be921e2be35aa31890cb3603fb8d069f8306a87bc8ee9a4ebdfe10665ec"
+      "finalEventDigest": "9af9ab52b8453800d8dd3e710717c776f5303c85fbc4536fe05e46a061b48dab",
+      "finalResultDigest": "46dc2df8081ccb44efd5b648d6e96f80d0f0ced2f6e06163070055c5acf84e07",
+      "replayEventDigest": "9af9ab52b8453800d8dd3e710717c776f5303c85fbc4536fe05e46a061b48dab",
+      "replayResultDigest": "46dc2df8081ccb44efd5b648d6e96f80d0f0ced2f6e06163070055c5acf84e07"
     },
     {
       "index": 94,
@@ -1229,12 +1229,12 @@
       "seed": "golden-94",
       "actions": 3,
       "rejections": 1,
-      "playerFills": 3,
+      "playerFills": 2,
       "endedAtMs": 120000,
-      "finalEventDigest": "ce89b4061eb633e26b25e41d341ae4351465c1dd0937274afaabba6fb8bc8705",
-      "finalResultDigest": "2ca530fff006c44b1a307d1b93f20cfb3c8fc7827b468c3ca31f51d49b7046b9",
-      "replayEventDigest": "ce89b4061eb633e26b25e41d341ae4351465c1dd0937274afaabba6fb8bc8705",
-      "replayResultDigest": "2ca530fff006c44b1a307d1b93f20cfb3c8fc7827b468c3ca31f51d49b7046b9"
+      "finalEventDigest": "10f3e1b4a10d1260b290a4a5041095af0c05b58b4efaec582cfc80cc0db5040d",
+      "finalResultDigest": "dd7924598899afe6c7268ab9df7c8748ccbaeef37072e2ce27bd3b6537575062",
+      "replayEventDigest": "10f3e1b4a10d1260b290a4a5041095af0c05b58b4efaec582cfc80cc0db5040d",
+      "replayResultDigest": "dd7924598899afe6c7268ab9df7c8748ccbaeef37072e2ce27bd3b6537575062"
     },
     {
       "index": 95,
@@ -1242,12 +1242,12 @@
       "seed": "golden-95",
       "actions": 6,
       "rejections": 1,
-      "playerFills": 6,
+      "playerFills": 3,
       "endedAtMs": 90000,
-      "finalEventDigest": "a0e97a100653b9ca8ef267da9c23d12bfd1580db9b42cb73b3b402ff82facc4c",
-      "finalResultDigest": "36124051cf2c72c29e096f134551b0a4bf002320219587e2d236044cff36bdb8",
-      "replayEventDigest": "a0e97a100653b9ca8ef267da9c23d12bfd1580db9b42cb73b3b402ff82facc4c",
-      "replayResultDigest": "36124051cf2c72c29e096f134551b0a4bf002320219587e2d236044cff36bdb8"
+      "finalEventDigest": "6bc3c8a45fea59211490612e97056a861cfdf90295d1c279564f7512ec4dcb7a",
+      "finalResultDigest": "5a5e137989e5071369f6813bdeabaa08dde8b5afdf765e662a35a07100ff7d82",
+      "replayEventDigest": "6bc3c8a45fea59211490612e97056a861cfdf90295d1c279564f7512ec4dcb7a",
+      "replayResultDigest": "5a5e137989e5071369f6813bdeabaa08dde8b5afdf765e662a35a07100ff7d82"
     },
     {
       "index": 96,
@@ -1257,10 +1257,10 @@
       "rejections": 5,
       "playerFills": 1,
       "endedAtMs": 120000,
-      "finalEventDigest": "d8410d82bd6b41cf1cb976f352fb9bf977f24409328ac1d1831bd6390aca45da",
-      "finalResultDigest": "57fff6d7a55e21074d3ddc7a06f3ccf5c090cb932cadf93561a0563c86809e0a",
-      "replayEventDigest": "d8410d82bd6b41cf1cb976f352fb9bf977f24409328ac1d1831bd6390aca45da",
-      "replayResultDigest": "57fff6d7a55e21074d3ddc7a06f3ccf5c090cb932cadf93561a0563c86809e0a"
+      "finalEventDigest": "d141928b4ae72db5ddc79fa873f4a55d9917439d0def1dbc40ea522f220c5166",
+      "finalResultDigest": "378598460df73d071cae3d17755bab70dae0063596427f5a45eaeeb960229143",
+      "replayEventDigest": "d141928b4ae72db5ddc79fa873f4a55d9917439d0def1dbc40ea522f220c5166",
+      "replayResultDigest": "378598460df73d071cae3d17755bab70dae0063596427f5a45eaeeb960229143"
     },
     {
       "index": 97,
@@ -1270,10 +1270,10 @@
       "rejections": 0,
       "playerFills": 2,
       "endedAtMs": 103536,
-      "finalEventDigest": "c12d4bc1a75b60a3a1622c793d5bf19e1adce0a18bb7fa79622902cac54cf960",
-      "finalResultDigest": "a13ce9964b2ae192e372a05c250864ad972a2c8c20017a1b60cb39a9a5fb58d1",
-      "replayEventDigest": "c12d4bc1a75b60a3a1622c793d5bf19e1adce0a18bb7fa79622902cac54cf960",
-      "replayResultDigest": "a13ce9964b2ae192e372a05c250864ad972a2c8c20017a1b60cb39a9a5fb58d1"
+      "finalEventDigest": "243d4727ad0c879b2f8f97cb8de14905ec49d84d7fee0d1270e15b8e22972455",
+      "finalResultDigest": "0899467ece8ba1efb5fc5812c52610254dc4deacb028d8719cb52d93779e955a",
+      "replayEventDigest": "243d4727ad0c879b2f8f97cb8de14905ec49d84d7fee0d1270e15b8e22972455",
+      "replayResultDigest": "0899467ece8ba1efb5fc5812c52610254dc4deacb028d8719cb52d93779e955a"
     },
     {
       "index": 98,
@@ -1281,12 +1281,12 @@
       "seed": "golden-98",
       "actions": 6,
       "rejections": 4,
-      "playerFills": 3,
+      "playerFills": 4,
       "endedAtMs": 90000,
-      "finalEventDigest": "960ed4d98d007d52ccdd9a18465a7f40c44d696f1ef0787eafedd4e47a65a562",
-      "finalResultDigest": "04df34b39d52f2c5ac2aa6f483aeff33e16755acf4a4c644e2d136440bbfca72",
-      "replayEventDigest": "960ed4d98d007d52ccdd9a18465a7f40c44d696f1ef0787eafedd4e47a65a562",
-      "replayResultDigest": "04df34b39d52f2c5ac2aa6f483aeff33e16755acf4a4c644e2d136440bbfca72"
+      "finalEventDigest": "c4362f8b9ee9e35e014ce02ad807b69ce771ec3336710df9348763552bb19f5f",
+      "finalResultDigest": "1f2978b693ccc35a46ee0246a42fefbc248619c33123b926c596d554eec26305",
+      "replayEventDigest": "c4362f8b9ee9e35e014ce02ad807b69ce771ec3336710df9348763552bb19f5f",
+      "replayResultDigest": "1f2978b693ccc35a46ee0246a42fefbc248619c33123b926c596d554eec26305"
     },
     {
       "index": 99,
@@ -1296,10 +1296,10 @@
       "rejections": 3,
       "playerFills": 3,
       "endedAtMs": 120000,
-      "finalEventDigest": "babe0a38f24c3690493ee739ce486efa171d363c39cc74b580c54453eba9733b",
-      "finalResultDigest": "0048dd6faa5b5deefb96b1c17a0b358b7f884bba0eaa45f69512594c6ed8cc63",
-      "replayEventDigest": "babe0a38f24c3690493ee739ce486efa171d363c39cc74b580c54453eba9733b",
-      "replayResultDigest": "0048dd6faa5b5deefb96b1c17a0b358b7f884bba0eaa45f69512594c6ed8cc63"
+      "finalEventDigest": "b048f5ba26af6518051f907116fa928766ae84ddc40c829f2372999d18111927",
+      "finalResultDigest": "e271a619c3e19be04182b5a6c3d9af7f95f04e4dafd79f53fe2540540c280d80",
+      "replayEventDigest": "b048f5ba26af6518051f907116fa928766ae84ddc40c829f2372999d18111927",
+      "replayResultDigest": "e271a619c3e19be04182b5a6c3d9af7f95f04e4dafd79f53fe2540540c280d80"
     }
   ]
 }

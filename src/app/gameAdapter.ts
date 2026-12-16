@@ -8,6 +8,7 @@ function sampleOf(view: PublicRunView, previous: MarketSample | undefined, ownFi
     bidTicks: view.bids[0]?.priceTicks ?? null,
     askTicks: view.asks[0]?.priceTicks ?? null,
     lastTradeTicks: last,
+    markTicks: view.markTicks,
     othersTradeTicks: !ownFill && previous !== undefined && last !== previous.lastTradeTicks ? last : null,
     cashMinor: view.portfolio.cashMinor,
     position: view.portfolio.position,

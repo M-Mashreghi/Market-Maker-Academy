@@ -112,14 +112,14 @@ export const GAME_MODES: readonly GameMode[] = [
     scenario: {
       ...S01,
       id: 'S04',
-      // Version 2 drops the inventory_maker agent: it skews around a midpoint its
-      // own quotes set, which drove every run to a few ticks (docs/ENGINE_ASSUMPTIONS.md).
-      version: 2,
+      // Version 2 had no inventory_maker; version 3 brings it back, fixed (ADR-0009).
+      version: 3,
       title: 'Informed Traders',
       difficulty: 'intermediate',
       agents: [
         { type: 'noise_taker', count: 4 },
         { type: 'uninformed_maker', count: 1 },
+        { type: 'inventory_maker', count: 1 },
         { type: 'informed_trader', count: 1 },
       ],
       eventModel: { type: 'mixed', activityPerMinute: 30, volatilityTicks: 6 },

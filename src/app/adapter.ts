@@ -7,6 +7,8 @@ export interface MarketSample {
   readonly bidTicks: number | null;
   readonly askTicks: number | null;
   readonly lastTradeTicks: number | null;
+  /** The engine's public mark (`PublicRunView.markTicks`). */
+  readonly markTicks: number;
   /** Price of a trade between other traders seen in this step (the public last price changed without a player fill). */
   readonly othersTradeTicks: number | null;
   readonly cashMinor: number;
