@@ -631,6 +631,14 @@ function phaseChange(s: Internal, from: RunStatus, to: RunStatus, emitStart: boo
   });
 }
 
+function endInternal(s: Internal): Transition {
+  if (s.status !== 'running' && s.status !== 'paused') return unchanged(s, rejection('INVALID_PHASE'));
+  return guarded(s, (w) => {
+    endSession(w, s.config);
+    return null;
+  });
+}
+
 // ---------------------------------------------------------------------------
 // Result
 
@@ -775,6 +783,7 @@ export function createEngine(options: EngineOptions = {}): EngineApi {
     start: (state: RunState) => phaseChange(fromState(state), 'ready', 'running', true),
     pause: (state: RunState) => phaseChange(fromState(state), 'running', 'paused', false),
     resume: (state: RunState) => phaseChange(fromState(state), 'paused', 'running', false),
+    end: (state: RunState) => endInternal(fromState(state)),
     submitAction: (state: RunState, action: PlayerAction) => submitActionInternal(fromState(state), action),
     advance: (state: RunState, maxEvents: number) => advanceInternal(fromState(state), maxEvents, null),
     advanceUntil: (state: RunState, virtualMs: number) => advanceInternal(fromState(state), null, virtualMs),

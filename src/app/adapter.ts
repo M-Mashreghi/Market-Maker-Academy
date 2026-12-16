@@ -44,6 +44,11 @@ export interface GameAdapter {
    * by one and each is sampled, but subscribers are told once, at the end.
    */
   advanceTo(virtualMs: number): DomainRejection | null;
+  /** Stop the engine clock; orders are refused until `resume`. Never moves virtual time. */
+  pause(): DomainRejection | null;
+  resume(): DomainRejection | null;
+  /** End the session now, at the current virtual time. */
+  end(): DomainRejection | null;
   /** Subscribe to snapshot changes; returns an unsubscribe function. */
   subscribe(listener: (view: PublicRunView) => void): () => void;
   /** Finish the run and return the final, event-backed result. */

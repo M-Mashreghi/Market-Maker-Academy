@@ -45,7 +45,17 @@ export function createGameAdapter(api: EngineApi, initial: RunState): GameAdapte
     for (const listener of listeners) listener(view);
   };
 
+  /** One phase change; a refused one leaves the snapshot untouched. */
+  const change = (step: (s: RunState) => Transition): DomainRejection | null => {
+    const t = step(state);
+    if (t.rejection === null) commit([t]);
+    return t.rejection;
+  };
+
   return {
+    pause: () => change(api.pause),
+    resume: () => change(api.resume),
+    end: () => change(api.end),
     getView: () => snapshot.view,
     getSnapshot: () => snapshot,
     dispatch(action: PlayerAction): DomainRejection | null {

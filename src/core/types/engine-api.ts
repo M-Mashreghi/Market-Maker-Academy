@@ -116,6 +116,8 @@ export interface EngineApi {
   pause(state: RunState): Transition;
   /** `paused` -> `running`. */
   resume(state: RunState): Transition;
+  /** `running` or `paused` -> `finished` at the current virtual time: marks, cancels resting orders, emits `run_finished`. */
+  end(state: RunState): Transition;
   submitAction(state: RunState, action: PlayerAction): Transition;
   /** Process up to `maxEvents` exogenous tape items (1..10000). */
   advance(state: RunState, maxEvents: number): Transition;

@@ -15,6 +15,9 @@
 - An exam is not an official certification; a locally graded score is unverified.
 - Important: a browser-only bundle cannot securely hide correct answers from a determined user. Do not advertise cheat-proof rankings.
 
+## Timed clock (defined in TASK-2.5, not offered to players yet)
+`src/app/sessionClock.ts` defines two clock policies. `practice` (free play) allows pause and single rounds, and never moves more than one second of market time per timer tick, so a sleeping tab cannot skip the market ahead. `timed` is for later timed assessments: after Start there is no pause and no single rounds, and the clock catches up with real elapsed time after a delay. Tell the player both facts before the start. Neither policy can change a result: only the actions and the virtual times they were sent at matter.
+
 ## Mastery scheme — provisional, test before shipping
 Report **Knowledge**, **Pricing**, **Risk**, and **Execution** separately, all in [0,100] with explicit normalization. Do not combine raw P&L across different volatility/starting capital without normalization. Declare penalties/constraints; no point inflation for large-risk strategies. Show a score explanation and benchmark context.
 
