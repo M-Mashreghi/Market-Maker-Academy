@@ -77,6 +77,8 @@ The all-zero digests above are **placeholders, not authentic replay hashes**. A 
 
 ## Storage and imports
 
+**Learning progress (TASK-3.6).** Saved in IndexedDB database `market-maker-academy`, store `records`, key `progress`, as `{ schemaVersion: 1, lessons: { [lessonId]: { seen: number[], sectionCount, completed } }, attempts: { [questionId]: { attempts, correct, lastCorrect } } }`. It holds no timestamps, names or identifiers. On load the record is validated with bounds (500 lessons, 5,000 questions, 200 sections, counts consistent); a damaged record or one with another `schemaVersion` is left untouched, progress for the tab is kept in memory and the screen says so, and reset deletes it. When a newer app version changes a lesson's section count, its reading marks restart but `completed` is kept. If the browser refuses IndexedDB, progress lives in memory for the tab. Export writes the same record as a JSON file; nothing is uploaded.
+
 Local IndexedDB holds optional completed runs, actions, preferences and mastery. All data must be exportable/deletable; handle denied quota and migrations gracefully. Imports are bounded data, not executable code. Validate schema, size and internal references, and recompute financial totals rather than trusting imported claims.
 
 ## Shareability and trust

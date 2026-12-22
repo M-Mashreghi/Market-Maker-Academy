@@ -1,15 +1,27 @@
 import { useSyncExternalStore } from 'react';
 import { hrefFor } from '../../app/routes';
 import type { Academy } from '../../content/academy';
-import { statusOf, STATUS_LABEL, tabProgress, type ProgressStore } from '../../content/progress';
+import { recommendNext } from '../../content/learning';
+import { appProgress, statusOf, STATUS_LABEL, type ProgressStore } from '../../content/progress';
 
 /** Levels, lessons with their reading status, and the glossary (TASK-3.1.3). */
-export function AcademyIndex({ academy, store = tabProgress }: { readonly academy: Academy; readonly store?: ProgressStore }) {
+export function AcademyIndex({ academy, store = appProgress() }: { readonly academy: Academy; readonly store?: ProgressStore }) {
   useSyncExternalStore(store.subscribe, store.version);
+  const next = recommendNext(academy, store);
   return (
     <>
       <p>Eight levels, from what a bid and an ask are to quantitative quoting models. Lessons work offline; nothing is sent anywhere.</p>
-      <p className="muted">Reading progress is kept only while this tab is open; saving it in this browser comes in a later version.</p>
+      {next === null ? (
+        <p>You have read every lesson. Practise in the games, or reread any lesson below.</p>
+      ) : (
+        <p className="academy-next">
+          {next.reason === 'continue' ? 'Continue reading: ' : next.reason === 'start' ? 'Start here: ' : 'Next lesson for you: '}
+          <a href={hrefFor('lesson', { lessonId: next.lesson.id })}>{next.lesson.title}</a>
+        </p>
+      )}
+      <p className="muted">
+        Your progress is kept only in this browser. <a href={hrefFor('stats')}>See, export or reset it</a>.
+      </p>
       {academy.course.levels.map((level) => (
         <section key={level.level} aria-labelledby={`level-${level.level}`}>
           <h2 id={`level-${level.level}`}>

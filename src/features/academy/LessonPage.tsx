@@ -1,11 +1,12 @@
 import { useRef, useSyncExternalStore } from 'react';
 import { hrefFor } from '../../app/routes';
 import { neighbors, type Academy } from '../../content/academy';
-import { statusOf, STATUS_LABEL, tabProgress, type ProgressStore } from '../../content/progress';
+import { appProgress, statusOf, STATUS_LABEL, type ProgressStore } from '../../content/progress';
 import type { Lesson } from '../../content/schema';
 import { modeForScenario } from '../play/modes';
 import { newSeed, runIdFor } from '../play/runSetup';
 import { Button } from '../../shared/ui';
+import { CheckQuestion } from './CheckQuestion';
 import { LessonView, sectionCount } from './LessonView';
 import { useReadingProgress, type ObserverFactory } from './useReadingProgress';
 
@@ -23,13 +24,14 @@ export interface LessonPageProps {
  * A lesson with its surroundings (TASK-3.1.3): prerequisites (advice, never a
  * lock), reading progress, the practice game and previous/next lessons.
  */
-export function LessonPage({ academy, lesson, store = tabProgress, observerFactory, randomBytes = browserRandomBytes }: LessonPageProps) {
+export function LessonPage({ academy, lesson, store = appProgress(), observerFactory, randomBytes = browserRandomBytes }: LessonPageProps) {
   const ref = useRef<HTMLElement>(null);
   useReadingProgress(ref, lesson.id, store, observerFactory);
   useSyncExternalStore(store.subscribe, store.version);
   const progress = store.get(lesson.id);
   const total = sectionCount(lesson);
   const read = progress?.sectionCount === total ? progress.seen.length : 0;
+  const questions = lesson.checkQuestionIds.flatMap((id) => academy.questions.get(id) ?? []);
   const { previous, next } = neighbors(academy, lesson.id);
   const unread = lesson.prerequisites.filter((id) => statusOf(store.get(id)) !== 'read');
   const mode = modeForScenario(lesson.practice.scenarioId);
@@ -62,7 +64,7 @@ export function LessonPage({ academy, lesson, store = tabProgress, observerFacto
           </progress>
         </label>{' '}
         <span role="status">
-          {read} of {total} sections read
+          {read} of {total} sections read{progress?.completed && read < total ? ' (you finished an earlier version of this lesson)' : ''}
         </span>
       </p>
     </>
@@ -70,6 +72,14 @@ export function LessonPage({ academy, lesson, store = tabProgress, observerFacto
 
   const after = (
     <>
+      {questions.length > 0 && (
+        <section aria-labelledby={`${lesson.id}-check`}>
+          <h2 id={`${lesson.id}-check`}>Check your understanding</h2>
+          {questions.map((q) => (
+            <CheckQuestion key={q.id} question={q} store={store} />
+          ))}
+        </section>
+      )}
       <section aria-labelledby={`${lesson.id}-practice`}>
         <h2 id={`${lesson.id}-practice`}>Practice</h2>
         <p>{lesson.practice.text}</p>

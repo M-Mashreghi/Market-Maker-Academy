@@ -45,7 +45,8 @@ describe('App shell', () => {
     goTo('#/learn');
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Academy');
     expect(screen.getByRole('heading', { level: 2, name: 'Level 1: Market basics' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Bid, Ask and Midprice' })).toHaveAttribute('href', '#/learn/L01');
+    expect(screen.getByText('Start here:', { exact: false }).querySelector('a')).toHaveAttribute('href', '#/learn/L01');
+    expect(screen.getAllByRole('link', { name: 'Bid, Ask and Midprice' }).every((a) => a.getAttribute('href') === '#/learn/L01')).toBe(true);
   });
 
   it('renders an in-app not-found state for unknown routes with a way home', () => {

@@ -6,7 +6,7 @@ test('a reader opens a lesson, uses its lab and glossary, and starts the practic
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto('/#/learn');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Academy');
-  await page.getByRole('link', { name: 'Bid, Ask and Midprice' }).click();
+  await page.getByRole('region', { name: /^Level 1/ }).getByRole('link', { name: 'Bid, Ask and Midprice' }).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Bid, Ask and Midprice');
 
   const lab = page.getByRole('group', { name: 'Spread calculator' });
@@ -72,5 +72,30 @@ test('risk and news lessons: the same market before and after a headline', async
   await page.goto('/#/learn/L14');
   await page.getByRole('button', { name: 'Run 40 seconds' }).click();
   await expect(page.getByRole('group', { name: 'Market sandbox' }).getByRole('status')).toContainText('beyond the scenario limit');
+  expect(errors).toEqual([]);
+});
+
+test('progress is saved in the browser, survives a reload and can be reset', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto('/#/learn/L04');
+  const check = page.getByRole('group', { name: /expected value\?$/ });
+  await check.getByLabel('35 ticks').check();
+  await check.getByRole('button', { name: 'Check answer' }).click();
+  await expect(check.getByRole('status')).toContainText('Correct.');
+  await page.getByRole('heading', { name: 'Practice' }).scrollIntoViewIfNeeded();
+  await page.getByRole('link', { name: /^Next:/ }).scrollIntoViewIfNeeded();
+  await expect(page.getByText(/sections read/)).not.toHaveText(/^0 of/);
+  await page.reload();
+  await page.goto('/#/stats');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('My progress');
+  await expect(page.getByText(/saved in this browser \(IndexedDB\)/)).toBeVisible();
+  const row = page.getByRole('row', { name: /^Probability/ });
+  await expect(row).toContainText('1 of');
+  await page.getByRole('button', { name: 'Reset progress' }).click();
+  await page.getByRole('button', { name: 'Yes, delete my progress' }).click();
+  await expect(page.getByText('Your learning progress was deleted from this browser.')).toBeVisible();
+  await page.reload();
+  await expect(page.getByText(/^0 of 24 lessons read/)).toBeVisible();
   expect(errors).toEqual([]);
 });

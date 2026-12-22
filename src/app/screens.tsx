@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { academyScreen, lessonScreen } from '../features/academy/screens';
+import { academyScreen, lessonScreen, progressScreen } from '../features/academy/screens';
 import { PlayScreen } from '../features/play/PlayScreen';
 import { RunScreen } from '../features/play/RunScreen';
 import { ResultScreen } from '../features/result/ResultScreen';
@@ -142,17 +142,7 @@ export function screenFor(match: RouteMatch): ScreenContent {
         ),
       };
     case 'stats':
-      return {
-        heading: 'My progress',
-        body: (
-          <>
-            <Feedback tone="info">
-              No local history yet. Finished runs, lessons and exams will appear here, stored only in this browser.
-            </Feedback>
-            <Links items={[['Go to Play', PLAY]]} />
-          </>
-        ),
-      };
+      return progressScreen();
     case 'settings':
       return {
         heading: 'Settings',

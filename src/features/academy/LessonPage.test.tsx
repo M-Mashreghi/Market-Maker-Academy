@@ -80,7 +80,8 @@ describe('AcademyIndex', () => {
     store.markSeen('L90', 0, 5);
     render(<AcademyIndex academy={academy} store={store} />);
     expect(screen.getByRole('heading', { level: 2, name: 'Level 1: Fixtures' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Fixture: a reading lesson' }).parentElement).toHaveTextContent('(3 min, in progress)');
+    expect(screen.getAllByRole('link', { name: 'Fixture: a reading lesson' }).at(-1)?.parentElement).toHaveTextContent('(3 min, in progress)');
+    expect(screen.getByText('Continue reading:', { exact: false })).toHaveTextContent('Continue reading: Fixture: a reading lesson');
     expect(screen.getByRole('link', { name: 'Fixture: a lab lesson' }).parentElement).toHaveTextContent('(4 min, not started)');
     const terms = within(screen.getByRole('region', { name: 'Glossary' })).getAllByRole('term').map((t) => t.textContent);
     expect(terms).toEqual([...terms].sort((a, b) => (a ?? '').localeCompare(b ?? '', 'en')));

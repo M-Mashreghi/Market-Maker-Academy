@@ -6,6 +6,7 @@ import type { Validated } from '../../content/schema';
 import { Feedback } from '../../shared/ui';
 import { AcademyIndex } from './AcademyIndex';
 import { LessonPage } from './LessonPage';
+import { ProgressScreen } from '../progress/ProgressScreen';
 
 export interface AcademyScreen {
   readonly heading: string;
@@ -50,4 +51,9 @@ export function lessonScreen(lessonId: string, content: Validated<Academy> = SHI
     };
   }
   return { heading: lesson.title, body: <LessonPage key={lesson.id} academy={content.value} lesson={lesson} /> };
+}
+
+export function progressScreen(content: Validated<Academy> = SHIPPED_ACADEMY): AcademyScreen {
+  if (!content.ok) return { heading: 'My progress', body: <ContentProblems problems={content.problems} /> };
+  return { heading: 'My progress', body: <ProgressScreen academy={content.value} /> };
 }
