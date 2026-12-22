@@ -68,5 +68,82 @@
       "rejections": [],
       "finalEventDigest": "c786ab3d220205fbb31134bd07822004d238660968733dacb14e1bb0e9461834"
     }
+  ],
+  "S03": [
+    {
+      "policy": "no action",
+      "seed": "inventorytrap",
+      "fills": 0,
+      "boughtUnits": 0,
+      "soldUnits": 0,
+      "finalPosition": 0,
+      "pnlMinor": 0,
+      "rejections": [],
+      "finalEventDigest": "3b1db83002671bef37774d2ebcdbbf5b720ff59259756847b0ac405a03101afd"
+    },
+    {
+      "policy": "ignores inventory",
+      "seed": "inventorytrap",
+      "fills": 24,
+      "boughtUnits": 22,
+      "soldUnits": 12,
+      "finalPosition": 10,
+      "pnlMinor": -528,
+      "rejections": [
+        "place_limit:POSITION_LIMIT",
+        "place_limit:POSITION_LIMIT",
+        "place_limit:POSITION_LIMIT",
+        "place_limit:POSITION_LIMIT",
+        "place_limit:POSITION_LIMIT",
+        "place_limit:POSITION_LIMIT"
+      ],
+      "finalEventDigest": "e01bd6f13cf54d8c6d0c52f1d958836d0d365a710f3539f1090191a87e8f4994"
+    },
+    {
+      "policy": "skewed",
+      "seed": "inventorytrap",
+      "fills": 21,
+      "boughtUnits": 15,
+      "soldUnits": 15,
+      "finalPosition": 0,
+      "pnlMinor": -119,
+      "rejections": [],
+      "finalEventDigest": "14056a7a9ccfbf70395c90f080e6fb4ea5af929aae5e009e0ac46412b0578ef8"
+    }
+  ],
+  "S04": [
+    {
+      "policy": "no action",
+      "seed": "informedflow",
+      "fills": 0,
+      "boughtUnits": 0,
+      "soldUnits": 0,
+      "finalPosition": 10,
+      "pnlMinor": 310,
+      "rejections": [],
+      "finalEventDigest": "6271fd9c6dad2b7662feffcdacfb9ec109f698704fff51e9e8150287f3a776bb"
+    },
+    {
+      "policy": "tight",
+      "seed": "informedflow",
+      "fills": 26,
+      "boughtUnits": 16,
+      "soldUnits": 20,
+      "finalPosition": 6,
+      "pnlMinor": 267,
+      "rejections": [],
+      "finalEventDigest": "de1a815d11a23f9c4904e2d119cb67ff6dbab11da3055aeab3bfe31c47160ffe"
+    },
+    {
+      "policy": "wide",
+      "seed": "informedflow",
+      "fills": 15,
+      "boughtUnits": 7,
+      "soldUnits": 14,
+      "finalPosition": 3,
+      "pnlMinor": 300,
+      "rejections": [],
+      "finalEventDigest": "45c1bd3fd41b63b8cabfce60edf651897236ca8a4d211d3cf64473d468dd3778"
+    }
   ]
 }

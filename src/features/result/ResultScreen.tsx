@@ -9,6 +9,7 @@ import { findMode, type GameMode } from '../play/modes';
 import { parseRunId } from '../play/runSetup';
 import { debriefOf, type Debrief } from './debrief';
 import { findFinishedRun, type FinishedRun } from './finishedRuns';
+import { RevealPanel } from './RevealPanel';
 
 /** Debrief of a finished run (TASK-2.7.4). */
 export function ResultScreen({ runId }: { readonly runId: string }) {
@@ -76,12 +77,9 @@ function DebriefView({ run, mode }: { readonly run: FinishedRun; readonly mode: 
         <p className="muted">Units you still hold are valued at the final price, not sold.</p>
       </Panel>
       <Measures d={d} max={scenario.portfolio.maxAbsInventory} />
-      {scenario.revealPolicy === 'reveal_private_after_finish' && (
-        <Feedback tone="info">
-          This mode has hidden information that is meant to be explained after the run. That explanation is not built
-          yet, so this page uses public data only.
-        </Feedback>
-      )}
+      <Sources d={d} />
+      <Objectives d={d} mode={mode} />
+      {run.reveal !== null && <RevealPanel reveal={run.reveal} informedTrader={scenario.agents.some((a) => a.type === 'informed_trader')} />}
       <PriceChart samples={samples} durationMs={durationMs} initialTicks={scenario.asset.initialMidTicks} myOrders={view.myOrders} myFills={view.myFills} />
       <TradeLog events={events} samples={samples} scenario={scenario} />
       <Panel title="Run record">
@@ -103,6 +101,54 @@ function Fact({ name, children }: { readonly name: string; readonly children: Re
       <dt>{name}</dt>
       <dd>{children}</dd>
     </div>
+  );
+}
+
+function Sources({ d }: { readonly d: Debrief }) {
+  const { spreadMinor, inventoryMinor, feesMinor } = d.pnlSources;
+  return (
+    <Panel title="Where your profit or loss came from">
+      <dl className="mode-facts">
+        <Fact name="Spread earned on fills">{signedMoney(spreadMinor)}</Fact>
+        <Fact name="Units held while the price moved">{signedMoney(inventoryMinor)}</Fact>
+        <Fact name="Fees">{signedMoney(-feesMinor)}</Fact>
+        <Fact name="Profit or loss">{signedMoney(d.result.valuation.pnlMinor)}</Fact>
+      </dl>
+      <p className="muted">
+        Spread earned compares each fill with the last public price before it. Everything else, apart from fees, comes from the units you held, starting units included, as the price moved. Winning spreads can lose to a falling or rising price.
+      </p>
+    </Panel>
+  );
+}
+
+function Objectives({ d, mode }: { readonly d: Debrief; readonly mode: GameMode }) {
+  const tick = mode.scenario.asset.tickValueMinor;
+  return (
+    <Panel title="This scenario's objectives and risks">
+      <ul>
+        {mode.objectives.map((o) => (
+          <li key={o}>{o}</li>
+        ))}
+      </ul>
+      <p>
+        Your largest position was {d.largestPosition} units against a limit of {mode.scenario.portfolio.maxAbsInventory}, and units held while the price moved {d.pnlSources.inventoryMinor < 0 ? 'cost you' : 'earned you'} {money(Math.abs(d.pnlSources.inventoryMinor))}.
+      </p>
+      {d.newsMoments.length > 0 && (
+        <>
+          <p>Public news and what your position did then:</p>
+          <ul>
+            {d.newsMoments.map((m) => (
+              <li key={m.eventSeq}>
+                At {clockText(m.at)} (event {m.eventSeq}): <q>{m.headline}</q>. You held {m.position} units.
+                {m.markLater === null
+                  ? ' The session ended within 10 seconds.'
+                  : ` The public price went from ${m.markBefore} to ${m.markLater} ticks in the next 10 seconds, which changed the value of those units by ${signedMoney((m.markLater - m.markBefore) * m.position * tick)}.`}
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+    </Panel>
   );
 }
 

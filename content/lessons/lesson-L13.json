@@ -71,8 +71,8 @@
     }
   ],
   "practice": {
-    "scenarioId": "S01",
-    "text": "Play a Classic session and check the account panel against your trade list at the end."
+    "scenarioId": "S03",
+    "text": "Play Inventory Trap, check the account panel against your trade list, then read where your profit or loss came from in the debrief."
   },
   "checkQuestionIds": [
     "Q014"

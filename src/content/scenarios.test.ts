@@ -12,9 +12,9 @@ const problems = (raw: unknown) => {
 };
 
 describe('scenario files', () => {
-  it('ship S01, S02, S04 and S09 valid, with no registry problems', () => {
+  it('ship S01 to S04 and S09 valid, with no registry problems', () => {
     expect(SHIPPED_SCENARIOS.problems).toEqual([]);
-    expect(SHIPPED_SCENARIOS.scenarios.map((s) => [s.id, s.modeId])).toEqual([['S01', 'classic'], ['S02', 'tightwide'], ['S04', 'informed'], ['S09', 'storm']]);
+    expect(SHIPPED_SCENARIOS.scenarios.map((s) => [s.id, s.modeId])).toEqual([['S01', 'classic'], ['S02', 'tightwide'], ['S03', 'inventory'], ['S04', 'informed'], ['S09', 'storm']]);
   });
 
   it('give the engine exactly the schema v1 fields, and fees and shocks only when present', () => {

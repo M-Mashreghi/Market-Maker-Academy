@@ -5,7 +5,7 @@ import type { MarketSample } from '../../app/adapter';
 import { createGameAdapter, submitQuote } from '../../app/gameAdapter';
 import { money } from '../account/account';
 import { centerQuote } from '../desk/quote';
-import { GAME_MODES, type GameMode } from '../play/modes';
+import { findMode, GAME_MODES, type GameMode } from '../play/modes';
 import { PlayScreen } from '../play/PlayScreen';
 import { RunScreen } from '../play/RunScreen';
 import { startRunFromId } from '../play/runSetup';
@@ -22,7 +22,7 @@ function finish(runId: string, act: (a: ReturnType<typeof createGameAdapter>) =>
   const adapter = createGameAdapter(run.api, run.state);
   act(adapter);
   if (adapter.getView().status !== 'finished') adapter.advanceTo(mode.scenario.durationVirtualSec * 1_000);
-  return { result: adapter.finish(), snapshot: adapter.getSnapshot() };
+  return { result: adapter.finish(), snapshot: adapter.getSnapshot(), reveal: adapter.reveal() };
 }
 const debrief = (r: ReturnType<typeof finish>, mode = classic) => debriefOf(r.snapshot, r.result, mode);
 
@@ -154,3 +154,59 @@ describe('seed and tips', () => {
   });
 });
 
+
+describe('objective-specific explanations and the after-run reveal (TASK-4.3)', () => {
+  const informedMode = findMode('informed') as GameMode;
+  const inventoryMode = findMode('inventory') as GameMode;
+  const quoteEvery10s = (a: ReturnType<typeof createGameAdapter>, mode: GameMode) => {
+    for (let at = 1_000, n = 1; at < mode.scenario.durationVirtualSec * 1_000; at += 10_000, n += 1) {
+      a.advanceTo(at);
+      for (const o of a.getView().myOrders) a.dispatch({ kind: 'cancel', orderId: o.id });
+      const mark = a.getView().markTicks;
+      submitQuote(a, { bid: mark - 2, ask: mark + 2, size: 2 }, n);
+    }
+  };
+
+  it('splits profit or loss into spread earned, units held and fees, adding up exactly', () => {
+    for (const mode of [classic, inventoryMode, informedMode]) {
+      const r = finish(`${mode.id}-sources01`, (a) => quoteEvery10s(a, mode), mode);
+      const { spreadMinor, inventoryMinor, feesMinor } = debriefOf(r.snapshot, r.result, mode).pnlSources;
+      expect(spreadMinor + inventoryMinor - feesMinor).toBe(r.result.valuation.pnlMinor);
+    }
+    const idle = finish('classic-sources01', () => undefined);
+    expect(debriefOf(idle.snapshot, idle.result, classic).pnlSources).toEqual({ spreadMinor: 0, inventoryMinor: idle.result.valuation.pnlMinor, feesMinor: 0 });
+  });
+
+  it('lists the objectives and ties each public headline of Inventory Trap to the position held then', () => {
+    const runId = 'inventory-sources02';
+    rememberFinishedRun({ runId, ...finish(runId, (a) => quoteEvery10s(a, inventoryMode), inventoryMode) });
+    render(<ResultScreen runId={runId} />);
+    const panel = screen.getByRole('region', { name: "This scenario's objectives and risks" });
+    for (const o of inventoryMode.objectives) expect(panel).toHaveTextContent(o);
+    expect(within(panel).getAllByText(/Steady selling pushes the price down/)).toHaveLength(7);
+    expect(panel).toHaveTextContent(/At 0:15 \(event \d+\): .*You held -?\d+ units\. The public price went from \d+ to \d+ ticks/);
+    expect(screen.queryByRole('region', { name: 'What was hidden during the run' })).toBeNull();
+  });
+
+  it('reveals hidden information after an Informed Traders run, with one row per fill', () => {
+    const runId = 'informed-sources03';
+    const r = finish(runId, (a) => quoteEvery10s(a, informedMode), informedMode);
+    expect(r.reveal).not.toBeNull();
+    rememberFinishedRun({ runId, ...r });
+    render(<ResultScreen runId={runId} />);
+    const panel = screen.getByRole('region', { name: 'What was hidden during the run' });
+    expect(panel).toHaveTextContent('At 0:50, hidden news: “Private upgrade”'.replace(/[“”]/g, ''));
+    expect(panel).toHaveTextContent('It learned the hidden value 2 seconds late');
+    const table = within(panel).getByRole('table', { name: 'Your fills, with who traded and the hidden value at that moment' });
+    expect(within(table).getAllByRole('row')).toHaveLength(r.result.fillCount + 1);
+  });
+
+  it('gives no reveal before the end, and none for Classic', () => {
+    const run = startRunFromId('informed-sources04');
+    if ('error' in run) throw new Error(run.error);
+    const adapter = createGameAdapter(run.api, run.state);
+    adapter.advanceTo(60_000);
+    expect(adapter.reveal()).toBeNull();
+    expect(finish('classic-sources04', () => undefined).reveal).toBeNull();
+  });
+});

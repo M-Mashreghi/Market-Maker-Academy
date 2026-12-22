@@ -34,6 +34,8 @@ export const DOMAIN_ERROR_MESSAGES = {
   INVALID_PHASE: 'This command is not allowed in the current phase of the round.',
   // Added by ADR-0008 addendum (TASK-1.9): replay.
   CORRUPTED_REPLAY: 'This replay log is malformed or does not fit the run it describes.',
+  // Added by ADR-0008 addendum (TASK-4.3): after-run reveal.
+  REVEAL_NOT_ALLOWED: 'Hidden information is shown only after the round ends, and only in scenarios that explain it.',
 } as const;
 
 export type DomainErrorCode = keyof typeof DOMAIN_ERROR_MESSAGES;

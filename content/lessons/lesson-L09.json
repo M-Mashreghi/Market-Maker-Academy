@@ -53,8 +53,8 @@
     }
   ],
   "practice": {
-    "scenarioId": "S01",
-    "text": "Play a Classic session. When your position grows, skew your quote and watch whether it shrinks."
+    "scenarioId": "S03",
+    "text": "Play Inventory Trap. When your position grows, skew your quote and watch whether it shrinks."
   },
   "checkQuestionIds": [
     "Q010"

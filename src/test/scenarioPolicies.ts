@@ -16,6 +16,8 @@ export interface QuotePolicy {
   readonly requoteEverySec: number;
   /** Skip the buy (or sell) side when the position is at or beyond this many units from the start. */
   readonly inventoryBand?: number;
+  /** Move both quotes down by this many ticks per unit held above the start (up when below). */
+  readonly skewTicksPerUnit?: number;
 }
 
 export interface PolicyOutcome {
@@ -55,8 +57,8 @@ export function playPolicy(mode: GameMode, seed: string, policy: QuotePolicy, ap
     const view = api.getPlayerView(s);
     if (view.status !== 'running') break;
     for (const o of view.myOrders) submit({ kind: 'cancel', orderId: o.id });
-    const mark = view.markTicks as number;
     const pos = (view.portfolio.position as number) - start;
+    const mark = (view.markTicks as number) - Math.round((policy.skewTicksPerUnit ?? 0) * pos);
     const band = policy.inventoryBand ?? Infinity;
     if (pos < band) submit({ kind: 'place_limit', orderId: `b${n}` as OrderId, side: 'buy', priceTicks: (mark - policy.halfSpreadTicks) as PriceTicks, quantity: policy.size as Quantity });
     if (pos > -band) submit({ kind: 'place_limit', orderId: `a${n}` as OrderId, side: 'sell', priceTicks: (mark + policy.halfSpreadTicks) as PriceTicks, quantity: policy.size as Quantity });

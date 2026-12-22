@@ -3,12 +3,15 @@
  * so a reload forgets them. Saved history arrives with the storage tasks.
  */
 import type { RunSnapshot } from '../../app/adapter';
+import type { RunReveal } from '../../core/sim';
 import type { RunResult } from '../../core/types';
 
 export interface FinishedRun {
   readonly runId: string;
   readonly result: RunResult;
   readonly snapshot: RunSnapshot;
+  /** Hidden information, when the scenario reveals it after the run. */
+  readonly reveal: RunReveal | null;
 }
 
 const runs = new Map<string, FinishedRun>();

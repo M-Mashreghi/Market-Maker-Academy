@@ -1,3 +1,4 @@
+import type { RunReveal } from '../core/sim';
 import type { DomainEvent, DomainRejection, PlayerAction, PublicRunView, RunResult } from '../core/types';
 
 /** Public market and account numbers right after one engine step (TASK-2.4). */
@@ -55,4 +56,9 @@ export interface GameAdapter {
   subscribe(listener: (view: PublicRunView) => void): () => void;
   /** Finish the run and return the final, event-backed result. */
   finish(): RunResult;
+  /**
+   * Hidden information of a finished run (TASK-4.3.3), or null when the round
+   * is still open or the scenario does not reveal anything.
+   */
+  reveal(): RunReveal | null;
 }

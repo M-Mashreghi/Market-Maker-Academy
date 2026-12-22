@@ -1,0 +1,114 @@
+{
+  "schemaVersion": 2,
+  "id": "S03",
+  "version": 1,
+  "modeId": "inventory",
+  "title": "Inventory Trap",
+  "summary": "Sellers keep pushing the price down. Every fill on your bid adds units that lose value while you hold them.",
+  "goal": "Keep your position small while the price falls, so the spread you earn is not wiped out by the units you hold.",
+  "difficulty": "intermediate",
+  "estimatedMinutes": 6,
+  "durationVirtualSec": 120,
+  "asset": {
+    "symbol": "SYNTH-USD",
+    "initialMidTicks": 10000,
+    "tickValueMinor": 1
+  },
+  "portfolio": {
+    "initialCashMinor": 1000000,
+    "initialInventory": 0,
+    "maxAbsInventory": 12,
+    "shortAllowed": true
+  },
+  "agents": [
+    {
+      "type": "noise_taker",
+      "count": 5
+    },
+    {
+      "type": "uninformed_maker",
+      "count": 1
+    },
+    {
+      "type": "inventory_maker",
+      "count": 1
+    }
+  ],
+  "eventModel": {
+    "type": "calm",
+    "activityPerMinute": 30,
+    "volatilityTicks": 3
+  },
+  "fees": {
+    "makerBps": 0,
+    "takerBps": 0
+  },
+  "shocks": [
+    {
+      "id": "selling-1",
+      "atMs": 15000,
+      "deltaTicks": -6,
+      "headline": "Steady selling pushes the price down",
+      "visibility": "public"
+    },
+    {
+      "id": "selling-2",
+      "atMs": 30000,
+      "deltaTicks": -6,
+      "headline": "Steady selling pushes the price down",
+      "visibility": "public"
+    },
+    {
+      "id": "selling-3",
+      "atMs": 45000,
+      "deltaTicks": -6,
+      "headline": "Steady selling pushes the price down",
+      "visibility": "public"
+    },
+    {
+      "id": "selling-4",
+      "atMs": 60000,
+      "deltaTicks": -6,
+      "headline": "Steady selling pushes the price down",
+      "visibility": "public"
+    },
+    {
+      "id": "selling-5",
+      "atMs": 75000,
+      "deltaTicks": -6,
+      "headline": "Steady selling pushes the price down",
+      "visibility": "public"
+    },
+    {
+      "id": "selling-6",
+      "atMs": 90000,
+      "deltaTicks": -6,
+      "headline": "Steady selling pushes the price down",
+      "visibility": "public"
+    },
+    {
+      "id": "selling-7",
+      "atMs": 105000,
+      "deltaTicks": -6,
+      "headline": "Steady selling pushes the price down",
+      "visibility": "public"
+    }
+  ],
+  "scoring": {
+    "rubricVersion": 1,
+    "riskLimitPenalty": 20
+  },
+  "revealPolicy": "public_only",
+  "skillTags": [
+    "inventory",
+    "risk",
+    "quotes"
+  ],
+  "notes": [
+    "The news about selling is public: everyone sees it when you do."
+  ],
+  "objectives": [
+    "Keep your position between -6 and 6 units for the whole session.",
+    "Lose less than a quote that ignores inventory: lower both prices when you hold units, raise them when you are short."
+  ]
+}

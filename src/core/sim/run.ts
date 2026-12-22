@@ -25,9 +25,11 @@ import { applyFill, createLedger, fillFromExecution, openAccount, reconcile, val
 import { cancelAllForActor, checkOrderRisk, exposureOf, riskPolicyFromScenario, withReservations, type RiskPolicy } from '../risk/risk';
 import {
   LIMITS,
+  DOMAIN_ERROR_MESSAGES,
   PLAYER_ACTOR_ID,
   type ActionRecord,
   type ActorId,
+  type AgentType,
   type CashMinor,
   type DomainEvent,
   type DomainRejection,
@@ -824,4 +826,70 @@ export function isRejection<T extends object>(value: T | DomainRejection): value
 export function inspectRun(state: RunState): { readonly status: RunStatus; readonly cursor: number; readonly tapeLength: number; readonly events: readonly DomainEvent[]; readonly ledger: Ledger; readonly book: OrderBook; readonly fault: string | null } {
   const s = fromState(state);
   return { status: s.status, cursor: s.cursor, tapeLength: s.config.tape.length, events: s.events, ledger: s.ledger, book: s.book, fault: s.fault };
+}
+
+/** One of the player's fills with what was hidden during the run (TASK-4.3.3). */
+export interface RevealedFill {
+  /** The fill id as the player saw it (`fill-<n>`). */
+  readonly fillId: FillId;
+  readonly at: VirtualTimeMs;
+  readonly priceTicks: PriceTicks;
+  readonly quantity: number;
+  /** The player bought (true) or sold (false). */
+  readonly playerBought: boolean;
+  readonly counterparty: AgentType;
+  /** Hidden fair value in force when the fill happened. */
+  readonly fairValueTicks: PriceTicks;
+}
+
+/** Hidden information of a finished run, for scenarios whose reveal policy allows it. */
+export interface RunReveal {
+  /** Every hidden fair value change that took effect, from the start value at 0 ms. */
+  readonly fairValue: readonly { readonly at: VirtualTimeMs; readonly fairValueTicks: PriceTicks }[];
+  readonly privateNews: readonly { readonly at: VirtualTimeMs; readonly headline: string }[];
+  readonly myFills: readonly RevealedFill[];
+}
+
+/**
+ * The authorized reveal (ENGINE_FORMAL_SPEC, player projection): only after the
+ * round has finished, and only when the scenario's revealPolicy is
+ * `reveal_private_after_finish`. Otherwise it is refused, so no caller can show
+ * hidden data during a run by mistake.
+ */
+export function revealRun(state: RunState): RunReveal | DomainRejection {
+  const s = fromState(state);
+  if (s.status !== 'finished' || s.config.scenario.revealPolicy !== 'reveal_private_after_finish') return Object.freeze({ code: 'REVEAL_NOT_ALLOWED', message: DOMAIN_ERROR_MESSAGES.REVEAL_NOT_ALLOWED });
+  const typeOf = new Map<string, AgentType>(s.config.agents.map((a) => [a.id, a.type]));
+  const fairValue: { at: VirtualTimeMs; fairValueTicks: PriceTicks }[] = [];
+  const privateNews: { at: VirtualTimeMs; headline: string }[] = [];
+  const myFills: RevealedFill[] = [];
+  let current = s.config.initialMidTicks as PriceTicks;
+  for (const e of s.events) {
+    if (e.type === 'fair_value_update') {
+      current = e.fairValueTicks;
+      fairValue.push(Object.freeze({ at: e.at, fairValueTicks: e.fairValueTicks }));
+    } else if (e.type === 'news' && e.visibility.scope === 'private') {
+      privateNews.push(Object.freeze({ at: e.at, headline: e.headline }));
+    } else if (e.type === 'fill') {
+      const f = e.fill;
+      const playerIsMaker = f.makerActorId === PLAYER_ACTOR_ID;
+      if (!playerIsMaker && f.takerActorId !== PLAYER_ACTOR_ID) continue;
+      const other = playerIsMaker ? f.takerActorId : f.makerActorId;
+      const counterparty = typeOf.get(other);
+      if (counterparty === undefined) throw new Error(`revealRun: unknown counterparty ${other}.`);
+      myFills.push(
+        Object.freeze({
+          fillId: `fill-${myFills.length + 1}` as FillId,
+          at: e.at,
+          priceTicks: f.priceTicks,
+          quantity: f.quantity as number,
+          playerBought: playerIsMaker ? f.aggressorSide === 'sell' : f.aggressorSide === 'buy',
+          counterparty,
+          fairValueTicks: current,
+        }),
+      );
+    }
+  }
+  if (fairValue[0]?.at !== 0) fairValue.unshift(Object.freeze({ at: 0 as VirtualTimeMs, fairValueTicks: s.config.initialMidTicks as PriceTicks }));
+  return Object.freeze({ fairValue: Object.freeze(fairValue), privateNews: Object.freeze(privateNews), myFills: Object.freeze(myFills) });
 }

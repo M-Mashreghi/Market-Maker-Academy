@@ -59,7 +59,7 @@ function LiveRun({ run, mode, onRestart }: { readonly run: StartedRun; readonly 
   const debriefLink = useRef<HTMLAnchorElement>(null);
   useEffect(() => {
     if (!finished) return;
-    rememberFinishedRun({ runId: metadata.runId, result: adapter.finish(), snapshot: adapter.getSnapshot() });
+    rememberFinishedRun({ runId: metadata.runId, result: adapter.finish(), snapshot: adapter.getSnapshot(), reveal: adapter.reveal() });
     // The pressed button is gone now; keep keyboard users next to what comes next.
     if (document.activeElement === null || document.activeElement === document.body) debriefLink.current?.focus();
   }, [finished, adapter, metadata.runId]);

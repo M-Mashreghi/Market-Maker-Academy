@@ -104,6 +104,61 @@ export interface Debrief {
   readonly markoutCount: number;
   readonly doNothingPnlMinor: number | null;
   readonly lesson: string;
+  readonly pnlSources: PnlSources;
+  readonly newsMoments: readonly NewsMoment[];
+}
+
+/**
+ * Where profit or loss came from (TASK-4.3.4). `spreadMinor` is what fills
+ * earned against the last public price recorded before each fill;
+ * `inventoryMinor` is everything else apart from fees: the change in value of
+ * units held while the price moved, starting units included. The three add
+ * up to the result's profit or loss exactly.
+ */
+export interface PnlSources {
+  readonly spreadMinor: number;
+  readonly inventoryMinor: number;
+  readonly feesMinor: number;
+}
+
+export function pnlSources(rows: readonly FillRow[], samples: readonly MarketSample[], result: RunResult, scenario: ScenarioDefinition): PnlSources {
+  const tick = scenario.asset.tickValueMinor;
+  const spreadMinor = rows.reduce((n, r) => {
+    const before = sampleBefore(samples, r.at) ?? samples[0];
+    const mark = before?.markTicks ?? scenario.asset.initialMidTicks;
+    return n + (r.side === 'buy' ? mark - r.priceTicks : r.priceTicks - mark) * r.quantity * tick;
+  }, 0);
+  const feesMinor = result.totalFeesMinor as number;
+  return { spreadMinor, inventoryMinor: (result.valuation.pnlMinor as number) - spreadMinor + feesMinor, feesMinor };
+}
+
+/** The last sample strictly before `at`. */
+function sampleBefore(samples: readonly MarketSample[], at: number): MarketSample | undefined {
+  let found: MarketSample | undefined;
+  for (const s of samples) {
+    if (s.at >= at) break;
+    found = s;
+  }
+  return found;
+}
+
+/** A public headline with the player's position then and the public price 10 seconds later. */
+export interface NewsMoment {
+  readonly eventSeq: number;
+  readonly at: number;
+  readonly headline: string;
+  readonly position: number;
+  readonly markBefore: number;
+  readonly markLater: number | null;
+}
+
+export function newsMoments(events: readonly DomainEvent[], samples: readonly MarketSample[], endMs: number): NewsMoment[] {
+  return events.flatMap((e) => {
+    if (e.type !== 'news') return [];
+    const before = sampleBefore(samples, e.at + 1) ?? samples[0];
+    const later = e.at + MARKOUT_MS <= endMs ? sampleAt(samples, e.at + MARKOUT_MS) : undefined;
+    return [{ eventSeq: e.seq, at: e.at, headline: e.headline, position: before?.position ?? 0, markBefore: sampleBefore(samples, e.at)?.markTicks ?? before?.markTicks ?? 0, markLater: later?.markTicks ?? null }];
+  });
 }
 
 export function debriefOf(snapshot: RunSnapshot, result: RunResult, mode: GameMode): Debrief {
@@ -125,6 +180,8 @@ export function debriefOf(snapshot: RunSnapshot, result: RunResult, mode: GameMo
     markoutCount: outs.length,
     doNothingPnlMinor: doNothingPnl(mode, result),
     lesson: mainLesson({ stats, outs, twoSidedShare, largestPosition, max: scenario.portfolio.maxAbsInventory, events, samples }),
+    pnlSources: pnlSources(rows, samples, result, scenario),
+    newsMoments: newsMoments(events, samples, result.endedAtMs),
   };
 }
 

@@ -47,8 +47,8 @@
     }
   ],
   "practice": {
-    "scenarioId": "S01",
-    "text": "Play a Classic session. No one there has a signal; compare it later with Informed Traders."
+    "scenarioId": "S04",
+    "text": "Play an Informed Traders session. After it ends, read what was hidden and count how often the informed trader was on the other side of your fills."
   },
   "checkQuestionIds": [
     "Q005"

@@ -11,9 +11,9 @@ test('choosing a mode starts a seeded run that survives reload', async ({ page }
   await page.getByRole('radio', { name: /^Classic/ }).focus();
   await page.keyboard.press('ArrowDown');
   await expect(page.getByRole('radio', { name: /^Tight or Wide\?/ })).toBeChecked();
-  await page.keyboard.press('ArrowDown');
-  await expect(page.getByRole('radio', { name: /^Informed Traders/ })).toBeChecked();
-  await page.keyboard.press('ArrowDown');
+  // Arrow keys wrap around the group: up from the first mode reaches the last one.
+  await page.keyboard.press('ArrowUp');
+  await page.keyboard.press('ArrowUp');
   await expect(page.getByRole('radio', { name: /^Volatility Storm/ })).toBeChecked();
   await expect(page.getByRole('region', { name: 'Volatility Storm: rules' })).toContainText('90 seconds of simulated market time');
   await page.getByRole('button', { name: 'Start Volatility Storm' }).click();

@@ -1,4 +1,5 @@
 import type { DomainRejection, EngineApi, OrderId, PlayerAction, PriceTicks, PublicRunView, Quantity, RunResult, RunState, Transition } from '../core/types';
+import { isRejection, revealRun, type RunReveal } from '../core/sim';
 import type { GameAdapter, MarketSample, RunSnapshot } from './adapter';
 
 function sampleOf(view: PublicRunView, previous: MarketSample | undefined, ownFill: boolean): MarketSample {
@@ -87,6 +88,10 @@ export function createGameAdapter(api: EngineApi, initial: RunState): GameAdapte
     },
     finish(): RunResult {
       return api.finish(state);
+    },
+    reveal(): RunReveal | null {
+      const r = revealRun(state);
+      return isRejection(r) ? null : r;
     },
   };
 
