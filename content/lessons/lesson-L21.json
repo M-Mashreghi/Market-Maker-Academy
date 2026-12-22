@@ -1,0 +1,85 @@
+{
+  "schemaVersion": 2,
+  "id": "L21",
+  "version": 1,
+  "level": 7,
+  "title": "Stylized Stochastic Quotes: What the Model Assumes",
+  "summary": "The Avellaneda-Stoikov spread formula, and the assumptions that make it a teaching model rather than a recipe.",
+  "estimatedMinutes": 11,
+  "prerequisites": [
+    "L20"
+  ],
+  "learningObjectives": [
+    "Read the model's spread formula",
+    "List its main assumptions",
+    "Name where this game's market breaks those assumptions"
+  ],
+  "skillTags": [
+    "models"
+  ],
+  "glossaryTerms": [
+    "fill-intensity",
+    "reservation-price",
+    "adverse-selection"
+  ],
+  "blocks": [
+    {
+      "kind": "introduction",
+      "text": "The model also chooses the width. It balances [[fill-intensity|fill intensity]], which falls as you quote further away, against the inventory risk of each fill."
+    },
+    {
+      "kind": "formula",
+      "title": "Optional: total spread in the model",
+      "expression": "bid-to-ask width = gamma x sigma^2 x (T - t) + (2 / gamma) x ln(1 + gamma / k)",
+      "variables": [
+        {
+          "symbol": "gamma, sigma^2, T-t",
+          "meaning": "as in the reservation price",
+          "unit": "see L20"
+        },
+        {
+          "symbol": "k",
+          "meaning": "how fast fill intensity falls with distance from the midprice",
+          "unit": "per tick"
+        },
+        {
+          "symbol": "ln",
+          "meaning": "the natural logarithm",
+          "unit": "no unit"
+        }
+      ],
+      "text": "In plain words: the width has a risk part, which grows with volatility and time left, and a competition part, which is smaller when fills fall off quickly with distance (large k)."
+    },
+    {
+      "kind": "worked_example",
+      "text": "Take gamma = 0.1, k = 1.5 and sigma^2 x (T - t) = 10.\n\n- Risk part: 0.1 x 10 = **1 tick**.\n- Competition part: (2 / 0.1) x ln(1 + 0.1 / 1.5) = 20 x ln(1.0667), about **1.29 ticks**.\n- Total width about **2.29 ticks**, centered on the reservation price. Prices come in whole ticks, so a real quote must round it."
+    },
+    {
+      "kind": "explanation",
+      "title": "Assumptions and limits",
+      "text": "The model is a clean idealisation. It assumes:\n\n- the midprice moves randomly with constant volatility, with no news jumps;\n- every trader is uninformed, so there is no [[adverse-selection|adverse selection]];\n- fill intensity depends only on distance from the midprice, with no queue and no competing makers;\n- you can update quotes continuously at no cost, and prices are not rounded to ticks.\n\nThis game breaks every one of these on purpose: it has public news, informed traders, queues, rounds and ticks. Use the model to understand *why* skew and width respond to risk, not as a formula that wins the game."
+    },
+    {
+      "kind": "lab",
+      "title": "Try it: fills fall with distance",
+      "lab": "market_sandbox",
+      "params": {
+        "scenarioId": "S01",
+        "seed": "calm-3",
+        "runSeconds": 60,
+        "bidTicks": 9999,
+        "askTicks": 10001,
+        "size": 1
+      },
+      "text": "Run a 2-tick quote, then 4, 8 and 12 ticks wide on the same seed. Count the fills: this is the falling fill intensity the model assumes, in one noisy sample."
+    }
+  ],
+  "practice": {
+    "scenarioId": "S04",
+    "text": "Play Informed Traders and note where the model's no-information assumption fails."
+  },
+  "checkQuestionIds": [
+    "Q022"
+  ],
+  "reviewStatus": "technical_review"
+}

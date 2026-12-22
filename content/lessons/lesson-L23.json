@@ -1,0 +1,66 @@
+{
+  "schemaVersion": 2,
+  "id": "L23",
+  "version": 1,
+  "level": 8,
+  "title": "Common Backtest Pitfalls",
+  "summary": "Look-ahead, selection and overfitting: three ways to fool yourself with a backtest.",
+  "estimatedMinutes": 9,
+  "prerequisites": [
+    "L22"
+  ],
+  "learningObjectives": [
+    "Spot look-ahead bias in a test",
+    "Explain why the best of many runs is too optimistic",
+    "Recognise overfitting to a few seeds"
+  ],
+  "skillTags": [
+    "research"
+  ],
+  "glossaryTerms": [
+    "look-ahead-bias",
+    "selection-bias",
+    "overfitting"
+  ],
+  "blocks": [
+    {
+      "kind": "introduction",
+      "text": "A backtest replays a strategy on past or simulated markets. It is easy to get a flattering answer that will not hold."
+    },
+    {
+      "kind": "explanation",
+      "title": "Three pitfalls",
+      "text": "- [[look-ahead-bias|Look-ahead bias]]: the test uses something you could not have known at the time. Choosing your opening quote around the session's final price is an example.\n- [[selection-bias|Selection bias]]: trying many strategies or seeds and reporting the best one. Some will look good by luck.\n- [[overfitting|Overfitting]]: tuning many settings until one seed looks perfect. The settings fit that seed's noise, not the market."
+    },
+    {
+      "kind": "worked_example",
+      "text": "The same quote, 9,998 to 10,002 for 2 units, in the Informed Traders market for 90 seconds:\n\n- Seed inf-1: your trades are worth **+8 ticks**.\n- Seed adverse-19: they are worth **-112 ticks**.\n\nReport only the first seed and the quote looks safe. Neither seed alone tells you how the quote does in general."
+    },
+    {
+      "kind": "lab",
+      "title": "Try it: one quote, two seeds",
+      "lab": "market_sandbox",
+      "params": {
+        "scenarioId": "S04",
+        "seed": "inf-1",
+        "runSeconds": 90,
+        "bidTicks": 9998,
+        "askTicks": 10002,
+        "size": 2
+      },
+      "text": "Run seed inf-1, then type adverse-19 in the seed field and run again."
+    },
+    {
+      "kind": "warning",
+      "text": "A good result in this simulator is evidence about this simulator only. It is not evidence about a real market."
+    }
+  ],
+  "practice": {
+    "scenarioId": "S04",
+    "text": "Play Informed Traders on two different seeds with the same plan, and compare."
+  },
+  "checkQuestionIds": [
+    "Q024"
+  ],
+  "reviewStatus": "technical_review"
+}

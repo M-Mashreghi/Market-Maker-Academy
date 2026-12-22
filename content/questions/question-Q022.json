@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "id": "Q022",
+  "lessonId": "L21",
+  "type": "single_select",
+  "prompt": "Which feature of this game's market does the Avellaneda-Stoikov model assume away?",
+  "options": [
+    {
+      "id": "A",
+      "text": "Prices that move over time"
+    },
+    {
+      "id": "B",
+      "text": "A spread between bid and ask"
+    },
+    {
+      "id": "C",
+      "text": "Informed traders who know more than you"
+    },
+    {
+      "id": "D",
+      "text": "Holding a position"
+    }
+  ],
+  "correctIds": [
+    "C"
+  ],
+  "explanation": "The model assumes all traders are uninformed. This game includes informed traders, which is one reason the formula is a teaching model, not a winning recipe.",
+  "reviewStatus": "technical_review"
+}

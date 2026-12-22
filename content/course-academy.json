@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "academy",
-  "version": 4,
+  "version": 5,
   "title": "Market Maker Academy",
   "levels": [
     {
@@ -68,13 +68,21 @@
       "level": 7,
       "title": "Quant models",
       "summary": "Reference market makers, risk aversion and stylized models, with their limits.",
-      "lessonIds": []
+      "lessonIds": [
+        "L19",
+        "L20",
+        "L21"
+      ]
     },
     {
       "level": 8,
       "title": "Research",
       "summary": "Reproducible experiments, backtest pitfalls and robust evaluation across seeds.",
-      "lessonIds": []
+      "lessonIds": [
+        "L22",
+        "L23",
+        "L24"
+      ]
     }
   ]
 }

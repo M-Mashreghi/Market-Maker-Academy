@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "id": "Q023",
+  "lessonId": "L22",
+  "type": "single_select",
+  "prompt": "You want to know whether a wider quote helps. Which comparison is fair?",
+  "options": [
+    {
+      "id": "A",
+      "text": "Wider quote on seed A, narrower quote on seed B"
+    },
+    {
+      "id": "B",
+      "text": "Both quotes on the same seed, nothing else changed"
+    },
+    {
+      "id": "C",
+      "text": "Only the wider quote, on its best seed"
+    },
+    {
+      "id": "D",
+      "text": "Both quotes on different engine versions"
+    }
+  ],
+  "correctIds": [
+    "B"
+  ],
+  "explanation": "Changing one input at a time on the same seed and engine isolates the effect of the quote.",
+  "reviewStatus": "technical_review"
+}

@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 2,
+  "id": "L22",
+  "version": 1,
+  "level": 8,
+  "title": "Reproducible Experiments",
+  "summary": "Same scenario, same engine, same seed, same actions: same result. Change one thing at a time.",
+  "estimatedMinutes": 8,
+  "prerequisites": [
+    "L19"
+  ],
+  "learningObjectives": [
+    "State what makes a game run reproducible",
+    "Design a comparison that changes one input only",
+    "Explain why a single run is weak evidence"
+  ],
+  "skillTags": [
+    "research"
+  ],
+  "glossaryTerms": [
+    "seed",
+    "reproducibility",
+    "benchmark"
+  ],
+  "blocks": [
+    {
+      "kind": "introduction",
+      "text": "A claim about a strategy is only worth something if someone else can check it. In this game a run is fixed by four things: the scenario version, the engine version, the [[seed]] and your actions. Keep them and you get the same result, every time. That is [[reproducibility]]."
+    },
+    {
+      "kind": "explanation",
+      "title": "Change one thing",
+      "text": "To learn whether a wider quote helps, run the same seed twice and change only the quote. If you also change the seed, you cannot tell which change made the difference.\n\n- Same seed, two quotes: a fair comparison of the quotes on that market.\n- Same quote, two seeds: how much the market alone changes the result."
+    },
+    {
+      "kind": "worked_example",
+      "text": "On one seed, quote A earns 8 ticks and quote B earns 14.\n\n- Run both again on the same seed: you get exactly 8 and 14 again. The difference of 6 ticks is real *for that market*.\n- It says little about other markets. On another seed the order can reverse. That is the subject of the next two lessons."
+    },
+    {
+      "kind": "lab",
+      "title": "Try it: run it twice",
+      "lab": "market_sandbox",
+      "params": {
+        "scenarioId": "S01",
+        "seed": "width-calm",
+        "runSeconds": 120,
+        "bidTicks": 9998,
+        "askTicks": 10002,
+        "size": 2
+      },
+      "text": "Run twice without changing anything: the fills are identical. Change only the quote and run again. Then change only the seed."
+    }
+  ],
+  "practice": {
+    "scenarioId": "S01",
+    "text": "Play a Classic session, then replay the same seed with one change."
+  },
+  "checkQuestionIds": [
+    "Q023"
+  ],
+  "reviewStatus": "technical_review"
+}

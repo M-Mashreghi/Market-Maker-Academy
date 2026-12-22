@@ -1,0 +1,87 @@
+{
+  "schemaVersion": 2,
+  "id": "L20",
+  "version": 1,
+  "level": 7,
+  "title": "Risk Aversion and the Reservation Price",
+  "summary": "How a model turns dislike of risk into a price at which you would happily trade, and quotes around it.",
+  "estimatedMinutes": 10,
+  "prerequisites": [
+    "L19"
+  ],
+  "learningObjectives": [
+    "Compute a reservation price from the model's inputs",
+    "Explain how risk aversion and time left change it",
+    "Interpret the result in plain words"
+  ],
+  "skillTags": [
+    "models",
+    "risk"
+  ],
+  "glossaryTerms": [
+    "reservation-price",
+    "risk-aversion",
+    "volatility"
+  ],
+  "blocks": [
+    {
+      "kind": "introduction",
+      "text": "The skew in the reference rule was a guess. Inventory models derive it. The best known, by Avellaneda and Stoikov (2008), centers the quote on a [[reservation-price|reservation price]] instead of the midprice."
+    },
+    {
+      "kind": "formula",
+      "title": "Optional: reservation price",
+      "expression": "r = s - q x gamma x sigma^2 x (T - t)",
+      "variables": [
+        {
+          "symbol": "s",
+          "meaning": "the midprice",
+          "unit": "ticks"
+        },
+        {
+          "symbol": "q",
+          "meaning": "your position",
+          "unit": "units"
+        },
+        {
+          "symbol": "gamma",
+          "meaning": "[[risk-aversion|risk aversion]]: how much you dislike uncertain results",
+          "unit": "per tick"
+        },
+        {
+          "symbol": "sigma^2",
+          "meaning": "price variance per second, a measure of [[volatility]]",
+          "unit": "ticks squared per second"
+        },
+        {
+          "symbol": "T - t",
+          "meaning": "time left in the session",
+          "unit": "seconds"
+        }
+      ],
+      "text": "In plain words: the more units you hold, the more risk-averse you are, the more the price moves and the longer you must hold, the further below the midprice you are willing to sell. Near the end of the session the adjustment shrinks to zero."
+    },
+    {
+      "kind": "worked_example",
+      "text": "Midprice 10,000, position +4, and gamma x sigma^2 x (T - t) = 0.5 ticks per unit.\n\n- r = 10,000 - 4 x 0.5 = **9,998**.\n- With a half-spread of 2 ticks, the quote is **9,996 to 10,000**.\n- Short 4 units instead: r = 10,000 + 2 = **10,002**, quote **10,000 to 10,004**.\n- Halve the time left and the adjustment halves: r = 10,000 - 4 x 0.25 = **9,999**."
+    },
+    {
+      "kind": "lab",
+      "title": "Try it: quote around the reservation price",
+      "lab": "quote_spread",
+      "params": {
+        "bidTicks": 9996,
+        "askTicks": 10000
+      },
+      "text": "The quote's midprice is the reservation price. Enter the quotes for the short case and the half-time case."
+    }
+  ],
+  "practice": {
+    "scenarioId": "S09",
+    "text": "Play Volatility Storm. In a volatile market the model would move your quote further for the same position."
+  },
+  "checkQuestionIds": [
+    "Q021"
+  ],
+  "reviewStatus": "technical_review"
+}

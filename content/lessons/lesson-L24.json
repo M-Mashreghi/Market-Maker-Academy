@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 2,
+  "id": "L24",
+  "version": 1,
+  "level": 8,
+  "title": "Robustness Across Seeds",
+  "summary": "Judge a strategy by its typical and worst results across many markets, not by its best one.",
+  "estimatedMinutes": 9,
+  "prerequisites": [
+    "L23"
+  ],
+  "learningObjectives": [
+    "Summarise results across seeds with mean, worst case and share of losses",
+    "Compare a strategy with a benchmark on the same seeds",
+    "Explain why the worst case matters for risk"
+  ],
+  "skillTags": [
+    "research"
+  ],
+  "glossaryTerms": [
+    "robustness",
+    "benchmark",
+    "drawdown"
+  ],
+  "blocks": [
+    {
+      "kind": "introduction",
+      "text": "[[robustness|Robustness]] asks: across many seeds, how good is the typical result, and how bad is the worst? Always compare with a [[benchmark]] run on the *same* seeds."
+    },
+    {
+      "kind": "worked_example",
+      "text": "The quote 9,998 to 10,002 for 2 units, 90 seconds in the Informed Traders market, on five seeds:\n\n- inf-1: +8; inf-2: +8; inf-3: +8; adverse-19: -112; adverse-2: -17 ticks.\n- Mean: (8 + 8 + 8 - 112 - 17) / 5 = **-21 ticks**.\n- Worst case: **-112 ticks**.\n- Losing seeds: **2 of 5**.\n\nThree of five seeds look identical and good. The mean is negative because of one bad seed: a few large losses can outweigh many small gains."
+    },
+    {
+      "kind": "lab",
+      "title": "Try it: run the five seeds",
+      "lab": "market_sandbox",
+      "params": {
+        "scenarioId": "S04",
+        "seed": "inf-2",
+        "runSeconds": 90,
+        "bidTicks": 9998,
+        "askTicks": 10002,
+        "size": 2
+      },
+      "text": "Run the five seeds from the example by typing each in the seed field. Then pick a wider quote and run the same five: is it more robust?"
+    },
+    {
+      "kind": "warning",
+      "text": "Five seeds is a small sample. A real study uses many more, and still describes only this simulated market."
+    }
+  ],
+  "practice": {
+    "scenarioId": "S04",
+    "text": "Play Informed Traders on several seeds and keep a note of your worst result as well as your best."
+  },
+  "checkQuestionIds": [
+    "Q025"
+  ],
+  "reviewStatus": "technical_review"
+}

@@ -250,3 +250,83 @@ describe('honest claims', () => {
     expect(textOf('L16')).toContain('not a forecast of how any real asset reacts to news');
   });
 });
+
+describe('levels 7 and 8', () => {
+  const reservation = (s: number, q: number, risk: number) => s - q * risk;
+  const width = (gamma: number, varianceTime: number, k: number) => gamma * varianceTime + (2 / gamma) * Math.log(1 + gamma / k);
+
+  it('ship the last six lessons, each with a lab, a playable practice game and a check question', () => {
+    expect(academy.lessons.map((l) => l.id)).toEqual(Array.from({ length: 24 }, (_, i) => `L${String(i + 1).padStart(2, '0')}`));
+    for (const l of academy.lessons.slice(18)) {
+      expect(labsOf(l.id).length, l.id).toBeGreaterThan(0);
+      expect(PLAYABLE_SCENARIO_IDS.has(l.practice.scenarioId), l.id).toBe(true);
+      expect(l.checkQuestionIds.length, l.id).toBeGreaterThan(0);
+    }
+  });
+
+  it('advanced lessons never gate the beginner path: levels 1 to 4 require nothing from levels 5 to 8', () => {
+    const level = new Map(academy.lessons.map((l) => [l.id, l.level]));
+    expect(lesson('L01').prerequisites).toEqual([]);
+    for (const l of academy.lessons) for (const p of l.prerequisites) expect(level.get(p) ?? 99, `${l.id} needs ${p}`).toBeLessThanOrEqual(l.level);
+    for (const l of academy.lessons.filter((x) => x.level <= 4)) for (const p of l.prerequisites) expect(level.get(p), `${l.id}`).toBeLessThanOrEqual(4);
+  });
+
+  it('every model formula is optional and explained in plain words', () => {
+    for (const l of academy.lessons.filter((x) => x.level >= 7)) {
+      for (const b of l.blocks) if (b.kind === 'formula') {
+        expect(b.title, l.id).toMatch(/^Optional: /);
+        expect(b.text, l.id).toMatch(/^In plain words: /);
+      }
+    }
+  });
+
+  it('L19: the reference rule examples; on the lab seed the skewed quote sells and buys nothing', () => {
+    const quote = (pos: number) => [10_000 - pos - 2, 10_000 - pos + 2];
+    expect(textOf('L19')).toContain(`quote **${quote(0).map(n).join(' to ')}**`);
+    expect(textOf('L19')).toContain(`10,000 - 1 x 2 = **${n(10_000 - 2)}**, quote **${quote(2).map(n).join(' to ')}**`);
+    expect(textOf('L19')).toContain(`center 10,000 + 3 = **${n(10_003)}**, quote **${quote(-3).map(n).join(' to ')}**`);
+    expect(answerOf('Q020')).toBe(quote(2).map(n).join(' to '));
+    const neutral = ok(sandbox('L19'));
+    const skewed = ok(sandbox('L19', 0, { bid: 9_996, ask: 10_000 }));
+    expect(neutral.fills.some((f) => f.side === 'bought')).toBe(true);
+    expect(skewed.fills.every((f) => f.side === 'sold')).toBe(true);
+    expect(skewed.position).toBeLessThan(neutral.position);
+  });
+
+  it('L20: reservation prices for long, short and half time', () => {
+    expect(textOf('L20')).toContain(`r = 10,000 - 4 x 0.5 = **${n(reservation(10_000, 4, 0.5))}**`);
+    expect(textOf('L20')).toContain(`r = 10,000 + 2 = **${n(reservation(10_000, -4, 0.5))}**`);
+    expect(textOf('L20')).toContain(`r = 10,000 - 4 x 0.25 = **${n(reservation(10_000, 4, 0.25))}**`);
+    expect(answerOf('Q021')).toBe(n(reservation(10_000, 4, 0.5)));
+  });
+
+  it('L21: the two parts of the model width', () => {
+    expect(textOf('L21')).toContain(`0.1 x 10 = **${0.1 * 10} tick**`);
+    expect(textOf('L21')).toContain(`about **${((2 / 0.1) * Math.log(1 + 0.1 / 1.5)).toFixed(2)} ticks**`);
+    expect(textOf('L21')).toContain(`Total width about **${width(0.1, 10, 1.5).toFixed(2)} ticks**`);
+    const wide = ok(sandbox('L21', 0, { bid: 9_994, ask: 10_006 }));
+    expect(wide.fills.length).toBeLessThan(ok(sandbox('L21')).fills.length);
+  });
+
+  it('L22: the same seed and quote replay identically', () => {
+    expect(sandbox('L22')).toEqual(sandbox('L22'));
+    expect(textOf('L22')).toContain(`difference of ${14 - 8} ticks`);
+  });
+
+  it('L23 and L24: the five-seed results come from the engine', () => {
+    const lab = labsOf('L24')[0];
+    if (lab?.lab !== 'market_sandbox') throw new Error('L24');
+    const run = (seed: string) => ok(runSandbox({ scenarioId: 'S04', seed, runSeconds: 90 }, { bid: 9_998, ask: 10_002, size: 2 })).tradesValueMinor;
+    const seeds = ['inf-1', 'inf-2', 'inf-3', 'adverse-19', 'adverse-2'];
+    const results = seeds.map(run);
+    const sign = (v: number) => (v >= 0 ? `+${v}` : `${v}`);
+    expect(textOf('L24')).toContain(seeds.map((s, i) => `${s}: ${sign(results[i] ?? 0)}`).join('; ') + ' ticks');
+    const mean = results.reduce((a, b) => a + b, 0) / results.length;
+    expect(textOf('L24')).toContain(`/ 5 = **${mean} ticks**`);
+    expect(textOf('L24')).toContain(`Worst case: **${Math.min(...results)} ticks**`);
+    expect(textOf('L24')).toContain(`Losing seeds: **${results.filter((r) => r < 0).length} of 5**`);
+    expect(answerOf('Q025')).toBe(`${mean} ticks`);
+    expect(textOf('L23')).toContain(`Seed inf-1: your trades are worth **${sign(run('inf-1'))} ticks**`);
+    expect(textOf('L23')).toContain(`Seed adverse-19: they are worth **${run('adverse-19')} ticks**`);
+  });
+});

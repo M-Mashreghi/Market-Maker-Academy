@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "terms",
-  "version": 4,
+  "version": 5,
   "terms": [
     {
       "id": "bid",
@@ -315,6 +315,101 @@
       "related": [
         "price-time-priority",
         "fill-rate"
+      ]
+    },
+    {
+      "id": "reference-market-maker",
+      "term": "Reference market maker",
+      "definition": "A simple rule-based quoting strategy used as a yardstick: quote around the midprice with a fixed half-spread, optionally skewed by position.",
+      "related": [
+        "skew",
+        "benchmark"
+      ]
+    },
+    {
+      "id": "reservation-price",
+      "term": "Reservation price",
+      "definition": "In inventory models, the price at which a market maker is indifferent to trading one more unit. Holding a long position lowers it; a short position raises it.",
+      "related": [
+        "risk-aversion",
+        "skew"
+      ]
+    },
+    {
+      "id": "risk-aversion",
+      "term": "Risk aversion",
+      "definition": "How much a trader dislikes uncertainty in the result. In the model, a higher risk aversion moves the reservation price further for the same position.",
+      "related": [
+        "reservation-price"
+      ]
+    },
+    {
+      "id": "fill-intensity",
+      "term": "Fill intensity",
+      "definition": "How often a quote is expected to trade per unit of time. Models usually assume it falls quickly as the quote moves away from the midprice.",
+      "related": [
+        "fill-rate"
+      ]
+    },
+    {
+      "id": "seed",
+      "term": "Seed",
+      "definition": "The starting value of the game's random number generator. The same scenario, engine version, seed and actions always replay to the same result.",
+      "related": [
+        "reproducibility"
+      ]
+    },
+    {
+      "id": "reproducibility",
+      "term": "Reproducibility",
+      "definition": "Getting exactly the same result when an experiment is run again with the same inputs. It lets others check a claim.",
+      "related": [
+        "seed"
+      ]
+    },
+    {
+      "id": "look-ahead-bias",
+      "term": "Look-ahead bias",
+      "definition": "Using information in a test that would not have been available at the time of the decision, such as the closing price when choosing an opening quote.",
+      "related": [
+        "selection-bias",
+        "overfitting"
+      ]
+    },
+    {
+      "id": "selection-bias",
+      "term": "Selection bias",
+      "definition": "Drawing a conclusion from a sample chosen because it looked good, such as reporting only the best seed out of many.",
+      "related": [
+        "look-ahead-bias",
+        "robustness"
+      ]
+    },
+    {
+      "id": "overfitting",
+      "term": "Overfitting",
+      "definition": "Tuning a strategy so closely to the cases you tested that it fails on new ones.",
+      "related": [
+        "robustness",
+        "selection-bias"
+      ]
+    },
+    {
+      "id": "robustness",
+      "term": "Robustness",
+      "definition": "How well a strategy holds up across many different markets and seeds, judged by its typical and its worst results, not only its best.",
+      "related": [
+        "overfitting",
+        "benchmark"
+      ]
+    },
+    {
+      "id": "benchmark",
+      "term": "Benchmark",
+      "definition": "A simple, fixed strategy that results are compared against. A strategy is interesting only if it does better than the benchmark on the same seeds.",
+      "related": [
+        "reference-market-maker",
+        "robustness"
       ]
     }
   ]

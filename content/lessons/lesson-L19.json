@@ -1,0 +1,87 @@
+{
+  "schemaVersion": 2,
+  "id": "L19",
+  "version": 1,
+  "level": 7,
+  "title": "The Reference Market Maker",
+  "summary": "A simple quoting rule with a fixed spread and a position skew, used as a yardstick for every other strategy.",
+  "estimatedMinutes": 9,
+  "prerequisites": [
+    "L09",
+    "L13"
+  ],
+  "learningObjectives": [
+    "Write down a reference quoting rule",
+    "Compute its quote for a given position",
+    "Compare a neutral and a skewed rule on one seed"
+  ],
+  "skillTags": [
+    "models",
+    "inventory"
+  ],
+  "glossaryTerms": [
+    "reference-market-maker",
+    "skew",
+    "benchmark"
+  ],
+  "blocks": [
+    {
+      "kind": "introduction",
+      "text": "Before judging a clever strategy, you need a plain one to compare it with. A [[reference-market-maker|reference market maker]] quotes around the midprice with a fixed half-spread and moves its quote against its position."
+    },
+    {
+      "kind": "formula",
+      "title": "Optional: the reference rule",
+      "expression": "center = mid - skew x position; bid = center - half; ask = center + half",
+      "variables": [
+        {
+          "symbol": "mid",
+          "meaning": "the market midprice",
+          "unit": "ticks"
+        },
+        {
+          "symbol": "skew",
+          "meaning": "how far the quote moves per unit held",
+          "unit": "ticks per unit"
+        },
+        {
+          "symbol": "position",
+          "meaning": "units held (negative when short)",
+          "unit": "units"
+        },
+        {
+          "symbol": "half",
+          "meaning": "half of the quoted spread",
+          "unit": "ticks"
+        }
+      ],
+      "text": "In plain words: start from the midprice, move down when you hold units and up when you owe them, then quote the same distance on each side."
+    },
+    {
+      "kind": "worked_example",
+      "text": "Midprice 10,000, half-spread 2 ticks, skew 1 tick per unit.\n\n- Position 0: center 10,000, quote **9,998 to 10,002**. This is the neutral rule.\n- Position +2: center 10,000 - 1 x 2 = **9,998**, quote **9,996 to 10,000**.\n- Position -3: center 10,000 + 3 = **10,003**, quote **10,001 to 10,005**."
+    },
+    {
+      "kind": "lab",
+      "title": "Try it: neutral against skewed",
+      "lab": "market_sandbox",
+      "params": {
+        "scenarioId": "S01",
+        "seed": "skew-1",
+        "runSeconds": 30,
+        "bidTicks": 9998,
+        "askTicks": 10002,
+        "size": 3
+      },
+      "text": "Run the neutral quote. Then quote 9,996 to 10,000, as the rule would after buying, and run the same seed. Compare which sides traded and your position change."
+    }
+  ],
+  "practice": {
+    "scenarioId": "S01",
+    "text": "Play a Classic session using the reference rule by hand: skew 1 tick per unit you hold."
+  },
+  "checkQuestionIds": [
+    "Q020"
+  ],
+  "reviewStatus": "technical_review"
+}

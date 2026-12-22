@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "id": "Q024",
+  "lessonId": "L23",
+  "type": "single_select",
+  "prompt": "You test 20 quote settings and report only the one with the best result. Which pitfall is this?",
+  "options": [
+    {
+      "id": "A",
+      "text": "Look-ahead bias"
+    },
+    {
+      "id": "B",
+      "text": "Selection bias"
+    },
+    {
+      "id": "C",
+      "text": "Reproducibility"
+    },
+    {
+      "id": "D",
+      "text": "Spread capture"
+    }
+  ],
+  "correctIds": [
+    "B"
+  ],
+  "explanation": "Choosing the best of many tries reports luck as skill. That is selection bias.",
+  "reviewStatus": "technical_review"
+}
