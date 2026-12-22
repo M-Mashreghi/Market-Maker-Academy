@@ -1,0 +1,86 @@
+/**
+ * Baseline policies for scenario fixtures (TASK-4.2): simple, scripted players
+ * that run on the real engine, so a scenario's seed fixtures, balance checks
+ * and instructor walkthroughs come from actual fills, never invented numbers.
+ */
+import { createEngine, isRejection } from '../core/sim';
+import { PLAYER_ACTOR_ID, type EngineApi, type Fill, type OrderId, type PlayerAction, type PriceTicks, type Quantity, type RunResult, type RunState, type Transition } from '../core/types';
+import type { GameMode } from '../features/play/modes';
+
+export interface QuotePolicy {
+  readonly name: string;
+  /** Ticks from the public mark to each quote; null places nothing (the no-action run). */
+  readonly halfSpreadTicks: number | null;
+  readonly size: number;
+  /** Seconds between cancelling and re-placing both quotes. */
+  readonly requoteEverySec: number;
+  /** Skip the buy (or sell) side when the position is at or beyond this many units from the start. */
+  readonly inventoryBand?: number;
+}
+
+export interface PolicyOutcome {
+  readonly policy: string;
+  readonly seed: string;
+  readonly fills: number;
+  readonly boughtUnits: number;
+  readonly soldUnits: number;
+  readonly finalPosition: number;
+  readonly pnlMinor: number;
+  readonly rejections: readonly string[];
+  readonly finalEventDigest: string;
+}
+
+export const IDLE: QuotePolicy = { name: 'no action', halfSpreadTicks: null, size: 0, requoteEverySec: 10 };
+
+function must(t: Transition): RunState {
+  if (t.rejection !== null) throw new Error(`policy: unexpected ${t.rejection.code}`);
+  return t.state;
+}
+
+export function playPolicy(mode: GameMode, seed: string, policy: QuotePolicy, api: EngineApi = createEngine(mode.engineOptions)): { result: RunResult; outcome: PolicyOutcome; state: RunState } {
+  const created = api.createRun(mode.scenario, seed);
+  if (isRejection(created)) throw new Error(`policy: ${created.code}`);
+  let s = must(api.start(created));
+  const durationMs = mode.scenario.durationVirtualSec * 1_000;
+  const start = mode.scenario.portfolio.initialInventory;
+  const rejections: string[] = [];
+  let n = 0;
+  const submit = (action: PlayerAction) => {
+    const t = api.submitAction(s, action);
+    if (t.rejection !== null) rejections.push(`${action.kind}:${t.rejection.code}`);
+    s = t.state;
+  };
+  for (let at = 1_000; at < durationMs && policy.halfSpreadTicks !== null; at += policy.requoteEverySec * 1_000) {
+    s = must(api.advanceUntil(s, at));
+    const view = api.getPlayerView(s);
+    if (view.status !== 'running') break;
+    for (const o of view.myOrders) submit({ kind: 'cancel', orderId: o.id });
+    const mark = view.markTicks as number;
+    const pos = (view.portfolio.position as number) - start;
+    const band = policy.inventoryBand ?? Infinity;
+    if (pos < band) submit({ kind: 'place_limit', orderId: `b${n}` as OrderId, side: 'buy', priceTicks: (mark - policy.halfSpreadTicks) as PriceTicks, quantity: policy.size as Quantity });
+    if (pos > -band) submit({ kind: 'place_limit', orderId: `a${n}` as OrderId, side: 'sell', priceTicks: (mark + policy.halfSpreadTicks) as PriceTicks, quantity: policy.size as Quantity });
+    n += 1;
+  }
+  s = must(api.advanceUntil(s, durationMs));
+  const result = api.finish(s);
+  const view = api.getPlayerView(s);
+  const playerBuys = (f: Fill) => (f.makerActorId === PLAYER_ACTOR_ID ? f.aggressorSide === 'sell' : f.aggressorSide === 'buy');
+  const bought = view.myFills.filter(playerBuys).reduce((t, f) => t + (f.quantity as number), 0);
+  const sold = view.myFills.filter((f) => !playerBuys(f)).reduce((t, f) => t + (f.quantity as number), 0);
+  return {
+    result,
+    state: s,
+    outcome: {
+      policy: policy.name,
+      seed,
+      fills: result.fillCount,
+      boughtUnits: bought,
+      soldUnits: sold,
+      finalPosition: result.finalPortfolio.position as number,
+      pnlMinor: result.valuation.pnlMinor as number,
+      rejections,
+      finalEventDigest: result.finalEventDigest,
+    },
+  };
+}

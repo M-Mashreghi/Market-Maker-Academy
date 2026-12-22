@@ -68,8 +68,8 @@
     }
   ],
   "practice": {
-    "scenarioId": "S01",
-    "text": "Play a Classic session and ask yourself before each quote: what do I think one unit is worth right now?"
+    "scenarioId": "S02",
+    "text": "Play a Tight or Wide? session and ask yourself before each quote: what do I think one unit is worth right now?"
   },
   "checkQuestionIds": [
     "Q004"

@@ -104,11 +104,19 @@ test('the scenarios screen filters scenarios and starts a run', async ({ page })
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto('/#/scenarios');
-  await expect(page.getByRole('heading', { level: 2 })).toHaveCount(3);
+  await expect(page.getByRole('heading', { level: 2 })).toHaveCount(4);
   await page.getByLabel('Difficulty').selectOption('intermediate');
   await expect(page.getByRole('heading', { level: 2 })).toHaveText(['Informed Traders (S04)']);
   await page.getByRole('button', { name: 'Play Informed Traders' }).click();
   await expect(page).toHaveURL(/#\/play\/informed-[0-9a-f]{12}$/);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Trading desk');
   expect(errors).toEqual([]);
+});
+
+test('the S02 walkthrough link opens Tight or Wide? on its fixture seed', async ({ page }) => {
+  await page.goto('/#/play/tightwide-tightorwide');
+  await expect(page.getByText('Tight or Wide?: round 1 is ready.')).toBeVisible();
+  const record = page.getByRole('region', { name: 'Run record' });
+  await expect(record).toContainText('S02, version 1');
+  await expect(record).toContainText('tightorwide');
 });

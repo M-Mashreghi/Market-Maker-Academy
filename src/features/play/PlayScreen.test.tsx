@@ -7,12 +7,12 @@ import { PlayScreen } from './PlayScreen';
 afterEach(cleanup);
 
 describe('PlayScreen mode cards', () => {
-  it('offers the three modes as one labelled radio group with Classic selected', () => {
+  it('offers every mode as one labelled radio group with Classic selected', () => {
     render(<PlayScreen />);
     const group = screen.getByRole('group', { name: 'Choose a game mode' });
     const radios = screen.getAllByRole('radio');
     expect(group).toContainElement(radios[0] ?? null);
-    expect(radios.map((r) => r.getAttribute('value'))).toEqual(['classic', 'informed', 'storm']);
+    expect(radios.map((r) => r.getAttribute('value'))).toEqual(['classic', 'tightwide', 'informed', 'storm']);
     expect(screen.getByRole('radio', { name: /^Classic/ })).toBeChecked();
   });
 
@@ -21,7 +21,7 @@ describe('PlayScreen mode cards', () => {
     render(<PlayScreen />);
     await user.click(screen.getByRole('radio', { name: /^Classic/ }));
     await user.keyboard('{ArrowDown}');
-    expect(screen.getByRole('radio', { name: /^Informed Traders/ })).toBeChecked();
+    expect(screen.getByRole('radio', { name: /^Tight or Wide\?/ })).toBeChecked();
     await user.click(screen.getByText('Volatility Storm'));
     expect(screen.getByRole('radio', { name: /^Volatility Storm/ })).toBeChecked();
     expect(screen.getByRole('radio', { name: /^Classic/ })).not.toBeChecked();

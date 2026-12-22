@@ -10,6 +10,8 @@ test('choosing a mode starts a seeded run that survives reload', async ({ page }
   await page.getByRole('link', { name: 'Play free' }).click();
   await page.getByRole('radio', { name: /^Classic/ }).focus();
   await page.keyboard.press('ArrowDown');
+  await expect(page.getByRole('radio', { name: /^Tight or Wide\?/ })).toBeChecked();
+  await page.keyboard.press('ArrowDown');
   await expect(page.getByRole('radio', { name: /^Informed Traders/ })).toBeChecked();
   await page.keyboard.press('ArrowDown');
   await expect(page.getByRole('radio', { name: /^Volatility Storm/ })).toBeChecked();

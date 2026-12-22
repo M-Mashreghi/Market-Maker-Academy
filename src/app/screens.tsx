@@ -1,3 +1,4 @@
+import { GAME_MODES } from '../features/play/modes';
 import type { ReactNode } from 'react';
 import { ScenariosScreen } from '../features/scenarios/ScenariosScreen';
 import { academyScreen, lessonScreen, progressScreen } from '../features/academy/screens';
@@ -70,8 +71,8 @@ export function screenFor(match: RouteMatch): ScreenContent {
             </p>
             <Panel title="Project status">
               <Feedback tone="info">
-                Early development. You can play full sessions in three modes and read a debrief. Lessons, exams and
-                saved progress are not built yet.
+                Early development. You can play full sessions in {GAME_MODES.length} scenarios, read a debrief and
+                study 24 lessons with saved progress. Exams and replays are not built yet.
               </Feedback>
             </Panel>
           </>

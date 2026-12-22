@@ -10,10 +10,10 @@ This audit (TASK-3.7) records what each shipped lesson covers, how its numbers a
 | L01 | 1 | Bid, Ask and Midprice | 3 | quotes, spread | quote_spread | Q001 | none | S01 | S01 | `technical_review` |
 | L02 | 1 | Spread and Trade Direction | 3 | spread, order-types | order_trace | Q002 | L01 | S01 | S01 | `technical_review` |
 | L03 | 1 | Liquidity and Depth | 3 | liquidity, order-book | order_trace | Q003, Q007 | L02 | S01 (stand-in until Phase 4) | S06 | `technical_review` |
-| L04 | 2 | Expected Value | 3 | probability, fair-value | expected_value | Q004 | L01 | S01 (stand-in until Phase 4) | S02 | `technical_review` |
+| L04 | 2 | Expected Value | 3 | probability, fair-value | expected_value | Q004 | L01 | S02 | S02 | `technical_review` |
 | L05 | 2 | Conditional Probability | 3 | probability, information | expected_value | Q005 | L04 | S01 (stand-in until Phase 4) | S04 | `technical_review` |
 | L06 | 2 | Uncertainty and Quote Width | 3 | quotes, information | market_sandbox | Q006 | L05 | S04 | S04 | `technical_review` |
-| L07 | 3 | Spread Versus Fill Rate | 3 | quotes, spread | market_sandbox | Q008 | L06 | S01 (stand-in until Phase 4) | S02 | `technical_review` |
+| L07 | 3 | Spread Versus Fill Rate | 3 | quotes, spread | market_sandbox | Q008 | L06 | S02 | S02 | `technical_review` |
 | L08 | 3 | Quote Size | 3 | quotes, risk | market_sandbox | Q009 | L07 | S01 (stand-in until Phase 4) | S03 | `technical_review` |
 | L09 | 3 | Quote Skew | 3 | quotes, inventory | quote_spread | Q010 | L08 | S01 (stand-in until Phase 4) | S03 | `technical_review` |
 | L10 | 4 | Limit and Market Orders | 3 | order-types, order-book | order_trace | Q011 | L03 | S01 | S01 | `technical_review` |
@@ -48,7 +48,7 @@ Two errors were caught this way while writing the lessons and fixed before relea
 
 - Prerequisites always point to earlier lessons in course order, and lessons in levels 1 to 4 need nothing from levels 5 to 8. Prerequisites are advice, never a lock; a test checks both rules.
 - Every practice game and every lab scenario must be playable; the content loader refuses a lesson that links to a scenario that is not.
-- The "Intended scenario" column follows `docs/SCENARIO_BIBLE.md`. Today only S01 (Classic), S04 (Informed Traders) and S09 (Volatility Storm) are playable, so lessons meant for S02, S03, S05, S06, S07 and S10 use the closest playable stand-in, marked in the matrix. Phase 4 builds those scenarios; the links should then move to the intended scenario.
+- The "Intended scenario" column follows `docs/SCENARIO_BIBLE.md`. Playable scenarios grow through Phase 4; a lesson whose intended scenario is not playable yet uses the closest playable stand-in, marked in the matrix. Phase 4 builds those scenarios; the links should then move to the intended scenario.
 
 ## Glossary
 

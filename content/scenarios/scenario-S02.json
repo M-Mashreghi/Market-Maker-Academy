@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 2,
+  "id": "S02",
+  "version": 1,
+  "modeId": "tightwide",
+  "title": "Tight or Wide?",
+  "summary": "The same calm market as Classic, busier and shorter. Compare a tight quote with a wide one and see what each costs you.",
+  "goal": "Play one round with a tight quote and one with a wide quote, then compare fills, inventory and profit or loss.",
+  "difficulty": "beginner",
+  "estimatedMinutes": 4,
+  "durationVirtualSec": 90,
+  "asset": {
+    "symbol": "SYNTH-USD",
+    "initialMidTicks": 10000,
+    "tickValueMinor": 1
+  },
+  "portfolio": {
+    "initialCashMinor": 1000000,
+    "initialInventory": 10,
+    "maxAbsInventory": 25,
+    "shortAllowed": false
+  },
+  "agents": [
+    {
+      "type": "noise_taker",
+      "count": 6
+    },
+    {
+      "type": "uninformed_maker",
+      "count": 1
+    }
+  ],
+  "eventModel": {
+    "type": "calm",
+    "activityPerMinute": 24,
+    "volatilityTicks": 3
+  },
+  "fees": {
+    "makerBps": 0,
+    "takerBps": 0
+  },
+  "shocks": [],
+  "scoring": {
+    "rubricVersion": 1,
+    "riskLimitPenalty": 20
+  },
+  "revealPolicy": "public_only",
+  "skillTags": [
+    "spread",
+    "quotes",
+    "fill-rate"
+  ],
+  "notes": [
+    "A quote that does not fill is not an error: it is the price of asking for a wider spread.",
+    "Orders that would break the limit, or need more cash or units than you have free, are rejected with the reason."
+  ],
+  "objectives": [
+    "Play one round quoting 1 tick from the mark and one round quoting 6 ticks away, with the same seed.",
+    "Compare the number of fills and the profit or loss of the two rounds."
+  ]
+}

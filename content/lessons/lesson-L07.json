@@ -71,8 +71,8 @@
     }
   ],
   "practice": {
-    "scenarioId": "S01",
-    "text": "Play a Classic session and try one round narrow and one round wide. Which round filled more?"
+    "scenarioId": "S02",
+    "text": "Play Tight or Wide? twice with the same seed: one round narrow and one round wide. Which round filled more, and which earned more?"
   },
   "checkQuestionIds": [
     "Q008"

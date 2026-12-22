@@ -1,0 +1,72 @@
+{
+  "S01": [
+    {
+      "policy": "no action",
+      "seed": "firstquote",
+      "fills": 0,
+      "boughtUnits": 0,
+      "soldUnits": 0,
+      "finalPosition": 10,
+      "pnlMinor": -130,
+      "rejections": [],
+      "finalEventDigest": "637a92646032a870cea4cd5cd380e284804d6630cca73a178307ceb252a02750"
+    },
+    {
+      "policy": "tight",
+      "seed": "firstquote",
+      "fills": 18,
+      "boughtUnits": 16,
+      "soldUnits": 13,
+      "finalPosition": 13,
+      "pnlMinor": -58,
+      "rejections": [],
+      "finalEventDigest": "828c15c4b28a02ab53139a8577994a8d041f5729aeb76113869f434bcbd814ef"
+    },
+    {
+      "policy": "wide",
+      "seed": "firstquote",
+      "fills": 7,
+      "boughtUnits": 5,
+      "soldUnits": 4,
+      "finalPosition": 11,
+      "pnlMinor": -123,
+      "rejections": [],
+      "finalEventDigest": "3d121f952232d1468c57d94c4cb45bd157633d2d297a51eb2ff227a0cd2e1f11"
+    }
+  ],
+  "S02": [
+    {
+      "policy": "no action",
+      "seed": "tightorwide",
+      "fills": 0,
+      "boughtUnits": 0,
+      "soldUnits": 0,
+      "finalPosition": 10,
+      "pnlMinor": 120,
+      "rejections": [],
+      "finalEventDigest": "e04b50611abffdbbd11a693f4b7448601f07cb914e5de6978c9c4ec7c64d2fae"
+    },
+    {
+      "policy": "tight",
+      "seed": "tightorwide",
+      "fills": 15,
+      "boughtUnits": 16,
+      "soldUnits": 10,
+      "finalPosition": 16,
+      "pnlMinor": 18,
+      "rejections": [],
+      "finalEventDigest": "532d1f6eb38d4248526f37d2ad2cb6672b9f2fc4fcd68d9076c66a4a1c101969"
+    },
+    {
+      "policy": "wide",
+      "seed": "tightorwide",
+      "fills": 5,
+      "boughtUnits": 4,
+      "soldUnits": 2,
+      "finalPosition": 12,
+      "pnlMinor": 3,
+      "rejections": [],
+      "finalEventDigest": "c786ab3d220205fbb31134bd07822004d238660968733dacb14e1bb0e9461834"
+    }
+  ]
+}
