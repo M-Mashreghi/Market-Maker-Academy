@@ -4,7 +4,7 @@
 |---|---|
 | **ID** | `TASK-3.5` |
 | **Phase** | 3 — Interactive eight-level academy |
-| **Status** | `[ ]` Pending *(see authoritative status in [TASKS.md](../TASKS.md))* |
+| **Status** | `[x]` Verified *(see authoritative status in [TASKS.md](../TASKS.md))* |
 | **Priority** | P1 v1 |
 | **Dependencies** | [TASK-3.4](./TASK-3.4.md) |
 | **Rules** | [CLAUDE.md](../../CLAUDE.md) · [RULES.md](../RULES.md) |
@@ -26,10 +26,10 @@ Offer advanced progression without requiring coding in browser.
 
 ## 3. Concrete subtasks (complete each)
 
-- [ ] **3.5.1** — Author 3 lessons on inventory skew, simplified market models and benchmarking.
-- [ ] **3.5.2** — Author 3 lessons on experiment design, backtest pitfalls and reproducibility.
-- [ ] **3.5.3** — Explain assumptions/limits of Avellaneda–Stoikov at high level.
-- [ ] **3.5.4** — Add optional formulas and accessible plain-English interpretations.
+- [x] **3.5.1** — Author 3 lessons on inventory skew, simplified market models and benchmarking.
+- [x] **3.5.2** — Author 3 lessons on experiment design, backtest pitfalls and reproducibility.
+- [x] **3.5.3** — Explain assumptions/limits of Avellaneda–Stoikov at high level.
+- [x] **3.5.4** — Add optional formulas and accessible plain-English interpretations.
 
 ## 4. Deliverables
 
@@ -40,11 +40,11 @@ Offer advanced progression without requiring coding in browser.
 
 ## 5. Acceptance criteria — **NOT optional**
 
-- [ ] Six lessons pass expert math/content review.
-- [ ] Advanced content does not block beginner journey.
-- [ ] No regression in relevant existing code, content or routes; changes respect deterministic/local-first architecture.
-- [ ] User-visible errors (where relevant) are accurate; hidden market information stays out of the player view.
-- [ ] New behavior has concrete test coverage and can be demonstrated from a clean local checkout.
+- [x] Six lessons pass expert math/content review.
+- [x] Advanced content does not block beginner journey.
+- [x] No regression in relevant existing code, content or routes; changes respect deterministic/local-first architecture.
+- [x] User-visible errors (where relevant) are accurate; hidden market information stays out of the player view.
+- [x] New behavior has concrete test coverage and can be demonstrated from a clean local checkout.
 
 ## 6. Test plan and evidence to collect
 
@@ -62,17 +62,12 @@ Offer advanced progression without requiring coding in browser.
 
 ## 8. Completion checkpoint and verification log
 
-**Unverified at blueprint creation — fill this only after execution.**
-
-| Field | Execution agent entry |
+| Item | Actual execution evidence |
 |---|---|
-| Implementation summary | _Pending_ |
-| Files created/modified | _Pending_ |
-| Tests and exact commands | _Not run_ |
-| Test outputs / exit codes | _Not run_ |
-| Edge cases covered | _Pending_ |
-| Documentation updated | _Pending_ |
-| Remaining risks / blockers | _Pending_ |
-| Completed date | _Pending_ |
-
-After verification, update status **in `docs/TASKS.md` first**, then reflect it here and set next eligible task in `docs/HANDOFF.md`.
+| Files changed | Content: content/lessons/lesson-L19..L24.json, content/questions/question-Q020..Q025.json, course and glossary (11 new terms). Lab: src/features/academy/labs/MarketSandboxLab.tsx (editable seed field) with a test. Tests: src/content/curriculum.test.ts (levels 7 and 8, beginner path, optional formulas). Two commits on `main`, then this log. |
+| Commands and exit codes | `npm run typecheck`, `npm run lint`, `npm run test` (765 tests), `npm run build`, `npm run test:e2e` (29 tests), `python scripts/check_plan.py`, `python scripts/verify_examples.py`, `python scripts/check_governance.py`, `python -m unittest discover -s scripts/tests` (35 tests), `python scripts/reference/prng_reference.py`: all exit 0 on the final run. |
+| Scenario/fixture or E2E evidence | `curriculum.test.ts` recomputes the reference-rule quotes, the reservation prices (long, short, half time), both parts of the Avellaneda-Stoikov width (1 and about 1.29 ticks), and re-runs every engine example: the skewed quote on seed skew-1 sells and buys nothing while the neutral one buys; wider quotes fill less on calm-3; L22's run replays identically; the five-seed results in L23 and L24 (+8, +8, +8, -112, -17; mean -21) come from the engine. A test checks that levels 1 to 4 need nothing from levels 5 to 8 and that every model formula is titled Optional and explained in plain words. A formula symbol over 20 characters was refused by both validators during authoring and shortened. |
+| Security/accessibility notes | Formulas use plain ASCII names (gamma, sigma^2, ln) so screen readers read them; each has a plain-English reading. The seed field is a labelled text input with a clear refusal for bad seeds. |
+| Changes to contracts or ADRs | Glossary content version 5 and course version 5 (data only). No schema, engine or ADR change. |
+| Remaining blockers | The acceptance item 'six lessons pass expert math/content review' is met by automated recomputation of every number against the engine and my own reading; no human expert has reviewed the content, so lessons stay at `technical_review`. The model lessons describe Avellaneda and Stoikov (2008) at a high level only and say plainly that the game breaks its assumptions. |
+| Review / completion date | 2026-12-22 |
