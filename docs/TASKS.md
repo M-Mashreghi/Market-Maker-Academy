@@ -126,7 +126,7 @@ Evidence (TASK-3.7, 2026-12-22): typecheck, lint, 782 unit tests, build, 30 brow
 
 ## Phase 4 — Market scenario design
 
-- [ ] **TASK-4.1** — [Versioned scenario contract and loader](./tasks/TASK-4.1.md) — depends: `1.8`; `2.7`
+- [x] **TASK-4.1** — [Versioned scenario contract and loader](./tasks/TASK-4.1.md) — depends: `1.8`; `2.7`
 - [ ] **TASK-4.2** — [Classic quoting scenarios S01–S02](./tasks/TASK-4.2.md) — depends: `4.1`
 - [ ] **TASK-4.3** — [Risk scenarios S03–S04](./tasks/TASK-4.3.md) — depends: `4.1`; `1.7`
 - [ ] **TASK-4.4** — [Shock and liquidity scenarios S05–S06](./tasks/TASK-4.4.md) — depends: `4.1`; `1.5`
@@ -134,6 +134,8 @@ Evidence (TASK-3.7, 2026-12-22): typecheck, lint, 782 unit tests, build, 30 brow
 - [ ] **TASK-4.6** — [High volatility and tournament S09–S10](./tasks/TASK-4.6.md) — depends: `4.2`; `4.3`; `4.4`; `4.5`
 - [ ] **TASK-4.7** — [Scenario balance, trust and author documentation](./tasks/TASK-4.7.md) — depends: `4.6`
 - [ ] **TASK-4.8** — [Scenario golden seeds and difficulty audit](./tasks/TASK-4.8.md) — depends: `4.7`; `1.10`
+
+Evidence (TASK-4.1, 2026-12-22): typecheck, lint, 792 unit tests, build, 31 browser tests and all Python checks exit 0; see [TASK-4.1](./tasks/TASK-4.1.md).
 
 **Phase verification:** Not run. **Phase sign-off:** Pending.
 

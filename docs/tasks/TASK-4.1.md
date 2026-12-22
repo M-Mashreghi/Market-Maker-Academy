@@ -4,7 +4,7 @@
 |---|---|
 | **ID** | `TASK-4.1` |
 | **Phase** | 4 — Ten scenario packs and editor contracts |
-| **Status** | `[ ]` Pending *(see authoritative status in [TASKS.md](../TASKS.md))* |
+| **Status** | `[x]` Verified *(see authoritative status in [TASKS.md](../TASKS.md))* |
 | **Priority** | P1 v1 |
 | **Dependencies** | [TASK-1.8](./TASK-1.8.md), [TASK-2.7](./TASK-2.7.md) |
 | **Rules** | [CLAUDE.md](../../CLAUDE.md) · [RULES.md](../RULES.md) |
@@ -26,11 +26,11 @@ Allow new challenges to be added with data files.
 
 ## 3. Concrete subtasks (complete each)
 
-- [ ] **4.1.1** — Define scenario JSON schema and presets with metadata.
-- [ ] **4.1.2** — Validate difficulty, ticks, agent settings, objectives and hidden info.
-- [ ] **4.1.3** — Create registry and scenario selector filters.
-- [ ] **4.1.4** — Embed schema version and seed in each run.
-- [ ] **4.1.5** — Document authoring and compatibility guarantees.
+- [x] **4.1.1** — Define scenario JSON schema and presets with metadata.
+- [x] **4.1.2** — Validate difficulty, ticks, agent settings, objectives and hidden info.
+- [x] **4.1.3** — Create registry and scenario selector filters.
+- [x] **4.1.4** — Embed schema version and seed in each run.
+- [x] **4.1.5** — Document authoring and compatibility guarantees.
 
 ## 4. Deliverables
 
@@ -41,11 +41,11 @@ Allow new challenges to be added with data files.
 
 ## 5. Acceptance criteria — **NOT optional**
 
-- [ ] Malformed scenarios give actionable errors.
-- [ ] Adding one file registers a scenario without engine changes.
-- [ ] No regression in relevant existing code, content or routes; changes respect deterministic/local-first architecture.
-- [ ] User-visible errors (where relevant) are accurate; hidden market information stays out of the player view.
-- [ ] New behavior has concrete test coverage and can be demonstrated from a clean local checkout.
+- [x] Malformed scenarios give actionable errors.
+- [x] Adding one file registers a scenario without engine changes.
+- [x] No regression in relevant existing code, content or routes; changes respect deterministic/local-first architecture.
+- [x] User-visible errors (where relevant) are accurate; hidden market information stays out of the player view.
+- [x] New behavior has concrete test coverage and can be demonstrated from a clean local checkout.
 
 ## 6. Test plan and evidence to collect
 
@@ -63,20 +63,15 @@ Allow new challenges to be added with data files.
 
 ## 8. Completion checkpoint and verification log
 
-**Unverified at blueprint creation — fill this only after execution.**
-
-| Field | Execution agent entry |
+| Item | Actual execution evidence |
 |---|---|
-| Implementation summary | _Pending_ |
-| Files created/modified | _Pending_ |
-| Tests and exact commands | _Not run_ |
-| Test outputs / exit codes | _Not run_ |
-| Edge cases covered | _Pending_ |
-| Documentation updated | _Pending_ |
-| Remaining risks / blockers | _Pending_ |
-| Completed date | _Pending_ |
-
-After verification, update status **in `docs/TASKS.md` first**, then reflect it here and set next eligible task in `docs/HANDOFF.md`.
+| Files changed | specs/schemas/scenario-v2.schema.json; content/scenarios/scenario-S01.json, S04, S09 (moved out of code); src/content/{scenarios.ts, scenarioRegistry.ts} and tests; src/content/schema.ts (shared Checker); src/features/play/{modes.ts, runSetup.ts, RunScreen.tsx}; src/features/scenarios/ScenariosScreen.tsx and tests; src/app/screens.tsx; scripts/contract_validator.py and Python tests; docs/SCENARIO_AUTHORING.md, docs/DATA_CONTRACTS.md; e2e tests. One commit on `main`, then this log. |
+| Commands and exit codes | `npm run typecheck`, `npm run lint`, `npm run test` (792 tests), `npm run build`, `npm run test:e2e` (31 tests), `python scripts/check_plan.py`, `python scripts/verify_examples.py`, `python scripts/check_governance.py`, `python -m unittest discover -s scripts/tests` (48 tests), `python scripts/reference/prng_reference.py`: all exit 0 on the final run. On the way, my first Python rule hook never ran because an earlier branch caught every scenario; a test exposed it and the rules now run. Four tests that assumed the old mode order were updated: modes are now listed easiest first. |
+| Scenario/fixture or E2E evidence | Malformed scenarios: TypeScript and Python tests check the same messages for a wrong schema version, a bad modeId, an out-of-range duration, an unexpected property, a negative fee, a start beyond the limit, a private headline in public text, a hidden-information scenario without reveal, a private shock without an informed trader, a beginner scenario with informed traders, a shock after the session, a price floor at zero, no takers and duplicate skill tags. Registry: adding a second file registers a new mode with no engine change; misnamed, duplicate-mode and invalid files are left out with reasons. The three shipped modes give the engine the same scenario fields as before (golden replays unchanged); only S01's title changed from "Your First Quote" to "Classic", with its version raised to 2. Browser test: the Scenarios screen filters to Informed Traders and starts a seeded run. |
+| Security/accessibility notes | Filters are labelled native selects inside a fieldset; the match count is a status line; an empty result offers a reset button; each scenario is an article with an h2, its rules in a details element and a Play button that names the scenario. |
+| Changes to contracts or ADRs | New scenario file schema v2 (DATA_CONTRACTS.md, SCENARIO_AUTHORING.md). Run metadata gains `scenarioSchemaVersion`. S01 version 1 to 2 (title). Fees are limited to 0 to 100 basis points because the engine rejects negative rates. No engine change and no ADR. |
+| Remaining blockers | None. |
+| Review / completion date | 2026-12-22 |
 
 ## 9. Strengthened behavior contract (Advanced English Edition)
 
