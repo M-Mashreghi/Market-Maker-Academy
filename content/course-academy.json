@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "academy",
-  "version": 3,
+  "version": 4,
   "title": "Market Maker Academy",
   "levels": [
     {
@@ -48,13 +48,21 @@
       "level": 5,
       "title": "Risk",
       "summary": "Cash, inventory, equity, limits and adverse selection.",
-      "lessonIds": []
+      "lessonIds": [
+        "L13",
+        "L14",
+        "L15"
+      ]
     },
     {
       "level": 6,
       "title": "Dynamic markets",
       "summary": "Public news, changing volatility and competition for order flow.",
-      "lessonIds": []
+      "lessonIds": [
+        "L16",
+        "L17",
+        "L18"
+      ]
     },
     {
       "level": 7,

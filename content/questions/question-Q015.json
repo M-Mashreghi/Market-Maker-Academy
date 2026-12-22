@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "id": "Q015",
+  "lessonId": "L14",
+  "type": "single_select",
+  "prompt": "Your equity change goes 0, +12, +20, +5, +9. What is the maximum drawdown?",
+  "options": [
+    {
+      "id": "A",
+      "text": "5 ticks"
+    },
+    {
+      "id": "B",
+      "text": "9 ticks"
+    },
+    {
+      "id": "C",
+      "text": "15 ticks"
+    },
+    {
+      "id": "D",
+      "text": "20 ticks"
+    }
+  ],
+  "correctIds": [
+    "C"
+  ],
+  "explanation": "The peak is +20 and the lowest point after it is +5, a fall of 15 ticks. Ending at +9 does not undo the drawdown.",
+  "reviewStatus": "technical_review"
+}

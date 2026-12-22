@@ -58,3 +58,19 @@ test('order book lessons: a crossing limit order, the queue and a cancel', async
   await expect(page.getByRole('table', { name: 'The book after the cancel' })).not.toContainText('Bid10,002');
   expect(errors).toEqual([]);
 });
+
+test('risk and news lessons: the same market before and after a headline', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto('/#/learn/L16');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Public News');
+  const labs = page.getByRole('group', { name: 'Market sandbox' });
+  await labs.nth(0).getByRole('button', { name: 'Run 40 seconds' }).click();
+  await expect(labs.nth(0).getByRole('status')).toContainText('Your trades are worth +0.08');
+  await labs.nth(1).getByRole('button', { name: 'Run 60 seconds' }).click();
+  await expect(labs.nth(1).getByRole('status')).toContainText('Your trades are worth -0.49');
+  await page.goto('/#/learn/L14');
+  await page.getByRole('button', { name: 'Run 40 seconds' }).click();
+  await expect(page.getByRole('group', { name: 'Market sandbox' }).getByRole('status')).toContainText('beyond the scenario limit');
+  expect(errors).toEqual([]);
+});

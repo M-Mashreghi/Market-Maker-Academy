@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "id": "Q018",
+  "lessonId": "L17",
+  "type": "single_select",
+  "prompt": "Prices read 10,000, 10,004, 9,998, 10,006, 9,996. What is the average size of a move?",
+  "options": [
+    {
+      "id": "A",
+      "text": "1.5 ticks"
+    },
+    {
+      "id": "B",
+      "text": "4 ticks"
+    },
+    {
+      "id": "C",
+      "text": "7 ticks"
+    },
+    {
+      "id": "D",
+      "text": "10 ticks"
+    }
+  ],
+  "correctIds": [
+    "C"
+  ],
+  "explanation": "The moves are +4, -6, +8 and -10. Their sizes average (4 + 6 + 8 + 10) / 4 = 7 ticks.",
+  "reviewStatus": "technical_review"
+}

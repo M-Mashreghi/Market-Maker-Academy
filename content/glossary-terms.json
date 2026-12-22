@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "terms",
-  "version": 3,
+  "version": 4,
   "terms": [
     {
       "id": "bid",
@@ -245,6 +245,76 @@
       "related": [
         "partial-fill",
         "resting-order"
+      ]
+    },
+    {
+      "id": "equity",
+      "term": "Equity",
+      "definition": "What your account is worth now: cash plus your position valued at the current market price. Its change since the start is your profit or loss.",
+      "related": [
+        "mark-to-market",
+        "inventory"
+      ]
+    },
+    {
+      "id": "mark-to-market",
+      "term": "Mark to market",
+      "definition": "Valuing a position at the current market price instead of what you paid. A gain or loss on units you still hold is real for your equity, even before you sell.",
+      "related": [
+        "equity"
+      ]
+    },
+    {
+      "id": "drawdown",
+      "term": "Drawdown",
+      "definition": "How far equity has fallen from its highest point so far. The maximum drawdown is the largest such fall during a session.",
+      "related": [
+        "equity",
+        "position-limit"
+      ]
+    },
+    {
+      "id": "position-limit",
+      "term": "Position limit",
+      "definition": "The largest position, long or short, a scenario allows. The game refuses any order that could take you past it if it filled.",
+      "related": [
+        "inventory",
+        "drawdown"
+      ]
+    },
+    {
+      "id": "markout",
+      "term": "Markout",
+      "definition": "How the market price moved after one of your fills, measured from your side. A sale followed by a rising price has a negative markout.",
+      "related": [
+        "adverse-selection"
+      ]
+    },
+    {
+      "id": "public-news",
+      "term": "Public news",
+      "definition": "A headline everyone sees at the same time. Prices move to a new level, and quotes left at the old level get traded against.",
+      "related": [
+        "volatility",
+        "signal"
+      ]
+    },
+    {
+      "id": "volatility",
+      "term": "Volatility",
+      "definition": "How much and how fast the price moves. In a volatile market a quote goes stale sooner, so it should usually be wider.",
+      "related": [
+        "uncertainty",
+        "public-news"
+      ]
+    },
+    {
+      "id": "order-flow",
+      "term": "Order flow",
+      "definition": "The stream of orders arriving at the market. Market makers compete for the same flow: the best price, then the earliest order, gets each trade.",
+      "related": [
+        "price-time-priority",
+        "fill-rate"
       ]
     }
   ]

@@ -1,0 +1,73 @@
+{
+  "schemaVersion": 2,
+  "id": "L17",
+  "version": 1,
+  "level": 6,
+  "title": "Volatility Regimes",
+  "summary": "How far prices move while your quote waits, and why calm and stormy markets need different widths.",
+  "estimatedMinutes": 8,
+  "prerequisites": [
+    "L16",
+    "L06"
+  ],
+  "learningObjectives": [
+    "Compute a simple measure of price dispersion",
+    "Compare a calm and a volatile market",
+    "Relate quote width to the typical move"
+  ],
+  "skillTags": [
+    "volatility",
+    "quotes"
+  ],
+  "glossaryTerms": [
+    "volatility",
+    "uncertainty",
+    "spread"
+  ],
+  "blocks": [
+    {
+      "kind": "introduction",
+      "text": "[[volatility|Volatility]] is how much the price moves. It changes the risk of every resting quote: the longer your quote waits and the bigger the moves, the more likely it is stale when it trades."
+    },
+    {
+      "kind": "worked_example",
+      "text": "Two markets, five price readings each.\n\n- Calm: 10,000, 10,001, 9,999, 10,000, 10,002. The moves are +1, -2, +1, +2: an average move of (1 + 2 + 1 + 2) / 4 = **1.5 ticks**.\n- Volatile: 10,000, 10,004, 9,998, 10,006, 9,996. The moves are +4, -6, +8, -10: an average move of (4 + 6 + 8 + 10) / 4 = **7 ticks**.\n\nA 4-tick spread is wide in the first market and very narrow in the second."
+    },
+    {
+      "kind": "lab",
+      "title": "Calm market",
+      "lab": "market_sandbox",
+      "params": {
+        "scenarioId": "S01",
+        "seed": "calm-3",
+        "runSeconds": 40,
+        "bidTicks": 9998,
+        "askTicks": 10002,
+        "size": 1
+      },
+      "text": "Note how far the market price is from 10,000 at the end."
+    },
+    {
+      "kind": "lab",
+      "title": "Volatile market",
+      "lab": "market_sandbox",
+      "params": {
+        "scenarioId": "S09",
+        "seed": "storm-lab",
+        "runSeconds": 40,
+        "bidTicks": 9998,
+        "askTicks": 10002,
+        "size": 1
+      },
+      "text": "Same quote, same 40 seconds, before any headline. Compare how far the price moved."
+    }
+  ],
+  "practice": {
+    "scenarioId": "S09",
+    "text": "Play Volatility Storm with the width you use in Classic, then replay the seed wider."
+  },
+  "checkQuestionIds": [
+    "Q018"
+  ],
+  "reviewStatus": "technical_review"
+}

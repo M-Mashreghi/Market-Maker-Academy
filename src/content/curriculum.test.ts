@@ -151,3 +151,102 @@ describe('levels 3 and 4', () => {
     expect(answerOf('Q012')).toBe(`${mine(second)} unit`);
   });
 });
+
+const labsOf = (id: string) => lesson(id).blocks.flatMap((b) => (b.kind === 'lab' ? [b] : []));
+const sandbox = (id: string, index = 0, quote: Partial<{ bid: number; ask: number; size: number }> = {}) => {
+  const lab = labsOf(id)[index];
+  if (lab?.lab !== 'market_sandbox') throw new Error(`${id} lab ${index} is not a sandbox`);
+  const p = lab.params;
+  return runSandbox({ scenarioId: p.scenarioId ?? '', seed: p.seed ?? '', runSeconds: p.runSeconds ?? 0 }, { bid: p.bidTicks ?? 0, ask: p.askTicks ?? 0, size: p.size ?? 0, ...quote });
+};
+const ok = (r: ReturnType<typeof runSandbox>) => {
+  if (!r.ok) throw new Error(r.message);
+  return r;
+};
+
+describe('levels 5 and 6', () => {
+  it('ship six more lessons in order, each with a lab, a playable practice game and a check question', () => {
+    expect(academy.lessons.slice(12, 18).map((l) => l.id)).toEqual(['L13', 'L14', 'L15', 'L16', 'L17', 'L18']);
+    for (const l of academy.lessons.slice(12, 18)) {
+      expect(labsOf(l.id).length, l.id).toBeGreaterThan(0);
+      expect(PLAYABLE_SCENARIO_IDS.has(l.practice.scenarioId), l.id).toBe(true);
+      expect(l.checkQuestionIds.length, l.id).toBeGreaterThan(0);
+    }
+  });
+
+  it('L13: cash, position and equity by hand; the lab result equals the hand computation from its fills', () => {
+    const cash = -2 * 9_998 + 10_002;
+    expect(textOf('L13')).toContain(`= **${n(cash)} ticks**`);
+    expect(textOf('L13')).toContain(`= **+${cash + 10_000} ticks**`);
+    expect(answerOf('Q014')).toBe(`+${cash + 10_000} ticks`);
+    const r = ok(sandbox('L13'));
+    const byHand = r.fills.reduce((c, f) => c + (f.side === 'sold' ? 1 : -1) * f.priceTicks * f.quantity, 0);
+    expect(r.cashChangeMinor).toBe(byHand);
+    expect(r.tradesValueMinor).toBe(byHand + r.position * r.markTicks);
+  });
+
+  it('L14: drawdown of the example path; the lab refuses 16 and accepts 15', () => {
+    const path = [0, 12, 20, 5, 9];
+    let peak = -Infinity;
+    let dd = 0;
+    for (const v of path) {
+      peak = Math.max(peak, v);
+      dd = Math.max(dd, peak - v);
+    }
+    expect(textOf('L14')).toContain(`20 - 5 = **${dd} ticks**`);
+    expect(answerOf('Q015')).toBe(`${dd} ticks`);
+    expect(sandbox('L14')).toEqual({ ok: false, message: expect.stringContaining('beyond the scenario limit') });
+    expect(sandbox('L14', 0, { size: 15 }).ok).toBe(true);
+  });
+
+  it('L15: the lab market really sells 2 at 10,002 early and ends at 10,058', () => {
+    const r = ok(sandbox('L15'));
+    expect(r.fills.map((f) => [f.side, f.quantity, f.priceTicks])).toEqual([['sold', 2, 10_002]]);
+    expect(r.markTicks).toBe(10_058);
+    expect(textOf('L15')).toContain(`= **${-(r.markTicks - 10_002) * 2} ticks**`);
+    expect(textOf('L15')).toContain(`then lost ${r.markTicks - 10_002}.`);
+    expect(r.tradesValueMinor).toBe(-(r.markTicks - 10_002) * 2);
+    expect(answerOf('Q016')).toBe(`${-(r.markTicks - 10_002) * 2} ticks`);
+  });
+
+  it('L16: the before and after runs match the worked example', () => {
+    const before = ok(sandbox('L16', 0));
+    const after = ok(sandbox('L16', 1));
+    expect(before.fills.map((f) => [f.side, f.quantity, f.priceTicks])).toEqual([['bought', 2, 9_996]]);
+    expect(before.markTicks).toBe(10_000);
+    expect(textOf('L16')).toContain(`they are worth **+${before.tradesValueMinor} ticks**`);
+    expect(after.fills.map((f) => [f.side, f.quantity, f.priceTicks])).toEqual([['bought', 2, 9_996], ['sold', 1, 10_004]]);
+    expect(textOf('L16')).toContain(`Cash ${n(after.cashChangeMinor)} plus ${after.position} x ${n(after.markTicks)} gives **${after.tradesValueMinor} ticks**`);
+    expect(after.tradesValueMinor).toBeLessThan(0);
+  });
+
+  it('L17: average moves of the example paths; the storm lab moves further than the calm one', () => {
+    const avg = (p: number[]) => p.slice(1).reduce((s, v, i) => s + Math.abs(v - (p[i] ?? v)), 0) / (p.length - 1);
+    expect(textOf('L17')).toContain(`= **${avg([10_000, 10_001, 9_999, 10_000, 10_002])} ticks**`);
+    expect(textOf('L17')).toContain(`= **${avg([10_000, 10_004, 9_998, 10_006, 9_996])} ticks**`);
+    expect(answerOf('Q018')).toBe(`${avg([10_000, 10_004, 9_998, 10_006, 9_996])} ticks`);
+    const calm = ok(sandbox('L17', 0));
+    const storm = ok(sandbox('L17', 1));
+    expect(Math.abs(storm.markTicks - 10_000)).toBeGreaterThan(Math.abs(calm.markTicks - 10_000));
+  });
+
+  it('L18: second in the queue gets nothing from a buy of 2; a buy of 8 reaches 10,003', () => {
+    const t = traceOrder({ side: 'buy', quantity: 2 }, queueOrders(false));
+    expect(t.fills.map((f) => [f.owner, f.quantity])).toEqual([['Trader A', 2]]);
+    const eight = traceOrder({ side: 'buy', quantity: 8 }, queueOrders(false));
+    const atBest = eight.fills.filter((f) => f.priceTicks === 10_002).reduce((q, f) => q + f.quantity, 0);
+    expect(eight.fills.at(-1)).toMatchObject({ priceTicks: 10_003, quantity: 1 });
+    expect(textOf('L18')).toContain(`try a buy of 8: all ${atBest} units at 10,002 fill, and the last unit goes to 10,003`);
+    expect(textOf('L18')).toContain(`Trader A sells **${t.fills[0]?.quantity} units**; you sell **none**`);
+    expect(traceOrder({ side: 'buy', quantity: 7 }, queueOrders(false)).fills.every((f) => f.priceTicks === 10_002)).toBe(true);
+  });
+});
+
+describe('honest claims', () => {
+  it('no lesson or question promises profit or presents a simulated result as a real-world prediction', () => {
+    const banned = /guarantee|risk[- ]free|sure profit|always (profit|win|make money)|will make money|real[- ]world (returns?|results?)|predicts? (the|real)/i;
+    for (const l of academy.lessons) expect(`${l.title} ${l.summary} ${textOf(l.id)}`, l.id).not.toMatch(banned);
+    for (const q of academy.questions.values()) expect(`${q.prompt} ${q.options.map((o) => o.text).join(' ')} ${q.explanation}`, q.id).not.toMatch(banned);
+    expect(textOf('L16')).toContain('not a forecast of how any real asset reacts to news');
+  });
+});

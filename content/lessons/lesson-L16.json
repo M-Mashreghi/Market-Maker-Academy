@@ -1,0 +1,76 @@
+{
+  "schemaVersion": 2,
+  "id": "L16",
+  "version": 1,
+  "level": 6,
+  "title": "Public News",
+  "summary": "A headline moves the price for everyone at once. A quote left at the old price is traded against.",
+  "estimatedMinutes": 9,
+  "prerequisites": [
+    "L14"
+  ],
+  "learningObjectives": [
+    "Explain why a stale quote loses when news arrives",
+    "Compare a position before and after a shock",
+    "Decide when to cancel or widen before a known event"
+  ],
+  "skillTags": [
+    "news",
+    "risk"
+  ],
+  "glossaryTerms": [
+    "public-news",
+    "equity",
+    "spread-capture"
+  ],
+  "blocks": [
+    {
+      "kind": "introduction",
+      "text": "With [[public-news|public news]], no one has an edge in knowing it: everyone reads the headline at once. But anyone can trade against a quote you have not moved yet."
+    },
+    {
+      "kind": "worked_example",
+      "text": "The two labs below run the same Volatility Storm market with the same quote, 9,996 to 10,004 for 2 units. A downgrade headline arrives at 45 seconds.\n\n- **Stopped at 40 seconds**: you bought 2 units at 9,996. Marked at 10,000 they are worth **+8 ticks**.\n- **Run to 60 seconds**: you also sold 1 unit at 10,004, capturing 8 ticks of spread on that round trip. But you still hold 1 unit and the price fell to 9,939. Cash -9,988 plus 1 x 9,939 gives **-49 ticks**.\n\nYou captured spread and still lost: the unit you held through the news fell by more than the spread earned."
+    },
+    {
+      "kind": "lab",
+      "title": "Before the headline: stop at 40 seconds",
+      "lab": "market_sandbox",
+      "params": {
+        "scenarioId": "S09",
+        "seed": "news-1",
+        "runSeconds": 40,
+        "bidTicks": 9996,
+        "askTicks": 10004,
+        "size": 2
+      },
+      "text": "Run this first. You are out of the market before the news."
+    },
+    {
+      "kind": "lab",
+      "title": "Through the headline: run to 60 seconds",
+      "lab": "market_sandbox",
+      "params": {
+        "scenarioId": "S09",
+        "seed": "news-1",
+        "runSeconds": 60,
+        "bidTicks": 9996,
+        "askTicks": 10004,
+        "size": 2
+      },
+      "text": "Same seed, same quote, 20 seconds longer. Compare the fills and the value. Then try a wider quote here."
+    },
+    {
+      "kind": "warning",
+      "text": "These runs show what happened in one simulated market. They are not a forecast of how any real asset reacts to news."
+    }
+  ],
+  "practice": {
+    "scenarioId": "S09",
+    "text": "Play Volatility Storm. Before the headline, decide whether to widen, cancel or reduce your position."
+  },
+  "checkQuestionIds": [
+    "Q017"
+  ],
+  "reviewStatus": "technical_review"
+}

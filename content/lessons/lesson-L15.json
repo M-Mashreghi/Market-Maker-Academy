@@ -1,0 +1,82 @@
+{
+  "schemaVersion": 2,
+  "id": "L15",
+  "version": 1,
+  "level": 5,
+  "title": "Adverse Selection",
+  "summary": "Why some fills are bad news, and how to measure it with markouts.",
+  "estimatedMinutes": 9,
+  "prerequisites": [
+    "L13",
+    "L05"
+  ],
+  "learningObjectives": [
+    "Compute a markout after a fill",
+    "Recognise a pattern of fills followed by losses",
+    "Explain how spread capture can coexist with an overall loss"
+  ],
+  "skillTags": [
+    "risk",
+    "information"
+  ],
+  "glossaryTerms": [
+    "adverse-selection",
+    "markout",
+    "spread-capture"
+  ],
+  "blocks": [
+    {
+      "kind": "introduction",
+      "text": "A fill tells you something: someone wanted your price. When that someone knows more than you, the fill is followed by a move against you. That is [[adverse-selection|adverse selection]]."
+    },
+    {
+      "kind": "formula",
+      "title": "Markout of a fill",
+      "expression": "markout = (later price - fill price) x quantity, with the sign of your side",
+      "variables": [
+        {
+          "symbol": "fill price",
+          "meaning": "the price of your trade",
+          "unit": "ticks"
+        },
+        {
+          "symbol": "later price",
+          "meaning": "the market price some time after the fill",
+          "unit": "ticks"
+        },
+        {
+          "symbol": "sign",
+          "meaning": "+1 for a buy, -1 for a sale",
+          "unit": "no unit"
+        }
+      ],
+      "text": "Positive means the market moved your way after the fill; negative means it moved against you."
+    },
+    {
+      "kind": "worked_example",
+      "text": "In the lab market below, you sell 2 units at 10,002 in the first seconds. By the end, the market price is 10,058.\n\n- Markout: -(10,058 - 10,002) x 2 = **-112 ticks**.\n- Each unit was sold 2 ticks above the starting midprice of 10,000, and then lost 56.\n\nThis is how a market maker can earn the spread on most fills and still lose overall: a few fills against informed traders cost more than many round trips earn."
+    },
+    {
+      "kind": "lab",
+      "title": "Try it: a market with informed traders",
+      "lab": "market_sandbox",
+      "params": {
+        "scenarioId": "S04",
+        "seed": "adverse-19",
+        "runSeconds": 90,
+        "bidTicks": 9998,
+        "askTicks": 10002,
+        "size": 2
+      },
+      "text": "Run it and compute the markout of your fills yourself. Then try a wider quote. The informed trader's information stays hidden: you only see the public price."
+    }
+  ],
+  "practice": {
+    "scenarioId": "S04",
+    "text": "Play Informed Traders and, after each fill, watch which way the price goes."
+  },
+  "checkQuestionIds": [
+    "Q016"
+  ],
+  "reviewStatus": "technical_review"
+}

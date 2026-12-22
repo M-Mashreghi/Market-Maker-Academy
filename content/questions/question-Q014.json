@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "id": "Q014",
+  "lessonId": "L13",
+  "type": "single_select",
+  "prompt": "You buy 2 units at 9,998 and sell 1 at 10,002. The market price is 10,000. What is your equity change?",
+  "options": [
+    {
+      "id": "A",
+      "text": "-9,994 ticks"
+    },
+    {
+      "id": "B",
+      "text": "+4 ticks"
+    },
+    {
+      "id": "C",
+      "text": "+6 ticks"
+    },
+    {
+      "id": "D",
+      "text": "+8 ticks"
+    }
+  ],
+  "correctIds": [
+    "C"
+  ],
+  "explanation": "Cash change is -2 x 9,998 + 10,002 = -9,994. You hold 1 unit worth 10,000. Equity change = -9,994 + 10,000 = +6 ticks.",
+  "reviewStatus": "technical_review"
+}

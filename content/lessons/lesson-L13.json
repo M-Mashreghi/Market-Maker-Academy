@@ -1,0 +1,81 @@
+{
+  "schemaVersion": 2,
+  "id": "L13",
+  "version": 1,
+  "level": 5,
+  "title": "Cash, Inventory and Equity",
+  "summary": "Profit or loss is cash plus the units you hold, valued at today's price. Learn to compute it by hand.",
+  "estimatedMinutes": 9,
+  "prerequisites": [
+    "L08"
+  ],
+  "learningObjectives": [
+    "Track cash and position through a list of fills",
+    "Value a position at the market price",
+    "Compute the change in equity by hand"
+  ],
+  "skillTags": [
+    "risk",
+    "accounting"
+  ],
+  "glossaryTerms": [
+    "equity",
+    "mark-to-market",
+    "inventory"
+  ],
+  "blocks": [
+    {
+      "kind": "introduction",
+      "text": "Your account has two parts: cash and [[inventory]]. Its value, your [[equity]], counts the units you hold at the current market price. That is [[mark-to-market|marking to market]]."
+    },
+    {
+      "kind": "formula",
+      "title": "Equity change",
+      "expression": "equity change = cash change + position x mark",
+      "variables": [
+        {
+          "symbol": "cash change",
+          "meaning": "cash received from sales minus cash paid for purchases (and minus fees)",
+          "unit": "ticks"
+        },
+        {
+          "symbol": "position",
+          "meaning": "units bought minus units sold",
+          "unit": "units"
+        },
+        {
+          "symbol": "mark",
+          "meaning": "the current market price",
+          "unit": "ticks"
+        }
+      ],
+      "text": "In this game one tick of price is worth 0.01 in cash, so 100 ticks are 1.00."
+    },
+    {
+      "kind": "worked_example",
+      "text": "You buy 2 units at 9,998, then sell 1 unit at 10,002. The market price is now 10,000.\n\n- Cash change: -2 x 9,998 + 10,002 = **-9,994 ticks**\n- Position: 2 - 1 = **1 unit**\n- Equity change: -9,994 + 1 x 10,000 = **+6 ticks**, or +0.06 in cash.\n\nThe cash change alone looks like a large loss. It is not: you paid cash for a unit you still own."
+    },
+    {
+      "kind": "lab",
+      "title": "Exercise: check the account by hand",
+      "lab": "market_sandbox",
+      "params": {
+        "scenarioId": "S01",
+        "seed": "width-calm",
+        "runSeconds": 120,
+        "bidTicks": 9998,
+        "askTicks": 10002,
+        "size": 2
+      },
+      "text": "Run the market, then compute the cash change and position from the list of fills yourself. Compare with the result line: the value of your trades is your equity change."
+    }
+  ],
+  "practice": {
+    "scenarioId": "S01",
+    "text": "Play a Classic session and check the account panel against your trade list at the end."
+  },
+  "checkQuestionIds": [
+    "Q014"
+  ],
+  "reviewStatus": "technical_review"
+}

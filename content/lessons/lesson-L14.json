@@ -1,0 +1,66 @@
+{
+  "schemaVersion": 2,
+  "id": "L14",
+  "version": 1,
+  "level": 5,
+  "title": "Drawdown and Position Limits",
+  "summary": "How far you fell from your best point, and the hard limit that stops a position from growing too large.",
+  "estimatedMinutes": 8,
+  "prerequisites": [
+    "L13"
+  ],
+  "learningObjectives": [
+    "Compute the maximum drawdown of an equity path",
+    "Explain what a position limit protects against",
+    "Predict whether the game accepts an order under a limit"
+  ],
+  "skillTags": [
+    "risk"
+  ],
+  "glossaryTerms": [
+    "drawdown",
+    "position-limit",
+    "equity"
+  ],
+  "blocks": [
+    {
+      "kind": "introduction",
+      "text": "Profit at the end is not the whole story. A strategy that fell a long way before recovering was risky, even if it ended up. [[drawdown|Drawdown]] measures that fall."
+    },
+    {
+      "kind": "worked_example",
+      "text": "Your equity change through a session goes 0, +12, +20, +5, +9 ticks.\n\n- The highest point so far is +20.\n- The lowest point after it is +5.\n- The maximum drawdown is 20 - 5 = **15 ticks**, even though the session ended up 9."
+    },
+    {
+      "kind": "explanation",
+      "title": "Position limits",
+      "text": "Each scenario has a [[position-limit|position limit]]. The game checks every new order as if it filled completely: if it could take your position past the limit, it is refused before it reaches the book.\n\nIn Volatility Storm you start with no units and the limit is 15 either way. A bid for 16 units is refused even though it might never fill; a bid for 15 is accepted."
+    },
+    {
+      "kind": "lab",
+      "title": "Exercise: find the largest accepted size",
+      "lab": "market_sandbox",
+      "params": {
+        "scenarioId": "S09",
+        "seed": "news-1",
+        "runSeconds": 40,
+        "bidTicks": 9996,
+        "askTicks": 10004,
+        "size": 16
+      },
+      "text": "Run with size 16 and read the refusal. Then try 15."
+    },
+    {
+      "kind": "warning",
+      "text": "A limit stops your position from growing; it does not stop losses on the position you already have."
+    }
+  ],
+  "practice": {
+    "scenarioId": "S09",
+    "text": "Play Volatility Storm and keep your position well inside the limit when the headline hits."
+  },
+  "checkQuestionIds": [
+    "Q015"
+  ],
+  "reviewStatus": "technical_review"
+}
