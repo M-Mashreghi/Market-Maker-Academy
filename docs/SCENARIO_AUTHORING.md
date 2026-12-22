@@ -10,6 +10,8 @@ A playable scenario is one JSON file, `content/scenarios/scenario-SXX.json`, in 
 | Player text | `title`, `summary`, `goal`, `notes` (extra rules), `objectives`, `skillTags`, `difficulty`, `estimatedMinutes` | Play and Scenarios screens |
 | Market | `durationVirtualSec`, `asset`, `portfolio`, `agents`, `eventModel`, `scoring`, `revealPolicy` | the engine, unchanged schema v1 fields |
 | Events | `fees` (basis points, 0 to 100), `shocks` (time, size, headline, `public` or `private`) | the engine's options |
+| Guided review (optional) | `checkpoints` (up to 4: time on a round boundary, title, text) | the practice clock holds there and shows the text |
+| Agent tuning (optional) | per agent group: `halfSpreadTicks` (makers only, 1 to 50), `maxOrderQuantity` (1 to 20) | replaces that type's default parameter for the group |
 
 The rules a player reads (starting cash and units, position limits, fees, session length) are generated from the numbers, so text and engine cannot disagree. Use `notes` only for what the numbers do not say.
 
@@ -24,6 +26,8 @@ Both validators enforce the same list: `scripts/contract_validator.py` offline (
 - The price cannot be pushed to zero: the lowest level the shocks reach stays more than 10 x `volatilityTicks` above 1 tick.
 - Hidden information: a private shock needs an informed trader to act on it, and a scenario with informed traders or private shocks must use `reveal_private_after_finish`. Public text (title, summary, goal, notes, objectives) must not mention a private headline. Beginner scenarios have no informed traders or private information.
 - Skill tags are unique.
+- Checkpoints fall on round boundaries (multiples of 10 seconds), in time order and before the end. Their text is public, and none may fall at or within 10 seconds after a private shock, which would reveal when it happened. Checkpoints only hold the clock in practice play; the timed clock ignores them, and results are identical with or without them.
+- A spread override is allowed only for market makers.
 
 ## Compatibility guarantees
 

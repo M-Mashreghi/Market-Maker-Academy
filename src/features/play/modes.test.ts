@@ -4,7 +4,7 @@ import { findMode, GAME_MODES } from './modes';
 
 describe('game modes', () => {
   it('offers Classic, Volatility Storm and Informed Traders in that order', () => {
-    expect(GAME_MODES.map((m) => m.title)).toEqual(['Classic', 'Tight or Wide?', 'Inventory Trap', 'Informed Traders', 'Volatility Storm']);
+    expect(GAME_MODES.map((m) => m.title)).toEqual(['Classic', 'Tight or Wide?', 'Inventory Trap', 'Informed Traders', 'Breaking News', 'Liquidity Drought', 'Volatility Storm']);
     expect(findMode('storm')?.scenario.id).toBe('S09');
     expect(findMode('nope')).toBeUndefined();
   });

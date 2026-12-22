@@ -195,6 +195,8 @@ function validScenarioShape(s: ScenarioDefinition): boolean {
   let total = 0;
   for (const group of s.agents) {
     if (!['noise_taker', 'uninformed_maker', 'informed_trader', 'inventory_maker'].includes(group?.type) || !isInt(group.count, 0, MAX_AGENTS)) return false;
+    if (group.halfSpreadTicks !== undefined && (!isInt(group.halfSpreadTicks, 1, 50) || !group.type.endsWith('_maker'))) return false;
+    if (group.maxOrderQuantity !== undefined && !isInt(group.maxOrderQuantity, 1, 20)) return false;
     total += group.count;
   }
   return total <= MAX_AGENTS;

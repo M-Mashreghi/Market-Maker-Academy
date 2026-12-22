@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import s01 from '../../content/scenarios/scenario-S01.json';
 import s04 from '../../content/scenarios/scenario-S04.json';
+import s05 from '../../content/scenarios/scenario-S05.json';
 import s09 from '../../content/scenarios/scenario-S09.json';
 import { buildScenarioRegistry, SHIPPED_SCENARIOS } from './scenarioRegistry';
 import { engineOptions, engineScenario, scenarioRules, validateScenarioFile, type ScenarioFile } from './scenarios';
@@ -12,9 +13,9 @@ const problems = (raw: unknown) => {
 };
 
 describe('scenario files', () => {
-  it('ship S01 to S04 and S09 valid, with no registry problems', () => {
+  it('ship S01 to S06 and S09 valid, with no registry problems', () => {
     expect(SHIPPED_SCENARIOS.problems).toEqual([]);
-    expect(SHIPPED_SCENARIOS.scenarios.map((s) => [s.id, s.modeId])).toEqual([['S01', 'classic'], ['S02', 'tightwide'], ['S03', 'inventory'], ['S04', 'informed'], ['S09', 'storm']]);
+    expect(SHIPPED_SCENARIOS.scenarios.map((s) => [s.id, s.modeId])).toEqual([['S01', 'classic'], ['S02', 'tightwide'], ['S03', 'inventory'], ['S04', 'informed'], ['S05', 'news'], ['S06', 'drought'], ['S09', 'storm']]);
   });
 
   it('give the engine exactly the schema v1 fields, and fees and shocks only when present', () => {
@@ -59,6 +60,25 @@ describe('malformed scenarios give actionable errors', () => {
     expect(problems({ ...clone(s09), shocks: [{ ...s09.shocks[0], deltaTicks: -9_950 }] }).some((p) => p.includes('the price could fall to zero'))).toBe(true);
     expect(problems({ ...clone(s09), agents: [{ type: 'uninformed_maker', count: 2 }] })).toContain('$.agents: needs a noise_taker or informed_trader: without takers nobody ever trades with the player');
     expect(problems({ ...clone(s09), skillTags: ['risk', 'risk'] })).toContain('$.skillTags: duplicate skill tag');
+  });
+});
+
+describe('checkpoints and agent overrides', () => {
+  it('accept the shipped checkpoints and refuse badly placed or revealing ones', () => {
+    expect(problems(clone(s05))).toEqual([]);
+    const at = (atMs: number) => ({ ...clone(s05), checkpoints: [{ atMs, title: 'Look here', text: 'Something to review at this point.' }] });
+    expect(problems(at(45_000))).toEqual(['$.checkpoints[0].atMs: checkpoints fall on round boundaries (multiples of 10000 ms), found 45000']);
+    expect(problems(at(120_000))).toEqual(['$.checkpoints[0].atMs: 120000 ms is not before the end of the session']);
+    expect(problems({ ...clone(s05), checkpoints: [s05.checkpoints[1], s05.checkpoints[0]] })).toEqual(['$.checkpoints[1].atMs: checkpoints must be in time order, one per round boundary']);
+    const informed = { ...clone(s04), checkpoints: [{ atMs: 50_000, title: 'Look here', text: 'Something to review at this point.' }] };
+    expect(problems(informed)).toEqual(['$.checkpoints[0].atMs: a checkpoint within 10 seconds after a private shock would reveal when it happened']);
+    const leaky = { ...clone(s04), checkpoints: [{ atMs: 20_000, title: 'Private upgrade', text: 'Something to review at this point.' }] };
+    expect(problems(leaky)).toContain('$: public text mentions the private headline "Private upgrade"');
+  });
+
+  it('allow a spread only for market makers', () => {
+    expect(problems({ ...clone(s01), agents: [{ type: 'noise_taker', count: 2, halfSpreadTicks: 3 }] })).toEqual(['$.agents[0].halfSpreadTicks: only market makers quote a spread']);
+    expect(problems({ ...clone(s01), agents: [{ type: 'noise_taker', count: 2 }, { type: 'uninformed_maker', count: 1, halfSpreadTicks: 51 }] })).toEqual(['$.agents[1].halfSpreadTicks: expected an integer from 1 to 50, found 51']);
   });
 });
 

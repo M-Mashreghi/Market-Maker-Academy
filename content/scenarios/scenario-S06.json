@@ -1,0 +1,64 @@
+{
+  "schemaVersion": 2,
+  "id": "S06",
+  "version": 1,
+  "modeId": "drought",
+  "title": "Liquidity Drought",
+  "summary": "Few customers and a thin order book: the only other market maker quotes far from the price and in small size. Fills are rare and every trade moves the price.",
+  "goal": "Stay patient in a thin market: quote where trades can happen, accept that many rounds have no fills, and avoid chasing the price.",
+  "difficulty": "intermediate",
+  "estimatedMinutes": 5,
+  "durationVirtualSec": 120,
+  "asset": {
+    "symbol": "SYNTH-USD",
+    "initialMidTicks": 10000,
+    "tickValueMinor": 1
+  },
+  "portfolio": {
+    "initialCashMinor": 1000000,
+    "initialInventory": 10,
+    "maxAbsInventory": 25,
+    "shortAllowed": false
+  },
+  "agents": [
+    {
+      "type": "noise_taker",
+      "count": 2
+    },
+    {
+      "type": "uninformed_maker",
+      "count": 1,
+      "halfSpreadTicks": 8,
+      "maxOrderQuantity": 2
+    }
+  ],
+  "eventModel": {
+    "type": "calm",
+    "activityPerMinute": 6,
+    "volatilityTicks": 5
+  },
+  "fees": {
+    "makerBps": 0,
+    "takerBps": 0
+  },
+  "shocks": [],
+  "scoring": {
+    "rubricVersion": 1,
+    "riskLimitPenalty": 20
+  },
+  "revealPolicy": "public_only",
+  "skillTags": [
+    "liquidity",
+    "order-book",
+    "fill-rate"
+  ],
+  "notes": [
+    "Customers come to the market about six times a minute, against sixteen in Classic, and not every visit ends in an order.",
+    "The other market maker quotes 8 ticks from its price, against 4 in Classic, and at most 2 units at a time.",
+    "Orders that would break the limit, or need more cash or units than you have free, are rejected with the reason."
+  ],
+  "objectives": [
+    "Watch the depth: count how many units rest at the best prices before you quote.",
+    "Compare your fills with a Classic session using the same quote."
+  ]
+}

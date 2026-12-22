@@ -72,8 +72,8 @@
     }
   ],
   "practice": {
-    "scenarioId": "S01",
-    "text": "Play a Classic session and look at the market depth table before you quote: how many units rest near the best prices?"
+    "scenarioId": "S06",
+    "text": "Play Liquidity Drought and look at the market depth before each quote: how many units rest at the best prices, and how often does anyone trade?"
   },
   "checkQuestionIds": [
     "Q003",

@@ -43,17 +43,27 @@ export interface ScenarioFile {
   /** Extra rules shown to the player, after the generated ones. */
   readonly notes: readonly string[];
   readonly objectives: readonly string[];
+  /** Optional review checkpoints for guided play (TASK-4.4.3). */
+  readonly checkpoints?: readonly ScenarioCheckpoint[];
+}
+
+export interface ScenarioCheckpoint {
+  /** A round boundary: a multiple of 10,000 ms. */
+  readonly atMs: number;
+  readonly title: string;
+  readonly text: string;
 }
 
 const AGENT_TYPES: readonly AgentType[] = ['noise_taker', 'uninformed_maker', 'informed_trader', 'inventory_maker'];
 const EVENT_MODELS: readonly EventModelType[] = ['calm', 'shock', 'informed', 'mixed'];
 const DIFFICULTIES: readonly Difficulty[] = ['beginner', 'intermediate', 'advanced'];
+const OPTIONAL = ['checkpoints'];
 const REQUIRED = ['schemaVersion', 'id', 'version', 'modeId', 'title', 'summary', 'goal', 'difficulty', 'estimatedMinutes', 'durationVirtualSec', 'asset', 'portfolio', 'agents', 'eventModel', 'fees', 'shocks', 'scoring', 'revealPolicy', 'skillTags', 'notes', 'objectives'];
 
 /** Structure, ranges and the semantic rules every scenario must meet. */
 export function validateScenarioFile(value: unknown): Validated<ScenarioFile> {
   const c = new Checker();
-  if (!c.object(value, '$', REQUIRED)) return c.done(value);
+  if (!c.object(value, '$', REQUIRED, OPTIONAL)) return c.done(value);
   const v = value as Obj;
   if (v.schemaVersion !== 2) c.fail('$.schemaVersion', `this app reads scenario files of schema version 2, found ${JSON.stringify(v.schemaVersion)}`);
   c.string(v.id, '$.id', 3, 3, /^S[0-9]{2}$/);
@@ -79,9 +89,14 @@ export function validateScenarioFile(value: unknown): Validated<ScenarioFile> {
     if (typeof p.shortAllowed !== 'boolean') c.fail('$.portfolio.shortAllowed', 'expected true or false');
   }
   c.array(v.agents, '$.agents', 1, 50, (a, path) => {
-    if (c.object(a, path, ['type', 'count'])) {
+    if (c.object(a, path, ['type', 'count'], ['halfSpreadTicks', 'maxOrderQuantity'])) {
       c.oneOf(a.type, `${path}.type`, AGENT_TYPES);
       c.int(a.count, `${path}.count`, 1, 25);
+      if (a.halfSpreadTicks !== undefined) {
+        c.int(a.halfSpreadTicks, `${path}.halfSpreadTicks`, 1, 50);
+        if (a.type !== 'uninformed_maker' && a.type !== 'inventory_maker') c.fail(`${path}.halfSpreadTicks`, 'only market makers quote a spread');
+      }
+      if (a.maxOrderQuantity !== undefined) c.int(a.maxOrderQuantity, `${path}.maxOrderQuantity`, 1, 20);
     }
   });
   if (c.object(v.eventModel, '$.eventModel', ['type', 'activityPerMinute', 'volatilityTicks'])) {
@@ -110,6 +125,15 @@ export function validateScenarioFile(value: unknown): Validated<ScenarioFile> {
   c.array(v.skillTags, '$.skillTags', 1, 6, (t, path) => c.string(t, path, 2, 31, /^[a-z][a-z0-9-]{1,30}$/));
   c.array(v.notes, '$.notes', 0, 6, (t, path) => c.string(t, path, 5, 200));
   c.array(v.objectives, '$.objectives', 1, 4, (t, path) => c.string(t, path, 5, 200));
+  if (v.checkpoints !== undefined) {
+    c.array(v.checkpoints, '$.checkpoints', 0, 4, (k, path) => {
+      if (c.object(k, path, ['atMs', 'title', 'text'])) {
+        c.int(k.atMs, `${path}.atMs`, 10_000, 1_800_000);
+        c.string(k.title, `${path}.title`, 3, 60);
+        c.string(k.text, `${path}.text`, 10, 300);
+      }
+    });
+  }
   if (c.problems.length > 0) return c.done(value);
   for (const p of scenarioRuleProblems(value as unknown as ScenarioFile)) c.fail(p.path, p.message);
   return c.done(value);
@@ -142,11 +166,18 @@ export function scenarioRuleProblems(s: ScenarioFile): { path: string; message: 
   if (privateShocks.length > 0) {
     if (!types.has('informed_trader')) fail('$.shocks', 'a private shock needs an informed_trader to act on it; otherwise nothing in the market reflects it');
     if (s.revealPolicy !== 'reveal_private_after_finish') fail('$.revealPolicy', 'a scenario with private shocks must reveal them after the run (reveal_private_after_finish)');
-    const publicText = [s.title, s.summary, s.goal, ...s.notes, ...s.objectives].join('\n').toLowerCase();
+    const publicText = [s.title, s.summary, s.goal, ...s.notes, ...s.objectives, ...(s.checkpoints ?? []).flatMap((k) => [k.title, k.text])].join('\n').toLowerCase();
     for (const x of privateShocks) {
       if (publicText.includes(x.headline.toLowerCase())) fail('$', `public text mentions the private headline "${x.headline}"`);
     }
   }
+  const checkpoints = s.checkpoints ?? [];
+  checkpoints.forEach((k, i) => {
+    if (k.atMs % 10_000 !== 0) fail(`$.checkpoints[${i}].atMs`, `checkpoints fall on round boundaries (multiples of 10000 ms), found ${k.atMs}`);
+    if (k.atMs >= s.durationVirtualSec * 1_000) fail(`$.checkpoints[${i}].atMs`, `${k.atMs} ms is not before the end of the session`);
+    if (i > 0 && k.atMs <= (checkpoints[i - 1]?.atMs ?? 0)) fail(`$.checkpoints[${i}].atMs`, 'checkpoints must be in time order, one per round boundary');
+    if (privateShocks.some((x) => x.atMs <= k.atMs && k.atMs < x.atMs + 10_000)) fail(`$.checkpoints[${i}].atMs`, 'a checkpoint within 10 seconds after a private shock would reveal when it happened');
+  });
   if (types.has('informed_trader') && s.revealPolicy !== 'reveal_private_after_finish') fail('$.revealPolicy', 'a scenario with informed traders must explain their information after the run (reveal_private_after_finish)');
   if (s.difficulty === 'beginner' && (types.has('informed_trader') || privateShocks.length > 0)) fail('$.difficulty', 'beginner scenarios have no informed traders or private information');
   return out;

@@ -23,12 +23,14 @@ const MAX_JUMP_MS = 1_000;
  */
 export interface ClockPolicy {
   readonly id: 'practice' | 'timed';
+  /** Hold at the scenario's review checkpoints (guided practice only). */
+  readonly checkpoints: boolean;
   readonly pauseAllowed: boolean;
   readonly stepAllowed: boolean;
   readonly capJumps: boolean;
 }
-export const PRACTICE_CLOCK: ClockPolicy = Object.freeze({ id: 'practice', pauseAllowed: true, stepAllowed: true, capJumps: true });
-export const TIMED_CLOCK: ClockPolicy = Object.freeze({ id: 'timed', pauseAllowed: false, stepAllowed: false, capJumps: false });
+export const PRACTICE_CLOCK: ClockPolicy = Object.freeze({ id: 'practice', checkpoints: true, pauseAllowed: true, stepAllowed: true, capJumps: true });
+export const TIMED_CLOCK: ClockPolicy = Object.freeze({ id: 'timed', checkpoints: false, pauseAllowed: false, stepAllowed: false, capJumps: false });
 
 /**
  * `held`: waiting for the player; orders are accepted and time stands still.
@@ -43,9 +45,18 @@ export interface RoundReport {
   readonly openOrders: number;
 }
 
+/** A moment where guided practice stops for a review (TASK-4.4.3). Times are round boundaries. */
+export interface Checkpoint {
+  readonly atMs: number;
+  readonly title: string;
+  readonly text: string;
+}
+
 export interface ClockState {
   readonly phase: ClockPhase;
   readonly report: RoundReport | null;
+  /** The review checkpoint the clock is holding at, until the player goes on. */
+  readonly checkpoint: Checkpoint | null;
 }
 
 export interface Timer {
@@ -78,8 +89,11 @@ export interface SessionClock {
   dispose(): void;
 }
 
-export function createSessionClock(adapter: GameAdapter, durationMs: number, policy: ClockPolicy = PRACTICE_CLOCK, timer: Timer = browserTimer): SessionClock {
-  let state: ClockState = { phase: adapter.getView().status === 'finished' ? 'finished' : 'held', report: null };
+export function createSessionClock(adapter: GameAdapter, durationMs: number, policy: ClockPolicy = PRACTICE_CLOCK, timer: Timer = browserTimer, checkpoints: readonly Checkpoint[] = []): SessionClock {
+  let state: ClockState = { phase: adapter.getView().status === 'finished' ? 'finished' : 'held', report: null, checkpoint: null };
+  /** Checkpoints still ahead; each holds the clock once. */
+  const ahead = new Map((policy.checkpoints ? checkpoints : []).filter((c) => c.atMs > adapter.getView().now).map((c) => [c.atMs, c]));
+  let reached: Checkpoint | null = null;
   let stopTimer: (() => void) | null = null;
   /** Events before this index belong to completed rounds. */
   let reported = adapter.getSnapshot().events.length;
@@ -94,10 +108,11 @@ export function createSessionClock(adapter: GameAdapter, durationMs: number, pol
     stopTimer = null;
   };
 
-  /** Advance, stopping at every round boundary on the way so each round gets its own report. */
+  /** Advance, stopping at every round boundary on the way so each round gets its own report, and at the first checkpoint reached. */
   const advance = (target: number) => {
     let report = state.report;
-    while (adapter.getView().status === 'running' && adapter.getView().now < target) {
+    reached = null;
+    while (reached === null && adapter.getView().status === 'running' && adapter.getView().now < target) {
       const boundary = Math.min(durationMs, (Math.floor(adapter.getView().now / ROUND_MS) + 1) * ROUND_MS);
       if (adapter.advanceTo(Math.min(target, boundary)) !== null) break;
       const { view, events } = adapter.getSnapshot();
@@ -105,6 +120,11 @@ export function createSessionClock(adapter: GameAdapter, durationMs: number, pol
       const fills = events.slice(reported).flatMap((e) => (e.type === 'fill' ? [e.fill] : []));
       report = { round: Math.ceil(boundary / ROUND_MS), fills, openOrders: view.myOrders.length };
       reported = events.length;
+      const checkpoint = ahead.get(boundary);
+      if (checkpoint !== undefined && view.status === 'running') {
+        ahead.delete(boundary);
+        reached = checkpoint;
+      }
     }
     return report;
   };
@@ -120,10 +140,13 @@ export function createSessionClock(adapter: GameAdapter, durationMs: number, pol
       const report = advance(Math.min(durationMs, adapter.getView().now + (policy.capJumps ? Math.min(elapsed, MAX_JUMP_MS) : elapsed)));
       if (over()) {
         halt();
-        set({ phase: 'finished', report });
-      } else if (report !== state.report) set({ phase: 'auto', report });
+        set({ phase: 'finished', report, checkpoint: null });
+      } else if (reached !== null) {
+        halt();
+        set({ phase: 'held', report, checkpoint: reached });
+      } else if (report !== state.report) set({ phase: 'auto', report, checkpoint: null });
     });
-    set({ ...state, phase: 'auto' });
+    set({ ...state, phase: 'auto', checkpoint: null });
   };
 
   return {
@@ -154,13 +177,13 @@ export function createSessionClock(adapter: GameAdapter, durationMs: number, pol
       if (!policy.stepAllowed || (state.phase !== 'held' && state.phase !== 'paused')) return false;
       if (state.phase === 'paused' && adapter.resume() !== null) return false;
       const report = advance(Math.min(durationMs, (Math.floor(adapter.getView().now / ROUND_MS) + 1) * ROUND_MS));
-      set({ phase: over() ? 'finished' : 'held', report });
+      set({ phase: over() ? 'finished' : 'held', report, checkpoint: over() ? null : reached });
       return true;
     },
     end() {
       if (state.phase === 'finished' || adapter.end() !== null) return false;
       halt();
-      set({ ...state, phase: 'finished' });
+      set({ ...state, phase: 'finished', checkpoint: null });
       return true;
     },
     dispose() {

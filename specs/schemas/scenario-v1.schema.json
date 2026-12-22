@@ -126,6 +126,18 @@
             "type": "integer",
             "minimum": 1,
             "maximum": 25
+          },
+          "halfSpreadTicks": {
+            "description": "Optional, makers only: ticks from their reference price to each quote (default: uninformed 4, inventory 3).",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50
+          },
+          "maxOrderQuantity": {
+            "description": "Optional: largest single order of each agent in the group (default by type: 3 to 5).",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20
           }
         }
       }

@@ -9,7 +9,7 @@ This audit (TASK-3.7) records what each shipped lesson covers, how its numbers a
 |---|---|---|---|---|---|---|---|---|---|---|
 | L01 | 1 | Bid, Ask and Midprice | 3 | quotes, spread | quote_spread | Q001 | none | S01 | S01 | `technical_review` |
 | L02 | 1 | Spread and Trade Direction | 3 | spread, order-types | order_trace | Q002 | L01 | S01 | S01 | `technical_review` |
-| L03 | 1 | Liquidity and Depth | 3 | liquidity, order-book | order_trace | Q003, Q007 | L02 | S01 (stand-in until Phase 4) | S06 | `technical_review` |
+| L03 | 1 | Liquidity and Depth | 3 | liquidity, order-book | order_trace | Q003, Q007 | L02 | S06 | S06 | `technical_review` |
 | L04 | 2 | Expected Value | 3 | probability, fair-value | expected_value | Q004 | L01 | S02 | S02 | `technical_review` |
 | L05 | 2 | Conditional Probability | 3 | probability, information | expected_value | Q005 | L04 | S04 | S04 | `technical_review` |
 | L06 | 2 | Uncertainty and Quote Width | 3 | quotes, information | market_sandbox | Q006 | L05 | S04 | S04 | `technical_review` |
@@ -22,7 +22,7 @@ This audit (TASK-3.7) records what each shipped lesson covers, how its numbers a
 | L13 | 5 | Cash, Inventory and Equity | 3 | risk, accounting | market_sandbox | Q014 | L08 | S03 | S03 | `technical_review` |
 | L14 | 5 | Drawdown and Position Limits | 3 | risk | market_sandbox | Q015 | L13 | S09 | S09 | `technical_review` |
 | L15 | 5 | Adverse Selection | 3 | risk, information | market_sandbox | Q016 | L13, L05 | S04 | S04 | `technical_review` |
-| L16 | 6 | Public News | 3 | news, risk | market_sandbox, market_sandbox | Q017 | L14 | S09 (stand-in until Phase 4) | S05 | `technical_review` |
+| L16 | 6 | Public News | 3 | news, risk | market_sandbox, market_sandbox | Q017 | L14 | S05 | S05 | `technical_review` |
 | L17 | 6 | Volatility Regimes | 3 | volatility, quotes | market_sandbox, market_sandbox | Q018 | L16, L06 | S09 | S09 | `technical_review` |
 | L18 | 6 | Competition and Order Flow | 3 | order-book, competition | order_trace | Q019 | L11 | S01 (stand-in until Phase 4) | S07 | `technical_review` |
 | L19 | 7 | The Reference Market Maker | 3 | models, inventory | market_sandbox | Q020 | L09, L13 | S03 | S03 | `technical_review` |

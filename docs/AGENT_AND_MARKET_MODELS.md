@@ -27,5 +27,7 @@ No agent bypasses matching rules. Agent orders use the same validation and accou
 ## Parameters and game balance
 All probabilities and regimes are scenario data with explicit ranges. Use common random numbers across paired experiments only for **exogenous** processes. Benchmark results should carry a fairness disclaimer when endogenous order execution changes.
 
+Since TASK-4.4 a scenario may override two parameters per agent group: `halfSpreadTicks` for market makers (how far from their reference price they quote) and `maxOrderQuantity` (the largest single order). Every other parameter stays the type default from `defaultParams` in `src/core/agents/agents.ts`. S06 Liquidity Drought uses this for a market maker that quotes 8 ticks away in at most 2 units.
+
 ## Explainability events
 A diagnostic must point to event IDs, mark prices and timing window. Phrase causality carefully: “After your buy at t=50, the public midprice fell by 8 ticks over the next 10 virtual seconds,” not “the trader knew the market would fall” unless a documented private-signal agent explains that behavior.

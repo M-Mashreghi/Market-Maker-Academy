@@ -12,14 +12,14 @@ afterEach(() => {
 describe('Scenarios screen', () => {
   it('lists every scenario and filters by difficulty, skill and length, with a reset when nothing matches', async () => {
     render(<ScenariosScreen />);
-    expect(screen.getByText(/scenarios shown\.$/)).toHaveTextContent('5 of 5 scenarios shown.');
-    expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual(['Classic (S01)', 'Tight or Wide? (S02)', 'Inventory Trap (S03)', 'Informed Traders (S04)', 'Volatility Storm (S09)']);
+    expect(screen.getByText(/scenarios shown\.$/)).toHaveTextContent('7 of 7 scenarios shown.');
+    expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual(['Classic (S01)', 'Tight or Wide? (S02)', 'Inventory Trap (S03)', 'Informed Traders (S04)', 'Breaking News (S05)', 'Liquidity Drought (S06)', 'Volatility Storm (S09)']);
     await userEvent.selectOptions(screen.getByLabelText('Difficulty'), 'advanced');
     expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual(['Volatility Storm (S09)']);
     await userEvent.selectOptions(screen.getByLabelText('Skill'), 'spread');
-    expect(screen.getByText(/scenarios shown\.$/)).toHaveTextContent('0 of 5 scenarios shown.');
+    expect(screen.getByText(/scenarios shown\.$/)).toHaveTextContent('0 of 7 scenarios shown.');
     await userEvent.click(screen.getByRole('button', { name: 'Show all scenarios' }));
-    expect(screen.getByText(/scenarios shown\.$/)).toHaveTextContent('5 of 5 scenarios shown.');
+    expect(screen.getByText(/scenarios shown\.$/)).toHaveTextContent('7 of 7 scenarios shown.');
     await userEvent.selectOptions(screen.getByLabelText('Session length'), 'short');
     expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual(['Tight or Wide? (S02)', 'Volatility Storm (S09)']);
   });

@@ -54,6 +54,11 @@ export function RoundControls({ clock, state, now, durationMs }: RoundControlsPr
           )}
         </div>
       )}
+      {state.checkpoint !== null && phase === 'held' && (
+        <Feedback tone="info">
+          <strong>Review at {clockText(state.checkpoint.atMs)}: {state.checkpoint.title}.</strong> {state.checkpoint.text} The clock is holding here; look at the book and your orders, then go on when you are ready.
+        </Feedback>
+      )}
       <p className="muted">{HELP[phase]}</p>
       {state.report !== null && <LastRound report={state.report} quiet={phase === 'auto'} />}
     </Panel>

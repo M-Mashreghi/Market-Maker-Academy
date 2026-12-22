@@ -10,6 +10,7 @@ import { applyFill, createLedger, fillFromExecution, openAccount, ZERO_FEES, typ
 import type { ActorId, FillId, OrderId, PriceTicks, ScenarioDefinition, TickValueMinor } from '../types';
 import { agentsFromScenario, decide, defaultParams, publicAnchor, wakeSchedule, type AgentIntent, type AgentObservation, type AgentSpec } from './agents';
 import { observeFor } from './observe';
+import { createEngine } from '../sim';
 
 const scenario = scenarioS01 as ScenarioDefinition;
 const fvConfig = (shocks: FairValueConfig['shocks'] = []): FairValueConfig => {
@@ -246,5 +247,25 @@ describe('reading public headlines (ADR-0010)', () => {
 
   it('shows no trace of private news', () => {
     expect(see(25_000, 'private')).toMatchObject({ referenceTicks: 10_000, lastTradeTicks: 10_004, signal: null, bids: [{ freshQuantity: 2 }] });
+  });
+});
+
+describe('per-group parameter overrides (TASK-4.4)', () => {
+  const S01 = scenarioS01 as ScenarioDefinition;
+  it('replace only the named parameters of that group', () => {
+    const specs = agentsFromScenario({ ...S01, agents: [{ type: 'noise_taker', count: 1 }, { type: 'uninformed_maker', count: 1, halfSpreadTicks: 8, maxOrderQuantity: 2 }] });
+    const maker = specs.find((s) => s.type === 'uninformed_maker');
+    const defaults = defaultParams('uninformed_maker', S01.eventModel.activityPerMinute, 1);
+    expect(maker?.params).toEqual({ ...defaults, halfSpreadTicks: 8, maxOrderQuantity: 2 });
+    expect(specs.find((s) => s.type === 'noise_taker')?.params).toEqual(defaultParams('noise_taker', S01.eventModel.activityPerMinute, 1));
+  });
+
+  it('are refused by the engine when out of range or on a trader that does not quote', () => {
+    const api = createEngine();
+    const bad = (group: object) => api.createRun({ ...S01, agents: [{ type: 'noise_taker', count: 1 }, group as never] }, 'overrides');
+    expect(bad({ type: 'noise_taker', count: 1, halfSpreadTicks: 3 })).toMatchObject({ code: 'INVALID_SCENARIO' });
+    expect(bad({ type: 'uninformed_maker', count: 1, halfSpreadTicks: 0 })).toMatchObject({ code: 'INVALID_SCENARIO' });
+    expect(bad({ type: 'uninformed_maker', count: 1, maxOrderQuantity: 21 })).toMatchObject({ code: 'INVALID_SCENARIO' });
+    expect(bad({ type: 'uninformed_maker', count: 1, halfSpreadTicks: 8 })).not.toHaveProperty('code');
   });
 });

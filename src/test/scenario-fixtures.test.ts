@@ -2,11 +2,13 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { modeForScenario, type GameMode } from '../features/play/modes';
-import { BALANCE_SEEDS, FIXTURES, fixtureOutcomes, IGNORES_INVENTORY, POLICY_LABEL, SKEWED, TIGHT, WIDE } from './scenarioFixtures';
-import { createEngine, isRejection, revealRun } from '../core/sim';
+import { BALANCE_SEEDS, FIXTURES, fixtureOutcomes, IGNORES_INVENTORY, NEWS_AWARE, POLICY_LABEL, SKEWED, STALE, TIGHT, WIDE } from './scenarioFixtures';
+import { createGameAdapter } from '../app/gameAdapter';
+import { createEngine, ENGINE_VERSION, isRejection, revealRun } from '../core/sim';
+import { startRunFromId } from '../features/play/runSetup';
 import type { OrderId, PriceTicks, Quantity } from '../core/types';
 import { summarizeReveal } from '../features/result/reveal';
-import { playPolicy, type PolicyOutcome } from './scenarioPolicies';
+import { IDLE, playPolicy, type PolicyOutcome } from './scenarioPolicies';
 
 const FIXTURE = join(import.meta.dirname, 'scenario-fixtures.json');
 type Pinned = Record<string, PolicyOutcome[]>;
@@ -102,3 +104,61 @@ describe('inventory limits in S03 and S04', () => {
     expect([tryOrder('S04', 'buy', 15), tryOrder('S04', 'buy', 16), tryOrder('S04', 'sell', 10), tryOrder('S04', 'sell', 11)]).toEqual(['accepted', 'POSITION_LIMIT', 'accepted', 'INSUFFICIENT_INVENTORY']);
   });
 });
+
+describe('same engine as free play (TASK-4.4.4)', () => {
+  it.each(['S05', 'S06'])('%s: a run link and the baseline harness produce the same digests for the same seed', (id) => {
+    const mode = modeForScenario(id) as GameMode;
+    const run = startRunFromId(`${mode.id}-sameengine1`);
+    if ('error' in run) throw new Error(run.error);
+    const adapter = createGameAdapter(run.api, run.state);
+    adapter.advanceTo(mode.scenario.durationVirtualSec * 1_000);
+    const free = adapter.finish();
+    const { result } = playPolicy(mode, 'sameengine1', IDLE);
+    expect(free.finalEventDigest).toBe(result.finalEventDigest);
+    expect(free.finalResultDigest).toBe(result.finalResultDigest);
+    expect(free.engineVersion).toBe(ENGINE_VERSION);
+  });
+});
+
+describe('balance of S05 Breaking News', () => {
+  const mode = modeForScenario('S05') as GameMode;
+  const runs = BALANCE_SEEDS.map((seed) => ({ seed, stale: playPolicy(mode, seed, STALE), aware: playPolicy(mode, seed, NEWS_AWARE) }));
+  const fillsAfterNews = (r: ReturnType<typeof playPolicy>) => r.result.fillCount === 0 ? 0 : createEngine(mode.engineOptions).getPlayerView(r.state).myFills.filter((f) => [40_000, 80_000].some((t) => f.at >= t && f.at < t + 10_000)).length;
+
+  it('fills a quote that ignores the news in the 10 seconds after a headline, never one that reacts', () => {
+    expect(runs.some((r) => fillsAfterNews(r.stale) > 0)).toBe(true);
+    for (const r of runs) expect(fillsAfterNews(r.aware), r.seed).toBe(0);
+  });
+
+  it('makes reacting to news pay on most seeds, without a guarantee', () => {
+    const better = runs.filter((r) => r.aware.outcome.pnlMinor > r.stale.outcome.pnlMinor).length;
+    expect(better).toBeGreaterThan(runs.length / 2);
+  });
+});
+
+describe('balance of S06 Liquidity Drought', () => {
+  const drought = modeForScenario('S06') as GameMode;
+  const classic = modeForScenario('S01') as GameMode;
+  const averageSpread = (mode: GameMode, seed: string) => {
+    const api = createEngine(mode.engineOptions);
+    const created = api.createRun(mode.scenario, seed);
+    if (isRejection(created)) throw new Error(created.code);
+    let s = api.start(created).state;
+    const spreads: number[] = [];
+    for (let at = 5_000; at < 120_000; at += 5_000) {
+      s = api.advanceUntil(s, at).state;
+      const v = api.getPlayerView(s);
+      if (v.bids[0] !== undefined && v.asks[0] !== undefined) spreads.push(v.asks[0].priceTicks - v.bids[0].priceTicks);
+    }
+    return spreads.reduce((n, x) => n + x, 0) / Math.max(1, spreads.length);
+  };
+
+  it('gives the same quote fewer fills than Classic on every seed, and a wider average spread', () => {
+    for (const seed of BALANCE_SEEDS) {
+      expect(playPolicy(drought, seed, TIGHT).outcome.fills, seed).toBeLessThan(playPolicy(classic, seed, TIGHT).outcome.fills);
+    }
+    const mean = (mode: GameMode) => BALANCE_SEEDS.reduce((n, seed) => n + averageSpread(mode, seed), 0) / BALANCE_SEEDS.length;
+    expect(mean(drought)).toBeGreaterThan(mean(classic));
+  });
+});
+

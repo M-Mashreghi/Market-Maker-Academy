@@ -27,7 +27,11 @@ export interface ScenarioDefinition {
     readonly maxAbsInventory: number;
     readonly shortAllowed: boolean;
   };
-  readonly agents: ReadonlyArray<{ readonly type: AgentType; readonly count: number }>;
+  /**
+   * Agent groups. The optional overrides (TASK-4.4) replace a type's default
+   * parameters for that group: `halfSpreadTicks` for makers only.
+   */
+  readonly agents: ReadonlyArray<{ readonly type: AgentType; readonly count: number; readonly halfSpreadTicks?: number; readonly maxOrderQuantity?: number }>;
   readonly eventModel: {
     readonly type: EventModelType;
     readonly activityPerMinute: number;

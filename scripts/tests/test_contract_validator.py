@@ -246,6 +246,26 @@ class ScenarioV2Tests(unittest.TestCase):
         self.assertIn("$.skillTags: duplicate skill tag", cv.validate_contract(s, "scenario"))
 
 
+class ScenarioCheckpointTests(unittest.TestCase):
+    def scenario(self, sid):
+        return json.loads((cv.ROOT / "content" / "scenarios" / f"scenario-{sid}.json").read_text(encoding="utf-8"))
+
+    def test_checkpoint_rules_match_the_app(self):
+        s = self.scenario("S05")
+        self.assertEqual(cv.validate_contract(s, "scenario"), [])
+        s["checkpoints"] = [{"atMs": 45000, "title": "Look here", "text": "Something to review at this point."}]
+        self.assertIn("$.checkpoints[0].atMs: checkpoints fall on round boundaries (multiples of 10000 ms), found 45000", cv.validate_contract(s, "scenario"))
+        s = self.scenario("S04")
+        s["checkpoints"] = [{"atMs": 50000, "title": "Look here", "text": "Something to review at this point."}]
+        self.assertIn("$.checkpoints[0].atMs: a checkpoint within 10 seconds after a private shock would reveal when it happened", cv.validate_contract(s, "scenario"))
+
+    def test_spread_override_only_for_makers(self):
+        s = self.scenario("S06")
+        self.assertEqual(cv.validate_contract(s, "scenario"), [])
+        s["agents"][0]["halfSpreadTicks"] = 3
+        self.assertIn("$.agents[0].halfSpreadTicks: only market makers quote a spread", cv.validate_contract(s, "scenario"))
+
+
 class NegativeFixtureTests(unittest.TestCase):
     def test_every_tampered_fixture_fails_with_its_expected_message(self):
         count, problems = cv.check_negative_cases(EXAMPLES / "invalid")

@@ -1,0 +1,96 @@
+{
+  "schemaVersion": 2,
+  "id": "S05",
+  "version": 1,
+  "modeId": "news",
+  "title": "Breaking News",
+  "summary": "Two public headlines move the price. Quotes set before the news are suddenly at the wrong price.",
+  "goal": "Notice the news, pull or move your quotes before others trade on stale prices, and come back when the market settles.",
+  "difficulty": "intermediate",
+  "estimatedMinutes": 6,
+  "durationVirtualSec": 120,
+  "asset": {
+    "symbol": "SYNTH-USD",
+    "initialMidTicks": 10000,
+    "tickValueMinor": 1
+  },
+  "portfolio": {
+    "initialCashMinor": 1000000,
+    "initialInventory": 0,
+    "maxAbsInventory": 20,
+    "shortAllowed": true
+  },
+  "agents": [
+    {
+      "type": "noise_taker",
+      "count": 5
+    },
+    {
+      "type": "uninformed_maker",
+      "count": 1
+    },
+    {
+      "type": "inventory_maker",
+      "count": 1
+    }
+  ],
+  "eventModel": {
+    "type": "calm",
+    "activityPerMinute": 30,
+    "volatilityTicks": 4
+  },
+  "fees": {
+    "makerBps": 0,
+    "takerBps": 0
+  },
+  "shocks": [
+    {
+      "id": "fine",
+      "atMs": 40000,
+      "deltaTicks": -40,
+      "headline": "Regulator fines the SYNTH issuer",
+      "visibility": "public"
+    },
+    {
+      "id": "appeal",
+      "atMs": 80000,
+      "deltaTicks": 25,
+      "headline": "Fine reduced on appeal",
+      "visibility": "public"
+    }
+  ],
+  "scoring": {
+    "rubricVersion": 1,
+    "riskLimitPenalty": 20
+  },
+  "revealPolicy": "public_only",
+  "skillTags": [
+    "news",
+    "risk",
+    "quotes"
+  ],
+  "notes": [
+    "Headlines are public: everyone sees them at the same moment you do. Other traders react within seconds."
+  ],
+  "objectives": [
+    "When a headline arrives, cancel or move your quotes before quoting the old price again.",
+    "End with a smaller loss, or a larger profit, than a quote that ignores the news."
+  ],
+  "checkpoints": [
+    {
+      "atMs": 40000,
+      "title": "News just arrived",
+      "text": "A headline has just moved what the asset is worth, but your quotes still sit at the old price. Other traders will soon trade against stale quotes. Cancel or move yours before you go on."
+    },
+    {
+      "atMs": 50000,
+      "title": "Ten seconds after the news",
+      "text": "Compare the public price now with before the headline. Did any of your old quotes fill on the way? Quote again around the new price."
+    },
+    {
+      "atMs": 80000,
+      "title": "A second headline",
+      "text": "This one moves the price the other way. The same rule applies: quotes from before the news are at the wrong price."
+    }
+  ]
+}

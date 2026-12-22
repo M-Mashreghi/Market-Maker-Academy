@@ -66,8 +66,8 @@
     }
   ],
   "practice": {
-    "scenarioId": "S09",
-    "text": "Play Volatility Storm. Before the headline, decide whether to widen, cancel or reduce your position."
+    "scenarioId": "S05",
+    "text": "Play Breaking News. When a headline arrives, cancel or move your quotes, then compare with a round on the same seed where you ignore the news."
   },
   "checkQuestionIds": [
     "Q017"

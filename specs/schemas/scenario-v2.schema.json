@@ -135,6 +135,18 @@
             "type": "integer",
             "minimum": 1,
             "maximum": 25
+          },
+          "halfSpreadTicks": {
+            "description": "Optional, makers only: ticks from their reference price to each quote (default: uninformed 4, inventory 3).",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50
+          },
+          "maxOrderQuantity": {
+            "description": "Optional: largest single order of each agent in the group (default by type: 3 to 5).",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20
           }
         }
       }
@@ -298,6 +310,37 @@
               "public",
               "private"
             ]
+          }
+        }
+      }
+    },
+    "checkpoints": {
+      "description": "Optional review checkpoints for guided play: the practice clock holds at each time (a round boundary) and shows the text. Public text only.",
+      "type": "array",
+      "maxItems": 4,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "atMs",
+          "title",
+          "text"
+        ],
+        "properties": {
+          "atMs": {
+            "type": "integer",
+            "minimum": 10000,
+            "maximum": 1800000
+          },
+          "title": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 60
+          },
+          "text": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 300
           }
         }
       }

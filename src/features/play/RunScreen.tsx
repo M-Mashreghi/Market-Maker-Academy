@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { createGameAdapter } from '../../app/gameAdapter';
-import { createSessionClock } from '../../app/sessionClock';
+import { browserTimer, createSessionClock, PRACTICE_CLOCK } from '../../app/sessionClock';
 import { hrefFor } from '../../app/routes';
 import { Button, Feedback, Panel, singleClick } from '../../shared/ui';
 import { AccountPanel } from '../account/AccountPanel';
@@ -48,7 +48,7 @@ function LiveRun({ run, mode, onRestart }: { readonly run: StartedRun; readonly 
   const durationMs = scenario.durationVirtualSec * 1_000;
   const [{ adapter, clock }] = useState(() => {
     const created = createGameAdapter(run.api, run.state);
-    return { adapter: created, clock: createSessionClock(created, durationMs) };
+    return { adapter: created, clock: createSessionClock(created, durationMs, PRACTICE_CLOCK, browserTimer, mode.checkpoints) };
   });
   const { view, samples, events } = useSyncExternalStore(adapter.subscribe, adapter.getSnapshot);
   const clockState = useSyncExternalStore(clock.subscribe, clock.getState);

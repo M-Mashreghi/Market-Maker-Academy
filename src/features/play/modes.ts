@@ -12,7 +12,7 @@
 import type { EngineOptions } from '../../core/sim';
 import type { Difficulty, ScenarioDefinition } from '../../core/types';
 import { SHIPPED_SCENARIOS } from '../../content/scenarioRegistry';
-import { engineOptions, engineScenario, scenarioRules, type ScenarioFile } from '../../content/scenarios';
+import { engineOptions, engineScenario, scenarioRules, type ScenarioCheckpoint, type ScenarioFile } from '../../content/scenarios';
 
 /** A scenario's `modeId`, used in run links (`classic-3f9a0c2b7d1e`). */
 export type GameModeId = string;
@@ -29,6 +29,8 @@ export interface GameMode {
   readonly rules: readonly string[];
   readonly objectives: readonly string[];
   readonly skillTags: readonly string[];
+  /** Review checkpoints where the practice clock holds (TASK-4.4.3). */
+  readonly checkpoints: readonly ScenarioCheckpoint[];
   /** Schema version of the scenario file this mode was loaded from. */
   readonly scenarioSchemaVersion: number;
   readonly scenario: ScenarioDefinition;
@@ -58,6 +60,7 @@ export function modeFromScenario(s: ScenarioFile): GameMode {
     rules: scenarioRules(s),
     objectives: s.objectives,
     skillTags: s.skillTags,
+    checkpoints: s.checkpoints ?? [],
     scenarioSchemaVersion: s.schemaVersion,
     scenario: engineScenario(s),
     engineOptions: engineOptions(s),

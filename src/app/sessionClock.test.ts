@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { isRejection, replayRun } from '../core/sim';
-import { GAME_MODES } from '../features/play/modes';
+import { findMode, GAME_MODES, type GameMode } from '../features/play/modes';
 import { startRunFromId } from '../features/play/runSetup';
 import { createGameAdapter, submitQuote } from './gameAdapter';
 import { createSessionClock, PRACTICE_CLOCK, TIMED_CLOCK, type ClockPolicy, type Timer } from './sessionClock';
@@ -86,7 +86,7 @@ describe('session clock', () => {
     expect(s.clock.rounds).toBe(12);
     s.clock.playRound();
     expect(s.adapter.getView().now).toBe(10_000);
-    expect(s.clock.getState()).toEqual({ phase: 'held', report: { round: 1, fills: [], openOrders: 2 } });
+    expect(s.clock.getState()).toEqual({ phase: 'held', report: { round: 1, fills: [], openOrders: 2 }, checkpoint: null });
     s.clock.playRound();
     expect(s.clock.getState().report).toMatchObject({ round: 2, fills: [{ id: 'fill-1', priceTicks: 9_998, quantity: 2 }], openOrders: 1 });
   });
@@ -154,5 +154,68 @@ describe('session clock', () => {
     const replay = replayRun({ ...result, scenario: mode.scenario }, mode.engineOptions);
     if (isRejection(replay)) throw new Error(replay.code);
     expect(replay.finalResultDigest).toBe(result.finalResultDigest);
+  });
+});
+
+describe('review checkpoints (TASK-4.4.3)', () => {
+  const news = findMode('news') as GameMode;
+  const guided = (policy: ClockPolicy = PRACTICE_CLOCK) => {
+    const run = startRunFromId('news-checkpoint1');
+    if ('error' in run) throw new Error(run.error);
+    const adapter = createGameAdapter(run.api, run.state);
+    const fake = fakeTimer();
+    return { adapter, clock: createSessionClock(adapter, 120_000, policy, fake.timer, news.checkpoints), ...fake };
+  };
+
+  it('hold the running clock at each checkpoint once, with its text, until the player goes on', () => {
+    const s = guided();
+    s.clock.start();
+    for (let i = 0; i < 100; i += 1) s.pass(1_000);
+    expect(s.adapter.getView().now).toBe(40_000);
+    expect(s.clock.getState()).toMatchObject({ phase: 'held', checkpoint: { atMs: 40_000, title: 'News just arrived' } });
+    expect(s.active()).toBe(false);
+    s.clock.start();
+    expect(s.clock.getState().checkpoint).toBeNull();
+    for (let i = 0; i < 100; i += 1) s.pass(1_000);
+    expect(s.clock.getState().checkpoint?.atMs).toBe(50_000);
+    s.clock.start();
+    for (let i = 0; i < 100; i += 1) s.pass(1_000);
+    expect(s.clock.getState().checkpoint?.atMs).toBe(80_000);
+    s.clock.start();
+    for (let i = 0; i < 100; i += 1) s.pass(1_000);
+    expect(s.clock.getState()).toMatchObject({ phase: 'finished', checkpoint: null });
+  });
+
+  it('show a checkpoint when a single round ends on it', () => {
+    const s = guided();
+    for (let i = 0; i < 3; i += 1) s.clock.playRound();
+    expect(s.clock.getState().checkpoint).toBeNull();
+    s.clock.playRound();
+    expect(s.clock.getState()).toMatchObject({ phase: 'held', checkpoint: { atMs: 40_000 } });
+    s.clock.playRound();
+    expect(s.clock.getState().checkpoint?.atMs).toBe(50_000);
+  });
+
+  it('are skipped by the timed clock, and never change the market: same actions, same digests', () => {
+    const timed = guided(TIMED_CLOCK);
+    timed.clock.start();
+    for (let i = 0; i < 130; i += 1) timed.pass(1_000);
+    expect(timed.clock.getState()).toMatchObject({ phase: 'finished', checkpoint: null });
+
+    const play = (checkpoints: boolean) => {
+      const run = startRunFromId('news-checkpoint2');
+      if ('error' in run) throw new Error(run.error);
+      const adapter = createGameAdapter(run.api, run.state);
+      const fake = fakeTimer();
+      const clock = createSessionClock(adapter, 120_000, PRACTICE_CLOCK, fake.timer, checkpoints ? news.checkpoints : []);
+      for (let round = 1; round <= 12; round += 1) {
+        submitQuote(adapter, quote, round);
+        clock.playRound();
+      }
+      return adapter.finish();
+    };
+    const [withStops, without] = [play(true), play(false)];
+    expect(withStops.finalEventDigest).toBe(without.finalEventDigest);
+    expect(withStops.finalResultDigest).toBe(without.finalResultDigest);
   });
 });

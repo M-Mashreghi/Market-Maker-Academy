@@ -104,9 +104,9 @@ test('the scenarios screen filters scenarios and starts a run', async ({ page })
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto('/#/scenarios');
-  await expect(page.getByRole('heading', { level: 2 })).toHaveCount(5);
+  await expect(page.getByRole('heading', { level: 2 })).toHaveCount(7);
   await page.getByLabel('Difficulty').selectOption('intermediate');
-  await expect(page.getByRole('heading', { level: 2 })).toHaveText(['Inventory Trap (S03)', 'Informed Traders (S04)']);
+  await expect(page.getByRole('heading', { level: 2 })).toHaveText(['Inventory Trap (S03)', 'Informed Traders (S04)', 'Breaking News (S05)', 'Liquidity Drought (S06)']);
   await page.getByRole('button', { name: 'Play Informed Traders' }).click();
   await expect(page).toHaveURL(/#\/play\/informed-[0-9a-f]{12}$/);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Trading desk');
@@ -139,4 +139,15 @@ test('an Informed Traders debrief reveals the hidden news only after the run', a
   const reveal = page.getByRole('region', { name: 'What was hidden during the run' });
   await expect(reveal).toContainText('At 0:50, hidden news: Private upgrade');
   await expect(page.getByRole('region', { name: "This scenario's objectives and risks" })).toBeVisible();
+});
+
+test('guided practice holds the clock at a Breaking News checkpoint and explains it', async ({ page }) => {
+  await page.goto('/#/play/news-breakingnews');
+  const clock = page.getByRole('region', { name: 'Session clock' });
+  for (let round = 1; round <= 4; round += 1) await page.getByRole('button', { name: 'Play one round' }).click();
+  await expect(clock).toContainText('0:40 of 2:00');
+  await expect(clock).toContainText('Review at 0:40: News just arrived.');
+  await expect(page.getByRole('main')).toContainText('Regulator fines the SYNTH issuer');
+  await page.getByRole('button', { name: 'Play one round' }).click();
+  await expect(clock).toContainText('Review at 0:50: Ten seconds after the news.');
 });

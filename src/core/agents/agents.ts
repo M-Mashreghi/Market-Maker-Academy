@@ -112,12 +112,15 @@ export function defaultParams(type: AgentType, activityPerMinute: number, takerC
 }
 
 /** Build agents from a scenario's `agents` list with stable ids `<type>-<n>`. */
-export function agentsFromScenario(scenario: { readonly agents: ReadonlyArray<{ readonly type: AgentType; readonly count: number }>; readonly eventModel: { readonly activityPerMinute: number } }): readonly AgentSpec[] {
+export function agentsFromScenario(scenario: { readonly agents: ReadonlyArray<{ readonly type: AgentType; readonly count: number; readonly halfSpreadTicks?: number; readonly maxOrderQuantity?: number }>; readonly eventModel: { readonly activityPerMinute: number } }): readonly AgentSpec[] {
   const takerCount = scenario.agents.filter((a) => a.type === 'noise_taker').reduce((sum, a) => sum + a.count, 0);
   const specs: AgentSpec[] = [];
   for (const group of scenario.agents) {
     for (let i = 1; i <= group.count; i += 1) {
-      specs.push(Object.freeze({ id: `${group.type.replace('_', '-')}-${i}`, type: group.type, params: Object.freeze(defaultParams(group.type, scenario.eventModel.activityPerMinute, takerCount)) }));
+      const params = { ...defaultParams(group.type, scenario.eventModel.activityPerMinute, takerCount) };
+      if (group.halfSpreadTicks !== undefined) params.halfSpreadTicks = group.halfSpreadTicks;
+      if (group.maxOrderQuantity !== undefined) params.maxOrderQuantity = group.maxOrderQuantity;
+      specs.push(Object.freeze({ id: `${group.type.replace('_', '-')}-${i}`, type: group.type, params: Object.freeze(params) }));
     }
   }
   return Object.freeze(specs);

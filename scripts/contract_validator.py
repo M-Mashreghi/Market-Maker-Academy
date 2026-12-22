@@ -300,6 +300,9 @@ def semantic_checks(value: dict[str, Any], kind: str) -> list[str]:
 def scenario_v2_checks(s: dict) -> list[str]:
     """Rules across fields of a playable scenario file; src/content/scenarios.ts implements the same list."""
     errors: list[str] = []
+    for i, a in enumerate(s["agents"]):
+        if "halfSpreadTicks" in a and a["type"] not in ("uninformed_maker", "inventory_maker"):
+            errors.append(f"$.agents[{i}].halfSpreadTicks: only market makers quote a spread")
     if len(set(s["skillTags"])) != len(s["skillTags"]):
         errors.append("$.skillTags: duplicate skill tag")
     types = {a["type"] for a in s["agents"]}
@@ -328,10 +331,20 @@ def scenario_v2_checks(s: dict) -> list[str]:
             errors.append("$.shocks: a private shock needs an informed_trader to act on it; otherwise nothing in the market reflects it")
         if s["revealPolicy"] != "reveal_private_after_finish":
             errors.append("$.revealPolicy: a scenario with private shocks must reveal them after the run (reveal_private_after_finish)")
-        public = "\n".join([s["title"], s["summary"], s["goal"], *s["notes"], *s["objectives"]]).lower()
+        public = "\n".join([s["title"], s["summary"], s["goal"], *s["notes"], *s["objectives"], *(c["title"] + "\n" + c["text"] for c in s.get("checkpoints", []))]).lower()
         for x in private:
             if x["headline"].lower() in public:
                 errors.append(f"$: public text mentions the private headline {json.dumps(x['headline'])}")
+    checkpoints = s.get("checkpoints", [])
+    for i, c in enumerate(checkpoints):
+        if c["atMs"] % 10000 != 0:
+            errors.append(f"$.checkpoints[{i}].atMs: checkpoints fall on round boundaries (multiples of 10000 ms), found {c['atMs']}")
+        if c["atMs"] >= s["durationVirtualSec"] * 1000:
+            errors.append(f"$.checkpoints[{i}].atMs: {c['atMs']} ms is not before the end of the session")
+        if i > 0 and c["atMs"] <= checkpoints[i - 1]["atMs"]:
+            errors.append(f"$.checkpoints[{i}].atMs: checkpoints must be in time order, one per round boundary")
+        if any(x["atMs"] <= c["atMs"] < x["atMs"] + 10000 for x in private):
+            errors.append(f"$.checkpoints[{i}].atMs: a checkpoint within 10 seconds after a private shock would reveal when it happened")
     if "informed_trader" in types and s["revealPolicy"] != "reveal_private_after_finish":
         errors.append("$.revealPolicy: a scenario with informed traders must explain their information after the run (reveal_private_after_finish)")
     if s["difficulty"] == "beginner" and ("informed_trader" in types or private):

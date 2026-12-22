@@ -145,5 +145,75 @@
       "rejections": [],
       "finalEventDigest": "45c1bd3fd41b63b8cabfce60edf651897236ca8a4d211d3cf64473d468dd3778"
     }
+  ],
+  "S05": [
+    {
+      "policy": "no action",
+      "seed": "breakingnews",
+      "fills": 0,
+      "boughtUnits": 0,
+      "soldUnits": 0,
+      "finalPosition": 0,
+      "pnlMinor": 0,
+      "rejections": [],
+      "finalEventDigest": "f14997f8bbbd994a7aaeb66b0aff70aae4cdb5e0deee7139e44e74886492439a"
+    },
+    {
+      "policy": "ignores news",
+      "seed": "breakingnews",
+      "fills": 22,
+      "boughtUnits": 20,
+      "soldUnits": 14,
+      "finalPosition": 6,
+      "pnlMinor": -136,
+      "rejections": [],
+      "finalEventDigest": "2d324400d1a1f16e5987f9f3b876cca593233d791a06599fd265c06bdb0d0297"
+    },
+    {
+      "policy": "reacts to news",
+      "seed": "breakingnews",
+      "fills": 19,
+      "boughtUnits": 18,
+      "soldUnits": 14,
+      "finalPosition": 4,
+      "pnlMinor": -16,
+      "rejections": [],
+      "finalEventDigest": "0a75c5cf37fd43fff2ad204e1b097794ae2c2ce52a3b09d8e91d0f83c9695c25"
+    }
+  ],
+  "S06": [
+    {
+      "policy": "no action",
+      "seed": "thinmarket",
+      "fills": 0,
+      "boughtUnits": 0,
+      "soldUnits": 0,
+      "finalPosition": 10,
+      "pnlMinor": -140,
+      "rejections": [],
+      "finalEventDigest": "fdc1afeeae0b66b9e05ed23c2b41656e4c04608a087790d3628f98ae19df7a5b"
+    },
+    {
+      "policy": "tight",
+      "seed": "thinmarket",
+      "fills": 8,
+      "boughtUnits": 8,
+      "soldUnits": 4,
+      "finalPosition": 14,
+      "pnlMinor": -211,
+      "rejections": [],
+      "finalEventDigest": "9e391a3b39b9dfbae858d2a6bb49d8b7814d768a7935c24869aea39b8059dacc"
+    },
+    {
+      "policy": "wide",
+      "seed": "thinmarket",
+      "fills": 6,
+      "boughtUnits": 5,
+      "soldUnits": 4,
+      "finalPosition": 11,
+      "pnlMinor": -28,
+      "rejections": [],
+      "finalEventDigest": "b34d47cf1bbe0eea30f92b6797ea3f9b2b4a010d31edc3913628fe9b0aecca1a"
+    }
   ]
 }
