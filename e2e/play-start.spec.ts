@@ -10,6 +10,8 @@ test('choosing a mode starts a seeded run that survives reload', async ({ page }
   await page.getByRole('link', { name: 'Play free' }).click();
   await page.getByRole('radio', { name: /^Classic/ }).focus();
   await page.keyboard.press('ArrowDown');
+  await expect(page.getByRole('radio', { name: /^Informed Traders/ })).toBeChecked();
+  await page.keyboard.press('ArrowDown');
   await expect(page.getByRole('radio', { name: /^Volatility Storm/ })).toBeChecked();
   await expect(page.getByRole('region', { name: 'Volatility Storm: rules' })).toContainText('90 seconds of simulated market time');
   await page.getByRole('button', { name: 'Start Volatility Storm' }).click();

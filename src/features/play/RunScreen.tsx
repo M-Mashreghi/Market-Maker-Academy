@@ -102,7 +102,7 @@ function LiveRun({ run, mode, onRestart }: { readonly run: StartedRun; readonly 
           <div>
             <dt>Scenario</dt>
             <dd>
-              {metadata.scenarioId}, version {metadata.scenarioVersion}
+              {metadata.scenarioId}, version {metadata.scenarioVersion} (scenario file schema {metadata.scenarioSchemaVersion})
             </dd>
           </div>
           <div>

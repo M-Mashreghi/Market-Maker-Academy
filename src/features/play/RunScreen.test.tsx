@@ -11,7 +11,7 @@ describe('RunScreen', () => {
     render(<RunScreen runId="classic-00010f10ffab" />);
     expect(screen.getAllByRole('status')[0]).toHaveTextContent('Classic: round 1 is ready.');
     const record = screen.getByRole('region', { name: 'Run record' });
-    expect(record).toHaveTextContent('S01, version 1');
+    expect(record).toHaveTextContent('S01, version 2');
     expect(record).toHaveTextContent(ENGINE_VERSION);
     expect(record).toHaveTextContent('00010f10ffab');
     const account = screen.getByRole('region', { name: 'Your account' });

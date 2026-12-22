@@ -88,11 +88,11 @@ class ContractTests(unittest.TestCase):
     def test_academy_content_is_valid(self):
         documents, errors = cv.validate_content_tree(cv.ROOT / "content")
         self.assertEqual(errors, [])
-        self.assertEqual({d.kind for d in documents}, {"course", "glossary", "lesson", "question"})
+        self.assertEqual({d.kind for d in documents}, {"course", "glossary", "lesson", "question", "scenario"})
 
     def test_version_dispatch(self):
         scenario = example("scenario-S01.json")
-        for bad, fragment in ((2, "unsupported scenario schema version 2; supported: [1]"),
+        for bad, fragment in ((3, "unsupported scenario schema version 3; supported: [1, 2]"),
                               ("1", "required integer"), (None, "required integer")):
             value = dict(scenario, schemaVersion=bad)
             self.assertIn(fragment, cv.validate_contract(value, "scenario")[0])
@@ -206,6 +206,44 @@ class LessonV2Tests(unittest.TestCase):
         course = json.loads((cv.ROOT / "content" / "course-academy.json").read_text(encoding="utf-8"))
         course["levels"][0]["level"] = 2
         self.assertTrue(any("levels must be 1, 2, 3" in e for e in cv.validate_contract(course, "course")))
+
+
+class ScenarioV2Tests(unittest.TestCase):
+    def scenario(self, sid="S04"):
+        return json.loads((cv.ROOT / "content" / "scenarios" / f"scenario-{sid}.json").read_text(encoding="utf-8"))
+
+    def test_shipped_scenarios_are_valid(self):
+        for sid in ("S01", "S04", "S09"):
+            self.assertEqual(cv.validate_contract(self.scenario(sid), "scenario"), [], sid)
+
+    def test_hidden_information_rules(self):
+        s = self.scenario()
+        s["summary"] = "Watch for the Private upgrade that arrives later in the session."
+        self.assertIn('$: public text mentions the private headline "Private upgrade"', cv.validate_contract(s, "scenario"))
+        s = self.scenario()
+        s["revealPolicy"] = "public_only"
+        errors = cv.validate_contract(s, "scenario")
+        self.assertIn("$.revealPolicy: a scenario with private shocks must reveal them after the run (reveal_private_after_finish)", errors)
+        s = self.scenario()
+        s["agents"] = [a for a in s["agents"] if a["type"] != "informed_trader"]
+        self.assertIn("$.shocks: a private shock needs an informed_trader to act on it; otherwise nothing in the market reflects it", cv.validate_contract(s, "scenario"))
+        s = self.scenario()
+        s["difficulty"] = "beginner"
+        self.assertIn("$.difficulty: beginner scenarios have no informed traders or private information", cv.validate_contract(s, "scenario"))
+
+    def test_timing_price_and_agent_rules(self):
+        s = self.scenario("S09")
+        s["shocks"][0]["atMs"] = 90000
+        self.assertIn("$.shocks[0].atMs: the shock at 90000 ms is not before the end of the session (90000 ms)", cv.validate_contract(s, "scenario"))
+        s = self.scenario("S09")
+        s["shocks"][0]["deltaTicks"] = -9950
+        self.assertTrue(any("the price could fall to zero" in e for e in cv.validate_contract(s, "scenario")))
+        s = self.scenario("S09")
+        s["agents"] = [{"type": "uninformed_maker", "count": 2}]
+        self.assertIn("$.agents: needs a noise_taker or informed_trader: without takers nobody ever trades with the player", cv.validate_contract(s, "scenario"))
+        s = self.scenario("S09")
+        s["skillTags"] = ["risk", "risk"]
+        self.assertIn("$.skillTags: duplicate skill tag", cv.validate_contract(s, "scenario"))
 
 
 class NegativeFixtureTests(unittest.TestCase):

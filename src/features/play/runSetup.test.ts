@@ -41,6 +41,7 @@ describe('run setup', () => {
       modeTitle: 'Informed Traders',
       scenarioId: 'S04',
       scenarioVersion: 3,
+      scenarioSchemaVersion: 2,
       engineVersion: ENGINE_VERSION,
       seed: '00010f10ffab',
     });

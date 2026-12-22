@@ -12,7 +12,7 @@
  */
 import { createEngine, ENGINE_VERSION, isRejection } from '../../core/sim';
 import type { EngineApi, RunState } from '../../core/types';
-import { findMode, type GameMode, type GameModeId } from './modes';
+import { findMode, GAME_MODES, type GameMode, type GameModeId } from './modes';
 
 /** Lower-case letters and digits; 8 to 32 characters. */
 export const SEED_PATTERN = /^[a-z0-9]{8,32}$/;
@@ -24,6 +24,8 @@ export interface RunMetadata {
   readonly modeTitle: string;
   readonly scenarioId: string;
   readonly scenarioVersion: number;
+  /** Schema version of the scenario file (TASK-4.1.4). */
+  readonly scenarioSchemaVersion: number;
   readonly engineVersion: string;
   readonly seed: string;
 }
@@ -49,7 +51,7 @@ export function parseRunId(runId: string): RunIdParse {
   const dash = runId.indexOf('-');
   if (dash < 0) return { ok: false, message: 'A run link must look like "classic-3f9a0c2b7d1e": a mode name, a dash and a seed.' };
   const mode = findMode(runId.slice(0, dash));
-  if (mode === undefined) return { ok: false, message: 'This run link names a game mode that does not exist. The modes are classic, storm and informed.' };
+  if (mode === undefined) return { ok: false, message: `This run link names a game mode that does not exist. The modes are ${GAME_MODES.map((m) => m.id).join(', ')}.` };
   const seed = runId.slice(dash + 1);
   if (!SEED_PATTERN.test(seed)) return { ok: false, message: 'The seed in this run link must be 8 to 32 lower-case letters or digits.' };
   return { ok: true, mode, seed };
@@ -62,6 +64,7 @@ export function runMetadata(mode: GameMode, seed: string): RunMetadata {
     modeTitle: mode.title,
     scenarioId: mode.scenario.id,
     scenarioVersion: mode.scenario.version,
+    scenarioSchemaVersion: mode.scenarioSchemaVersion,
     engineVersion: ENGINE_VERSION,
     seed,
   };

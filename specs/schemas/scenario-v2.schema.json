@@ -1,0 +1,306 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/marketmaker/scenario-v2.schema.json",
+  "title": "Market Maker Academy scenario v2 (playable scenario file)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "id",
+    "version",
+    "modeId",
+    "title",
+    "summary",
+    "goal",
+    "difficulty",
+    "estimatedMinutes",
+    "durationVirtualSec",
+    "asset",
+    "portfolio",
+    "agents",
+    "eventModel",
+    "fees",
+    "shocks",
+    "scoring",
+    "revealPolicy",
+    "skillTags",
+    "notes",
+    "objectives"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 2
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^S[0-9]{2}$"
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "title": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 100
+    },
+    "difficulty": {
+      "enum": [
+        "beginner",
+        "intermediate",
+        "advanced"
+      ]
+    },
+    "durationVirtualSec": {
+      "type": "integer",
+      "minimum": 10,
+      "maximum": 1800
+    },
+    "asset": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "symbol",
+        "initialMidTicks",
+        "tickValueMinor"
+      ],
+      "properties": {
+        "symbol": {
+          "type": "string",
+          "pattern": "^[A-Z][A-Z0-9-]{2,15}$"
+        },
+        "initialMidTicks": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100000000
+        },
+        "tickValueMinor": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10000
+        }
+      }
+    },
+    "portfolio": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "initialCashMinor",
+        "initialInventory",
+        "maxAbsInventory",
+        "shortAllowed"
+      ],
+      "properties": {
+        "initialCashMinor": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100000000000
+        },
+        "initialInventory": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000
+        },
+        "maxAbsInventory": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000000
+        },
+        "shortAllowed": {
+          "type": "boolean"
+        }
+      }
+    },
+    "agents": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 50,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "type",
+          "count"
+        ],
+        "properties": {
+          "type": {
+            "enum": [
+              "noise_taker",
+              "uninformed_maker",
+              "informed_trader",
+              "inventory_maker"
+            ]
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 25
+          }
+        }
+      }
+    },
+    "eventModel": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "activityPerMinute",
+        "volatilityTicks"
+      ],
+      "properties": {
+        "type": {
+          "enum": [
+            "calm",
+            "shock",
+            "informed",
+            "mixed"
+          ]
+        },
+        "activityPerMinute": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 300
+        },
+        "volatilityTicks": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10000
+        }
+      }
+    },
+    "scoring": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "rubricVersion",
+        "riskLimitPenalty"
+      ],
+      "properties": {
+        "rubricVersion": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "riskLimitPenalty": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        }
+      }
+    },
+    "revealPolicy": {
+      "enum": [
+        "public_only",
+        "reveal_private_after_finish"
+      ]
+    },
+    "modeId": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9]{2,15}$"
+    },
+    "summary": {
+      "type": "string",
+      "minLength": 10,
+      "maxLength": 200
+    },
+    "goal": {
+      "type": "string",
+      "minLength": 10,
+      "maxLength": 200
+    },
+    "estimatedMinutes": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 60
+    },
+    "skillTags": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 6,
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]{1,30}$"
+      }
+    },
+    "notes": {
+      "type": "array",
+      "maxItems": 6,
+      "items": {
+        "type": "string",
+        "minLength": 5,
+        "maxLength": 200
+      }
+    },
+    "objectives": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 4,
+      "items": {
+        "type": "string",
+        "minLength": 5,
+        "maxLength": 200
+      }
+    },
+    "fees": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "makerBps",
+        "takerBps"
+      ],
+      "properties": {
+        "makerBps": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "takerBps": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        }
+      }
+    },
+    "shocks": {
+      "type": "array",
+      "maxItems": 8,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "atMs",
+          "deltaTicks",
+          "headline",
+          "visibility"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]{1,40}$"
+          },
+          "atMs": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1800000
+          },
+          "deltaTicks": {
+            "type": "integer",
+            "minimum": -100000,
+            "maximum": 100000
+          },
+          "headline": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 120
+          },
+          "visibility": {
+            "enum": [
+              "public",
+              "private"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

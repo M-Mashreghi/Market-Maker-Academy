@@ -1,0 +1,201 @@
+/**
+ * Playable scenario files (TASK-4.1): one JSON file per scenario under
+ * content/scenarios/, schema v2 (specs/schemas/scenario-v2.schema.json).
+ * A file holds the engine's scenario definition (schema v1 fields), its fees
+ * and news shocks, and the player-facing text. Adding a valid file adds a
+ * game mode; the engine does not change.
+ *
+ * The same rules are checked offline by scripts/contract_validator.py.
+ */
+import type { EngineOptions } from '../core/sim';
+import type { AgentType, BasisPoints, Difficulty, EventModelType, RevealPolicy, ScenarioDefinition } from '../core/types';
+import { Checker, type Obj, type Validated } from './schema';
+
+export interface ScenarioShock {
+  readonly id: string;
+  readonly atMs: number;
+  readonly deltaTicks: number;
+  readonly headline: string;
+  readonly visibility: 'public' | 'private';
+}
+
+export interface ScenarioFile {
+  readonly schemaVersion: 2;
+  readonly id: string;
+  readonly version: number;
+  /** Short name used in run links: `<modeId>-<seed>`. */
+  readonly modeId: string;
+  readonly title: string;
+  readonly summary: string;
+  readonly goal: string;
+  readonly difficulty: Difficulty;
+  readonly estimatedMinutes: number;
+  readonly durationVirtualSec: number;
+  readonly asset: ScenarioDefinition['asset'];
+  readonly portfolio: ScenarioDefinition['portfolio'];
+  readonly agents: ScenarioDefinition['agents'];
+  readonly eventModel: ScenarioDefinition['eventModel'];
+  readonly fees: { readonly makerBps: number; readonly takerBps: number };
+  readonly shocks: readonly ScenarioShock[];
+  readonly scoring: ScenarioDefinition['scoring'];
+  readonly revealPolicy: RevealPolicy;
+  readonly skillTags: readonly string[];
+  /** Extra rules shown to the player, after the generated ones. */
+  readonly notes: readonly string[];
+  readonly objectives: readonly string[];
+}
+
+const AGENT_TYPES: readonly AgentType[] = ['noise_taker', 'uninformed_maker', 'informed_trader', 'inventory_maker'];
+const EVENT_MODELS: readonly EventModelType[] = ['calm', 'shock', 'informed', 'mixed'];
+const DIFFICULTIES: readonly Difficulty[] = ['beginner', 'intermediate', 'advanced'];
+const REQUIRED = ['schemaVersion', 'id', 'version', 'modeId', 'title', 'summary', 'goal', 'difficulty', 'estimatedMinutes', 'durationVirtualSec', 'asset', 'portfolio', 'agents', 'eventModel', 'fees', 'shocks', 'scoring', 'revealPolicy', 'skillTags', 'notes', 'objectives'];
+
+/** Structure, ranges and the semantic rules every scenario must meet. */
+export function validateScenarioFile(value: unknown): Validated<ScenarioFile> {
+  const c = new Checker();
+  if (!c.object(value, '$', REQUIRED)) return c.done(value);
+  const v = value as Obj;
+  if (v.schemaVersion !== 2) c.fail('$.schemaVersion', `this app reads scenario files of schema version 2, found ${JSON.stringify(v.schemaVersion)}`);
+  c.string(v.id, '$.id', 3, 3, /^S[0-9]{2}$/);
+  c.int(v.version, '$.version', 1, 1_000_000);
+  c.string(v.modeId, '$.modeId', 3, 16, /^[a-z][a-z0-9]{2,15}$/);
+  c.string(v.title, '$.title', 3, 100);
+  c.string(v.summary, '$.summary', 10, 200);
+  c.string(v.goal, '$.goal', 10, 200);
+  c.oneOf(v.difficulty, '$.difficulty', DIFFICULTIES);
+  c.int(v.estimatedMinutes, '$.estimatedMinutes', 1, 60);
+  c.int(v.durationVirtualSec, '$.durationVirtualSec', 10, 1_800);
+  if (c.object(v.asset, '$.asset', ['symbol', 'initialMidTicks', 'tickValueMinor'])) {
+    const a = v.asset;
+    c.string(a.symbol, '$.asset.symbol', 3, 16, /^[A-Z][A-Z0-9-]{2,15}$/);
+    c.int(a.initialMidTicks, '$.asset.initialMidTicks', 1, 100_000_000);
+    c.int(a.tickValueMinor, '$.asset.tickValueMinor', 1, 10_000);
+  }
+  if (c.object(v.portfolio, '$.portfolio', ['initialCashMinor', 'initialInventory', 'maxAbsInventory', 'shortAllowed'])) {
+    const p = v.portfolio;
+    c.int(p.initialCashMinor, '$.portfolio.initialCashMinor', 0, 1_000_000_000_000);
+    c.int(p.initialInventory, '$.portfolio.initialInventory', 0, 1_000_000);
+    c.int(p.maxAbsInventory, '$.portfolio.maxAbsInventory', 1, 1_000_000);
+    if (typeof p.shortAllowed !== 'boolean') c.fail('$.portfolio.shortAllowed', 'expected true or false');
+  }
+  c.array(v.agents, '$.agents', 1, 50, (a, path) => {
+    if (c.object(a, path, ['type', 'count'])) {
+      c.oneOf(a.type, `${path}.type`, AGENT_TYPES);
+      c.int(a.count, `${path}.count`, 1, 25);
+    }
+  });
+  if (c.object(v.eventModel, '$.eventModel', ['type', 'activityPerMinute', 'volatilityTicks'])) {
+    c.oneOf(v.eventModel.type, '$.eventModel.type', EVENT_MODELS);
+    c.int(v.eventModel.activityPerMinute, '$.eventModel.activityPerMinute', 1, 300);
+    c.int(v.eventModel.volatilityTicks, '$.eventModel.volatilityTicks', 0, 10_000);
+  }
+  if (c.object(v.fees, '$.fees', ['makerBps', 'takerBps'])) {
+    c.int(v.fees.makerBps, '$.fees.makerBps', 0, 100);
+    c.int(v.fees.takerBps, '$.fees.takerBps', 0, 100);
+  }
+  c.array(v.shocks, '$.shocks', 0, 8, (s, path) => {
+    if (c.object(s, path, ['id', 'atMs', 'deltaTicks', 'headline', 'visibility'])) {
+      c.string(s.id, `${path}.id`, 2, 41, /^[a-z][a-z0-9-]{1,40}$/);
+      c.int(s.atMs, `${path}.atMs`, 1, 1_800_000);
+      c.int(s.deltaTicks, `${path}.deltaTicks`, -100_000, 100_000);
+      c.string(s.headline, `${path}.headline`, 3, 120);
+      c.oneOf(s.visibility, `${path}.visibility`, ['public', 'private']);
+    }
+  });
+  if (c.object(v.scoring, '$.scoring', ['rubricVersion', 'riskLimitPenalty'])) {
+    c.int(v.scoring.rubricVersion, '$.scoring.rubricVersion', 1, 1_000);
+    c.int(v.scoring.riskLimitPenalty, '$.scoring.riskLimitPenalty', 0, 1_000_000);
+  }
+  c.oneOf(v.revealPolicy, '$.revealPolicy', ['public_only', 'reveal_private_after_finish']);
+  c.array(v.skillTags, '$.skillTags', 1, 6, (t, path) => c.string(t, path, 2, 31, /^[a-z][a-z0-9-]{1,30}$/));
+  c.array(v.notes, '$.notes', 0, 6, (t, path) => c.string(t, path, 5, 200));
+  c.array(v.objectives, '$.objectives', 1, 4, (t, path) => c.string(t, path, 5, 200));
+  if (c.problems.length > 0) return c.done(value);
+  for (const p of scenarioRuleProblems(value as unknown as ScenarioFile)) c.fail(p.path, p.message);
+  return c.done(value);
+}
+
+/** Rules across fields; the Python validator implements the same list. */
+export function scenarioRuleProblems(s: ScenarioFile): { path: string; message: string }[] {
+  const out: { path: string; message: string }[] = [];
+  const fail = (path: string, message: string) => out.push({ path, message });
+  if (s.portfolio.initialInventory > s.portfolio.maxAbsInventory) fail('$.portfolio.initialInventory', `${s.portfolio.initialInventory} exceeds maxAbsInventory ${s.portfolio.maxAbsInventory}`);
+  if (s.portfolio.initialCashMinor + s.portfolio.initialInventory * s.asset.initialMidTicks * s.asset.tickValueMinor > Number.MAX_SAFE_INTEGER) fail('$.portfolio', 'initial cash plus inventory value exceeds the safe integer range');
+  if (new Set(s.skillTags).size !== s.skillTags.length) fail('$.skillTags', 'duplicate skill tag');
+  const types = new Set(s.agents.map((a) => a.type));
+  if (!types.has('noise_taker') && !types.has('informed_trader')) fail('$.agents', 'needs a noise_taker or informed_trader: without takers nobody ever trades with the player');
+  if (s.agents.reduce((n, a) => n + a.count, 0) > 25) fail('$.agents', 'more than 25 agents in total');
+  const ids = s.shocks.map((x) => x.id);
+  if (new Set(ids).size !== ids.length) fail('$.shocks', 'duplicate shock id');
+  s.shocks.forEach((x, i) => {
+    if (x.atMs >= s.durationVirtualSec * 1_000) fail(`$.shocks[${i}].atMs`, `the shock at ${x.atMs} ms is not before the end of the session (${s.durationVirtualSec * 1_000} ms)`);
+    if (i > 0 && x.atMs < (s.shocks[i - 1]?.atMs ?? 0)) fail(`$.shocks[${i}].atMs`, 'shocks must be listed in time order');
+  });
+  let low = s.asset.initialMidTicks;
+  let level = s.asset.initialMidTicks;
+  for (const x of s.shocks) {
+    level += x.deltaTicks;
+    low = Math.min(low, level);
+  }
+  if (low - 10 * s.eventModel.volatilityTicks < 1) fail('$.shocks', `the price could fall to zero: the lowest shock level ${low} leaves less than 10 x volatilityTicks (${10 * s.eventModel.volatilityTicks}) above 1 tick`);
+  const privateShocks = s.shocks.filter((x) => x.visibility === 'private');
+  if (privateShocks.length > 0) {
+    if (!types.has('informed_trader')) fail('$.shocks', 'a private shock needs an informed_trader to act on it; otherwise nothing in the market reflects it');
+    if (s.revealPolicy !== 'reveal_private_after_finish') fail('$.revealPolicy', 'a scenario with private shocks must reveal them after the run (reveal_private_after_finish)');
+    const publicText = [s.title, s.summary, s.goal, ...s.notes, ...s.objectives].join('\n').toLowerCase();
+    for (const x of privateShocks) {
+      if (publicText.includes(x.headline.toLowerCase())) fail('$', `public text mentions the private headline "${x.headline}"`);
+    }
+  }
+  if (types.has('informed_trader') && s.revealPolicy !== 'reveal_private_after_finish') fail('$.revealPolicy', 'a scenario with informed traders must explain their information after the run (reveal_private_after_finish)');
+  if (s.difficulty === 'beginner' && (types.has('informed_trader') || privateShocks.length > 0)) fail('$.difficulty', 'beginner scenarios have no informed traders or private information');
+  return out;
+}
+
+/** The engine's scenario definition (schema v1 fields only). */
+export function engineScenario(s: ScenarioFile): ScenarioDefinition {
+  return {
+    schemaVersion: 1,
+    id: s.id,
+    version: s.version,
+    title: s.title,
+    difficulty: s.difficulty,
+    durationVirtualSec: s.durationVirtualSec,
+    asset: s.asset,
+    portfolio: s.portfolio,
+    agents: s.agents,
+    eventModel: s.eventModel,
+    scoring: s.scoring,
+    revealPolicy: s.revealPolicy,
+  };
+}
+
+/** Fees and shocks for the engine; zero fees and no shocks are left out, as before scenario files existed. */
+export function engineOptions(s: ScenarioFile): Pick<EngineOptions, 'fees' | 'shocks'> {
+  const fees = s.fees.makerBps === 0 && s.fees.takerBps === 0 ? {} : { fees: { makerBps: s.fees.makerBps as BasisPoints, takerBps: s.fees.takerBps as BasisPoints } };
+  return { ...fees, ...(s.shocks.length === 0 ? {} : { shocks: s.shocks }) };
+}
+
+const money = (minor: number) => (minor / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const units = (n: number) => `${n.toLocaleString('en-US')} ${n === 1 ? 'unit' : 'units'}`;
+const bps = (n: number) => `${(n / 100).toLocaleString('en-US', { maximumFractionDigits: 2 })}%`;
+
+/** Player-facing rules generated from the numbers, so text and engine never disagree. */
+export function scenarioRules(s: ScenarioFile): string[] {
+  const p = s.portfolio;
+  const start = p.initialInventory === 0 ? 'no units' : `${units(p.initialInventory)} of ${s.asset.symbol}`;
+  const rules = [
+    p.shortAllowed
+      ? `You start with ${money(p.initialCashMinor)} in cash and ${start}; short selling is allowed down to -${p.maxAbsInventory.toLocaleString('en-US')} units.`
+      : `You start with ${money(p.initialCashMinor)} in cash and ${start}.`,
+    p.shortAllowed
+      ? `Your position must stay between -${p.maxAbsInventory.toLocaleString('en-US')} and ${p.maxAbsInventory.toLocaleString('en-US')} units.`
+      : `Your position must stay between 0 and ${p.maxAbsInventory.toLocaleString('en-US')} units; short selling is not allowed.`,
+    ...s.notes,
+    s.fees.makerBps === 0 && s.fees.takerBps === 0
+      ? 'Trading is free in this mode: no fees.'
+      : `Fees: ${bps(s.fees.makerBps)} of the trade value when your resting quote is filled, ${bps(s.fees.takerBps)} when your order takes liquidity.`,
+    `The market session lasts ${s.durationVirtualSec % 60 === 0 ? `${s.durationVirtualSec / 60} ${s.durationVirtualSec === 60 ? 'minute' : 'minutes'}` : `${s.durationVirtualSec} seconds`} of simulated time.`,
+  ];
+  return rules;
+}

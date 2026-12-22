@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { ScenariosScreen } from '../features/scenarios/ScenariosScreen';
 import { academyScreen, lessonScreen, progressScreen } from '../features/academy/screens';
 import { PlayScreen } from '../features/play/PlayScreen';
 import { RunScreen } from '../features/play/RunScreen';
@@ -87,16 +88,7 @@ export function screenFor(match: RouteMatch): ScreenContent {
     case 'lesson':
       return lessonScreen(params.lessonId ?? '');
     case 'scenarios':
-      return {
-        heading: 'Scenarios',
-        body: (
-          <>
-            <p>Ten market situations, from a calm market to a volatility storm, each with a fixed seed.</p>
-            <Feedback tone="info">No scenarios are available to start yet.</Feedback>
-            <Links items={[['Go to Play', PLAY]]} />
-          </>
-        ),
-      };
+      return { heading: 'Scenarios', body: <ScenariosScreen /> };
     case 'exams':
       return {
         heading: 'Exams',

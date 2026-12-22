@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 2,
+  "id": "S01",
+  "version": 2,
+  "modeId": "classic",
+  "title": "Classic",
+  "summary": "A calm market with steady customer flow. Learn to quote both sides and earn the spread.",
+  "goal": "Keep a two-sided quote, collect the spread on fills and end with inventory under control.",
+  "difficulty": "beginner",
+  "estimatedMinutes": 5,
+  "durationVirtualSec": 120,
+  "asset": {
+    "symbol": "SYNTH-USD",
+    "initialMidTicks": 10000,
+    "tickValueMinor": 1
+  },
+  "portfolio": {
+    "initialCashMinor": 1000000,
+    "initialInventory": 10,
+    "maxAbsInventory": 25,
+    "shortAllowed": false
+  },
+  "agents": [
+    {
+      "type": "noise_taker",
+      "count": 5
+    },
+    {
+      "type": "uninformed_maker",
+      "count": 1
+    }
+  ],
+  "eventModel": {
+    "type": "calm",
+    "activityPerMinute": 16,
+    "volatilityTicks": 4
+  },
+  "fees": {
+    "makerBps": 0,
+    "takerBps": 0
+  },
+  "shocks": [],
+  "scoring": {
+    "rubricVersion": 1,
+    "riskLimitPenalty": 20
+  },
+  "revealPolicy": "public_only",
+  "skillTags": [
+    "quotes",
+    "spread"
+  ],
+  "notes": [
+    "Orders that would break the limit, or need more cash or units than you have free, are rejected with the reason."
+  ],
+  "objectives": [
+    "Keep a quote on both sides for most of the session.",
+    "End with a position close to where you started."
+  ]
+}

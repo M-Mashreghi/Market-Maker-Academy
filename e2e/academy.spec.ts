@@ -99,3 +99,16 @@ test('progress is saved in the browser, survives a reload and can be reset', asy
   await expect(page.getByText(/^0 of 24 lessons read/)).toBeVisible();
   expect(errors).toEqual([]);
 });
+
+test('the scenarios screen filters scenarios and starts a run', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto('/#/scenarios');
+  await expect(page.getByRole('heading', { level: 2 })).toHaveCount(3);
+  await page.getByLabel('Difficulty').selectOption('intermediate');
+  await expect(page.getByRole('heading', { level: 2 })).toHaveText(['Informed Traders (S04)']);
+  await page.getByRole('button', { name: 'Play Informed Traders' }).click();
+  await expect(page).toHaveURL(/#\/play\/informed-[0-9a-f]{12}$/);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Trading desk');
+  expect(errors).toEqual([]);
+});

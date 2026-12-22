@@ -1,0 +1,76 @@
+{
+  "schemaVersion": 2,
+  "id": "S04",
+  "version": 3,
+  "modeId": "informed",
+  "title": "Informed Traders",
+  "summary": "Some traders know something you do not. Learn why fills can be bad news.",
+  "goal": "Spot one-sided flow, adjust your quotes and limit losses to better-informed traders.",
+  "difficulty": "intermediate",
+  "estimatedMinutes": 6,
+  "durationVirtualSec": 120,
+  "asset": {
+    "symbol": "SYNTH-USD",
+    "initialMidTicks": 10000,
+    "tickValueMinor": 1
+  },
+  "portfolio": {
+    "initialCashMinor": 1000000,
+    "initialInventory": 10,
+    "maxAbsInventory": 25,
+    "shortAllowed": false
+  },
+  "agents": [
+    {
+      "type": "noise_taker",
+      "count": 4
+    },
+    {
+      "type": "uninformed_maker",
+      "count": 1
+    },
+    {
+      "type": "inventory_maker",
+      "count": 1
+    },
+    {
+      "type": "informed_trader",
+      "count": 1
+    }
+  ],
+  "eventModel": {
+    "type": "mixed",
+    "activityPerMinute": 30,
+    "volatilityTicks": 6
+  },
+  "fees": {
+    "makerBps": 0,
+    "takerBps": 0
+  },
+  "shocks": [
+    {
+      "id": "informed-private",
+      "atMs": 50000,
+      "deltaTicks": 35,
+      "headline": "Private upgrade",
+      "visibility": "private"
+    }
+  ],
+  "scoring": {
+    "rubricVersion": 1,
+    "riskLimitPenalty": 20
+  },
+  "revealPolicy": "reveal_private_after_finish",
+  "skillTags": [
+    "information",
+    "adverse-selection"
+  ],
+  "notes": [
+    "At least one trader receives private information about the asset before you do.",
+    "Hidden information is only explained after the run ends."
+  ],
+  "objectives": [
+    "Notice when fills keep coming from one side.",
+    "Limit losses on trades against better-informed traders."
+  ]
+}

@@ -1,0 +1,40 @@
+# Authoring a scenario
+
+A playable scenario is one JSON file, `content/scenarios/scenario-SXX.json`, in schema version 2 (`specs/schemas/scenario-v2.schema.json`). Adding a valid file adds a game mode to Play, a card to the Scenarios screen and a target for lessons. The engine does not change.
+
+## What a file contains
+
+| Part | Fields | Used by |
+|---|---|---|
+| Identity | `id` (`S01` to `S99`), `version`, `modeId` (lower-case letters and digits, used in run links such as `classic-3f9a0c2b7d1e`) | registry, run links, replays |
+| Player text | `title`, `summary`, `goal`, `notes` (extra rules), `objectives`, `skillTags`, `difficulty`, `estimatedMinutes` | Play and Scenarios screens |
+| Market | `durationVirtualSec`, `asset`, `portfolio`, `agents`, `eventModel`, `scoring`, `revealPolicy` | the engine, unchanged schema v1 fields |
+| Events | `fees` (basis points, 0 to 100), `shocks` (time, size, headline, `public` or `private`) | the engine's options |
+
+The rules a player reads (starting cash and units, position limits, fees, session length) are generated from the numbers, so text and engine cannot disagree. Use `notes` only for what the numbers do not say.
+
+## Rules every file must meet
+
+Both validators enforce the same list: `scripts/contract_validator.py` offline (`python scripts/verify_examples.py`) and `src/content/scenarios.ts` when the app starts. A file that fails is not offered; its problems are listed on the Scenarios screen with the field path and the rule.
+
+- The file name is `scenario-<id>.json`; `id` and `modeId` are unique.
+- The player starts within the position limit, and starting cash plus inventory value stays a safe integer.
+- At least one taker (`noise_taker` or `informed_trader`) exists, so someone can trade with the player; at most 25 agents.
+- Shocks have unique ids, are listed in time order, and happen before the session ends.
+- The price cannot be pushed to zero: the lowest level the shocks reach stays more than 10 x `volatilityTicks` above 1 tick.
+- Hidden information: a private shock needs an informed trader to act on it, and a scenario with informed traders or private shocks must use `reveal_private_after_finish`. Public text (title, summary, goal, notes, objectives) must not mention a private headline. Beginner scenarios have no informed traders or private information.
+- Skill tags are unique.
+
+## Compatibility guarantees
+
+- **Same inputs, same run.** Scenario `id` and `version`, engine version, seed and the player's actions fully determine a run. Each run records all of them, plus the scenario file's schema version, in its run record.
+- **Change means a new version.** Any change to a field the engine reads (market, events, title) requires a higher `version`, because it can change what a seed produces. Player text that the engine does not read (`summary`, `goal`, `notes`, `objectives`, `skillTags`, `estimatedMinutes`) may be edited without a version change.
+- **Schema versions.** The app reads schema version 2. A future version 3 will be added next to it with a migration note; version 1 remains the engine's internal scenario shape and the reference example in `examples/scenario-S01.json`.
+- **Run links.** A link names the `modeId` and seed. Renaming a `modeId` breaks old links, so do not rename one once released.
+
+## Checklist for a new scenario
+
+1. Copy the closest file, change `id`, `modeId` and the text.
+2. Set the market and events; keep `version` at 1 for a new id.
+3. Run `python scripts/verify_examples.py` and `npm run test`.
+4. Play several seeds and check that the scenario teaches what its summary says (later tasks add balance and golden-seed checks for each scenario).

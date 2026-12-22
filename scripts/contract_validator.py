@@ -37,7 +37,7 @@ ANNOTATION_KEYWORDS = {"$schema", "$id", "title", "description"}
 
 # kind -> {schemaVersion -> schema file}. Add an entry (and a migration note) for each new major version.
 SCHEMA_REGISTRY: dict[str, dict[int, str]] = {
-    "scenario": {1: "scenario-v1.schema.json"},
+    "scenario": {1: "scenario-v1.schema.json", 2: "scenario-v2.schema.json"},
     "lesson": {1: "lesson-v1.schema.json", 2: "lesson-v2.schema.json"},
     "course": {1: "course-v1.schema.json"},
     "glossary": {1: "glossary-v1.schema.json"},
@@ -251,6 +251,8 @@ def semantic_checks(value: dict[str, Any], kind: str) -> list[str]:
         inventory_value = p["initialInventory"] * asset["initialMidTicks"] * asset["tickValueMinor"]
         if p["initialCashMinor"] + inventory_value > MAX_SAFE_INTEGER:
             errors.append("$.portfolio: initial cash plus inventory value exceeds the safe integer range")
+        if value["schemaVersion"] >= 2:
+            errors.extend(scenario_v2_checks(value))
     elif kind == "question":
         option_ids = [o["id"] for o in value["options"]]
         if len(set(option_ids)) != len(option_ids):
@@ -292,6 +294,48 @@ def semantic_checks(value: dict[str, Any], kind: str) -> list[str]:
             if action["virtualTimestamp"] < previous_ts:
                 errors.append(f"$.actionLog[{i}].virtualTimestamp: {action['virtualTimestamp']} goes back in time (previous {previous_ts})")
             previous_ts = action["virtualTimestamp"]
+    return errors
+
+
+def scenario_v2_checks(s: dict) -> list[str]:
+    """Rules across fields of a playable scenario file; src/content/scenarios.ts implements the same list."""
+    errors: list[str] = []
+    if len(set(s["skillTags"])) != len(s["skillTags"]):
+        errors.append("$.skillTags: duplicate skill tag")
+    types = {a["type"] for a in s["agents"]}
+    if not types & {"noise_taker", "informed_trader"}:
+        errors.append("$.agents: needs a noise_taker or informed_trader: without takers nobody ever trades with the player")
+    if sum(a["count"] for a in s["agents"]) > 25:
+        errors.append("$.agents: more than 25 agents in total")
+    shocks = s["shocks"]
+    if len({x["id"] for x in shocks}) != len(shocks):
+        errors.append("$.shocks: duplicate shock id")
+    for i, x in enumerate(shocks):
+        if x["atMs"] >= s["durationVirtualSec"] * 1000:
+            errors.append(f"$.shocks[{i}].atMs: the shock at {x['atMs']} ms is not before the end of the session ({s['durationVirtualSec'] * 1000} ms)")
+        if i > 0 and x["atMs"] < shocks[i - 1]["atMs"]:
+            errors.append(f"$.shocks[{i}].atMs: shocks must be listed in time order")
+    level = low = s["asset"]["initialMidTicks"]
+    for x in shocks:
+        level += x["deltaTicks"]
+        low = min(low, level)
+    vol = s["eventModel"]["volatilityTicks"]
+    if low - 10 * vol < 1:
+        errors.append(f"$.shocks: the price could fall to zero: the lowest shock level {low} leaves less than 10 x volatilityTicks ({10 * vol}) above 1 tick")
+    private = [x for x in shocks if x["visibility"] == "private"]
+    if private:
+        if "informed_trader" not in types:
+            errors.append("$.shocks: a private shock needs an informed_trader to act on it; otherwise nothing in the market reflects it")
+        if s["revealPolicy"] != "reveal_private_after_finish":
+            errors.append("$.revealPolicy: a scenario with private shocks must reveal them after the run (reveal_private_after_finish)")
+        public = "\n".join([s["title"], s["summary"], s["goal"], *s["notes"], *s["objectives"]]).lower()
+        for x in private:
+            if x["headline"].lower() in public:
+                errors.append(f"$: public text mentions the private headline {json.dumps(x['headline'])}")
+    if "informed_trader" in types and s["revealPolicy"] != "reveal_private_after_finish":
+        errors.append("$.revealPolicy: a scenario with informed traders must explain their information after the run (reveal_private_after_finish)")
+    if s["difficulty"] == "beginner" and ("informed_trader" in types or private):
+        errors.append("$.difficulty: beginner scenarios have no informed traders or private information")
     return errors
 
 
@@ -381,6 +425,11 @@ def check_references(documents: list[Document]) -> list[str]:
                     errors.append(f"{doc.path.name}: $.checkQuestionIds references missing question {qid}")
                 elif q.value["lessonId"] != v["id"]:
                     errors.append(f"{doc.path.name}: question {qid} belongs to lesson {q.value['lessonId']}, not {v['id']}")
+            if scenarios:
+                used = [v["practice"]["scenarioId"]] + [b["params"]["scenarioId"] for b in v["blocks"] if b.get("kind") == "lab" and "scenarioId" in b.get("params", {})]
+                for sid in used:
+                    if sid not in scenarios:
+                        errors.append(f"{doc.path.name}: scenario {sid} does not match any scenario file")
             for pre in v["prerequisites"]:
                 if pre not in lessons:
                     errors.append(f"{doc.path.name}: $.prerequisites references missing lesson {pre}")
@@ -529,9 +578,8 @@ def load_documents(paths: list[Path]) -> tuple[list[Document], list[str]]:
 def validate_content_tree(content_dir: Path) -> tuple[list[Document], list[str]]:
     """Validate every contract under content/ (any depth): course, glossary, lessons, questions.
 
-    Scenario ids that lessons practice in are checked by the app's tests, because
-    playable scenarios are still built in code until the scenario loader (TASK-4.1).
-    Course entries and lesson references are checked here.
+    Also the playable scenarios in content/scenarios (schema v2): file names,
+    unique mode ids, and every scenario a lesson practises in or uses in a lab.
     """
     paths = sorted(p for p in content_dir.rglob("*.json"))
     documents, errors = load_documents(paths)
@@ -539,6 +587,19 @@ def validate_content_tree(content_dir: Path) -> tuple[list[Document], list[str]]
         return documents, errors
     errors.extend(check_references(documents))
     lessons = {d.value["id"]: d for d in documents if d.kind == "lesson"}
+    modes: dict[str, str] = {}
+    for d in documents:
+        if d.kind != "scenario":
+            continue
+        if d.value["schemaVersion"] != 2:
+            errors.append(f"{d.path.name}: playable scenarios in content/ must use schema version 2")
+            continue
+        if d.path.name != f"scenario-{d.value['id']}.json":
+            errors.append(f"{d.path.name}: the file name must be scenario-{d.value['id']}.json")
+        mode = d.value["modeId"]
+        if mode in modes:
+            errors.append(f"{d.path.name}: modeId {json.dumps(mode)} is already used by {modes[mode]}")
+        modes[mode] = d.path.name
     courses = [d for d in documents if d.kind == "course"]
     if len(courses) != 1 or len([d for d in documents if d.kind == "glossary"]) != 1:
         errors.append("content/: needs exactly one course- file and one glossary- file")

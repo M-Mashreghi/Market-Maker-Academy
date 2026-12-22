@@ -3,7 +3,7 @@ import { cleanup, fireEvent, render, screen, within } from '@testing-library/rea
 import { afterEach, describe, expect, it } from 'vitest';
 import { createGameAdapter, submitQuote } from '../../app/gameAdapter';
 import { createEngine, inspectRun, isRejection } from '../../core/sim';
-import { GAME_MODES, type GameMode } from '../play/modes';
+import { findMode, GAME_MODES, type GameMode } from '../play/modes';
 import { startRunFromId } from '../play/runSetup';
 import { AccountPanel } from './AccountPanel';
 import { accountValue, fillRows, money, riskAlerts, signedMoney } from './account';
@@ -153,7 +153,7 @@ describe('trade log', () => {
   });
 
   it('keeps events in order with their numbers', () => {
-    const mode = GAME_MODES[1] as GameMode;
+    const mode = findMode('storm') as GameMode;
     const { events, samples } = play(mode, 'account04', () => undefined).getSnapshot();
     const items = timeline(events, samples, mode.scenario);
     expect(items.flatMap((i) => (i.seq === null ? [] : [i.seq]))).toEqual(events.map((e) => e.seq));

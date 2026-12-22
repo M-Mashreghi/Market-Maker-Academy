@@ -1,0 +1,87 @@
+import { describe, expect, it } from 'vitest';
+import s01 from '../../content/scenarios/scenario-S01.json';
+import s04 from '../../content/scenarios/scenario-S04.json';
+import s09 from '../../content/scenarios/scenario-S09.json';
+import { buildScenarioRegistry, SHIPPED_SCENARIOS } from './scenarioRegistry';
+import { engineOptions, engineScenario, scenarioRules, validateScenarioFile, type ScenarioFile } from './scenarios';
+
+const clone = <T>(v: T): T => structuredClone(v);
+const problems = (raw: unknown) => {
+  const r = validateScenarioFile(raw);
+  return r.ok ? [] : r.problems;
+};
+
+describe('scenario files', () => {
+  it('ship S01, S04 and S09 valid, with no registry problems', () => {
+    expect(SHIPPED_SCENARIOS.problems).toEqual([]);
+    expect(SHIPPED_SCENARIOS.scenarios.map((s) => [s.id, s.modeId])).toEqual([['S01', 'classic'], ['S04', 'informed'], ['S09', 'storm']]);
+  });
+
+  it('give the engine exactly the schema v1 fields, and fees and shocks only when present', () => {
+    const s = s04 as unknown as ScenarioFile;
+    expect(Object.keys(engineScenario(s)).sort()).toEqual(['agents', 'asset', 'difficulty', 'durationVirtualSec', 'eventModel', 'id', 'portfolio', 'revealPolicy', 'schemaVersion', 'scoring', 'title', 'version']);
+    expect(engineScenario(s).schemaVersion).toBe(1);
+    expect(engineOptions(s)).toEqual({ shocks: s04.shocks });
+    expect(engineOptions(s01 as unknown as ScenarioFile)).toEqual({});
+    expect(engineOptions({ ...(s01 as unknown as ScenarioFile), fees: { makerBps: 0, takerBps: 5 } })).toEqual({ fees: { makerBps: 0, takerBps: 5 } });
+  });
+
+  it('generate rules from the numbers', () => {
+    expect(scenarioRules(s01 as unknown as ScenarioFile)).toEqual([
+      'You start with 10,000.00 in cash and 10 units of SYNTH-USD.',
+      'Your position must stay between 0 and 25 units; short selling is not allowed.',
+      'Orders that would break the limit, or need more cash or units than you have free, are rejected with the reason.',
+      'Trading is free in this mode: no fees.',
+      'The market session lasts 2 minutes of simulated time.',
+    ]);
+    expect(scenarioRules(s09 as unknown as ScenarioFile).slice(0, 2)).toEqual(['You start with 10,000.00 in cash and no units; short selling is allowed down to -15 units.', 'Your position must stay between -15 and 15 units.']);
+    const paid = { ...(s01 as unknown as ScenarioFile), fees: { makerBps: 2, takerBps: 10 }, durationVirtualSec: 60, notes: [] };
+    expect(scenarioRules(paid).slice(2)).toEqual(['Fees: 0.02% of the trade value when your resting quote is filled, 0.1% when your order takes liquidity.', 'The market session lasts 1 minute of simulated time.']);
+  });
+});
+
+describe('malformed scenarios give actionable errors', () => {
+  it('names the field, the rule and the value', () => {
+    expect(problems({ ...clone(s01), schemaVersion: 1 })).toContain('$.schemaVersion: this app reads scenario files of schema version 2, found 1');
+    expect(problems({ ...clone(s01), modeId: 'Classic-1' })).toEqual(['$.modeId: "Classic-1" does not match ^[a-z][a-z0-9]{2,15}$']);
+    expect(problems({ ...clone(s01), durationVirtualSec: 5 })).toEqual(['$.durationVirtualSec: expected an integer from 10 to 1800, found 5']);
+    expect(problems({ ...clone(s01), extra: 1 })).toEqual(['$: unexpected property "extra"']);
+    expect(problems({ ...clone(s01), fees: { makerBps: -1, takerBps: 0 } })).toEqual(['$.fees.makerBps: expected an integer from 0 to 100, found -1']);
+    expect(problems({ ...clone(s01), portfolio: { ...s01.portfolio, initialInventory: 26 } })).toEqual(['$.portfolio.initialInventory: 26 exceeds maxAbsInventory 25']);
+  });
+
+  it('enforces the same hidden-information, timing, price and agent rules as the Python validator', () => {
+    expect(problems({ ...clone(s04), summary: 'Watch for the Private upgrade that arrives later in the session.' })).toContain('$: public text mentions the private headline "Private upgrade"');
+    expect(problems({ ...clone(s04), revealPolicy: 'public_only' })).toContain('$.revealPolicy: a scenario with private shocks must reveal them after the run (reveal_private_after_finish)');
+    expect(problems({ ...clone(s04), agents: s04.agents.filter((a) => a.type !== 'informed_trader') })).toContain('$.shocks: a private shock needs an informed_trader to act on it; otherwise nothing in the market reflects it');
+    expect(problems({ ...clone(s04), difficulty: 'beginner' })).toContain('$.difficulty: beginner scenarios have no informed traders or private information');
+    expect(problems({ ...clone(s09), shocks: [{ ...s09.shocks[0], atMs: 90_000 }] })).toContain('$.shocks[0].atMs: the shock at 90000 ms is not before the end of the session (90000 ms)');
+    expect(problems({ ...clone(s09), shocks: [{ ...s09.shocks[0], deltaTicks: -9_950 }] }).some((p) => p.includes('the price could fall to zero'))).toBe(true);
+    expect(problems({ ...clone(s09), agents: [{ type: 'uninformed_maker', count: 2 }] })).toContain('$.agents: needs a noise_taker or informed_trader: without takers nobody ever trades with the player');
+    expect(problems({ ...clone(s09), skillTags: ['risk', 'risk'] })).toContain('$.skillTags: duplicate skill tag');
+  });
+});
+
+describe('registry', () => {
+  it('adds a scenario from one more file, with no engine change', () => {
+    const extra = { ...clone(s01), id: 'S02', modeId: 'tightwide', title: 'Tight or Wide?' };
+    const r = buildScenarioRegistry({ 'a/scenario-S01.json': s01, 'a/scenario-S02.json': extra });
+    expect(r.problems).toEqual([]);
+    expect(r.scenarios.map((s) => s.modeId)).toEqual(['classic', 'tightwide']);
+  });
+
+  it('leaves out invalid, misnamed and duplicate files and says why', () => {
+    const r = buildScenarioRegistry({
+      'a/scenario-S01.json': s01,
+      'a/scenario-S03.json': { ...clone(s01), id: 'S02', modeId: 'other' },
+      'a/scenario-S04.json': { ...clone(s04), modeId: 'classic' },
+      'a/scenario-S05.json': { ...clone(s01), id: 'S05', durationVirtualSec: 1 },
+    });
+    expect(r.scenarios.map((s) => s.id)).toEqual(['S01']);
+    expect(r.problems).toEqual([
+      'scenario-S03.json: the file name must be scenario-S02.json',
+      'scenario-S04.json: modeId "classic" is already used by another scenario',
+      'scenario-S05.json: $.durationVirtualSec: expected an integer from 10 to 1800, found 1',
+    ]);
+  });
+});

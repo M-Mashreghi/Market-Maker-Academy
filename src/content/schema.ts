@@ -130,9 +130,9 @@ export function linkedTerms(text: string): string[] {
 // ---------------------------------------------------------------------------
 // A tiny checker that records problems with paths
 
-type Obj = Record<string, unknown>;
+export type Obj = Record<string, unknown>;
 
-class Checker {
+export class Checker {
   readonly problems: string[] = [];
   fail(path: string, message: string): void {
     this.problems.push(`${path}: ${message}`);

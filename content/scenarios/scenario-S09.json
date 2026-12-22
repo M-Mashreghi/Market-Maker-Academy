@@ -1,0 +1,68 @@
+{
+  "schemaVersion": 2,
+  "id": "S09",
+  "version": 1,
+  "modeId": "storm",
+  "title": "Volatility Storm",
+  "summary": "Busy, jumpy prices and a public news shock. Decide when to widen, cancel or reduce exposure.",
+  "goal": "Survive large public moves without being caught with a big position on the wrong side.",
+  "difficulty": "advanced",
+  "estimatedMinutes": 6,
+  "durationVirtualSec": 90,
+  "asset": {
+    "symbol": "SYNTH-USD",
+    "initialMidTicks": 10000,
+    "tickValueMinor": 1
+  },
+  "portfolio": {
+    "initialCashMinor": 1000000,
+    "initialInventory": 0,
+    "maxAbsInventory": 15,
+    "shortAllowed": true
+  },
+  "agents": [
+    {
+      "type": "noise_taker",
+      "count": 6
+    },
+    {
+      "type": "uninformed_maker",
+      "count": 2
+    }
+  ],
+  "eventModel": {
+    "type": "shock",
+    "activityPerMinute": 60,
+    "volatilityTicks": 12
+  },
+  "fees": {
+    "makerBps": 0,
+    "takerBps": 0
+  },
+  "shocks": [
+    {
+      "id": "storm-downgrade",
+      "atMs": 45000,
+      "deltaTicks": -60,
+      "headline": "Ratings agency downgrades SYNTH",
+      "visibility": "public"
+    }
+  ],
+  "scoring": {
+    "rubricVersion": 1,
+    "riskLimitPenalty": 20
+  },
+  "revealPolicy": "public_only",
+  "skillTags": [
+    "volatility",
+    "news",
+    "risk"
+  ],
+  "notes": [
+    "Prices move fast, and a public headline will hit the market during the session."
+  ],
+  "objectives": [
+    "Keep your position small when the headline hits.",
+    "Avoid a large drawdown."
+  ]
+}
