@@ -104,7 +104,7 @@ Evidence (TASK-2.8, 2026-12-16): typecheck, lint, 668 unit tests, build, 25 brow
 - [x] **TASK-3.4** — [Levels 5–6: risk and dynamic markets](./tasks/TASK-3.4.md) — depends: `3.3`
 - [x] **TASK-3.5** — [Levels 7–8: quant models and research](./tasks/TASK-3.5.md) — depends: `3.4`
 - [x] **TASK-3.6** — [Offline progress and mastery tracking](./tasks/TASK-3.6.md) — depends: `3.1`; `3.2`
-- [ ] **TASK-3.7** — [Curriculum content and math audit](./tasks/TASK-3.7.md) — depends: `3.5`; `3.6`; `0.7`
+- [x] **TASK-3.7** — [Curriculum content and math audit](./tasks/TASK-3.7.md) — depends: `3.5`; `3.6`; `0.7`
 
 Evidence (TASK-3.1, 2026-12-22): typecheck, lint, 721 unit tests, build, 26 browser tests and all Python checks exit 0; see [TASK-3.1](./tasks/TASK-3.1.md).
 
@@ -117,6 +117,8 @@ Evidence (TASK-3.4, 2026-12-22): typecheck, lint, 756 unit tests, build, 29 brow
 Evidence (TASK-3.5, 2026-12-22): typecheck, lint, 765 unit tests, build, 29 browser tests and all Python checks exit 0; see [TASK-3.5](./tasks/TASK-3.5.md).
 
 Evidence (TASK-3.6, 2026-12-22): typecheck, lint, 777 unit tests, build, 30 browser tests and all Python checks exit 0; see [TASK-3.6](./tasks/TASK-3.6.md).
+
+Evidence (TASK-3.7, 2026-12-22): typecheck, lint, 782 unit tests, build, 30 browser tests and all Python checks exit 0; see [TASK-3.7](./tasks/TASK-3.7.md).
 
 **Phase verification:** Not run. **Phase sign-off:** Pending.
 
