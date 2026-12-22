@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate example contracts, golden fixtures and negative fixtures (Python stdlib only).
+"""Validate example contracts, academy content, golden fixtures and negative fixtures (Python stdlib only).
 
 Usage:
   python scripts/verify_examples.py              # whole examples/ tree (CI / task gate)
@@ -14,10 +14,11 @@ import sys
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from contract_validator import (  # noqa: E402
-    ROOT, check_fixture_files, check_negative_cases, kind_for, load_documents, validate_example_set,
+    ROOT, check_fixture_files, check_negative_cases, kind_for, load_documents, validate_content_tree, validate_example_set,
 )
 
 EXAMPLES = ROOT / "examples"
+CONTENT = ROOT / "content"
 
 
 def fail(errors: list[str]) -> None:
@@ -48,12 +49,15 @@ def main() -> None:
     documents, errors = validate_example_set(EXAMPLES)
     negative_count, negative_problems = check_negative_cases(EXAMPLES / "invalid")
     errors += negative_problems
+    content, content_errors = validate_content_tree(CONTENT)
+    errors += [f"content: {e}" for e in content_errors]
     if errors:
         fail(errors)
     kinds = sorted({d.kind for d in documents})
     fixtures = len(list((EXAMPLES / "fixtures").glob("*.json")))
     print(f"PASS: {len(documents)} JSON contract examples ({', '.join(kinds)}) checked against local schemas.")
     print(f"PASS: example references, {fixtures} accounting/FIFO fixtures recomputed independently.")
+    print(f"PASS: {len(content)} academy content files in content/ (course, glossary, lessons, questions) are valid and consistent.")
     print(f"PASS: {negative_count} tampered fixtures in examples/invalid fail with the expected message.")
     print("These examples do NOT constitute a running browser game or test its engine.")
 

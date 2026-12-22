@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "id": "academy",
+  "version": 1,
+  "title": "Market Maker Academy",
+  "levels": [
+    {
+      "level": 1,
+      "title": "Market basics",
+      "summary": "What a bid, an ask, a spread and liquidity are, and how a trade happens.",
+      "lessonIds": [
+        "L01"
+      ]
+    },
+    {
+      "level": 2,
+      "title": "Fair value",
+      "summary": "Expected value, probability and how private information changes a fair price.",
+      "lessonIds": []
+    },
+    {
+      "level": 3,
+      "title": "Quoting",
+      "summary": "How wide, how big and where to center your quotes.",
+      "lessonIds": []
+    },
+    {
+      "level": 4,
+      "title": "Execution and the order book",
+      "summary": "Limit and market orders, price-time priority and partial fills.",
+      "lessonIds": []
+    },
+    {
+      "level": 5,
+      "title": "Risk",
+      "summary": "Cash, inventory, equity, limits and adverse selection.",
+      "lessonIds": []
+    },
+    {
+      "level": 6,
+      "title": "Dynamic markets",
+      "summary": "Public news, changing volatility and competition for order flow.",
+      "lessonIds": []
+    },
+    {
+      "level": 7,
+      "title": "Quant models",
+      "summary": "Reference market makers, risk aversion and stylized models, with their limits.",
+      "lessonIds": []
+    },
+    {
+      "level": 8,
+      "title": "Research",
+      "summary": "Reproducible experiments, backtest pitfalls and robust evaluation across seeds.",
+      "lessonIds": []
+    }
+  ]
+}

@@ -38,13 +38,15 @@ ANNOTATION_KEYWORDS = {"$schema", "$id", "title", "description"}
 # kind -> {schemaVersion -> schema file}. Add an entry (and a migration note) for each new major version.
 SCHEMA_REGISTRY: dict[str, dict[int, str]] = {
     "scenario": {1: "scenario-v1.schema.json"},
-    "lesson": {1: "lesson-v1.schema.json"},
+    "lesson": {1: "lesson-v1.schema.json", 2: "lesson-v2.schema.json"},
+    "course": {1: "course-v1.schema.json"},
+    "glossary": {1: "glossary-v1.schema.json"},
     "question": {1: "question-v1.schema.json"},
     "run-manifest": {1: "run-manifest-v1.schema.json"},
 }
 
 # File name prefix -> contract kind. Longest prefix first so "run-manifest-" wins.
-KIND_PREFIXES = [("run-manifest-", "run-manifest"), ("scenario-", "scenario"), ("lesson-", "lesson"), ("question-", "question")]
+KIND_PREFIXES = [("run-manifest-", "run-manifest"), ("scenario-", "scenario"), ("lesson-", "lesson"), ("question-", "question"), ("course-", "course"), ("glossary-", "glossary")]
 
 
 class SchemaError(Exception):
@@ -264,6 +266,24 @@ def semantic_checks(value: dict[str, Any], kind: str) -> list[str]:
         ids = value["checkQuestionIds"]
         if len(set(ids)) != len(ids):
             errors.append("$.checkQuestionIds: duplicate question ids")
+        if value["schemaVersion"] >= 2:
+            errors.extend(lesson_v2_checks(value))
+    elif kind == "course":
+        levels = [lv["level"] for lv in value["levels"]]
+        if levels != list(range(1, len(levels) + 1)):
+            errors.append(f"$.levels: levels must be 1, 2, 3 ... in order, found {levels}")
+        ids = [i for lv in value["levels"] for i in lv["lessonIds"]]
+        if len(set(ids)) != len(ids):
+            errors.append("$.levels: a lesson id is listed twice")
+    elif kind == "glossary":
+        ids = [t["id"] for t in value["terms"]]
+        if len(set(ids)) != len(ids):
+            errors.append("$.terms: duplicate term ids")
+        for i, t in enumerate(value["terms"]):
+            for r in t.get("related", []):
+                if r not in ids:
+                    errors.append(f"$.terms[{i}].related: unknown term {json.dumps(r)}")
+            errors.extend(f"$.terms[{i}].definition: {e}" for e in markup_problems(t["definition"]))
     elif kind == "run-manifest":
         previous_ts = 0
         for i, action in enumerate(value["actionLog"]):
@@ -272,6 +292,71 @@ def semantic_checks(value: dict[str, Any], kind: str) -> list[str]:
             if action["virtualTimestamp"] < previous_ts:
                 errors.append(f"$.actionLog[{i}].virtualTimestamp: {action['virtualTimestamp']} goes back in time (previous {previous_ts})")
             previous_ts = action["virtualTimestamp"]
+    return errors
+
+
+# Fields each lesson block kind needs (and may use). Text is a small safe markup, see markup_problems.
+LESSON_BLOCK_FIELDS = {
+    "introduction": ({"text"}, {"title"}),
+    "explanation": ({"text"}, {"title"}),
+    "worked_example": ({"text"}, {"title"}),
+    "warning": ({"text"}, {"title"}),
+    "formula": ({"expression", "variables", "text"}, {"title"}),
+    "lab": ({"lab", "text", "params"}, {"title"}),
+}
+LAB_PARAMS = {
+    "quote_spread": ({"bidTicks", "askTicks"}, set()),
+    "order_trace": ({"size"}, set()),
+    "expected_value": (set(), set()),
+    "market_sandbox": ({"scenarioId", "seed", "runSeconds"}, {"bidTicks", "askTicks", "size"}),
+}
+TERM_LINK = re.compile(r"\[\[([a-z][a-z0-9-]*)(\|[^\]\[|]+)?\]\]")
+
+
+def markup_problems(text: str) -> list[str]:
+    """Lesson markup: paragraphs, "- " lists, **bold**, *emphasis*, `code`, [[term]] and [[term|label]].
+    No HTML and no links: content is data, and the app is offline."""
+    problems = []
+    if re.search(r"<[A-Za-z/!]", text):
+        problems.append("contains an HTML tag; lesson text is plain markup only")
+    if re.search(r"https?://|www\.|\]\(", text):
+        problems.append("contains a link; lessons may not link outside the app")
+    rest = TERM_LINK.sub("", text)
+    if "[[" in rest or "]]" in rest:
+        problems.append("has a malformed [[term]] link")
+    return problems
+
+
+def lesson_v2_checks(value: dict[str, Any]) -> list[str]:
+    errors: list[str] = []
+    if value["id"] in value["prerequisites"]:
+        errors.append("$.prerequisites: a lesson cannot require itself")
+    for name in ("prerequisites", "skillTags", "glossaryTerms"):
+        if len(set(value[name])) != len(value[name]):
+            errors.append(f"$.{name}: duplicate entries")
+    labs = 0
+    for i, block in enumerate(value["blocks"]):
+        required, optional = LESSON_BLOCK_FIELDS[block["kind"]]
+        present = set(block) - {"kind"}
+        for missing in sorted(required - present):
+            errors.append(f"$.blocks[{i}]: a {block['kind']} block needs {json.dumps(missing)}")
+        for extra in sorted(present - required - optional):
+            errors.append(f"$.blocks[{i}]: a {block['kind']} block may not have {json.dumps(extra)}")
+        if "text" in block:
+            errors.extend(f"$.blocks[{i}].text: {e}" for e in markup_problems(block["text"]))
+        if block["kind"] == "lab" and "lab" in block and "params" in block:
+            labs += 1
+            need, may = LAB_PARAMS[block["lab"]]
+            have = set(block["params"])
+            for missing in sorted(need - have):
+                errors.append(f"$.blocks[{i}].params: the {block['lab']} lab needs {json.dumps(missing)}")
+            for extra in sorted(have - need - may):
+                errors.append(f"$.blocks[{i}].params: the {block['lab']} lab does not use {json.dumps(extra)}")
+            p = block["params"]
+            if "bidTicks" in p and "askTicks" in p and p["bidTicks"] >= p["askTicks"]:
+                errors.append(f"$.blocks[{i}].params: bidTicks must be below askTicks")
+    if labs == 0:
+        errors.append("$.blocks: a lesson needs at least one lab block (an interactive example)")
     return errors
 
 
@@ -289,7 +374,20 @@ def check_references(documents: list[Document]) -> list[str]:
     scenarios, lessons, questions = by_kind["scenario"], by_kind["lesson"], by_kind["question"]
     for doc in documents:
         v = doc.value
-        if doc.kind == "lesson":
+        if doc.kind == "lesson" and v["schemaVersion"] >= 2:
+            for qid in v["checkQuestionIds"]:
+                q = questions.get(qid)
+                if q is None:
+                    errors.append(f"{doc.path.name}: $.checkQuestionIds references missing question {qid}")
+                elif q.value["lessonId"] != v["id"]:
+                    errors.append(f"{doc.path.name}: question {qid} belongs to lesson {q.value['lessonId']}, not {v['id']}")
+            for pre in v["prerequisites"]:
+                if pre not in lessons:
+                    errors.append(f"{doc.path.name}: $.prerequisites references missing lesson {pre}")
+            for t in v["glossaryTerms"]:
+                if not any(t in {x["id"] for x in g.value["terms"]} for g in by_kind["glossary"].values()):
+                    errors.append(f"{doc.path.name}: $.glossaryTerms references missing term {t}")
+        elif doc.kind == "lesson":
             if v["exercise"]["scenarioId"] not in scenarios:
                 errors.append(f"{doc.path.name}: $.exercise.scenarioId {v['exercise']['scenarioId']} does not match any scenario file")
             for qid in v["checkQuestionIds"]:
@@ -425,6 +523,41 @@ def load_documents(paths: list[Path]) -> tuple[list[Document], list[str]]:
         errors.extend(f"{path.name}: {e}" for e in file_errors)
         if not file_errors:
             documents.append(Document(path, kind, value))
+    return documents, errors
+
+
+def validate_content_tree(content_dir: Path) -> tuple[list[Document], list[str]]:
+    """Validate every contract under content/ (any depth): course, glossary, lessons, questions.
+
+    Scenario ids that lessons practice in are checked by the app's tests, because
+    playable scenarios are still built in code until the scenario loader (TASK-4.1).
+    Course entries and lesson references are checked here.
+    """
+    paths = sorted(p for p in content_dir.rglob("*.json"))
+    documents, errors = load_documents(paths)
+    if errors:
+        return documents, errors
+    errors.extend(check_references(documents))
+    lessons = {d.value["id"]: d for d in documents if d.kind == "lesson"}
+    courses = [d for d in documents if d.kind == "course"]
+    if len(courses) != 1 or len([d for d in documents if d.kind == "glossary"]) != 1:
+        errors.append("content/: needs exactly one course- file and one glossary- file")
+    listed: dict[str, int] = {}
+    for course in courses:
+        for level in course.value["levels"]:
+            for lid in level["lessonIds"]:
+                listed[lid] = level["level"]
+                if lid not in lessons:
+                    errors.append(f"{course.path.name}: level {level['level']} lists missing lesson {lid}")
+                elif lessons[lid].value["level"] != level["level"]:
+                    errors.append(f"{course.path.name}: lesson {lid} is level {lessons[lid].value['level']} but listed under level {level['level']}")
+    order = [lid for c in courses for lv in c.value["levels"] for lid in lv["lessonIds"]]
+    for lid, doc in lessons.items():
+        if lid not in listed:
+            errors.append(f"{doc.path.name}: lesson {lid} is not listed in the course")
+        for pre in doc.value.get("prerequisites", []):
+            if pre in order and lid in order and order.index(pre) >= order.index(lid):
+                errors.append(f"{doc.path.name}: prerequisite {pre} comes after {lid} in the course order")
     return documents, errors
 
 

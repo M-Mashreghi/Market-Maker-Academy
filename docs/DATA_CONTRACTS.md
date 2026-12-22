@@ -3,7 +3,9 @@
 ## Reference schema artifacts
 
 - [Scenario v1](../specs/schemas/scenario-v1.schema.json)
-- [Lesson v1](../specs/schemas/lesson-v1.schema.json)
+- [Lesson v1](../specs/schemas/lesson-v1.schema.json) and [Lesson v2](../specs/schemas/lesson-v2.schema.json)
+- [Course v1](../specs/schemas/course-v1.schema.json)
+- [Glossary v1](../specs/schemas/glossary-v1.schema.json)
 - [Question v1](../specs/schemas/question-v1.schema.json)
 - [Run manifest v1](../specs/schemas/run-manifest-v1.schema.json)
 - [Reference examples](../examples/README.md)
@@ -17,7 +19,9 @@ The schema files are contracts. The standard-library reference validator `script
 | Kind | File name prefix | Supported `schemaVersion` | Schema |
 |---|---|---|---|
 | Scenario | `scenario-` | 1 | [scenario-v1](../specs/schemas/scenario-v1.schema.json) |
-| Lesson | `lesson-` | 1 | [lesson-v1](../specs/schemas/lesson-v1.schema.json) |
+| Lesson | `lesson-` | 1, 2 | [lesson-v1](../specs/schemas/lesson-v1.schema.json), [lesson-v2](../specs/schemas/lesson-v2.schema.json) |
+| Course | `course-` | 1 | [course-v1](../specs/schemas/course-v1.schema.json) |
+| Glossary | `glossary-` | 1 | [glossary-v1](../specs/schemas/glossary-v1.schema.json) |
 | Question | `question-` | 1 | [question-v1](../specs/schemas/question-v1.schema.json) |
 | Run manifest | `run-manifest-` | 1 | [run-manifest-v1](../specs/schemas/run-manifest-v1.schema.json) |
 
@@ -32,6 +36,8 @@ The schema files are contracts. The standard-library reference validator `script
 **Bounded-data rules (all imports).** At most 256 KiB per file and 32 levels of nesting; no duplicate object keys; no `NaN` or `Infinity`; integers must be JSON integers (`100`, not `100.0`) within +/-(2^53 - 1); every string pattern is anchored.
 
 **Semantic rules beyond the schema.** Scenario `initialInventory <= maxAbsInventory` and initial cash plus inventory value is a safe integer. Question option ids are unique, every `correctIds` entry is an option id, `single_select` has exactly one correct id. Lesson `checkQuestionIds` are unique. Run-manifest `seq` is gap-free from 0 and `virtualTimestamp` never decreases. Cross-file: a lesson's `exercise.scenarioId` and `checkQuestionIds` exist and those questions point back to the lesson; a question's `lessonId` exists; a manifest's `scenarioId`/`scenarioVersion` match a scenario file.
+
+**Academy content (TASK-3.1).** The academy ships as files under `content/`: one `course-*.json` (levels 1 to 8 in order, each with its lesson ids), one `glossary-*.json` (concepts), `lessons/lesson-L*.json` (schema v2) and `questions/question-Q*.json`. Lesson v2 adds `summary`, `estimatedMinutes`, `prerequisites`, `skillTags`, `glossaryTerms`, `practice` (one scenario to play) and typed blocks: `introduction`, `explanation`, `worked_example`, `warning` (text), `formula` (expression, variables with units, text) and `lab` (an interactive example: `quote_spread`, `order_trace`, `expected_value` or `market_sandbox`, each with its own required parameters). Every lesson needs at least one lab. Block text uses a small markup (paragraphs, `- ` lists, `**bold**`, `*emphasis*`, `` `code` ``, `[[term]]`, `[[term|label]]`): no HTML and no links. Cross-file: every lesson is listed once in the course under its own level, prerequisites exist and come earlier, glossary terms and term links exist, check questions exist and point back. The app validates the same rules at startup (`src/content/schema.ts`, `academy.ts`) and also checks that practice and lab scenarios are playable; invalid content is shown as a list of problems, never rendered. Lesson v1 stays readable by the offline validator for the reference example only; there is no v1 to v2 migration because no v1 lesson was ever shipped in the app.
 
 **Error messages** name the file, the JSON path, the expectation and what was found, e.g. `scenario-S01-fractional-ticks.json: $.asset.initialMidTicks: expected integer, found number 100.5`.
 

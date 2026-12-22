@@ -1,0 +1,77 @@
+{
+  "schemaVersion": 1,
+  "id": "terms",
+  "version": 1,
+  "terms": [
+    {
+      "id": "bid",
+      "term": "Bid",
+      "definition": "The highest price someone is currently willing to pay. Your bid is the price at which you offer to buy.",
+      "related": [
+        "ask",
+        "spread"
+      ]
+    },
+    {
+      "id": "ask",
+      "term": "Ask",
+      "definition": "The lowest price someone is currently willing to accept. Your ask is the price at which you offer to sell. Also called the offer.",
+      "related": [
+        "bid",
+        "spread"
+      ]
+    },
+    {
+      "id": "spread",
+      "term": "Spread",
+      "definition": "Ask minus bid. A quoted spread of 10 ticks means the ask is 10 ticks above the bid.",
+      "related": [
+        "bid",
+        "ask",
+        "midprice"
+      ]
+    },
+    {
+      "id": "midprice",
+      "term": "Midprice",
+      "definition": "Halfway between the best bid and the best ask: (bid + ask) / 2. It can fall between two ticks.",
+      "related": [
+        "spread"
+      ]
+    },
+    {
+      "id": "tick",
+      "term": "Tick",
+      "definition": "The smallest price step of the market. In this game every price is a whole number of ticks; in the standard scenarios one tick is worth 0.01 in cash.",
+      "related": [
+        "spread"
+      ]
+    },
+    {
+      "id": "market-maker",
+      "term": "Market maker",
+      "definition": "A trader who keeps offering both to buy (a bid) and to sell (an ask), and hopes to earn the difference while managing the risk of holding inventory.",
+      "related": [
+        "bid",
+        "ask",
+        "inventory"
+      ]
+    },
+    {
+      "id": "inventory",
+      "term": "Inventory",
+      "definition": "How many units you hold. Buying adds to it and selling reduces it; its value changes when the price moves.",
+      "related": [
+        "market-maker"
+      ]
+    },
+    {
+      "id": "liquidity",
+      "term": "Liquidity",
+      "definition": "How easily you can trade a quantity without moving the price much. More resting orders near the midprice means more liquidity.",
+      "related": [
+        "spread"
+      ]
+    }
+  ]
+}

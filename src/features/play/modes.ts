@@ -134,3 +134,10 @@ export const GAME_MODES: readonly GameMode[] = [
 export function findMode(id: string): GameMode | undefined {
   return GAME_MODES.find((m) => m.id === id);
 }
+
+/** Scenario ids a lesson can send the player to (one per mode until the scenario loader, TASK-4.1). */
+export const PLAYABLE_SCENARIO_IDS: ReadonlySet<string> = new Set(GAME_MODES.map((m) => m.scenario.id));
+
+export function modeForScenario(scenarioId: string): GameMode | undefined {
+  return GAME_MODES.find((m) => m.scenario.id === scenarioId);
+}

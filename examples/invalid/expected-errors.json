@@ -7,5 +7,8 @@
   "lesson-L01-unexpected-html.json": "unexpected property \"html\"",
   "accounting-tampered-pnl.json": "but recomputation gives",
   "fifo-queue-jumping.json": "but price-time matching gives",
-  "scenario-S01-duplicate-key.json": "duplicate key \"id\""
+  "scenario-S01-duplicate-key.json": "duplicate key \"id\"",
+  "lesson-L01-v2-html-in-text.json": "contains an HTML tag",
+  "lesson-L01-v2-crossed-lab.json": "bidTicks must be below askTicks",
+  "lesson-L01-v2-incomplete-formula.json": "a formula block needs \"expression\""
 }

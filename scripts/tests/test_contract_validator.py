@@ -83,7 +83,12 @@ class ContractTests(unittest.TestCase):
     def test_all_examples_are_valid(self):
         documents, errors = cv.validate_example_set(EXAMPLES)
         self.assertEqual(errors, [])
-        self.assertEqual({d.kind for d in documents}, set(cv.SCHEMA_REGISTRY))
+        self.assertEqual({d.kind for d in documents}, set(cv.SCHEMA_REGISTRY) - {"course", "glossary"})
+
+    def test_academy_content_is_valid(self):
+        documents, errors = cv.validate_content_tree(cv.ROOT / "content")
+        self.assertEqual(errors, [])
+        self.assertEqual({d.kind for d in documents}, {"course", "glossary", "lesson", "question"})
 
     def test_version_dispatch(self):
         scenario = example("scenario-S01.json")
@@ -163,6 +168,34 @@ class FixtureRecomputationTests(unittest.TestCase):
         fixture["book"][1]["arrivalSeq"] = 1
         with self.assertRaisesRegex(ValueError, "arrivalSeq values must be unique"):
             cv.recompute_fifo(fixture)
+
+
+class LessonV2Tests(unittest.TestCase):
+    def lesson(self):
+        return json.loads((cv.ROOT / "content" / "lessons" / "lesson-L01.json").read_text(encoding="utf-8"))
+
+    def test_markup_rejects_html_links_and_broken_terms(self):
+        self.assertEqual(cv.markup_problems("A **bold** [[spread]] and [[bid|your bid]]."), [])
+        self.assertIn("contains an HTML tag; lesson text is plain markup only", cv.markup_problems("x <script>y"))
+        self.assertIn("contains a link; lessons may not link outside the app", cv.markup_problems("see https://example.com"))
+        self.assertIn("has a malformed [[term]] link", cv.markup_problems("a [[Spread]] b"))
+        self.assertEqual(cv.markup_problems("bid < ask"), [])
+
+    def test_block_fields_and_lab_parameters(self):
+        lesson = self.lesson()
+        lesson["blocks"][4]["params"]["seed"] = "abc"
+        self.assertIn('$.blocks[4].params: the quote_spread lab does not use "seed"', cv.validate_contract(lesson, "lesson"))
+        lesson = self.lesson()
+        lesson["blocks"] = [b for b in lesson["blocks"] if b["kind"] != "lab"]
+        self.assertIn("$.blocks: a lesson needs at least one lab block (an interactive example)", cv.validate_contract(lesson, "lesson"))
+        lesson = self.lesson()
+        lesson["prerequisites"] = ["L01"]
+        self.assertIn("$.prerequisites: a lesson cannot require itself", cv.validate_contract(lesson, "lesson"))
+
+    def test_course_levels_must_be_in_order(self):
+        course = json.loads((cv.ROOT / "content" / "course-academy.json").read_text(encoding="utf-8"))
+        course["levels"][0]["level"] = 2
+        self.assertTrue(any("levels must be 1, 2, 3" in e for e in cv.validate_contract(course, "course")))
 
 
 class NegativeFixtureTests(unittest.TestCase):
