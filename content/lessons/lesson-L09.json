@@ -1,0 +1,63 @@
+{
+  "schemaVersion": 2,
+  "id": "L09",
+  "version": 1,
+  "level": 3,
+  "title": "Quote Skew",
+  "summary": "Move your whole quote down to sell inventory you hold, or up to buy back a short position.",
+  "estimatedMinutes": 8,
+  "prerequisites": [
+    "L08"
+  ],
+  "learningObjectives": [
+    "Describe what skewing a quote does",
+    "Compute a skewed quote and its center",
+    "Explain why skew helps unwind inventory"
+  ],
+  "skillTags": [
+    "quotes",
+    "inventory"
+  ],
+  "glossaryTerms": [
+    "skew",
+    "inventory",
+    "midprice"
+  ],
+  "blocks": [
+    {
+      "kind": "introduction",
+      "text": "After several fills on one side you hold [[inventory]] you did not plan to keep. [[skew|Skewing]] your quote moves both prices in the same direction so that the trade you want becomes more likely."
+    },
+    {
+      "kind": "explanation",
+      "title": "Which way to skew",
+      "text": "- **Long** (you hold units): move your quote **down**. Your lower ask attracts buyers, and your lower bid makes it less likely you buy even more.\n- **Short** (you owe units): move your quote **up**. Your higher bid attracts sellers, and your higher ask makes it less likely you sell more."
+    },
+    {
+      "kind": "worked_example",
+      "text": "The market midprice is 10,000 and you usually quote 9,998 to 10,002. You are long 4 units.\n\n- Skew down by 2 ticks: quote **9,996 to 10,000**.\n- The spread is still 10,000 - 9,996 = **4 ticks**.\n- The center of your quote is (9,996 + 10,000) / 2 = **9,998**: 2 ticks below the market midprice. Your ask is now at the midprice, where buyers are more likely to take it."
+    },
+    {
+      "kind": "lab",
+      "title": "Try it: the center of a skewed quote",
+      "lab": "quote_spread",
+      "params": {
+        "bidTicks": 9996,
+        "askTicks": 10000
+      },
+      "text": "The spread stays the same when you move both prices together; only the midprice of your quote moves. Try skewing up by 3 ticks from 9,998 to 10,002."
+    },
+    {
+      "kind": "warning",
+      "text": "Skew costs something: selling at a lower ask earns less per unit. Use it to reduce inventory risk, not as a way to trade more."
+    }
+  ],
+  "practice": {
+    "scenarioId": "S01",
+    "text": "Play a Classic session. When your position grows, skew your quote and watch whether it shrinks."
+  },
+  "checkQuestionIds": [
+    "Q010"
+  ],
+  "reviewStatus": "technical_review"
+}

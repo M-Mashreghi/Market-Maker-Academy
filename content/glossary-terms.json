@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "terms",
-  "version": 2,
+  "version": 3,
   "terms": [
     {
       "id": "bid",
@@ -166,6 +166,85 @@
       "related": [
         "fair-value",
         "spread"
+      ]
+    },
+    {
+      "id": "fill-rate",
+      "term": "Fill rate",
+      "definition": "How often your resting quotes trade. Narrow, well-placed quotes fill more often than wide ones.",
+      "related": [
+        "spread",
+        "spread-capture"
+      ]
+    },
+    {
+      "id": "spread-capture",
+      "term": "Spread capture",
+      "definition": "What a market maker earns when both sides of a quote trade: the ask minus the bid, per unit, if the value has not moved in between.",
+      "related": [
+        "spread",
+        "fill-rate"
+      ]
+    },
+    {
+      "id": "quote-size",
+      "term": "Quote size",
+      "definition": "How many units you offer at your bid and at your ask. A larger size can earn more per fill and also adds more [[inventory]] per fill.",
+      "related": [
+        "inventory"
+      ]
+    },
+    {
+      "id": "skew",
+      "term": "Skew",
+      "definition": "Moving both sides of your quote up or down together, away from the market midprice, usually to reduce [[inventory]].",
+      "related": [
+        "inventory",
+        "midprice"
+      ]
+    },
+    {
+      "id": "resting-order",
+      "term": "Resting order",
+      "definition": "A limit order waiting in the book. It trades only when a new order arrives that crosses its price.",
+      "related": [
+        "limit-order",
+        "price-time-priority"
+      ]
+    },
+    {
+      "id": "crossing",
+      "term": "Crossing order",
+      "definition": "A new order whose price reaches the other side of the book: a buy at or above the best ask, or a sell at or below the best bid. It trades at once against resting orders.",
+      "related": [
+        "market-order",
+        "limit-order"
+      ]
+    },
+    {
+      "id": "price-time-priority",
+      "term": "Price-time priority",
+      "definition": "The matching rule: better prices trade first, and at the same price the order that arrived first trades first.",
+      "related": [
+        "resting-order"
+      ]
+    },
+    {
+      "id": "partial-fill",
+      "term": "Partial fill",
+      "definition": "When only part of an order trades. For a limit order, the rest stays in the book until it trades or is cancelled.",
+      "related": [
+        "cancel",
+        "limit-order"
+      ]
+    },
+    {
+      "id": "cancel",
+      "term": "Cancel",
+      "definition": "Removing your resting order, or what is left of it, from the book. Units that already traded stay traded.",
+      "related": [
+        "partial-fill",
+        "resting-order"
       ]
     }
   ]

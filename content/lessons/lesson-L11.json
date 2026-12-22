@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 2,
+  "id": "L11",
+  "version": 1,
+  "level": 4,
+  "title": "Price-Time Priority",
+  "summary": "At the same price, the order that arrived first trades first. Being early in the queue is worth something.",
+  "estimatedMinutes": 8,
+  "prerequisites": [
+    "L10"
+  ],
+  "learningObjectives": [
+    "State the price-time priority rule",
+    "Predict which orders in a queue fill",
+    "Explain why joining a price earlier helps a market maker"
+  ],
+  "skillTags": [
+    "order-book"
+  ],
+  "glossaryTerms": [
+    "price-time-priority",
+    "resting-order",
+    "fill-rate"
+  ],
+  "blocks": [
+    {
+      "kind": "introduction",
+      "text": "Several traders can rest orders at the same price. The book keeps them in a queue. The matching rule is [[price-time-priority|price-time priority]]: the best price first, and within a price, first come first served."
+    },
+    {
+      "kind": "worked_example",
+      "text": "At the best ask of 10,002, three sell orders wait in this order: Trader A with 2 units, then you with 2 units, then Trader B with 3 units. A market buy of **3 units** arrives.\n\n- Trader A's 2 units trade first.\n- The last **1 unit** comes from you.\n- Trader B trades nothing.\n- Had your order arrived before Trader A's, you would have sold **2 units** and Trader A only 1."
+    },
+    {
+      "kind": "explanation",
+      "title": "Why it matters",
+      "text": "Changing your price sends your order to the back of the queue at its new price. Leaving a quote alone keeps your place, which raises your [[fill-rate|fill rate]] at that price."
+    },
+    {
+      "kind": "lab",
+      "title": "Try it: move to the front of the queue",
+      "lab": "order_trace",
+      "params": {
+        "size": 3,
+        "book": "queue"
+      },
+      "text": "Send a market buy and see who fills. Then tick the box to put your order first in line and send the same buy again."
+    }
+  ],
+  "practice": {
+    "scenarioId": "S01",
+    "text": "Play a Classic session and compare a round where you keep your quote with one where you change it every round."
+  },
+  "checkQuestionIds": [
+    "Q012"
+  ],
+  "reviewStatus": "technical_review"
+}

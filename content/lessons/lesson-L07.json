@@ -1,0 +1,81 @@
+{
+  "schemaVersion": 2,
+  "id": "L07",
+  "version": 1,
+  "level": 3,
+  "title": "Spread Versus Fill Rate",
+  "summary": "A wider spread earns more per trade but trades less often. See both on the same market.",
+  "estimatedMinutes": 8,
+  "prerequisites": [
+    "L06"
+  ],
+  "learningObjectives": [
+    "Compute the spread captured on a round trip",
+    "Explain why narrow quotes fill more often",
+    "Compare two widths on one fixed seed"
+  ],
+  "skillTags": [
+    "quotes",
+    "spread"
+  ],
+  "glossaryTerms": [
+    "spread-capture",
+    "fill-rate",
+    "spread"
+  ],
+  "blocks": [
+    {
+      "kind": "introduction",
+      "text": "Your quote earns money when **both** sides trade: someone sells to you at your bid and someone buys from you at your ask. That is [[spread-capture|spread capture]]. How often your quotes trade is your [[fill-rate|fill rate]]."
+    },
+    {
+      "kind": "formula",
+      "title": "Spread capture",
+      "expression": "capture = (ask - bid) x size",
+      "variables": [
+        {
+          "symbol": "ask, bid",
+          "meaning": "your quoted prices",
+          "unit": "ticks"
+        },
+        {
+          "symbol": "size",
+          "meaning": "units traded on each side",
+          "unit": "units"
+        },
+        {
+          "symbol": "capture",
+          "meaning": "what the round trip earned, if the value did not move in between",
+          "unit": "ticks"
+        }
+      ],
+      "text": "The condition matters: if the value moves while you wait for the second side, the move can be larger than the spread."
+    },
+    {
+      "kind": "worked_example",
+      "text": "You quote 9,998 to 10,002 for 1 unit. A customer sells you 1 unit at 9,998, and later another customer buys 1 unit from you at 10,002.\n\n- You are back to no position.\n- You captured 10,002 - 9,998 = **4 ticks**.\n- At 9,999 to 10,001 the same round trip earns only **2 ticks**, but the closer prices are more attractive to customers, so they trade sooner and more often."
+    },
+    {
+      "kind": "lab",
+      "title": "Try it: narrow against wide",
+      "lab": "market_sandbox",
+      "params": {
+        "scenarioId": "S01",
+        "seed": "calm-3",
+        "runSeconds": 60,
+        "bidTicks": 9999,
+        "askTicks": 10001,
+        "size": 1
+      },
+      "text": "Run the narrow quote first and note when each side fills. Then change the quote to 9,994 and 10,006 and run the same seed again."
+    }
+  ],
+  "practice": {
+    "scenarioId": "S01",
+    "text": "Play a Classic session and try one round narrow and one round wide. Which round filled more?"
+  },
+  "checkQuestionIds": [
+    "Q008"
+  ],
+  "reviewStatus": "technical_review"
+}

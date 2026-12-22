@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "academy",
-  "version": 2,
+  "version": 3,
   "title": "Market Maker Academy",
   "levels": [
     {
@@ -28,13 +28,21 @@
       "level": 3,
       "title": "Quoting",
       "summary": "How wide, how big and where to center your quotes.",
-      "lessonIds": []
+      "lessonIds": [
+        "L07",
+        "L08",
+        "L09"
+      ]
     },
     {
       "level": 4,
       "title": "Execution and the order book",
       "summary": "Limit and market orders, price-time priority and partial fills.",
-      "lessonIds": []
+      "lessonIds": [
+        "L10",
+        "L11",
+        "L12"
+      ]
     },
     {
       "level": 5,

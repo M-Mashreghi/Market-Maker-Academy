@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 2,
+  "id": "L12",
+  "version": 1,
+  "level": 4,
+  "title": "Partial Fills and Cancels",
+  "summary": "Part of an order can trade while the rest waits. A cancel removes only the rest.",
+  "estimatedMinutes": 8,
+  "prerequisites": [
+    "L10"
+  ],
+  "learningObjectives": [
+    "Read a partial fill from the trade list",
+    "Say what a cancel does and does not undo",
+    "Track position after a partial fill and a cancel"
+  ],
+  "skillTags": [
+    "order-book",
+    "order-types"
+  ],
+  "glossaryTerms": [
+    "partial-fill",
+    "cancel",
+    "resting-order"
+  ],
+  "blocks": [
+    {
+      "kind": "introduction",
+      "text": "When a limit order is larger than what can trade within its limit, it gets a [[partial-fill|partial fill]]: some units trade now and the rest rest in the book."
+    },
+    {
+      "kind": "worked_example",
+      "text": "The asks are 3 units at 10,002, 4 units at 10,003 and 5 units at 10,005. A trader sends a **limit buy of 5 at 10,002**.\n\n- **3 units** trade at 10,002: all that was offered at that price or better.\n- The other **2 units** rest as a bid at 10,002.\n- If the trader now [[cancel|cancels]], the 2 resting units leave the book. The 3 units already bought stay bought: a cancel never undoes a trade."
+    },
+    {
+      "kind": "lab",
+      "title": "Exercise: partial fill, then cancel",
+      "lab": "order_trace",
+      "params": {
+        "size": 5,
+        "limitTicks": 10002
+      },
+      "text": "Reproduce the worked example, then press the cancel button and compare the book before and after."
+    },
+    {
+      "kind": "warning",
+      "text": "Cancelling is a request that takes effect at its turn. In the game, a customer order that arrives first can still fill your quote before the cancel."
+    }
+  ],
+  "practice": {
+    "scenarioId": "S01",
+    "text": "Play a Classic session with a large size and watch for partial fills in your trade list."
+  },
+  "checkQuestionIds": [
+    "Q013"
+  ],
+  "reviewStatus": "technical_review"
+}

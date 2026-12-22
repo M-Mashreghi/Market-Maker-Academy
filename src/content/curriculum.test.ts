@@ -4,7 +4,8 @@
  */
 import { describe, expect, it } from 'vitest';
 import { expectedValue, FAIR_DIE, formatFraction } from '../features/academy/labs/expectedValue';
-import { traceMarketOrder } from '../features/academy/labs/orderTrace';
+import { runSandbox } from '../features/academy/labs/MarketSandboxLab';
+import { queueOrders, traceMarketOrder, traceOrder } from '../features/academy/labs/orderTrace';
 import { PLAYABLE_SCENARIO_IDS } from '../features/play/modes';
 import { SHIPPED_ACADEMY } from './content';
 import type { Lesson } from './schema';
@@ -81,5 +82,72 @@ describe('levels 1 and 2', () => {
   it('L06: the loss bound and the wide spread in the example', () => {
     expect(textOf('L06')).toContain(`lose up to ${10_010 - 10_001} ticks per unit`);
     expect(textOf('L06')).toContain(`pay a ${10_010 - 9_990}-tick spread`);
+  });
+});
+
+describe('levels 3 and 4', () => {
+  it('ship six more lessons in order, each with a lab, a playable practice game and a check question', () => {
+    expect(academy.lessons.slice(6, 12).map((l) => l.id)).toEqual(['L07', 'L08', 'L09', 'L10', 'L11', 'L12']);
+    for (const l of academy.lessons.slice(6, 12)) {
+      expect(l.blocks.some((b) => b.kind === 'lab'), l.id).toBe(true);
+      expect(PLAYABLE_SCENARIO_IDS.has(l.practice.scenarioId), l.id).toBe(true);
+      expect(l.checkQuestionIds.length, l.id).toBeGreaterThan(0);
+    }
+  });
+
+  it('L07: capture is ask minus bid, and on the lab seed the narrow quote fills while the wide one does not', () => {
+    expect(textOf('L07')).toContain(`10,002 - 9,998 = **${10_002 - 9_998} ticks**`);
+    expect(textOf('L07')).toContain(`earns only **${10_001 - 9_999} ticks**`);
+    expect(answerOf('Q008')).toBe(`${10_002 - 9_998} ticks`);
+    const lab = lesson('L07').blocks.find((b) => b.kind === 'lab');
+    if (lab?.kind !== 'lab') throw new Error('L07 lab');
+    const params = { scenarioId: lab.params.scenarioId ?? '', seed: lab.params.seed ?? '', runSeconds: lab.params.runSeconds ?? 0 };
+    const narrow = runSandbox(params, { bid: lab.params.bidTicks ?? 0, ask: lab.params.askTicks ?? 0, size: 1 });
+    const wide = runSandbox(params, { bid: 9_994, ask: 10_006, size: 1 });
+    if (!narrow.ok || !wide.ok) throw new Error('sandbox');
+    expect(lab.text).toContain('9,994 and 10,006');
+    expect(narrow.fills.map((f) => f.side).sort()).toEqual(['bought', 'sold']);
+    expect(wide.fills.length).toBeLessThan(narrow.fills.length);
+  });
+
+  it('L08: losses and capture scale with size', () => {
+    expect(textOf('L08')).toContain(`a loss of **${9_998 - 9_990} ticks**`);
+    expect(textOf('L08')).toContain(`5 x 8 = **${5 * (9_998 - 9_990)} ticks**`);
+    expect(textOf('L08')).toContain(`5 x 4 = **${5 * (10_002 - 9_998)} ticks**`);
+    expect(answerOf('Q009')).toBe(`${5 * (9_998 - 9_990)} ticks`);
+  });
+
+  it('L09: a 2-tick skew down keeps the spread and moves the center', () => {
+    expect(textOf('L09')).toContain(`10,000 - 9,996 = **${10_000 - 9_996} ticks**`);
+    expect(textOf('L09')).toContain(`(9,996 + 10,000) / 2 = **${n((9_996 + 10_000) / 2)}**`);
+    expect(answerOf('Q010')).toBe('9,996 to 10,000');
+  });
+
+  it('L10 and L12: the linked exercises match the matching engine', () => {
+    const l10 = traceOrder({ side: 'buy', quantity: 8, limitTicks: 10_003 });
+    expect(l10.fills.map((f) => [f.quantity, f.priceTicks])).toEqual([[3, 10_002], [4, 10_003]]);
+    expect(textOf('L10')).toContain(`**${l10.filled} units** in total`);
+    expect(textOf('L10')).toContain(`the last **${l10.rested} unit** does not trade`);
+    expect(answerOf('Q011')).toBe(`${l10.rested} unit`);
+    expect(traceOrder({ side: 'buy', quantity: 8, limitTicks: 10_001 }).filled).toBe(0);
+    const l12 = traceOrder({ side: 'buy', quantity: 5, limitTicks: 10_002 });
+    expect([l12.filled, l12.rested]).toEqual([3, 2]);
+    expect(textOf('L12')).toContain(`**${l12.filled} units** trade at 10,002`);
+    expect(textOf('L12')).toContain(`The other **${l12.rested} units** rest as a bid at 10,002`);
+    expect(l12.afterCancel.some((r) => r.side === 'buy' && r.priceTicks === 10_002)).toBe(false);
+    expect(answerOf('Q013')).toBe(`Long ${l12.filled} units`);
+    for (const id of ['L10', 'L12']) {
+      const lab = lesson(id).blocks.find((b) => b.kind === 'lab');
+      expect(lab?.kind === 'lab' && lab.lab).toBe('order_trace');
+    }
+  });
+
+  it('L11: the queue fills in arrival order', () => {
+    const second = traceOrder({ side: 'buy', quantity: 3 }, queueOrders(false));
+    const first = traceOrder({ side: 'buy', quantity: 3 }, queueOrders(true));
+    const mine = (t: typeof first) => t.fills.filter((f) => f.owner === 'You').reduce((q, f) => q + f.quantity, 0);
+    expect(textOf('L11')).toContain(`The last **${mine(second)} unit** comes from you`);
+    expect(textOf('L11')).toContain(`you would have sold **${mine(first)} units**`);
+    expect(answerOf('Q012')).toBe(`${mine(second)} unit`);
   });
 });

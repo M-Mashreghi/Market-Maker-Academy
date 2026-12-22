@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "id": "Q012",
+  "lessonId": "L11",
+  "type": "single_select",
+  "prompt": "At 10,002 the queue is Trader A (2 units), then you (2 units), then Trader B (3 units). A market buy of 3 arrives. How many of your units trade?",
+  "options": [
+    {
+      "id": "A",
+      "text": "None"
+    },
+    {
+      "id": "B",
+      "text": "1 unit"
+    },
+    {
+      "id": "C",
+      "text": "2 units"
+    },
+    {
+      "id": "D",
+      "text": "3 units"
+    }
+  ],
+  "correctIds": [
+    "B"
+  ],
+  "explanation": "Trader A is first in line and sells 2 units. The remaining 1 unit comes from you, the next in line.",
+  "reviewStatus": "technical_review"
+}

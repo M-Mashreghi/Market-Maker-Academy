@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "id": "Q008",
+  "lessonId": "L07",
+  "type": "single_select",
+  "prompt": "You quote 9,998 to 10,002 for 1 unit. Both sides trade and the value has not moved. How much did the round trip capture?",
+  "options": [
+    {
+      "id": "A",
+      "text": "2 ticks"
+    },
+    {
+      "id": "B",
+      "text": "4 ticks"
+    },
+    {
+      "id": "C",
+      "text": "9,998 ticks"
+    },
+    {
+      "id": "D",
+      "text": "Nothing, because you ended with no position"
+    }
+  ],
+  "correctIds": [
+    "B"
+  ],
+  "explanation": "You bought at 9,998 and sold at 10,002, so you captured 10,002 - 9,998 = 4 ticks.",
+  "reviewStatus": "technical_review"
+}

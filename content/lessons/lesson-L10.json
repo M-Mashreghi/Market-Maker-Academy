@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 2,
+  "id": "L10",
+  "version": 1,
+  "level": 4,
+  "title": "Limit and Market Orders",
+  "summary": "A market order trades now at any price in the book; a limit order never trades past its price and waits for the rest.",
+  "estimatedMinutes": 8,
+  "prerequisites": [
+    "L03"
+  ],
+  "learningObjectives": [
+    "Contrast a market order with a limit order",
+    "Predict which resting orders a crossing limit order trades with",
+    "Say what happens to the part of an order that does not trade"
+  ],
+  "skillTags": [
+    "order-types",
+    "order-book"
+  ],
+  "glossaryTerms": [
+    "market-order",
+    "limit-order",
+    "crossing",
+    "resting-order"
+  ],
+  "blocks": [
+    {
+      "kind": "introduction",
+      "text": "A [[market-order|market order]] says only how much. A [[limit-order|limit order]] also says the worst price you accept. A limit buy at 10,003 can trade at 10,002 or 10,003, never at 10,004."
+    },
+    {
+      "kind": "explanation",
+      "title": "Crossing and resting",
+      "text": "If a new limit order's price reaches the other side of the book, it is a [[crossing|crossing order]] and trades at once, at each [[resting-order|resting order's]] price, up to its limit. Whatever cannot trade within the limit stays in the book as a new resting order. A market order's leftover expires instead."
+    },
+    {
+      "kind": "worked_example",
+      "text": "The asks are 3 units at 10,002, 4 units at 10,003 and 5 units at 10,005. A trader sends a **limit buy of 8 at 10,003**.\n\n- 3 units trade at 10,002 and 4 units at 10,003: **7 units** in total.\n- 10,005 is above the limit, so the last **1 unit** does not trade. It now rests as a bid at 10,003, the new best bid.\n- A market buy of 8 would have taken that last unit at 10,005 instead."
+    },
+    {
+      "kind": "lab",
+      "title": "Exercise: a crossing limit order",
+      "lab": "order_trace",
+      "params": {
+        "size": 8,
+        "limitTicks": 10003
+      },
+      "text": "Check the worked example in the book tables, then answer the question below the lesson. Try a limit price of 10,001: does the order cross?"
+    }
+  ],
+  "practice": {
+    "scenarioId": "S01",
+    "text": "Play a Classic session. Your quotes are limit orders: watch them rest until someone crosses them."
+  },
+  "checkQuestionIds": [
+    "Q011"
+  ],
+  "reviewStatus": "technical_review"
+}

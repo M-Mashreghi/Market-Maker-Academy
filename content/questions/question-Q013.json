@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "id": "Q013",
+  "lessonId": "L12",
+  "type": "single_select",
+  "prompt": "A limit buy of 5 at 10,002 trades 3 units, and the trader then cancels. What is the trader's position from this order?",
+  "options": [
+    {
+      "id": "A",
+      "text": "Long 0 units: the cancel undoes the order"
+    },
+    {
+      "id": "B",
+      "text": "Long 2 units"
+    },
+    {
+      "id": "C",
+      "text": "Long 3 units"
+    },
+    {
+      "id": "D",
+      "text": "Long 5 units"
+    }
+  ],
+  "correctIds": [
+    "C"
+  ],
+  "explanation": "The 3 units that traded stay bought. The cancel only removes the 2 units still resting in the book.",
+  "reviewStatus": "technical_review"
+}

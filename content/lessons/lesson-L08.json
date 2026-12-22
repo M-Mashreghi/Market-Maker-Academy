@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 2,
+  "id": "L08",
+  "version": 1,
+  "level": 3,
+  "title": "Quote Size",
+  "summary": "Size multiplies both what a fill earns and how much inventory it leaves you with.",
+  "estimatedMinutes": 7,
+  "prerequisites": [
+    "L07"
+  ],
+  "learningObjectives": [
+    "Explain how size scales profit and risk together",
+    "Compute the value change of a position after a price move",
+    "Choose a size that keeps risk within limits"
+  ],
+  "skillTags": [
+    "quotes",
+    "risk"
+  ],
+  "glossaryTerms": [
+    "quote-size",
+    "inventory",
+    "spread-capture"
+  ],
+  "blocks": [
+    {
+      "kind": "introduction",
+      "text": "Your [[quote-size|quote size]] is how many units you offer on each side. Every fill changes your [[inventory]] by up to that many units."
+    },
+    {
+      "kind": "explanation",
+      "title": "Size scales everything",
+      "text": "If both sides fill, doubling the size doubles the spread you capture. If only one side fills and the price moves against you, doubling the size also doubles the loss. Size is not free profit: it is more of the same bet."
+    },
+    {
+      "kind": "worked_example",
+      "text": "Your bid at 9,998 is hit and you buy. Before your ask trades, the market falls to 9,990.\n\n- With size 1, the unit you bought is now worth 8 ticks less: a loss of **8 ticks**.\n- With size 5, you bought 5 units: a loss of 5 x 8 = **40 ticks**.\n- If instead both sides had filled at 9,998 and 10,002, size 5 would have captured 5 x 4 = **20 ticks**."
+    },
+    {
+      "kind": "lab",
+      "title": "Try it: the same quote, a bigger size",
+      "lab": "market_sandbox",
+      "params": {
+        "scenarioId": "S01",
+        "seed": "width-calm",
+        "runSeconds": 120,
+        "bidTicks": 9998,
+        "askTicks": 10002,
+        "size": 1
+      },
+      "text": "Run with size 1, then with size 5. Compare the units traded and what your trades are worth at the end."
+    },
+    {
+      "kind": "warning",
+      "text": "The game refuses an order that your cash or position limit cannot cover. Size is limited by risk, not only by what you would like to earn."
+    }
+  ],
+  "practice": {
+    "scenarioId": "S01",
+    "text": "Play a Classic session at size 1, then replay the same seed at a larger size."
+  },
+  "checkQuestionIds": [
+    "Q009"
+  ],
+  "reviewStatus": "technical_review"
+}

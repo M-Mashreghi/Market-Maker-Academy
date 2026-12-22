@@ -43,3 +43,18 @@ test('lessons 2 to 6 run their labs and lead to a short game', async ({ page }) 
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Trading desk');
   expect(errors).toEqual([]);
 });
+
+test('order book lessons: a crossing limit order, the queue and a cancel', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto('/#/learn/L11');
+  const lab = page.getByRole('group', { name: 'Order trace' });
+  await expect(lab.getByRole('listitem')).toHaveText(['2 units at 10,002 ticks from Trader A', '1 unit at 10,002 ticks from you']);
+  await lab.getByLabel(/arrived before Trader A's/).check();
+  await expect(lab.getByRole('status')).toContainText('Your sell order traded 2 units.');
+  await page.goto('/#/learn/L12');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Partial Fills and Cancels');
+  await page.getByRole('button', { name: 'Cancel the resting 2 units' }).click();
+  await expect(page.getByRole('table', { name: 'The book after the cancel' })).not.toContainText('Bid10,002');
+  expect(errors).toEqual([]);
+});
