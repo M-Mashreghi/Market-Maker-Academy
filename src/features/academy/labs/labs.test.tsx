@@ -71,6 +71,26 @@ describe('market sandbox lab', () => {
   });
 });
 
+describe('market sandbox seed', () => {
+  it('runs another seed when the reader changes it, and refuses a malformed one', async () => {
+    render(<MarketSandboxLab params={{ scenarioId: 'S01', seed: 'lesson-fixture', runSeconds: 30, bidTicks: 9_998, askTicks: 10_002, size: 2 }} />);
+    const seed = screen.getByLabelText('Seed');
+    await userEvent.click(screen.getByRole('button', { name: 'Run 30 seconds' }));
+    const first = screen.getByRole('status').textContent;
+    await userEvent.clear(seed);
+    await userEvent.type(seed, 'another-seed');
+    await userEvent.click(screen.getByRole('button', { name: 'Run 30 seconds' }));
+    const other = runSandbox({ scenarioId: 'S01', seed: 'another-seed', runSeconds: 30 }, { bid: 9_998, ask: 10_002, size: 2 });
+    if (!other.ok) throw new Error(other.message);
+    expect(screen.getByRole('status')).toHaveTextContent(`Market price at the end: ${other.markTicks.toLocaleString('en-US')} ticks.`);
+    expect(screen.getByRole('status').textContent).not.toBe(first);
+    await userEvent.clear(seed);
+    await userEvent.type(seed, 'no spaces!');
+    await userEvent.click(screen.getByRole('button', { name: 'Run 30 seconds' }));
+    expect(screen.getByRole('status')).toHaveTextContent('A seed is 1 to 32 lower-case letters, digits or dashes.');
+  });
+});
+
 describe('content with a lab this version cannot show', () => {
   it('fails validation instead of rendering an empty example', () => {
     const lesson = structuredClone(labLesson);
