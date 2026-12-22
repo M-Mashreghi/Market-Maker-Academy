@@ -4,7 +4,7 @@
 |---|---|
 | **ID** | `TASK-3.4` |
 | **Phase** | 3 — Interactive eight-level academy |
-| **Status** | `[ ]` Pending *(see authoritative status in [TASKS.md](../TASKS.md))* |
+| **Status** | `[x]` Verified *(see authoritative status in [TASKS.md](../TASKS.md))* |
 | **Priority** | P1 v1 |
 | **Dependencies** | [TASK-3.3](./TASK-3.3.md) |
 | **Rules** | [CLAUDE.md](../../CLAUDE.md) · [RULES.md](../RULES.md) |
@@ -26,10 +26,10 @@ Explain adverse selection and risk in changing markets.
 
 ## 3. Concrete subtasks (complete each)
 
-- [ ] **3.4.1** — Author 3 lessons on inventory, drawdown and mark-to-market.
-- [ ] **3.4.2** — Author 3 lessons on news, volatility and order flow.
-- [ ] **3.4.3** — Include what-if comparisons before/after a shock.
-- [ ] **3.4.4** — Teach why spread capture may coexist with negative P&L.
+- [x] **3.4.1** — Author 3 lessons on inventory, drawdown and mark-to-market.
+- [x] **3.4.2** — Author 3 lessons on news, volatility and order flow.
+- [x] **3.4.3** — Include what-if comparisons before/after a shock.
+- [x] **3.4.4** — Teach why spread capture may coexist with negative P&L.
 
 ## 4. Deliverables
 
@@ -40,11 +40,11 @@ Explain adverse selection and risk in changing markets.
 
 ## 5. Acceptance criteria — **NOT optional**
 
-- [ ] All six lessons have meaningful exercises.
-- [ ] No lesson implies simulated return is a real prediction.
-- [ ] No regression in relevant existing code, content or routes; changes respect deterministic/local-first architecture.
-- [ ] User-visible errors (where relevant) are accurate; hidden market information stays out of the player view.
-- [ ] New behavior has concrete test coverage and can be demonstrated from a clean local checkout.
+- [x] All six lessons have meaningful exercises.
+- [x] No lesson implies simulated return is a real prediction.
+- [x] No regression in relevant existing code, content or routes; changes respect deterministic/local-first architecture.
+- [x] User-visible errors (where relevant) are accurate; hidden market information stays out of the player view.
+- [x] New behavior has concrete test coverage and can be demonstrated from a clean local checkout.
 
 ## 6. Test plan and evidence to collect
 
@@ -62,17 +62,12 @@ Explain adverse selection and risk in changing markets.
 
 ## 8. Completion checkpoint and verification log
 
-**Unverified at blueprint creation — fill this only after execution.**
-
-| Field | Execution agent entry |
+| Item | Actual execution evidence |
 |---|---|
-| Implementation summary | _Pending_ |
-| Files created/modified | _Pending_ |
-| Tests and exact commands | _Not run_ |
-| Test outputs / exit codes | _Not run_ |
-| Edge cases covered | _Pending_ |
-| Documentation updated | _Pending_ |
-| Remaining risks / blockers | _Pending_ |
-| Completed date | _Pending_ |
-
-After verification, update status **in `docs/TASKS.md` first**, then reflect it here and set next eligible task in `docs/HANDOFF.md`.
+| Files changed | Content: content/lessons/lesson-L13..L18.json, content/questions/question-Q014..Q019.json, course and glossary (8 new terms). Tests: src/content/curriculum.test.ts (levels 5 and 6, honest-claims scan), e2e/academy.spec.ts. One commit on `main` with all four subtasks (the lessons share the course and glossary files), then this log. |
+| Commands and exit codes | `npm run typecheck`, `npm run lint`, `npm run test` (756 tests), `npm run build`, `npm run test:e2e` (29 tests), `python scripts/check_plan.py`, `python scripts/verify_examples.py`, `python scripts/check_governance.py`, `python -m unittest discover -s scripts/tests` (35 tests), `python scripts/reference/prng_reference.py`: all exit 0 on the final run. |
+| Scenario/fixture or E2E evidence | Every exercise runs the real engine or matching code: L13 recomputes cash and equity by hand from the sandbox fills and matches the engine; L14 is refused at size 16 and accepted at 15 in Volatility Storm; L15 shows a real early sale at 10,002 followed by a rise to 10,058 (markout -112); L16 runs the same seed and quote to 40 s (before the 45 s downgrade, worth +8) and to 60 s (worth -49 after capturing a spread: the spread-capture-with-loss case); L17 compares price movement in a calm and a volatile market; L18 uses the queue book. `curriculum.test.ts` checks each of these numbers against the lesson text. It caught one wrong example in my own L18 draft (a buy of 5 cannot reach 10,003 when 7 units wait at 10,002), which I fixed. A scan rejects promises of profit or real-world prediction in all lessons and questions. |
+| Security/accessibility notes | Lessons with two labs give each its own titled section. The L15 lab uses the Informed Traders market but shows only public prices and your own fills; the informed value is never shown. L16 states that the runs are not a forecast for any real asset. |
+| Changes to contracts or ADRs | Glossary content version 4 and course version 4 (data only). No schema, engine or ADR change. |
+| Remaining blockers | None. Content stays at `technical_review` until a second human reviewer signs it. Two sandbox labs on one page share the group name "Market sandbox"; their section headings tell them apart. |
+| Review / completion date | 2026-12-22 |
