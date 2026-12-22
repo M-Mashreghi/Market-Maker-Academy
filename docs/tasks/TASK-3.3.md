@@ -4,7 +4,7 @@
 |---|---|
 | **ID** | `TASK-3.3` |
 | **Phase** | 3 — Interactive eight-level academy |
-| **Status** | `[ ]` Pending *(see authoritative status in [TASKS.md](../TASKS.md))* |
+| **Status** | `[x]` Verified *(see authoritative status in [TASKS.md](../TASKS.md))* |
 | **Priority** | P1 v1 |
 | **Dependencies** | [TASK-3.2](./TASK-3.2.md), [TASK-2.7](./TASK-2.7.md) |
 | **Rules** | [CLAUDE.md](../../CLAUDE.md) · [RULES.md](../RULES.md) |
@@ -26,10 +26,10 @@ Explain two-sided quoting and execution mechanics.
 
 ## 3. Concrete subtasks (complete each)
 
-- [ ] **3.3.1** — Author 3 lessons on quoting, size and spread capture.
-- [ ] **3.3.2** — Author 3 lessons on limit/market orders, depth and queue priority.
-- [ ] **3.3.3** — Visualize aggressive crossing and partial fills.
-- [ ] **3.3.4** — Create two linked exercises using the true matching engine.
+- [x] **3.3.1** — Author 3 lessons on quoting, size and spread capture.
+- [x] **3.3.2** — Author 3 lessons on limit/market orders, depth and queue priority.
+- [x] **3.3.3** — Visualize aggressive crossing and partial fills.
+- [x] **3.3.4** — Create two linked exercises using the true matching engine.
 
 ## 4. Deliverables
 
@@ -40,11 +40,11 @@ Explain two-sided quoting and execution mechanics.
 
 ## 5. Acceptance criteria — **NOT optional**
 
-- [ ] Six lessons have checks and passing samples.
-- [ ] Examples match engine execution order.
-- [ ] No regression in relevant existing code, content or routes; changes respect deterministic/local-first architecture.
-- [ ] User-visible errors (where relevant) are accurate; hidden market information stays out of the player view.
-- [ ] New behavior has concrete test coverage and can be demonstrated from a clean local checkout.
+- [x] Six lessons have checks and passing samples.
+- [x] Examples match engine execution order.
+- [x] No regression in relevant existing code, content or routes; changes respect deterministic/local-first architecture.
+- [x] User-visible errors (where relevant) are accurate; hidden market information stays out of the player view.
+- [x] New behavior has concrete test coverage and can be demonstrated from a clean local checkout.
 
 ## 6. Test plan and evidence to collect
 
@@ -62,17 +62,12 @@ Explain two-sided quoting and execution mechanics.
 
 ## 8. Completion checkpoint and verification log
 
-**Unverified at blueprint creation — fill this only after execution.**
-
-| Field | Execution agent entry |
+| Item | Actual execution evidence |
 |---|---|
-| Implementation summary | _Pending_ |
-| Files created/modified | _Pending_ |
-| Tests and exact commands | _Not run_ |
-| Test outputs / exit codes | _Not run_ |
-| Edge cases covered | _Pending_ |
-| Documentation updated | _Pending_ |
-| Remaining risks / blockers | _Pending_ |
-| Completed date | _Pending_ |
-
-After verification, update status **in `docs/TASKS.md` first**, then reflect it here and set next eligible task in `docs/HANDOFF.md`.
+| Files changed | Labs: src/features/academy/labs/{orderTrace.ts, OrderTraceLab.tsx, LabBlock.tsx} with labMath and labsUi tests (limit orders, the time queue, cancels, book before and after). Contracts: `order_trace` lab parameters `limitTicks` and `book` in specs/schemas/lesson-v2.schema.json, scripts/contract_validator.py, src/content/schema.ts and docs/DATA_CONTRACTS.md, with a Python test. Content: content/lessons/lesson-L07..L12.json, content/questions/question-Q008..Q013.json, course and glossary (9 new terms). Tests: src/content/curriculum.test.ts, e2e/academy.spec.ts. Two commits on `main`, then this log. |
+| Commands and exit codes | `npm run typecheck`, `npm run lint`, `npm run test` (748 tests), `npm run build`, `npm run test:e2e` (28 tests), `python scripts/check_plan.py`, `python scripts/verify_examples.py`, `python scripts/check_governance.py`, `python -m unittest discover -s scripts/tests` (35 tests), `python scripts/reference/prng_reference.py`: all exit 0 on the final run. |
+| Scenario/fixture or E2E evidence | `src/content/curriculum.test.ts` recomputes every number in the L07 to L12 worked examples and answer keys. The order examples (crossing limit buy of 8 at 10,003; queue of Trader A, you, Trader B; limit buy of 5 at 10,002 then cancel) run through the engine's own `submitOrder` and `cancelOrder`, so they match engine execution order by construction. The L07 lab seed is checked to fill both sides of the narrow quote and fewer with the wide one. The two linked exercises are L10 and L12: each lab reproduces its worked example and its check question (Q011, Q013) is verified against the engine result. Browser tests use the queue toggle and the cancel button. |
+| Security/accessibility notes | Book tables have captions and column headers, and the queue column lists orders first in line first. Order side and type are radio groups; the cancel is a real button that names how many units it removes; results are in a status region. No hidden information is involved: the labs use fixed public books. |
+| Changes to contracts or ADRs | Lesson v2 `order_trace` gains two optional parameters (`limitTicks` 9,990 to 10,010; `book` `levels` or `queue`), recorded in DATA_CONTRACTS.md. No ADR: no engine, storage or network change. |
+| Remaining blockers | None. As in TASK-3.2, the content is at `technical_review`; no second human reviewer has signed it. |
+| Review / completion date | 2026-12-22 |
