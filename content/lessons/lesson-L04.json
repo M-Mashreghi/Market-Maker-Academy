@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "id": "L04",
-  "version": 1,
+  "version": 2,
   "level": 2,
   "title": "Expected Value",
   "summary": "How to put one fair number on an uncertain payoff, and why it is an average, not a promise.",
@@ -49,7 +49,7 @@
           "unit": "ticks"
         }
       ],
-      "text": "With weights instead of probabilities, the probability of an outcome is its weight divided by the total weight."
+      "text": "With weights instead of probabilities, the [[probability]] of an outcome is its weight divided by the total weight."
     },
     {
       "kind": "worked_example",

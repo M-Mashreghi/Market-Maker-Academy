@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "id": "L21",
-  "version": 1,
+  "version": 2,
   "level": 7,
   "title": "Stylized Stochastic Quotes: What the Model Assumes",
   "summary": "The Avellaneda-Stoikov spread formula, and the assumptions that make it a teaching model rather than a recipe.",
@@ -52,7 +52,7 @@
     },
     {
       "kind": "worked_example",
-      "text": "Take gamma = 0.1, k = 1.5 and sigma^2 x (T - t) = 10.\n\n- Risk part: 0.1 x 10 = **1 tick**.\n- Competition part: (2 / 0.1) x ln(1 + 0.1 / 1.5) = 20 x ln(1.0667), about **1.29 ticks**.\n- Total width about **2.29 ticks**, centered on the reservation price. Prices come in whole ticks, so a real quote must round it."
+      "text": "Take gamma = 0.1, k = 1.5 and sigma^2 x (T - t) = 10.\n\n- Risk part: 0.1 x 10 = **1 tick**.\n- Competition part: (2 / 0.1) x ln(1 + 0.1 / 1.5) = 20 x ln(1.0667), about **1.29 ticks**.\n- Total width about **2.29 ticks**, centered on the [[reservation-price|reservation price]]. Prices come in whole ticks, so a real quote must round it."
     },
     {
       "kind": "explanation",

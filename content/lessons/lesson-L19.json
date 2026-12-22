@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "id": "L19",
-  "version": 1,
+  "version": 3,
   "level": 7,
   "title": "The Reference Market Maker",
   "summary": "A simple quoting rule with a fixed spread and a position skew, used as a yardstick for every other strategy.",
@@ -27,7 +27,7 @@
   "blocks": [
     {
       "kind": "introduction",
-      "text": "Before judging a clever strategy, you need a plain one to compare it with. A [[reference-market-maker|reference market maker]] quotes around the midprice with a fixed half-spread and moves its quote against its position."
+      "text": "Before judging a clever strategy, you need a plain one to compare it with: a [[benchmark]]. A [[reference-market-maker|reference market maker]] quotes around the midprice with a fixed half-spread and moves its quote against its position."
     },
     {
       "kind": "formula",
@@ -59,7 +59,7 @@
     },
     {
       "kind": "worked_example",
-      "text": "Midprice 10,000, half-spread 2 ticks, skew 1 tick per unit.\n\n- Position 0: center 10,000, quote **9,998 to 10,002**. This is the neutral rule.\n- Position +2: center 10,000 - 1 x 2 = **9,998**, quote **9,996 to 10,000**.\n- Position -3: center 10,000 + 3 = **10,003**, quote **10,001 to 10,005**."
+      "text": "Midprice 10,000, half-spread 2 ticks, [[skew]] 1 tick per unit.\n\n- Position 0: center 10,000, quote **9,998 to 10,002**. This is the neutral rule.\n- Position +2: center 10,000 - 1 x 2 = **9,998**, quote **9,996 to 10,000**.\n- Position -3: center 10,000 + 3 = **10,003**, quote **10,001 to 10,005**."
     },
     {
       "kind": "lab",

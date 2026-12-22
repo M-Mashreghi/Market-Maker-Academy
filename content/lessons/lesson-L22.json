@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "id": "L22",
-  "version": 1,
+  "version": 2,
   "level": 8,
   "title": "Reproducible Experiments",
   "summary": "Same scenario, same engine, same seed, same actions: same result. Change one thing at a time.",
@@ -30,7 +30,7 @@
     {
       "kind": "explanation",
       "title": "Change one thing",
-      "text": "To learn whether a wider quote helps, run the same seed twice and change only the quote. If you also change the seed, you cannot tell which change made the difference.\n\n- Same seed, two quotes: a fair comparison of the quotes on that market.\n- Same quote, two seeds: how much the market alone changes the result."
+      "text": "To learn whether a wider quote helps, run the same seed twice and change only the quote. If you also change the seed, you cannot tell which change made the difference.\n\n- Same seed, two quotes: a fair comparison of the quotes on that market.\n- Same quote, two seeds: how much the market alone changes the result.\n\nKeep one [[benchmark]] quote and run it on the same seeds as anything you test."
     },
     {
       "kind": "worked_example",

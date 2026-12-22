@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "id": "L14",
-  "version": 1,
+  "version": 2,
   "level": 5,
   "title": "Drawdown and Position Limits",
   "summary": "How far you fell from your best point, and the hard limit that stops a position from growing too large.",
@@ -29,7 +29,7 @@
     },
     {
       "kind": "worked_example",
-      "text": "Your equity change through a session goes 0, +12, +20, +5, +9 ticks.\n\n- The highest point so far is +20.\n- The lowest point after it is +5.\n- The maximum drawdown is 20 - 5 = **15 ticks**, even though the session ended up 9."
+      "text": "Your [[equity]] change through a session goes 0, +12, +20, +5, +9 ticks.\n\n- The highest point so far is +20.\n- The lowest point after it is +5.\n- The maximum drawdown is 20 - 5 = **15 ticks**, even though the session ended up 9."
     },
     {
       "kind": "explanation",

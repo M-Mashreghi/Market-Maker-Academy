@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "id": "L01",
-  "version": 1,
+  "version": 2,
   "level": 1,
   "title": "Bid, Ask and Midprice",
   "summary": "What the two prices of a quote mean, and how to compute the spread and the midprice from them.",
@@ -60,7 +60,7 @@
           "unit": "ticks"
         }
       ],
-      "text": "Prices in this game are whole [[tick|ticks]]. When the spread is an odd number of ticks, the midprice falls halfway between two ticks."
+      "text": "Prices in this game are whole [[tick|ticks]]. When the spread is an odd number of ticks, the [[midprice]] falls halfway between two ticks."
     },
     {
       "kind": "worked_example",

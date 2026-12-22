@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "id": "L24",
-  "version": 1,
+  "version": 2,
   "level": 8,
   "title": "Robustness Across Seeds",
   "summary": "Judge a strategy by its typical and worst results across many markets, not by its best one.",
@@ -19,8 +19,7 @@
   ],
   "glossaryTerms": [
     "robustness",
-    "benchmark",
-    "drawdown"
+    "benchmark"
   ],
   "blocks": [
     {

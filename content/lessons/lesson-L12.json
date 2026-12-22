@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "id": "L12",
-  "version": 1,
+  "version": 2,
   "level": 4,
   "title": "Partial Fills and Cancels",
   "summary": "Part of an order can trade while the rest waits. A cancel removes only the rest.",
@@ -26,7 +26,7 @@
   "blocks": [
     {
       "kind": "introduction",
-      "text": "When a limit order is larger than what can trade within its limit, it gets a [[partial-fill|partial fill]]: some units trade now and the rest rest in the book."
+      "text": "When a limit order is larger than what can trade within its limit, it gets a [[partial-fill|partial fill]]: some units trade now and the rest becomes a [[resting-order|resting order]] in the book."
     },
     {
       "kind": "worked_example",

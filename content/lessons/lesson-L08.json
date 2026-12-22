@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "id": "L08",
-  "version": 1,
+  "version": 2,
   "level": 3,
   "title": "Quote Size",
   "summary": "Size multiplies both what a fill earns and how much inventory it leaves you with.",
@@ -35,7 +35,7 @@
     },
     {
       "kind": "worked_example",
-      "text": "Your bid at 9,998 is hit and you buy. Before your ask trades, the market falls to 9,990.\n\n- With size 1, the unit you bought is now worth 8 ticks less: a loss of **8 ticks**.\n- With size 5, you bought 5 units: a loss of 5 x 8 = **40 ticks**.\n- If instead both sides had filled at 9,998 and 10,002, size 5 would have captured 5 x 4 = **20 ticks**."
+      "text": "Your bid at 9,998 is hit and you buy. Before your ask trades, the market falls to 9,990.\n\n- With size 1, the unit you bought is now worth 8 ticks less: a loss of **8 ticks**.\n- With size 5, you bought 5 units: a loss of 5 x 8 = **40 ticks**.\n- If instead both sides had filled at 9,998 and 10,002, size 5 would have earned a [[spread-capture|spread capture]] of 5 x 4 = **20 ticks**."
     },
     {
       "kind": "lab",

@@ -330,3 +330,30 @@ describe('levels 7 and 8', () => {
     expect(textOf('L23')).toContain(`Seed adverse-19: they are worth **${run('adverse-19')} ticks**`);
   });
 });
+
+describe('glossary consistency (TASK-3.7.4)', () => {
+  const fullText = (l: Lesson) =>
+    [l.title, l.summary, ...l.blocks.flatMap((b) => [b.text, ...(b.kind === 'formula' ? b.variables.map((v) => v.meaning) : [])])].join('\n');
+
+  it('every term a lesson lists is linked or named in that lesson, and every term is used somewhere', () => {
+    const used = new Set<string>();
+    for (const l of academy.lessons) {
+      const text = fullText(l);
+      for (const id of [...text.matchAll(/\[\[([a-z0-9-]+)/g)].map((m) => m[1] ?? '')) used.add(id);
+      for (const id of l.glossaryTerms) {
+        used.add(id);
+        const term = academy.glossary.terms.find((t) => t.id === id);
+        expect(text.includes(`[[${id}`) || text.toLowerCase().includes((term?.term ?? '???').toLowerCase()), `${l.id} lists ${id}`).toBe(true);
+      }
+    }
+    expect(academy.glossary.terms.filter((t) => !used.has(t.id)).map((t) => t.id)).toEqual([]);
+  });
+
+  it('uses one spelling for each term', () => {
+    const variants = /\bmid-price\b|\bmid price\b|\bbid-ask\b|\bP&L\b|\bPnL\b|\bmarket-maker\b(?!\|)|\border-book\b(?!\|)/i;
+    for (const l of academy.lessons) expect(fullText(l).replace(/\[\[[a-z0-9-]+/g, '[['), l.id).not.toMatch(variants);
+    for (const t of academy.glossary.terms) expect(`${t.term} ${t.definition}`.replace(/\[\[[a-z0-9-]+/g, '[['), t.id).not.toMatch(variants);
+    const names = academy.glossary.terms.map((t) => t.term.toLowerCase());
+    expect(new Set(names).size).toBe(names.length);
+  });
+});

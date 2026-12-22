@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "id": "L18",
-  "version": 1,
+  "version": 2,
   "level": 6,
   "title": "Competition and Order Flow",
   "summary": "Other market makers want the same customers. Price beats time, and time beats size.",
@@ -26,11 +26,11 @@
   "blocks": [
     {
       "kind": "introduction",
-      "text": "Customers' orders are the [[order-flow|order flow]]. When several market makers quote, each incoming order goes to the best price, and at the same price to whoever arrived first."
+      "text": "Customers' orders are the [[order-flow|order flow]]. When several market makers quote, each incoming order goes to the best price, and at the same price to whoever arrived first: [[price-time-priority|price-time priority]]."
     },
     {
       "kind": "worked_example",
-      "text": "At the ask of 10,002, Trader A's 2 units are ahead of your 2 units. A market buy of 2 arrives.\n\n- Trader A sells **2 units**; you sell **none**.\n- Had you offered at 10,001, one tick better, your order would trade first regardless of arrival time, and you would sell both units at 10,001.\n- Improving costs you 1 tick per unit; it wins you the fill. Whether that is worth it depends on how much flow you lose by waiting."
+      "text": "At the ask of 10,002, Trader A's 2 units are ahead of your 2 units. A market buy of 2 arrives.\n\n- Trader A sells **2 units**; you sell **none**.\n- Had you offered at 10,001, one tick better, your order would trade first regardless of arrival time, and you would sell both units at 10,001.\n- Improving costs you 1 tick per unit; it wins you the fill and raises your [[fill-rate|fill rate]]. Whether that is worth it depends on how much flow you lose by waiting."
     },
     {
       "kind": "lab",

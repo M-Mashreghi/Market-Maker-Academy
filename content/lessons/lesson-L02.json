@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "id": "L02",
-  "version": 1,
+  "version": 3,
   "level": 1,
   "title": "Spread and Trade Direction",
   "summary": "Who buys at the ask, who sells at the bid, and why a customer who trades right away pays the spread.",
@@ -20,7 +20,6 @@
   ],
   "glossaryTerms": [
     "market-order",
-    "limit-order",
     "bid",
     "ask",
     "spread"
@@ -37,7 +36,7 @@
     },
     {
       "kind": "worked_example",
-      "text": "The best bid is 9,998 ticks and the best ask is 10,002 ticks, so the spread is 4 ticks.\n\n- A customer buys 1 unit at market and pays **10,002**.\n- A minute later the customer changes their mind and sells 1 unit at market, receiving **9,998**.\n- Their round trip cost 10,002 - 9,998 = **4 ticks**, exactly the spread. Whoever quoted both sides earned those 4 ticks, as long as the price did not move in between."
+      "text": "The best bid is 9,998 ticks and the best ask is 10,002 ticks, so the [[spread]] is 4 ticks.\n\n- A customer buys 1 unit at market and pays **10,002**.\n- A minute later the customer changes their mind and sells 1 unit at market, receiving **9,998**.\n- Their round trip cost 10,002 - 9,998 = **4 ticks**, exactly the spread. Whoever quoted both sides earned those 4 ticks, as long as the price did not move in between."
     },
     {
       "kind": "lab",

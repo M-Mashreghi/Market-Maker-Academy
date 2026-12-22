@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "id": "L15",
-  "version": 1,
+  "version": 3,
   "level": 5,
   "title": "Adverse Selection",
   "summary": "Why some fills are bad news, and how to measure it with markouts.",
@@ -54,7 +54,7 @@
     },
     {
       "kind": "worked_example",
-      "text": "In the lab market below, you sell 2 units at 10,002 in the first seconds. By the end, the market price is 10,058.\n\n- Markout: -(10,058 - 10,002) x 2 = **-112 ticks**.\n- Each unit was sold 2 ticks above the starting midprice of 10,000, and then lost 56.\n\nThis is how a market maker can earn the spread on most fills and still lose overall: a few fills against informed traders cost more than many round trips earn."
+      "text": "In the lab market below, you sell 2 units at 10,002 in the first seconds. By the end, the market price is 10,058.\n\n- [[markout|Markout]]: -(10,058 - 10,002) x 2 = **-112 ticks**.\n- Each unit was sold 2 ticks above the starting midprice of 10,000, and then lost 56.\n\nThis is how a market maker can earn the spread ([[spread-capture|spread capture]]) on most fills and still lose overall: a few fills against informed traders cost more than many round trips earn."
     },
     {
       "kind": "lab",

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "id": "L06",
-  "version": 1,
+  "version": 2,
   "level": 2,
   "title": "Uncertainty and Quote Width",
   "summary": "Why less certainty about the value, or more informed traders, are reasons to quote wider.",
@@ -32,11 +32,11 @@
     {
       "kind": "explanation",
       "title": "The trade-off",
-      "text": "- A **narrow** quote trades often. Each trade earns little, and the trades against informed traders can cost more than the rest earn.\n- A **wide** quote trades less often. Each trade earns more and is safer, but you may hardly trade at all.\n\nThere is no width that is best in every market. The more [[uncertainty]] and the more informed traders, the wider a sensible quote."
+      "text": "- A **narrow** quote trades often. Each trade earns little, and the trades against informed traders ([[adverse-selection|adverse selection]]) can cost more than the rest earn.\n- A **wide** quote trades less often. Each trade earns more and is safer, but you may hardly trade at all.\n\nThere is no width that is best in every market. The more [[uncertainty]] and the more informed traders, the wider a sensible quote."
     },
     {
       "kind": "worked_example",
-      "text": "You think a unit is worth 10,000 ticks, but it could be anywhere from 9,990 to 10,010.\n\n- Quoting 9,999 to 10,001 means that if the value is really 10,010, everyone who knows it buys from you at 10,001 and you lose up to 9 ticks per unit.\n- Quoting 9,990 to 10,010 means no value in that range lets someone buy from you below it or sell to you above it, but customers without information pay a 20-tick spread and many will not trade."
+      "text": "Your [[fair-value|fair value]] for a unit is 10,000 ticks, but it could be anywhere from 9,990 to 10,010.\n\n- Quoting 9,999 to 10,001 means that if the value is really 10,010, everyone who knows it buys from you at 10,001 and you lose up to 9 ticks per unit.\n- Quoting 9,990 to 10,010 means no value in that range lets someone buy from you below it or sell to you above it, but customers without information pay a 20-tick spread and many will not trade."
     },
     {
       "kind": "lab",

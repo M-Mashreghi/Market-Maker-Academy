@@ -3,7 +3,9 @@ import { cleanup, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it } from 'vitest';
 import { ExpectedValueLab } from './ExpectedValueLab';
+import { MarketSandboxLab } from './MarketSandboxLab';
 import { OrderTraceLab } from './OrderTraceLab';
+import { QuoteSpreadLab } from './QuoteSpreadLab';
 
 afterEach(cleanup);
 
@@ -68,5 +70,64 @@ describe('expected value lab', () => {
     await userEvent.clear(payoff);
     await userEvent.type(payoff, '1.5');
     expect(screen.getByRole('status')).toHaveTextContent('Fix the highlighted fields');
+  });
+});
+
+describe('lab boundary values (TASK-3.7.5)', () => {
+  const type = async (label: string | RegExp, value: string, index = 0) => {
+    const field = screen.getAllByLabelText(label)[index] as HTMLElement;
+    await userEvent.clear(field);
+    if (value !== '') await userEvent.type(field, value);
+  };
+
+  it('order trace: sizes 1 and 20 work, 0 and 21 are refused; limits 9,990 and 10,010 work, 10,011 is refused', async () => {
+    render(<OrderTraceLab size={1} />);
+    expect(screen.getAllByRole('listitem').map((li) => li.textContent)).toEqual(['1 unit at 10,002 ticks']);
+    await type('Order size (units)', '20');
+    expect(screen.getByRole('status')).toHaveTextContent('The new order bought 12 units');
+    expect(screen.getByRole('status')).toHaveTextContent('the other 8 units expired unfilled');
+    for (const bad of ['0', '21', '', '2.5']) {
+      await type('Order size (units)', bad);
+      expect(screen.getByRole('status')).toHaveTextContent('Enter a size from 1 to 20 units.');
+    }
+    await type('Order size (units)', '20');
+    await userEvent.click(screen.getByLabelText('limit'));
+    await type(/^Limit price/, '10010');
+    expect(screen.getByRole('status')).toHaveTextContent('The other 8 units could not trade at 10,010 or better');
+    await type(/^Limit price/, '9990');
+    await userEvent.click(screen.getByLabelText('sell'));
+    expect(screen.getByRole('status')).toHaveTextContent('The new order sold 12 units');
+    expect(screen.getByRole('status')).toHaveTextContent('The other 8 units could not trade at 9,990 or better');
+    await type(/^Limit price/, '10011');
+    expect(screen.getByRole('status')).toHaveTextContent('Enter a limit price from 9,990 to 10,010 ticks.');
+  });
+
+  it('expected value: extreme payoffs and weights stay exact; out-of-range input is refused', async () => {
+    render(<ExpectedValueLab />);
+    for (let i = 0; i < 6; i++) await type('Payoff (ticks)', i % 2 === 0 ? '10000' : '-10000', i);
+    expect(screen.getByRole('status')).toHaveTextContent('Expected value: 0 ticks.');
+    await type('Weight', '100', 0);
+    expect(screen.getByRole('status')).toHaveTextContent('Expected value: 9,428.57 (66000/7 exactly) ticks. That is the sum of payoff times weight over the possible faces (990,000), divided by their total weight (105).');
+    await type('Weight', '101', 1);
+    expect(screen.getByRole('status')).toHaveTextContent('Fix the highlighted fields');
+    await type('Weight', '0', 1);
+    await type('Payoff (ticks)', '10001', 2);
+    expect(screen.getByRole('status')).toHaveTextContent('Fix the highlighted fields');
+  });
+
+  it('spread lab and sandbox: the widest quote works, sizes above 25 and bids at the ask are refused', async () => {
+    render(<QuoteSpreadLab bidTicks={1} askTicks={1_000_000} />);
+    expect(screen.getByRole('status')).toHaveTextContent('Spread: 999,999 ticks');
+    cleanup();
+    render(<MarketSandboxLab params={{ scenarioId: 'S01', seed: 'calm-3', runSeconds: 30, bidTicks: 9_998, askTicks: 10_002, size: 25 }} />);
+    await userEvent.click(screen.getByRole('button', { name: 'Run 30 seconds' }));
+    expect(screen.getByRole('status')).toHaveTextContent(/refused/);
+    await type('Size (units)', '26');
+    await userEvent.click(screen.getByRole('button', { name: 'Run 30 seconds' }));
+    expect(screen.getByRole('status')).toHaveTextContent('Enter a whole number for the bid, the ask and the size first.');
+    await type('Size (units)', '1');
+    await type('Bid (ticks)', '10002');
+    await userEvent.click(screen.getByRole('button', { name: 'Run 30 seconds' }));
+    expect(screen.getByRole('status')).toHaveTextContent('Your bid must be below your ask.');
   });
 });
