@@ -8,6 +8,7 @@ import { createEngine, isRejection } from '../../../core/sim';
 import { modeForScenario } from '../../play/modes';
 import { MarketSandboxLab, runSandbox } from './MarketSandboxLab';
 import { QuoteSpreadLab } from './QuoteSpreadLab';
+import { IMPLEMENTED_LABS } from './LabBlock';
 import course from '../fixtures/course-fixture.json';
 import glossary from '../../../../content/glossary-terms.json';
 import reading from '../fixtures/lesson-L90.json';
@@ -56,7 +57,7 @@ describe('market sandbox lab', () => {
   });
 
   it('a quote far from the market gets no fill, and an unknown scenario or refused quote is explained', () => {
-    expect(runSandbox(params, { bid: 9_000, ask: 11_000, size: 2 })).toMatchObject({ ok: true, fills: [], position: 0, cashChangeMinor: 0 });
+    expect(runSandbox(params, { bid: 9_000, ask: 11_000, size: 2 })).toMatchObject({ ok: true, fills: [], position: 0, cashChangeMinor: 0, tradesValueMinor: 0 });
     expect(runSandbox({ ...params, scenarioId: 'S77' }, { bid: 1, ask: 2, size: 1 })).toEqual({ ok: false, message: 'Scenario S77 is not available.' });
     expect(runSandbox(params, { bid: 9_998, ask: 10_002, size: 999 })).toMatchObject({ ok: false, message: expect.stringMatching(/^Your bid was refused: /) });
   });
@@ -65,7 +66,7 @@ describe('market sandbox lab', () => {
     render(<MarketSandboxLab params={{ ...params, bidTicks: 9_998, askTicks: 10_002, size: 2 }} />);
     expect(screen.getByRole('status')).toBeEmptyDOMElement();
     await userEvent.click(screen.getByRole('button', { name: 'Run 30 seconds' }));
-    expect(screen.getByRole('status')).toHaveTextContent(/^\d+ fills?\. Position change [+-]\d+ units, cash change [+-][\d,]+\.\d\d\. Market price at the end: [\d,]+ ticks\./);
+    expect(screen.getByRole('status')).toHaveTextContent(/^\d+ fills?\. Position change [+-]\d+ units, cash change [+-][\d,]+\.\d\d\. Market price at the end: [\d,]+ ticks\. Your trades are worth [+-][\d,]+\.\d\d at that price\./);
     expect(screen.getAllByRole('listitem')[0]).toHaveTextContent(/^0:\d\d: you (bought|sold) \d+ at [\d,]+ ticks$/);
   });
 });
@@ -74,7 +75,8 @@ describe('content with a lab this version cannot show', () => {
   it('fails validation instead of rendering an empty example', () => {
     const lesson = structuredClone(labLesson);
     lesson.blocks[1] = { kind: 'lab', lab: 'expected_value', params: {}, text: 'Price a dice payoff.' } as never;
-    const a = buildAcademy({ course, glossary, lessons: { 'lesson-L90.json': reading, 'lesson-L91.json': lesson }, questions: {} }, new Set(['S01']), new Set(['quote_spread', 'market_sandbox']));
+    const a = buildAcademy({ course, glossary, lessons: { 'lesson-L90.json': reading, 'lesson-L91.json': lesson }, questions: {} }, new Set(['S01']), new Set(['quote_spread']));
     expect(a.ok ? [] : a.problems).toEqual(['lesson-L91.json: the expected_value lab is not available in this version']);
+    expect(IMPLEMENTED_LABS).toEqual(new Set(['quote_spread', 'order_trace', 'expected_value', 'market_sandbox']));
   });
 });

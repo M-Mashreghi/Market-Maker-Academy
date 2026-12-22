@@ -21,7 +21,7 @@ export interface SandboxFill {
 }
 
 export type SandboxOutcome =
-  | { readonly ok: true; readonly fills: readonly SandboxFill[]; readonly position: number; readonly cashChangeMinor: number; readonly markTicks: number }
+  | { readonly ok: true; readonly fills: readonly SandboxFill[]; readonly position: number; readonly cashChangeMinor: number; readonly markTicks: number; readonly tradesValueMinor: number }
   | { readonly ok: false; readonly message: string };
 
 /**
@@ -47,7 +47,11 @@ export function runSandbox(params: SandboxParams, quote: { readonly bid: number;
     const bought = (f.makerActorId === 'player') === (f.aggressorSide === 'sell');
     return { atMs: f.at as number, side: bought ? ('bought' as const) : ('sold' as const), quantity: f.quantity as number, priceTicks: f.priceTicks as number };
   });
-  return { ok: true, fills, position: view.portfolio.position - before.position, cashChangeMinor: view.portfolio.cashMinor - before.cashMinor, markTicks: view.markTicks };
+  const position = view.portfolio.position - before.position;
+  const cashChangeMinor = view.portfolio.cashMinor - before.cashMinor;
+  // Your trades only: cash they moved plus the units they added, valued at the final market price.
+  const tradesValueMinor = cashChangeMinor + position * view.markTicks * mode.scenario.asset.tickValueMinor;
+  return { ok: true, fills, position, cashChangeMinor, markTicks: view.markTicks, tradesValueMinor };
 }
 
 const clock = (ms: number) => `${Math.floor(ms / 60_000)}:${String(Math.floor(ms / 1_000) % 60).padStart(2, '0')}`;
@@ -89,7 +93,7 @@ export function MarketSandboxLab({ params }: { readonly params: SandboxParams })
             <p>
               {outcome.fills.length === 0
                 ? 'Nobody traded with your quote. Try prices closer to the market.'
-                : `${outcome.fills.length} fill${outcome.fills.length === 1 ? '' : 's'}. Position change ${outcome.position >= 0 ? '+' : ''}${outcome.position} units, cash change ${money(outcome.cashChangeMinor)}. Market price at the end: ${outcome.markTicks.toLocaleString('en-US')} ticks.`}
+                : `${outcome.fills.length} fill${outcome.fills.length === 1 ? '' : 's'}. Position change ${outcome.position >= 0 ? '+' : ''}${outcome.position} units, cash change ${money(outcome.cashChangeMinor)}. Market price at the end: ${outcome.markTicks.toLocaleString('en-US')} ticks. Your trades are worth ${money(outcome.tradesValueMinor)} at that price.`}
             </p>
             {outcome.fills.length > 0 && (
               <ul>

@@ -230,3 +230,7 @@ body { overflow-wrap: break-word; }
 .lab { border: var(--border-width) dashed var(--color-border); border-radius: var(--radius-md); padding: var(--space-3); }
 .lab-inputs { display: flex; flex-wrap: wrap; gap: var(--space-4); }
 .lab-result { font-weight: var(--weight-semibold); }
+.ev-faces { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: var(--space-3); }
+.ev-faces fieldset, .lab fieldset { border: var(--border-width) solid var(--color-border); border-radius: var(--radius-sm); min-width: 0; }
+.trace-book { border-collapse: collapse; margin-bottom: var(--space-3); }
+.trace-book th, .trace-book td { padding: var(--space-1) var(--space-3); text-align: right; border-bottom: var(--border-width) solid var(--color-border); }
