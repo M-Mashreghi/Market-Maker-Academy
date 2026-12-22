@@ -4,7 +4,8 @@ import { SHIPPED_ACADEMY } from '../../content/content';
 import type { Academy } from '../../content/academy';
 import type { Validated } from '../../content/schema';
 import { Feedback } from '../../shared/ui';
-import { LessonView } from './LessonView';
+import { AcademyIndex } from './AcademyIndex';
+import { LessonPage } from './LessonPage';
 
 export interface AcademyScreen {
   readonly heading: string;
@@ -27,37 +28,7 @@ export function ContentProblems({ problems }: { readonly problems: readonly stri
 
 export function academyScreen(content: Validated<Academy> = SHIPPED_ACADEMY): AcademyScreen {
   if (!content.ok) return { heading: 'Academy', body: <ContentProblems problems={content.problems} /> };
-  const { course } = content.value;
-  return {
-    heading: 'Academy',
-    body: (
-      <>
-        <p>Eight levels, from what a bid and an ask are to quantitative quoting models. Lessons work offline; nothing is sent anywhere.</p>
-        {course.levels.map((level) => (
-          <section key={level.level} aria-labelledby={`level-${level.level}`}>
-            <h2 id={`level-${level.level}`}>
-              Level {level.level}: {level.title}
-            </h2>
-            <p>{level.summary}</p>
-            {level.lessonIds.length === 0 ? (
-              <p className="muted">No lessons published for this level yet.</p>
-            ) : (
-              <ol>
-                {level.lessonIds.map((id) => {
-                  const lesson = content.value.lessons.find((l) => l.id === id);
-                  return lesson === undefined ? null : (
-                    <li key={id}>
-                      <a href={hrefFor('lesson', { lessonId: id })}>{lesson.title}</a> <span className="muted">({lesson.estimatedMinutes} min)</span>
-                    </li>
-                  );
-                })}
-              </ol>
-            )}
-          </section>
-        ))}
-      </>
-    ),
-  };
+  return { heading: 'Academy', body: <AcademyIndex academy={content.value} /> };
 }
 
 export function lessonScreen(lessonId: string, content: Validated<Academy> = SHIPPED_ACADEMY): AcademyScreen {
@@ -78,5 +49,5 @@ export function lessonScreen(lessonId: string, content: Validated<Academy> = SHI
       ),
     };
   }
-  return { heading: lesson.title, body: <LessonView key={lesson.id} academy={content.value} lesson={lesson} /> };
+  return { heading: lesson.title, body: <LessonPage key={lesson.id} academy={content.value} lesson={lesson} /> };
 }

@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { forwardRef, type ReactNode } from 'react';
 import { findTerm, type Academy } from '../../content/academy';
 import { Markup, type TermRenderer } from '../../content/markup';
 import type { Lesson, LessonBlock } from '../../content/schema';
@@ -60,19 +60,29 @@ function Block({ block, renderTerm }: { readonly block: LessonBlock; readonly re
  * Generic lesson renderer (TASK-3.1.2): any valid lesson file renders through
  * this one component. Each block is a section with its own h2.
  */
-export function LessonView({ academy, lesson, before, after }: { readonly academy: Academy; readonly lesson: Lesson; readonly before?: ReactNode; readonly after?: ReactNode }) {
+export interface LessonViewProps {
+  readonly academy: Academy;
+  readonly lesson: Lesson;
+  readonly before?: ReactNode;
+  readonly after?: ReactNode;
+}
+
+/** Number of sections a lesson renders: the objectives plus one per block. */
+export const sectionCount = (lesson: Lesson) => lesson.blocks.length + 1;
+
+export const LessonView = forwardRef<HTMLElement, LessonViewProps>(function LessonView({ academy, lesson, before, after }, ref) {
   const renderTerm: TermRenderer = (termId, label) => {
     const term = findTerm(academy, termId);
     return term === undefined ? label : <GlossaryTerm term={term} label={label} />;
   };
   return (
-    <article className="lesson" aria-label={lesson.title}>
+    <article className="lesson" aria-label={lesson.title} ref={ref}>
       <p className="lesson-meta">
         Level {lesson.level} · about {lesson.estimatedMinutes} minutes
       </p>
       <p>{lesson.summary}</p>
       {before}
-      <section aria-labelledby={`${lesson.id}-objectives`}>
+      <section aria-labelledby={`${lesson.id}-objectives`} data-section-index={0}>
         <h2 id={`${lesson.id}-objectives`}>You will learn to</h2>
         <ul>
           {lesson.learningObjectives.map((o) => (
@@ -81,7 +91,7 @@ export function LessonView({ academy, lesson, before, after }: { readonly academ
         </ul>
       </section>
       {lesson.blocks.map((block, i) => (
-        <section key={i} className={`lesson-block lesson-block--${block.kind}`} aria-labelledby={`${lesson.id}-b${i}`} data-block-index={i}>
+        <section key={i} className={`lesson-block lesson-block--${block.kind}`} aria-labelledby={`${lesson.id}-b${i}`} data-section-index={i + 1}>
           <h2 id={`${lesson.id}-b${i}`}>{blockTitle(block)}</h2>
           <Block block={block} renderTerm={renderTerm} />
         </section>
@@ -89,4 +99,4 @@ export function LessonView({ academy, lesson, before, after }: { readonly academ
       {after}
     </article>
   );
-}
+});

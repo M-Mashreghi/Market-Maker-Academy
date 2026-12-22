@@ -221,3 +221,9 @@ body { overflow-wrap: break-word; }
   text-decoration: underline dotted; text-underline-offset: 3px; cursor: pointer;
 }
 .term-definition { color: var(--color-text-muted); }
+.lesson-prerequisites { border-left: 4px solid var(--color-info); padding-left: var(--space-3); }
+.lesson-progress progress { vertical-align: middle; }
+.lesson-nav ul { display: flex; flex-wrap: wrap; gap: var(--space-4); list-style: none; padding: 0; }
+.glossary { display: grid; gap: var(--space-2); }
+.glossary dt { font-weight: var(--weight-semibold); }
+.glossary dd { margin: 0 0 var(--space-2); }
