@@ -4,7 +4,7 @@
 |---|---|
 | **ID** | `TASK-4.4` |
 | **Phase** | 4 — Ten scenario packs and editor contracts |
-| **Status** | `[ ]` Pending *(see authoritative status in [TASKS.md](../TASKS.md))* |
+| **Status** | `[x]` Verified *(see authoritative status in [TASKS.md](../TASKS.md))* |
 | **Priority** | P1 v1 |
 | **Dependencies** | [TASK-4.1](./TASK-4.1.md), [TASK-1.5](./TASK-1.5.md) |
 | **Rules** | [CLAUDE.md](../../CLAUDE.md) · [RULES.md](../RULES.md) |
@@ -26,10 +26,10 @@ Teach reactions to sudden and thin-market changes.
 
 ## 3. Concrete subtasks (complete each)
 
-- [ ] **4.4.1** — Build S05 Breaking News with scheduled latent-value shock.
-- [ ] **4.4.2** — Build S06 Liquidity Drought with sparse depth and spreads.
-- [ ] **4.4.3** — Include explanatory freeze/review checkpoints in guided mode.
-- [ ] **4.4.4** — Verify both use same engine as free play.
+- [x] **4.4.1** — Build S05 Breaking News with scheduled latent-value shock.
+- [x] **4.4.2** — Build S06 Liquidity Drought with sparse depth and spreads.
+- [x] **4.4.3** — Include explanatory freeze/review checkpoints in guided mode.
+- [x] **4.4.4** — Verify both use same engine as free play.
 
 ## 4. Deliverables
 
@@ -40,11 +40,11 @@ Teach reactions to sudden and thin-market changes.
 
 ## 5. Acceptance criteria — **NOT optional**
 
-- [ ] Shock appears at the configured time.
-- [ ] Low liquidity alters fill opportunities predictably.
-- [ ] No regression in relevant existing code, content or routes; changes respect deterministic/local-first architecture.
-- [ ] User-visible errors (where relevant) are accurate; hidden market information stays out of the player view.
-- [ ] New behavior has concrete test coverage and can be demonstrated from a clean local checkout.
+- [x] Shock appears at the configured time.
+- [x] Low liquidity alters fill opportunities predictably.
+- [x] No regression in relevant existing code, content or routes; changes respect deterministic/local-first architecture.
+- [x] User-visible errors (where relevant) are accurate; hidden market information stays out of the player view.
+- [x] New behavior has concrete test coverage and can be demonstrated from a clean local checkout.
 
 ## 6. Test plan and evidence to collect
 
@@ -62,17 +62,12 @@ Teach reactions to sudden and thin-market changes.
 
 ## 8. Completion checkpoint and verification log
 
-**Unverified at blueprint creation — fill this only after execution.**
-
-| Field | Execution agent entry |
+| Item | Actual execution evidence |
 |---|---|
-| Implementation summary | _Pending_ |
-| Files created/modified | _Pending_ |
-| Tests and exact commands | _Not run_ |
-| Test outputs / exit codes | _Not run_ |
-| Edge cases covered | _Pending_ |
-| Documentation updated | _Pending_ |
-| Remaining risks / blockers | _Pending_ |
-| Completed date | _Pending_ |
-
-After verification, update status **in `docs/TASKS.md` first**, then reflect it here and set next eligible task in `docs/HANDOFF.md`.
+| Files changed | content/scenarios/scenario-S05.json and scenario-S06.json (new); specs/schemas/scenario-v1 and v2 (optional agent overrides, optional checkpoints); src/core/types/scenario.ts, src/core/sim/run.ts, src/core/agents/agents.ts (overrides); src/content/scenarios.ts and scripts/contract_validator.py (checkpoint and override rules); src/app/sessionClock.ts (checkpoint holds); src/features/play/{modes.ts, RunScreen.tsx, RoundControls.tsx}; tests in src/app, src/core/agents, src/content, src/test and scripts/tests; docs/scenarios/S05.md and S06.md; lessons L03 and L16 relinked; SCENARIO_AUTHORING, DATA_CONTRACTS, AGENT_AND_MARKET_MODELS. One commit on `main`, then this log. |
+| Commands and exit codes | `npm run typecheck`, `npm run lint`, `npm run test` (859 tests), `npm run build`, `npm run test:e2e` (34 tests), `python scripts/check_plan.py`, `python scripts/verify_examples.py`, `python scripts/check_governance.py`, `python -m unittest discover -s scripts/tests` (50 tests), `python scripts/reference/prng_reference.py`: all exit 0 on the final run. On the way, my first S06 used only fewer customers, and a test showed its book was exactly as deep and wide as Classic, so I added the optional per-group maker spread and size overrides to make depth and spreads really thinner. |
+| Scenario/fixture or E2E evidence | Shock at the configured time: the S05 reveal-free run and its tests see the headline at 0:40 and 1:20; the guided-practice browser test holds the clock at 0:40 with the review text and the headline in the event log, then at 0:50. Liquidity: on eight seeds the same tight quote always fills less in S06 than in Classic on the same seed, and the average best-price spread is wider (the S06 market maker quotes 8 ticks away in at most 2 units). Same engine as free play: for S05 and S06 a run link played through the game adapter and the baseline harness give identical event and result digests for the same seed. Checkpoints never change results: the same actions with and without checkpoints give identical digests; the timed clock ignores them. S05 balance: reacting to news never fills in the 10 s after a headline, ignoring it does on some seeds, and reacting does better on most seeds. Agent overrides: applied only to their group; the engine refuses a spread on a noise taker or values out of range; existing scenarios and the 100 golden replays are unchanged. |
+| Security/accessibility notes | The review appears inside the Session clock panel as an info message with the time and title; it never blocks controls, and the player continues with the same buttons. Keyboard and screen-reader flow is unchanged. |
+| Changes to contracts or ADRs | Optional `checkpoints` in scenario v2; optional `halfSpreadTicks` (makers) and `maxOrderQuantity` per agent group in scenario v1 and v2, accepted by the engine; `ClockPolicy.checkpoints`, `ClockState.checkpoint`, `GameMode.checkpoints`. New scenarios S05 (mode `news`) and S06 (mode `drought`), version 1. Engine behaviour for existing scenarios unchanged. |
+| Remaining blockers | None. |
+| Review / completion date | 2026-12-23 |

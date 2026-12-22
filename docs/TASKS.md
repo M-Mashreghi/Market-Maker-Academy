@@ -129,7 +129,7 @@ Evidence (TASK-3.7, 2026-12-22): typecheck, lint, 782 unit tests, build, 30 brow
 - [x] **TASK-4.1** — [Versioned scenario contract and loader](./tasks/TASK-4.1.md) — depends: `1.8`; `2.7`
 - [x] **TASK-4.2** — [Classic quoting scenarios S01–S02](./tasks/TASK-4.2.md) — depends: `4.1`
 - [x] **TASK-4.3** — [Risk scenarios S03–S04](./tasks/TASK-4.3.md) — depends: `4.1`; `1.7`
-- [ ] **TASK-4.4** — [Shock and liquidity scenarios S05–S06](./tasks/TASK-4.4.md) — depends: `4.1`; `1.5`
+- [x] **TASK-4.4** — [Shock and liquidity scenarios S05–S06](./tasks/TASK-4.4.md) — depends: `4.1`; `1.5`
 - [ ] **TASK-4.5** — [Competitor and latency scenarios S07–S08](./tasks/TASK-4.5.md) — depends: `4.1`; `1.6`
 - [ ] **TASK-4.6** — [High volatility and tournament S09–S10](./tasks/TASK-4.6.md) — depends: `4.2`; `4.3`; `4.4`; `4.5`
 - [ ] **TASK-4.7** — [Scenario balance, trust and author documentation](./tasks/TASK-4.7.md) — depends: `4.6`
@@ -140,6 +140,8 @@ Evidence (TASK-4.1, 2026-12-22): typecheck, lint, 792 unit tests, build, 31 brow
 Evidence (TASK-4.2, 2026-12-22): typecheck, lint, 808 unit tests, build, 32 browser tests and all Python checks exit 0; see [TASK-4.2](./tasks/TASK-4.2.md).
 
 Evidence (TASK-4.3, 2026-12-23): typecheck, lint, 829 unit tests, build, 33 browser tests and all Python checks exit 0; see [TASK-4.3](./tasks/TASK-4.3.md).
+
+Evidence (TASK-4.4, 2026-12-23): typecheck, lint, 859 unit tests, build, 34 browser tests and all Python checks exit 0; see [TASK-4.4](./tasks/TASK-4.4.md).
 
 **Phase verification:** Not run. **Phase sign-off:** Pending.
 
