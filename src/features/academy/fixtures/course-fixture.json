@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "fixture",
+  "version": 1,
+  "title": "Fixture course",
+  "levels": [
+    {
+      "level": 1,
+      "title": "Fixtures",
+      "summary": "Two lessons used by the renderer tests.",
+      "lessonIds": [
+        "L90",
+        "L91"
+      ]
+    }
+  ]
+}

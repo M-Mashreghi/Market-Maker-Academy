@@ -21,7 +21,8 @@ const PRIMARY = [
 const DEEP = [
   ['#/play/run-1', 'Trading desk'],
   ['#/result/run-1', 'Debrief'],
-  ['#/learn/L1-basics', 'Lesson'],
+  ['#/learn/L01', 'Bid, Ask and Midprice'],
+  ['#/learn/L1-basics', 'Lesson not found'],
   ['#/exams/E1', 'Exam session'],
   ['#/replay/run-1', 'Replay'],
   ['#/not-a-route', 'Page not found'],

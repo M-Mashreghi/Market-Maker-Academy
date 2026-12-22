@@ -20,8 +20,8 @@ describe('screens', () => {
     const { container } = render(<>{content.body}</>);
     expect(content.heading.length).toBeGreaterThan(2);
     expect(container.querySelector('h1')).toBeNull();
-    // Every screen except Play (which now offers real mode choices) shows a status message.
-    if (id !== 'play') expect(screen.getAllByRole('status').length + screen.queryAllByRole('alert').length).toBeGreaterThan(0);
+    // Every screen except Play and the Academy (which now show real choices) shows a status message.
+    if (id !== 'play' && id !== 'learn') expect(screen.getAllByRole('status').length + screen.queryAllByRole('alert').length).toBeGreaterThan(0);
     expect(container.textContent).not.toMatch(/\$\s?\d|P&L|profit of|score of|rank(ed)? #?\d|sign (in|up)|log ?in|password|account required/i);
   });
 

@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 2,
+  "id": "L91",
+  "version": 1,
+  "level": 1,
+  "title": "Fixture: a lab lesson",
+  "summary": "A test lesson built around the market sandbox, to show the renderer handles engine-backed blocks.",
+  "estimatedMinutes": 4,
+  "prerequisites": [
+    "L90"
+  ],
+  "learningObjectives": [
+    "Run a seeded market and read real fills"
+  ],
+  "skillTags": [
+    "fixtures"
+  ],
+  "glossaryTerms": [],
+  "blocks": [
+    {
+      "kind": "explanation",
+      "title": "A seeded market",
+      "text": "The same seed gives the same market every time."
+    },
+    {
+      "kind": "lab",
+      "title": "Run the market",
+      "lab": "market_sandbox",
+      "params": {
+        "scenarioId": "S01",
+        "seed": "lesson-fixture",
+        "runSeconds": 30,
+        "bidTicks": 9998,
+        "askTicks": 10002,
+        "size": 2
+      },
+      "text": "Place a quote and let the market run."
+    }
+  ],
+  "practice": {
+    "scenarioId": "S01",
+    "text": "Play one Classic session."
+  },
+  "checkQuestionIds": [],
+  "reviewStatus": "draft"
+}

@@ -40,11 +40,12 @@ describe('App shell', () => {
     expect(screen.getByText(/synthetic/i)).toBeInTheDocument();
   });
 
-  it('renders a known route from the hash with its honest empty state', () => {
+  it('renders a known route from the hash with its content', () => {
     render(<App />);
     goTo('#/learn');
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Academy');
-    expect(screen.getByRole('status')).toHaveTextContent('No lessons are published yet.');
+    expect(screen.getByRole('heading', { level: 2, name: 'Level 1: Market basics' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Bid, Ask and Midprice' })).toHaveAttribute('href', '#/learn/L01');
   });
 
   it('renders an in-app not-found state for unknown routes with a way home', () => {

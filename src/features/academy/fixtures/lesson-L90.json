@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 2,
+  "id": "L90",
+  "version": 1,
+  "level": 1,
+  "title": "Fixture: a reading lesson",
+  "summary": "A test lesson made of text, a formula and a warning, to show the renderer handles reading blocks.",
+  "estimatedMinutes": 3,
+  "prerequisites": [],
+  "learningObjectives": [
+    "Read a formula with its variables"
+  ],
+  "skillTags": [
+    "fixtures"
+  ],
+  "glossaryTerms": [
+    "spread"
+  ],
+  "blocks": [
+    {
+      "kind": "introduction",
+      "text": "Plain **bold**, *emphasis*, `code` and a [[spread]] link.\n\n- first item\n- second item"
+    },
+    {
+      "kind": "formula",
+      "expression": "spread = ask - bid",
+      "variables": [
+        {
+          "symbol": "spread",
+          "meaning": "distance between the quotes",
+          "unit": "ticks"
+        }
+      ],
+      "text": "Both prices are in ticks."
+    },
+    {
+      "kind": "lab",
+      "lab": "quote_spread",
+      "params": {
+        "bidTicks": 99,
+        "askTicks": 101
+      },
+      "text": "Move the quotes."
+    },
+    {
+      "kind": "warning",
+      "text": "Comparisons stay plain text: 1 < 2 and 3 > 2."
+    }
+  ],
+  "practice": {
+    "scenarioId": "S01",
+    "text": "Play one Classic session."
+  },
+  "checkQuestionIds": [],
+  "reviewStatus": "draft"
+}

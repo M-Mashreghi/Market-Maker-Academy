@@ -207,3 +207,17 @@ tbody th { font-weight: var(--weight-regular); }
 .ui-panel, .ui-field, .depth > *, .desk-layout > * { min-width: 0; }
 .ui-button { max-width: 100%; }
 body { overflow-wrap: break-word; }
+
+/* Academy (TASK-3.1) */
+.lesson-meta { color: var(--color-text-muted); font-size: var(--text-sm); }
+.lesson-block { margin-block: var(--space-6); }
+.lesson-warning { border-left: 4px solid var(--color-warning); padding-left: var(--space-3); }
+.formula code { font-size: var(--text-lg); }
+.formula-variables { display: grid; gap: var(--space-1); margin: 0 0 var(--space-4); }
+.formula-variables div { display: flex; gap: var(--space-2); flex-wrap: wrap; }
+.formula-variables dd { margin: 0; }
+.term-link {
+  font: inherit; color: var(--color-accent); background: none; border: 0; padding: 0;
+  text-decoration: underline dotted; text-underline-offset: 3px; cursor: pointer;
+}
+.term-definition { color: var(--color-text-muted); }

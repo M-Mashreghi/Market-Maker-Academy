@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { academyScreen, lessonScreen } from '../features/academy/screens';
 import { PlayScreen } from '../features/play/PlayScreen';
 import { RunScreen } from '../features/play/RunScreen';
 import { ResultScreen } from '../features/result/ResultScreen';
@@ -33,7 +34,6 @@ function Links({ items }: { readonly items: readonly (readonly [string, string])
 
 const HOME = hrefFor('home');
 const PLAY = hrefFor('play');
-const LEARN = hrefFor('learn');
 const EXAMS = hrefFor('exams');
 
 export function notFoundScreen(path: string): ScreenContent {
@@ -83,27 +83,9 @@ export function screenFor(match: RouteMatch): ScreenContent {
     case 'result':
       return { heading: 'Debrief', body: <ResultScreen runId={params.runId ?? ''} /> };
     case 'learn':
-      return {
-        heading: 'Academy',
-        body: (
-          <>
-            <p>Eight levels, from what a bid and an ask are to quantitative quoting models.</p>
-            <Feedback tone="info">No lessons are published yet. Your progress will be stored only in this browser.</Feedback>
-          </>
-        ),
-      };
+      return academyScreen();
     case 'lesson':
-      return {
-        heading: 'Lesson',
-        body: (
-          <>
-            <Feedback tone="warning">
-              There is no lesson <code>{params.lessonId}</code>.
-            </Feedback>
-            <Links items={[['Go to the Academy', LEARN]]} />
-          </>
-        ),
-      };
+      return lessonScreen(params.lessonId ?? '');
     case 'scenarios':
       return {
         heading: 'Scenarios',
