@@ -98,13 +98,15 @@ Evidence (TASK-2.8, 2026-12-16): typecheck, lint, 668 unit tests, build, 25 brow
 
 ## Phase 3 — Interactive market-making academy
 
-- [ ] **TASK-3.1** — [Lesson schema and interactive lesson renderer](./tasks/TASK-3.1.md) — depends: `2.1`
+- [x] **TASK-3.1** — [Lesson schema and interactive lesson renderer](./tasks/TASK-3.1.md) — depends: `2.1`
 - [ ] **TASK-3.2** — [Levels 1–2: basics and fair value](./tasks/TASK-3.2.md) — depends: `3.1`; `2.7`
 - [ ] **TASK-3.3** — [Levels 3–4: quoting and order book](./tasks/TASK-3.3.md) — depends: `3.2`; `2.7`
 - [ ] **TASK-3.4** — [Levels 5–6: risk and dynamic markets](./tasks/TASK-3.4.md) — depends: `3.3`
 - [ ] **TASK-3.5** — [Levels 7–8: quant models and research](./tasks/TASK-3.5.md) — depends: `3.4`
 - [ ] **TASK-3.6** — [Offline progress and mastery tracking](./tasks/TASK-3.6.md) — depends: `3.1`; `3.2`
 - [ ] **TASK-3.7** — [Curriculum content and math audit](./tasks/TASK-3.7.md) — depends: `3.5`; `3.6`; `0.7`
+
+Evidence (TASK-3.1, 2026-12-22): typecheck, lint, 721 unit tests, build, 26 browser tests and all Python checks exit 0; see [TASK-3.1](./tasks/TASK-3.1.md).
 
 **Phase verification:** Not run. **Phase sign-off:** Pending.
 
