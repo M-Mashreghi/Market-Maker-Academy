@@ -48,6 +48,10 @@ export interface LabParams {
   readonly seed?: string;
   readonly scenarioId?: string;
   readonly runSeconds?: number;
+  /** order_trace: start as a limit order at this price. */
+  readonly limitTicks?: number;
+  /** order_trace: 'levels' (three price levels a side) or 'queue' (three sellers at one price, one of them you). */
+  readonly book?: 'levels' | 'queue';
 }
 
 export interface FormulaVariable {
@@ -193,7 +197,7 @@ const BLOCK_FIELDS: Record<LessonBlock['kind'], readonly string[]> = {
 /** Parameters each lab needs, then the ones it may take. */
 export const LAB_PARAMS: Record<LabKind, readonly [readonly (keyof LabParams)[], readonly (keyof LabParams)[]]> = {
   quote_spread: [['bidTicks', 'askTicks'], []],
-  order_trace: [['size'], []],
+  order_trace: [['size'], ['limitTicks', 'book']],
   expected_value: [[], []],
   market_sandbox: [['scenarioId', 'seed', 'runSeconds'], ['bidTicks', 'askTicks', 'size']],
 };
@@ -208,6 +212,8 @@ function checkLabParams(c: Checker, lab: LabKind, params: unknown, path: string)
   if (p.seed !== undefined) c.string(p.seed, `${path}.seed`, 1, 32, /^[a-z0-9-]{1,32}$/);
   if (p.scenarioId !== undefined) c.string(p.scenarioId, `${path}.scenarioId`, 3, 3, SCENARIO_ID);
   if (p.runSeconds !== undefined) c.int(p.runSeconds, `${path}.runSeconds`, 5, 600);
+  if (p.limitTicks !== undefined) c.int(p.limitTicks, `${path}.limitTicks`, 9_990, 10_010);
+  if (p.book !== undefined) c.oneOf(p.book, `${path}.book`, ['levels', 'queue']);
   if (typeof p.bidTicks === 'number' && typeof p.askTicks === 'number' && p.bidTicks >= p.askTicks) c.fail(path, 'bidTicks must be below askTicks');
 }
 

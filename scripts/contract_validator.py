@@ -306,7 +306,7 @@ LESSON_BLOCK_FIELDS = {
 }
 LAB_PARAMS = {
     "quote_spread": ({"bidTicks", "askTicks"}, set()),
-    "order_trace": ({"size"}, set()),
+    "order_trace": ({"size"}, {"limitTicks", "book"}),
     "expected_value": (set(), set()),
     "market_sandbox": ({"scenarioId", "seed", "runSeconds"}, {"bidTicks", "askTicks", "size"}),
 }

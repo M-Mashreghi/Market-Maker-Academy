@@ -194,6 +194,17 @@
                 "type": "integer",
                 "minimum": 5,
                 "maximum": 600
+              },
+              "limitTicks": {
+                "type": "integer",
+                "minimum": 9990,
+                "maximum": 10010
+              },
+              "book": {
+                "enum": [
+                  "levels",
+                  "queue"
+                ]
               }
             }
           }

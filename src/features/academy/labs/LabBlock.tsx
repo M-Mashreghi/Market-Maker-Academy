@@ -14,7 +14,7 @@ export function LabBlock({ lab, params }: { readonly lab: LabKind; readonly para
     case 'market_sandbox':
       return <MarketSandboxLab params={{ scenarioId: params.scenarioId ?? '', seed: params.seed ?? 'lab', runSeconds: params.runSeconds ?? 30, ...(params.bidTicks !== undefined && { bidTicks: params.bidTicks }), ...(params.askTicks !== undefined && { askTicks: params.askTicks }), ...(params.size !== undefined && { size: params.size }) }} />;
     case 'order_trace':
-      return <OrderTraceLab size={params.size ?? 1} />;
+      return <OrderTraceLab size={params.size ?? 1} limitTicks={params.limitTicks} book={params.book} />;
     case 'expected_value':
       return <ExpectedValueLab />;
     default:

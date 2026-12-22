@@ -192,6 +192,16 @@ class LessonV2Tests(unittest.TestCase):
         lesson["prerequisites"] = ["L01"]
         self.assertIn("$.prerequisites: a lesson cannot require itself", cv.validate_contract(lesson, "lesson"))
 
+    def test_order_trace_book_and_limit_parameters(self):
+        lesson = self.lesson()
+        lesson["blocks"][4] = {"kind": "lab", "lab": "order_trace", "params": {"size": 3, "book": "queue", "limitTicks": 10003}, "text": "Trace it."}
+        self.assertEqual(cv.validate_contract(lesson, "lesson"), [])
+        lesson["blocks"][4]["params"]["book"] = "stack"
+        lesson["blocks"][4]["params"]["limitTicks"] = 20000
+        errors = cv.validate_contract(lesson, "lesson")
+        self.assertTrue(any("$.blocks[4].params.book" in e for e in errors), errors)
+        self.assertTrue(any("$.blocks[4].params.limitTicks" in e for e in errors), errors)
+
     def test_course_levels_must_be_in_order(self):
         course = json.loads((cv.ROOT / "content" / "course-academy.json").read_text(encoding="utf-8"))
         course["levels"][0]["level"] = 2

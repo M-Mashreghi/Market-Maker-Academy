@@ -16,8 +16,32 @@ describe('order trace lab', () => {
     const size = screen.getByLabelText('Order size (units)');
     await userEvent.clear(size);
     await userEvent.type(size, '15');
-    expect(screen.getByRole('status')).toHaveTextContent('The customer sold 12 units');
+    expect(screen.getByRole('status')).toHaveTextContent('The new order sold 12 units');
     expect(screen.getByRole('status')).toHaveTextContent('the other 3 units expired unfilled');
+  });
+});
+
+describe('order trace lab with limit orders and a queue', () => {
+  it('shows a crossing limit order trade, rest and get cancelled', async () => {
+    render(<OrderTraceLab size={8} limitTicks={10_003} />);
+    expect(screen.getByRole('status')).toHaveTextContent('The other 1 unit could not trade at 10,003 or better, so it now rests in the book as a bid at 10,003 ticks.');
+    expect(screen.getByRole('table', { name: 'The book after the order' })).toHaveTextContent('Bid10,0031');
+    await userEvent.click(screen.getByRole('button', { name: 'Cancel the resting 1 unit' }));
+    expect(screen.getByRole('status')).toHaveTextContent('You cancelled the resting 1 unit.');
+    expect(screen.getByRole('table', { name: 'The book after the cancel' })).not.toHaveTextContent('10,003');
+    const limit = screen.getByLabelText(/^Limit price/);
+    await userEvent.clear(limit);
+    await userEvent.type(limit, '10001');
+    expect(screen.getByRole('status')).toHaveTextContent('Nothing traded: no resting order was at 10,001 ticks or better');
+    expect(screen.queryByRole('table', { name: 'The book after the cancel' })).toBeNull();
+  });
+
+  it('shows who is first in line and who fills', async () => {
+    render(<OrderTraceLab size={3} book="queue" />);
+    expect(screen.getAllByRole('listitem').map((li) => li.textContent)).toEqual(['2 units at 10,002 ticks from Trader A', '1 unit at 10,002 ticks from you']);
+    await userEvent.click(screen.getByLabelText(/arrived before Trader A's/));
+    expect(screen.getAllByRole('listitem').map((li) => li.textContent)).toEqual(['2 units at 10,002 ticks from you', '1 unit at 10,002 ticks from Trader A']);
+    expect(screen.getByRole('status')).toHaveTextContent('Your sell order traded 2 units.');
   });
 });
 
