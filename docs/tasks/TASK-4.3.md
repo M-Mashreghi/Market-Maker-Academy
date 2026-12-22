@@ -4,7 +4,7 @@
 |---|---|
 | **ID** | `TASK-4.3` |
 | **Phase** | 4 — Ten scenario packs and editor contracts |
-| **Status** | `[ ]` Pending *(see authoritative status in [TASKS.md](../TASKS.md))* |
+| **Status** | `[x]` Verified *(see authoritative status in [TASKS.md](../TASKS.md))* |
 | **Priority** | P1 v1 |
 | **Dependencies** | [TASK-4.1](./TASK-4.1.md), [TASK-1.7](./TASK-1.7.md) |
 | **Rules** | [CLAUDE.md](../../CLAUDE.md) · [RULES.md](../RULES.md) |
@@ -26,10 +26,10 @@ Create inventory and informed-flow challenges.
 
 ## 3. Concrete subtasks (complete each)
 
-- [ ] **4.3.1** — Build S03 Inventory Trap with position pressure.
-- [ ] **4.3.2** — Build S04 Informed Trader with private information boundary.
-- [ ] **4.3.3** — Define fairness of informed signals and after-run reveal.
-- [ ] **4.3.4** — Add objective-specific risk explanations.
+- [x] **4.3.1** — Build S03 Inventory Trap with position pressure.
+- [x] **4.3.2** — Build S04 Informed Trader with private information boundary.
+- [x] **4.3.3** — Define fairness of informed signals and after-run reveal.
+- [x] **4.3.4** — Add objective-specific risk explanations.
 
 ## 4. Deliverables
 
@@ -40,11 +40,11 @@ Create inventory and informed-flow challenges.
 
 ## 5. Acceptance criteria — **NOT optional**
 
-- [ ] No hidden signals leak during run.
-- [ ] Inventory limits work under both scenarios.
-- [ ] No regression in relevant existing code, content or routes; changes respect deterministic/local-first architecture.
-- [ ] User-visible errors (where relevant) are accurate; hidden market information stays out of the player view.
-- [ ] New behavior has concrete test coverage and can be demonstrated from a clean local checkout.
+- [x] No hidden signals leak during run.
+- [x] Inventory limits work under both scenarios.
+- [x] No regression in relevant existing code, content or routes; changes respect deterministic/local-first architecture.
+- [x] User-visible errors (where relevant) are accurate; hidden market information stays out of the player view.
+- [x] New behavior has concrete test coverage and can be demonstrated from a clean local checkout.
 
 ## 6. Test plan and evidence to collect
 
@@ -62,17 +62,12 @@ Create inventory and informed-flow challenges.
 
 ## 8. Completion checkpoint and verification log
 
-**Unverified at blueprint creation — fill this only after execution.**
-
-| Field | Execution agent entry |
+| Item | Actual execution evidence |
 |---|---|
-| Implementation summary | _Pending_ |
-| Files created/modified | _Pending_ |
-| Tests and exact commands | _Not run_ |
-| Test outputs / exit codes | _Not run_ |
-| Edge cases covered | _Pending_ |
-| Documentation updated | _Pending_ |
-| Remaining risks / blockers | _Pending_ |
-| Completed date | _Pending_ |
-
-After verification, update status **in `docs/TASKS.md` first**, then reflect it here and set next eligible task in `docs/HANDOFF.md`.
+| Files changed | content/scenarios/scenario-S03.json (new); src/core/sim/run.ts (`revealRun`), src/core/types/errors.ts (`REVEAL_NOT_ALLOWED`); src/app/{adapter.ts, gameAdapter.ts} (`reveal()`); src/features/result/{reveal.ts, RevealPanel.tsx, ResultScreen.tsx, debrief.ts, finishedRuns.ts}; src/features/play/RunScreen.tsx; src/test/{reveal.test.ts, scenarioPolicies.ts, scenarioFixtures.ts, scenario-fixtures.test.ts, scenario-fixtures.json}; docs/scenarios/S03.md and S04.md; lessons L05, L08, L09, L13 and L19 relinked; ENGINE_FORMAL_SPEC, ADR-0008 addendum, DATA_CONTRACTS. Two commits on `main`, then this log. |
+| Commands and exit codes | `npm run typecheck`, `npm run lint`, `npm run test` (829 tests), `npm run build`, `npm run test:e2e` (33 tests), `python scripts/check_plan.py`, `python scripts/verify_examples.py`, `python scripts/check_governance.py`, `python -m unittest discover -s scripts/tests` (48 tests), `python scripts/reference/prng_reference.py`: all exit 0 on the final run. During the work, my first S04 walkthrough sentence claimed when the informed trader traded, which the reveal data did not show; I rewrote it to state only the tested averages. |
+| Scenario/fixture or E2E evidence | No hidden signals leak: a test plays Informed Traders with quotes every 10 s and checks that no transition event or player view contains the private headline, a fair value event or an informed-trader id, and that the reveal is refused at every step before the end; the browser test checks the page never shows the private headline during 12 rounds and shows it in the debrief afterwards. The reveal is also refused for Classic after the end. Inventory limits: in S03 orders of 12 units are accepted and 13 refused with POSITION_LIMIT on both sides; in S04 a 16-unit buy is refused with POSITION_LIMIT and an 11-unit sell with INSUFFICIENT_INVENTORY. S03 balance on eight seeds: a quote that ignores inventory hits the limit on at least one seed, the skewed quote never does and ends within 6 units, and the skewed quote loses less on most seeds. Profit sources add up exactly to the engine profit or loss in Classic, Inventory Trap and Informed Traders. Fairness rules are printed from the engine's informed-trader parameters. Walkthrough tables for S03 and S04, and the S04 reveal summary, are checked against fresh runs. |
+| Security/accessibility notes | The reveal is a labelled region with a captioned table (row headers are fill ids) in a scrollable, focusable region; headlines use q elements; objectives and risks are a labelled region with lists. |
+| Changes to contracts or ADRs | Engine API addition `revealRun` and error code `REVEAL_NOT_ALLOWED` (ADR-0008 addendum, additive; player view and replay digests unchanged). `GameAdapter.reveal()` and `FinishedRun.reveal`. New scenario S03 version 1 (mode id `inventory`). |
+| Remaining blockers | None. |
+| Review / completion date | 2026-12-23 |
