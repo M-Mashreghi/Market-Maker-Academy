@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "id": "Q006",
+  "lessonId": "L06",
+  "type": "single_select",
+  "prompt": "Informed traders join a market you quote in. Which change to your quote makes the most sense, all else equal?",
+  "options": [
+    {
+      "id": "A",
+      "text": "Narrow the spread to trade more often"
+    },
+    {
+      "id": "B",
+      "text": "Widen the spread"
+    },
+    {
+      "id": "C",
+      "text": "Keep the same quote; information does not affect prices"
+    },
+    {
+      "id": "D",
+      "text": "Quote only a bid"
+    }
+  ],
+  "correctIds": [
+    "B"
+  ],
+  "explanation": "Informed traders trade mainly when your quote is wrong. A wider spread leaves more room for that error, at the cost of fewer fills from uninformed customers.",
+  "reviewStatus": "technical_review"
+}

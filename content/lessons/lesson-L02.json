@@ -1,0 +1,64 @@
+{
+  "schemaVersion": 2,
+  "id": "L02",
+  "version": 1,
+  "level": 1,
+  "title": "Spread and Trade Direction",
+  "summary": "Who buys at the ask, who sells at the bid, and why a customer who trades right away pays the spread.",
+  "estimatedMinutes": 7,
+  "prerequisites": [
+    "L01"
+  ],
+  "learningObjectives": [
+    "Say at which price a market buy and a market sell trade",
+    "Explain who pays the spread on a round trip",
+    "Read a trade from the market maker's side"
+  ],
+  "skillTags": [
+    "spread",
+    "order-types"
+  ],
+  "glossaryTerms": [
+    "market-order",
+    "limit-order",
+    "bid",
+    "ask",
+    "spread"
+  ],
+  "blocks": [
+    {
+      "kind": "introduction",
+      "text": "A customer who wants to trade **right now** sends a [[market-order|market order]]. It trades against orders already resting in the book.\n\n- A market **buy** trades at the best [[ask]]: the customer buys from whoever offers to sell cheapest.\n- A market **sell** trades at the best [[bid]]: the customer sells to whoever offers to pay the most."
+    },
+    {
+      "kind": "explanation",
+      "title": "The trade price is the resting price",
+      "text": "Every trade happens at the price of the order that was already waiting. If your ask rests at 10,002 ticks and a customer's market buy arrives, the trade prints at 10,002, even though the customer named no price.\n\nWhen a customer buys from you, you sell: your inventory goes down by the size and your cash goes up by price times size."
+    },
+    {
+      "kind": "worked_example",
+      "text": "The best bid is 9,998 ticks and the best ask is 10,002 ticks, so the spread is 4 ticks.\n\n- A customer buys 1 unit at market and pays **10,002**.\n- A minute later the customer changes their mind and sells 1 unit at market, receiving **9,998**.\n- Their round trip cost 10,002 - 9,998 = **4 ticks**, exactly the spread. Whoever quoted both sides earned those 4 ticks, as long as the price did not move in between."
+    },
+    {
+      "kind": "lab",
+      "title": "Try it: follow one market order",
+      "lab": "order_trace",
+      "params": {
+        "size": 1
+      },
+      "text": "Choose buy or sell and a size of 1. Which price does the trade use? Then try sizes 3 and 4 and watch the order reach a second price level."
+    },
+    {
+      "kind": "warning",
+      "text": "The spread is the customer's cost of trading immediately. It is your income only if you are the one quoting, and only for trades that do not turn against you later."
+    }
+  ],
+  "practice": {
+    "scenarioId": "S01",
+    "text": "Play a Classic session: quote a bid and an ask, then watch which side customers trade on."
+  },
+  "checkQuestionIds": [
+    "Q002"
+  ],
+  "reviewStatus": "technical_review"
+}

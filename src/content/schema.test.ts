@@ -12,7 +12,9 @@ import { markupProblems, validateCourse, validateGlossary, validateLesson, valid
 
 const problems = (r: Validated<unknown>) => (r.ok ? [] : r.problems);
 const lesson = () => structuredClone(lessonFile) as Record<string, unknown> & { blocks: Record<string, unknown>[] };
-const raw = (overrides: Partial<Parameters<typeof buildAcademy>[0]> = {}) => ({ course: courseFile, glossary: glossaryFile, lessons: { 'lesson-L01.json': lessonFile }, questions: { 'question-Q001.json': questionFile }, ...overrides });
+/** The shipped course cut down to L01, so these tests do not depend on how many lessons ship. */
+const oneLessonCourse = () => ({ ...structuredClone(courseFile), levels: courseFile.levels.map((l) => ({ ...l, lessonIds: l.level === 1 ? ['L01'] : [] })) });
+const raw = (overrides: Partial<Parameters<typeof buildAcademy>[0]> = {}) => ({ course: oneLessonCourse(), glossary: glossaryFile, lessons: { 'lesson-L01.json': lessonFile }, questions: { 'question-Q001.json': questionFile }, ...overrides });
 const S01 = new Set(['S01']);
 
 describe('content schema', () => {
@@ -89,7 +91,7 @@ describe('academy cross-checks', () => {
   });
 
   it('refuses a lesson missing from the course and a course entry without a lesson', () => {
-    const course = structuredClone(courseFile);
+    const course = oneLessonCourse();
     course.levels[1]?.lessonIds.push('L04');
     const other = { ...lesson(), id: 'L02' };
     expect(problems(buildAcademy(raw({ course, lessons: { 'lesson-L01.json': lessonFile, 'lesson-L02.json': other } }), S01))).toEqual(

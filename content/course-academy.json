@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "academy",
-  "version": 1,
+  "version": 2,
   "title": "Market Maker Academy",
   "levels": [
     {
@@ -9,14 +9,20 @@
       "title": "Market basics",
       "summary": "What a bid, an ask, a spread and liquidity are, and how a trade happens.",
       "lessonIds": [
-        "L01"
+        "L01",
+        "L02",
+        "L03"
       ]
     },
     {
       "level": 2,
       "title": "Fair value",
       "summary": "Expected value, probability and how private information changes a fair price.",
-      "lessonIds": []
+      "lessonIds": [
+        "L04",
+        "L05",
+        "L06"
+      ]
     },
     {
       "level": 3,

@@ -1,0 +1,68 @@
+{
+  "schemaVersion": 2,
+  "id": "L06",
+  "version": 1,
+  "level": 2,
+  "title": "Uncertainty and Quote Width",
+  "summary": "Why less certainty about the value, or more informed traders, are reasons to quote wider.",
+  "estimatedMinutes": 9,
+  "prerequisites": [
+    "L05"
+  ],
+  "learningObjectives": [
+    "Relate quote width to uncertainty about the value",
+    "Describe the trade-off between fills and losses to informed traders",
+    "Compare two quote widths on the same seed"
+  ],
+  "skillTags": [
+    "quotes",
+    "information"
+  ],
+  "glossaryTerms": [
+    "uncertainty",
+    "spread",
+    "adverse-selection",
+    "fair-value"
+  ],
+  "blocks": [
+    {
+      "kind": "introduction",
+      "text": "Your quote is a promise to trade at two prices. If you are unsure of the value, some of those trades will be at bad prices. A wider [[spread]] leaves room for being wrong."
+    },
+    {
+      "kind": "explanation",
+      "title": "The trade-off",
+      "text": "- A **narrow** quote trades often. Each trade earns little, and the trades against informed traders can cost more than the rest earn.\n- A **wide** quote trades less often. Each trade earns more and is safer, but you may hardly trade at all.\n\nThere is no width that is best in every market. The more [[uncertainty]] and the more informed traders, the wider a sensible quote."
+    },
+    {
+      "kind": "worked_example",
+      "text": "You think a unit is worth 10,000 ticks, but it could be anywhere from 9,990 to 10,010.\n\n- Quoting 9,999 to 10,001 means that if the value is really 10,010, everyone who knows it buys from you at 10,001 and you lose up to 9 ticks per unit.\n- Quoting 9,990 to 10,010 means no value in that range lets someone buy from you below it or sell to you above it, but customers without information pay a 20-tick spread and many will not trade."
+    },
+    {
+      "kind": "lab",
+      "title": "Try it: narrow against wide, same market",
+      "lab": "market_sandbox",
+      "params": {
+        "scenarioId": "S04",
+        "seed": "width-lab",
+        "runSeconds": 120,
+        "bidTicks": 9998,
+        "askTicks": 10002,
+        "size": 2
+      },
+      "text": "This market has a trader with private information. Run it with the quote shown, then widen the quote to 9,985 and 10,015 and run it again. The seed is fixed, so the market starts the same; compare the fills and what your trades are worth at the end."
+    },
+    {
+      "kind": "warning",
+      "text": "One seed is one story. A width that wins here can lose on another seed. Later lessons compare strategies across many seeds."
+    }
+  ],
+  "practice": {
+    "scenarioId": "S04",
+    "text": "Play Informed Traders and try a wider quote than you would use in Classic."
+  },
+  "checkQuestionIds": [
+    "Q006"
+  ],
+  "reviewStatus": "technical_review"
+}

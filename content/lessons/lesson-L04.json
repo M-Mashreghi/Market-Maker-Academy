@@ -1,0 +1,78 @@
+{
+  "schemaVersion": 2,
+  "id": "L04",
+  "version": 1,
+  "level": 2,
+  "title": "Expected Value",
+  "summary": "How to put one fair number on an uncertain payoff, and why it is an average, not a promise.",
+  "estimatedMinutes": 8,
+  "prerequisites": [
+    "L01"
+  ],
+  "learningObjectives": [
+    "Compute an expected value from payoffs and probabilities",
+    "Turn weights into probabilities",
+    "Explain why one outcome can differ from the expected value"
+  ],
+  "skillTags": [
+    "probability",
+    "fair-value"
+  ],
+  "glossaryTerms": [
+    "expected-value",
+    "probability",
+    "fair-value"
+  ],
+  "blocks": [
+    {
+      "kind": "introduction",
+      "text": "Before you can quote a price, you need an estimate of what the thing is worth: its [[fair-value|fair value]]. When the payoff is uncertain, the usual estimate is the [[expected-value|expected value]]."
+    },
+    {
+      "kind": "formula",
+      "title": "Expected value",
+      "expression": "EV = p1 x v1 + p2 x v2 + ... + pn x vn",
+      "variables": [
+        {
+          "symbol": "v1 ... vn",
+          "meaning": "the payoff of each possible outcome",
+          "unit": "ticks"
+        },
+        {
+          "symbol": "p1 ... pn",
+          "meaning": "the [[probability]] of each outcome; they add up to 1",
+          "unit": "no unit"
+        },
+        {
+          "symbol": "EV",
+          "meaning": "the expected value",
+          "unit": "ticks"
+        }
+      ],
+      "text": "With weights instead of probabilities, the probability of an outcome is its weight divided by the total weight."
+    },
+    {
+      "kind": "worked_example",
+      "text": "A claim pays 10 ticks times the face of one roll of a fair six-sided die. Each face has probability 1/6.\n\n- EV = (10 + 20 + 30 + 40 + 50 + 60) / 6 = 210 / 6 = **35 ticks**\n- No single roll pays 35. The claim is worth 35 on average over many rolls.\n\nA second claim pays 60 ticks on a six and nothing otherwise: EV = 60 x 1/6 = **10 ticks**."
+    },
+    {
+      "kind": "lab",
+      "title": "Try it: price a die claim",
+      "lab": "expected_value",
+      "params": {},
+      "text": "Start with the presets, then change a payoff or a weight. Make the six twice as likely: what happens to the expected value of the face?"
+    },
+    {
+      "kind": "warning",
+      "text": "Two claims can have the same expected value and very different risk. Expected value says nothing about how far a single outcome can be from it."
+    }
+  ],
+  "practice": {
+    "scenarioId": "S01",
+    "text": "Play a Classic session and ask yourself before each quote: what do I think one unit is worth right now?"
+  },
+  "checkQuestionIds": [
+    "Q004"
+  ],
+  "reviewStatus": "technical_review"
+}

@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "id": "Q004",
+  "lessonId": "L04",
+  "type": "single_select",
+  "prompt": "A claim pays 10 ticks times the face of one roll of a fair six-sided die. What is its expected value?",
+  "options": [
+    {
+      "id": "A",
+      "text": "30 ticks"
+    },
+    {
+      "id": "B",
+      "text": "35 ticks"
+    },
+    {
+      "id": "C",
+      "text": "60 ticks"
+    },
+    {
+      "id": "D",
+      "text": "It cannot be known before the roll"
+    }
+  ],
+  "correctIds": [
+    "B"
+  ],
+  "explanation": "Each face has probability 1/6, so EV = (10 + 20 + 30 + 40 + 50 + 60) / 6 = 210 / 6 = 35 ticks.",
+  "reviewStatus": "technical_review"
+}

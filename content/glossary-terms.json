@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "terms",
-  "version": 1,
+  "version": 2,
   "terms": [
     {
       "id": "bid",
@@ -70,6 +70,101 @@
       "term": "Liquidity",
       "definition": "How easily you can trade a quantity without moving the price much. More resting orders near the midprice means more liquidity.",
       "related": [
+        "spread"
+      ]
+    },
+    {
+      "id": "market-order",
+      "term": "Market order",
+      "definition": "An order to buy or sell now at the best prices on the other side of the book. It never waits: whatever cannot trade at once expires.",
+      "related": [
+        "limit-order",
+        "depth"
+      ]
+    },
+    {
+      "id": "limit-order",
+      "term": "Limit order",
+      "definition": "An order with a price limit. A limit buy never pays more than its limit and a limit sell never accepts less. What does not trade at once waits in the book.",
+      "related": [
+        "market-order"
+      ]
+    },
+    {
+      "id": "depth",
+      "term": "Depth",
+      "definition": "How many units rest in the book at each price. A deep book can absorb a large order with little price change.",
+      "related": [
+        "liquidity",
+        "market-order"
+      ]
+    },
+    {
+      "id": "average-price",
+      "term": "Average price",
+      "definition": "Total paid divided by units bought (or received divided by units sold). When an order trades at several prices, it is worse than the best price.",
+      "related": [
+        "depth"
+      ]
+    },
+    {
+      "id": "expected-value",
+      "term": "Expected value",
+      "definition": "The probability-weighted average of the possible payoffs: the sum of payoff times probability. It is what a payoff is worth on average over many repeats, not what any single outcome pays.",
+      "related": [
+        "probability",
+        "fair-value"
+      ]
+    },
+    {
+      "id": "probability",
+      "term": "Probability",
+      "definition": "How likely an outcome is, from 0 (impossible) to 1 (certain). With weights, the probability of a face is its weight divided by the total weight.",
+      "related": [
+        "expected-value",
+        "conditional-probability"
+      ]
+    },
+    {
+      "id": "conditional-probability",
+      "term": "Conditional probability",
+      "definition": "A probability updated by information. Told the roll is even, the faces 1, 3 and 5 become impossible and 2, 4 and 6 each have probability 1/3.",
+      "related": [
+        "probability",
+        "signal"
+      ]
+    },
+    {
+      "id": "signal",
+      "term": "Signal",
+      "definition": "Information that changes what you believe about the value, such as a news headline or what an informed trader knows before you.",
+      "related": [
+        "conditional-probability",
+        "adverse-selection"
+      ]
+    },
+    {
+      "id": "fair-value",
+      "term": "Fair value",
+      "definition": "Your best estimate of what an asset is worth, usually an [[expected-value|expected value]]. In this game the true value is hidden; you only see prices and trades.",
+      "related": [
+        "expected-value"
+      ]
+    },
+    {
+      "id": "adverse-selection",
+      "term": "Adverse selection",
+      "definition": "Trading most often with people who know more than you, so your fills tend to be the ones that turn out badly.",
+      "related": [
+        "signal"
+      ]
+    },
+    {
+      "id": "uncertainty",
+      "term": "Uncertainty",
+      "definition": "How far the true value could be from your estimate. More uncertainty is a reason to quote wider.",
+      "related": [
+        "fair-value",
         "spread"
       ]
     }

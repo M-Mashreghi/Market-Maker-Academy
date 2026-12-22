@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 2,
+  "id": "L05",
+  "version": 1,
+  "level": 2,
+  "title": "Conditional Probability",
+  "summary": "How a piece of information changes the probabilities, and with them the fair value.",
+  "estimatedMinutes": 8,
+  "prerequisites": [
+    "L04"
+  ],
+  "learningObjectives": [
+    "Update probabilities after a signal",
+    "Compute a conditional expected value",
+    "Explain why a trader with a signal has an edge over your quote"
+  ],
+  "skillTags": [
+    "probability",
+    "information"
+  ],
+  "glossaryTerms": [
+    "conditional-probability",
+    "signal",
+    "expected-value",
+    "adverse-selection"
+  ],
+  "blocks": [
+    {
+      "kind": "introduction",
+      "text": "A [[signal]] rules some outcomes out. The [[conditional-probability|conditional probabilities]] are the old ones restricted to the outcomes still possible, scaled so that they add up to 1 again."
+    },
+    {
+      "kind": "worked_example",
+      "text": "You hold the claim that pays 60 ticks on a six. Its expected value is 10. Then you learn that the roll is **even**.\n\n- Possible faces: 2, 4 and 6, each now with probability 1/3.\n- New expected value = 60 x 1/3 = **20 ticks**.\n- The expected face itself moves from 3.5 to (2 + 4 + 6) / 3 = **4**."
+    },
+    {
+      "kind": "explanation",
+      "title": "Why this matters to a market maker",
+      "text": "Suppose you quote 9 to 11 ticks for the claim, around the old value of 10. A trader who already knows the roll is even values it at 20, buys from you at 11 and expects to gain 9.\n\nYou did not see the signal, but you were on the other side of the trade. That is [[adverse-selection|adverse selection]]: the trades you get are the ones that are bad for you."
+    },
+    {
+      "kind": "lab",
+      "title": "Try it: condition on a signal",
+      "lab": "expected_value",
+      "params": {},
+      "text": "Choose **Pays 60 only on a six**, then press **Signal: the roll is even**. Untick more faces to model a stronger signal."
+    }
+  ],
+  "practice": {
+    "scenarioId": "S01",
+    "text": "Play a Classic session. No one there has a signal; compare it later with Informed Traders."
+  },
+  "checkQuestionIds": [
+    "Q005"
+  ],
+  "reviewStatus": "technical_review"
+}

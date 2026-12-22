@@ -1,0 +1,83 @@
+{
+  "schemaVersion": 2,
+  "id": "L03",
+  "version": 1,
+  "level": 1,
+  "title": "Liquidity and Depth",
+  "summary": "How the number of units resting at each price decides what a large order costs.",
+  "estimatedMinutes": 8,
+  "prerequisites": [
+    "L02"
+  ],
+  "learningObjectives": [
+    "Read the depth of an order book",
+    "Compute the average price of an order that walks several levels",
+    "Explain why thin books make large orders expensive"
+  ],
+  "skillTags": [
+    "liquidity",
+    "order-book"
+  ],
+  "glossaryTerms": [
+    "liquidity",
+    "depth",
+    "average-price",
+    "market-order"
+  ],
+  "blocks": [
+    {
+      "kind": "introduction",
+      "text": "The best bid and ask tell you the price of the **first** unit. [[depth|Depth]] tells you how many units are available at each price. A market with many units close to the midprice has high [[liquidity]]."
+    },
+    {
+      "kind": "explanation",
+      "title": "Walking the book",
+      "text": "A [[market-order|market order]] larger than the size at the best price keeps trading at the next price, and the next, until it is filled or the book runs out. Each trade uses that level's own price. Whatever is left when the book is empty expires: a market order never waits."
+    },
+    {
+      "kind": "formula",
+      "title": "Average price",
+      "expression": "average = (p1 x q1 + p2 x q2 + ...) / (q1 + q2 + ...)",
+      "variables": [
+        {
+          "symbol": "p1, p2",
+          "meaning": "the price of each level the order traded at",
+          "unit": "ticks"
+        },
+        {
+          "symbol": "q1, q2",
+          "meaning": "the units traded at that level",
+          "unit": "units"
+        },
+        {
+          "symbol": "average",
+          "meaning": "the [[average-price|average price]] paid or received per unit",
+          "unit": "ticks per unit"
+        }
+      ],
+      "text": "The difference between the average price and the best price is the extra cost of trading a large size at once."
+    },
+    {
+      "kind": "worked_example",
+      "text": "The asks are 3 units at 10,002, 4 units at 10,003 and 5 units at 10,005. A customer buys 8 units at market.\n\n- 3 at 10,002 = 30,006 ticks\n- 4 at 10,003 = 40,012 ticks\n- 1 at 10,005 = 10,005 ticks\n- Total 80,023 ticks for 8 units, an average of **10,002.875** ticks: 0.875 ticks per unit worse than the best ask."
+    },
+    {
+      "kind": "lab",
+      "title": "Try it: watch the book absorb an order",
+      "lab": "order_trace",
+      "params": {
+        "size": 8
+      },
+      "text": "Start with a buy of 8, then try 12 and 15. When does the order run out of book? How does the average price change?"
+    }
+  ],
+  "practice": {
+    "scenarioId": "S01",
+    "text": "Play a Classic session and look at the market depth table before you quote: how many units rest near the best prices?"
+  },
+  "checkQuestionIds": [
+    "Q003",
+    "Q007"
+  ],
+  "reviewStatus": "technical_review"
+}

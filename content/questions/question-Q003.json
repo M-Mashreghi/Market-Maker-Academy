@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "id": "Q003",
+  "lessonId": "L03",
+  "type": "single_select",
+  "prompt": "The asks are 3 units at 10,002, 4 units at 10,003 and 5 units at 10,005. A customer buys 8 units at market. How many units trade at 10,005?",
+  "options": [
+    {
+      "id": "A",
+      "text": "None"
+    },
+    {
+      "id": "B",
+      "text": "1 unit"
+    },
+    {
+      "id": "C",
+      "text": "5 units"
+    },
+    {
+      "id": "D",
+      "text": "8 units"
+    }
+  ],
+  "correctIds": [
+    "B"
+  ],
+  "explanation": "The order takes all 3 units at 10,002 and all 4 at 10,003, which is 7 units. The last unit trades at 10,005.",
+  "reviewStatus": "technical_review"
+}
