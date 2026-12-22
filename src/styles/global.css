@@ -227,3 +227,6 @@ body { overflow-wrap: break-word; }
 .glossary { display: grid; gap: var(--space-2); }
 .glossary dt { font-weight: var(--weight-semibold); }
 .glossary dd { margin: 0 0 var(--space-2); }
+.lab { border: var(--border-width) dashed var(--color-border); border-radius: var(--radius-md); padding: var(--space-3); }
+.lab-inputs { display: flex; flex-wrap: wrap; gap: var(--space-4); }
+.lab-result { font-weight: var(--weight-semibold); }

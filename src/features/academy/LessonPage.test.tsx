@@ -32,11 +32,11 @@ describe('LessonPage', () => {
     const obs = fakeObserver();
     render(<LessonPage academy={academy} lesson={academy.lessons[0] as never} store={store} observerFactory={obs.factory} />);
     expect(obs.targets).toHaveLength(5);
-    expect(screen.getByRole('status')).toHaveTextContent('0 of 5 sections read');
+    expect(screen.getByText(/sections read$/)).toHaveTextContent('0 of 5 sections read');
     obs.show(0);
     obs.show(3);
     obs.show(3);
-    expect(screen.getByRole('status')).toHaveTextContent('2 of 5 sections read');
+    expect(screen.getByText(/sections read$/)).toHaveTextContent('2 of 5 sections read');
     expect(screen.getByRole('progressbar', { name: /Reading progress/ })).toHaveAttribute('value', '2');
   });
 

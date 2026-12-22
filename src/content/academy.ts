@@ -5,6 +5,8 @@
  */
 import { validateCourse, validateGlossary, validateLesson, validateQuestion, linkedTerms, type Course, type Glossary, type GlossaryTerm, type Lesson, type Question, type Validated } from './schema';
 
+const ALL_LABS: ReadonlySet<string> = new Set(['quote_spread', 'order_trace', 'expected_value', 'market_sandbox']);
+
 export interface Academy {
   readonly course: Course;
   readonly glossary: Glossary;
@@ -21,7 +23,7 @@ export interface RawContent {
   readonly questions: Readonly<Record<string, unknown>>;
 }
 
-export function buildAcademy(raw: RawContent, knownScenarioIds: ReadonlySet<string>): Validated<Academy> {
+export function buildAcademy(raw: RawContent, knownScenarioIds: ReadonlySet<string>, implementedLabs: ReadonlySet<string> = ALL_LABS): Validated<Academy> {
   const problems: string[] = [];
   const take = <T>(file: string, result: Validated<T>): T | null => {
     if (result.ok) return result.value;
@@ -74,6 +76,7 @@ export function buildAcademy(raw: RawContent, knownScenarioIds: ReadonlySet<stri
       else if (q.lessonId !== l.id) problems.push(`${file}: question ${qid} belongs to lesson ${q.lessonId}`);
     }
     const scenarios = [l.practice.scenarioId, ...l.blocks.flatMap((b) => (b.kind === 'lab' && b.params.scenarioId !== undefined ? [b.params.scenarioId] : []))];
+    for (const b of l.blocks) if (b.kind === 'lab' && !implementedLabs.has(b.lab)) problems.push(`${file}: the ${b.lab} lab is not available in this version`);
     for (const s of scenarios) if (!knownScenarioIds.has(s)) problems.push(`${file}: scenario ${s} is not playable in this version`);
   }
   for (const [i, t] of glossary.terms.entries()) for (const linked of linkedTerms(t.definition)) if (!terms.has(linked)) problems.push(`glossary: $.terms[${i}] links to unknown term ${linked}`);
