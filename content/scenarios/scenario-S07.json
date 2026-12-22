@@ -1,0 +1,63 @@
+{
+  "schemaVersion": 2,
+  "id": "S07",
+  "version": 1,
+  "modeId": "rival",
+  "title": "Rival Market Maker",
+  "summary": "Another market maker quotes 2 ticks from the price in up to 4 units. Customers trade with whoever offers the best price, and at the same price with whoever was there first.",
+  "goal": "Win fills from the rival by price or by queue position, and explain the trades that went to the rival at your price.",
+  "difficulty": "advanced",
+  "estimatedMinutes": 6,
+  "durationVirtualSec": 120,
+  "asset": {
+    "symbol": "SYNTH-USD",
+    "initialMidTicks": 10000,
+    "tickValueMinor": 1
+  },
+  "portfolio": {
+    "initialCashMinor": 1000000,
+    "initialInventory": 0,
+    "maxAbsInventory": 15,
+    "shortAllowed": true
+  },
+  "agents": [
+    {
+      "type": "noise_taker",
+      "count": 6
+    },
+    {
+      "type": "uninformed_maker",
+      "count": 1,
+      "halfSpreadTicks": 2,
+      "maxOrderQuantity": 4
+    }
+  ],
+  "eventModel": {
+    "type": "calm",
+    "activityPerMinute": 30,
+    "volatilityTicks": 3
+  },
+  "fees": {
+    "makerBps": 0,
+    "takerBps": 0
+  },
+  "shocks": [],
+  "scoring": {
+    "rubricVersion": 1,
+    "riskLimitPenalty": 20
+  },
+  "revealPolicy": "public_only",
+  "skillTags": [
+    "order-book",
+    "quotes",
+    "fill-rate"
+  ],
+  "notes": [
+    "Orders at the same price fill in the order they arrived. The rival re-quotes every few seconds, which puts its new orders at the back of the queue.",
+    "Orders that would break the limit, or need more cash or units than you have free, are rejected with the reason."
+  ],
+  "objectives": [
+    "Play one round joining the rival's price and one round improving it by 1 tick, with the same seed, and compare your fills.",
+    "After the run, read which trades at your price went to an order ahead of yours."
+  ]
+}

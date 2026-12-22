@@ -106,6 +106,53 @@ export interface Debrief {
   readonly lesson: string;
   readonly pnlSources: PnlSources;
   readonly newsMoments: readonly NewsMoment[];
+  readonly queueLosses: readonly QueueLoss[];
+}
+
+/**
+ * A trade between other traders at a price where the player's order was
+ * already resting (TASK-4.5.1). Price-time priority gave it to an order ahead
+ * of the player's in the queue. Built from public data only: the player's own
+ * events and the public last trade price.
+ */
+export interface QueueLoss {
+  readonly at: number;
+  readonly priceTicks: number;
+  readonly side: 'buy' | 'sell';
+  readonly orderId: string;
+  /** The event that accepted the player's waiting order. */
+  readonly acceptedSeq: number;
+}
+
+export function queueLosses(events: readonly DomainEvent[], samples: readonly MarketSample[], rows: readonly FillRow[]): QueueLoss[] {
+  const open = new Map<string, { side: 'buy' | 'sell'; priceTicks: number; remaining: number; at: number; seq: number }>();
+  const fills = new Map(rows.map((r) => [r.eventSeq, r]));
+  const out: QueueLoss[] = [];
+  let i = 0;
+  for (const sample of samples) {
+    for (; i < events.length && (events[i] as DomainEvent).at <= sample.at; i += 1) {
+      const e = events[i] as DomainEvent;
+      if (e.type === 'order_accepted' && e.order.kind === 'limit') open.set(e.order.id, { side: e.order.side, priceTicks: e.order.priceTicks, remaining: e.order.quantity, at: e.at, seq: e.seq });
+      else if (e.type === 'order_canceled' || e.type === 'order_expired') open.delete(e.orderId);
+      else if (e.type === 'fill') {
+        const r = fills.get(e.seq);
+        const order = r === undefined ? undefined : open.get(r.orderId);
+        if (r !== undefined && order !== undefined) {
+          order.remaining -= r.quantity;
+          if (order.remaining <= 0) open.delete(r.orderId);
+        }
+      }
+    }
+    const price = sample.othersTradeTicks;
+    if (price === null) continue;
+    for (const [orderId, o] of open) {
+      if (o.priceTicks === price && o.at < sample.at) {
+        out.push({ at: sample.at, priceTicks: price, side: o.side, orderId, acceptedSeq: o.seq });
+        break;
+      }
+    }
+  }
+  return out;
 }
 
 /**
@@ -182,6 +229,7 @@ export function debriefOf(snapshot: RunSnapshot, result: RunResult, mode: GameMo
     lesson: mainLesson({ stats, outs, twoSidedShare, largestPosition, max: scenario.portfolio.maxAbsInventory, events, samples }),
     pnlSources: pnlSources(rows, samples, result, scenario),
     newsMoments: newsMoments(events, samples, result.endedAtMs),
+    queueLosses: queueLosses(events, samples, rows),
   };
 }
 

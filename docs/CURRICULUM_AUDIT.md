@@ -17,14 +17,14 @@ This audit (TASK-3.7) records what each shipped lesson covers, how its numbers a
 | L08 | 3 | Quote Size | 3 | quotes, risk | market_sandbox | Q009 | L07 | S03 | S03 | `technical_review` |
 | L09 | 3 | Quote Skew | 3 | quotes, inventory | quote_spread | Q010 | L08 | S03 | S03 | `technical_review` |
 | L10 | 4 | Limit and Market Orders | 3 | order-types, order-book | order_trace | Q011 | L03 | S01 | S01 | `technical_review` |
-| L11 | 4 | Price-Time Priority | 3 | order-book | order_trace | Q012 | L10 | S01 (stand-in until Phase 4) | S07 | `technical_review` |
+| L11 | 4 | Price-Time Priority | 3 | order-book | order_trace | Q012 | L10 | S07 | S07 | `technical_review` |
 | L12 | 4 | Partial Fills and Cancels | 3 | order-book, order-types | order_trace | Q013 | L10 | S01 | S01 | `technical_review` |
 | L13 | 5 | Cash, Inventory and Equity | 3 | risk, accounting | market_sandbox | Q014 | L08 | S03 | S03 | `technical_review` |
 | L14 | 5 | Drawdown and Position Limits | 3 | risk | market_sandbox | Q015 | L13 | S09 | S09 | `technical_review` |
 | L15 | 5 | Adverse Selection | 3 | risk, information | market_sandbox | Q016 | L13, L05 | S04 | S04 | `technical_review` |
 | L16 | 6 | Public News | 3 | news, risk | market_sandbox, market_sandbox | Q017 | L14 | S05 | S05 | `technical_review` |
 | L17 | 6 | Volatility Regimes | 3 | volatility, quotes | market_sandbox, market_sandbox | Q018 | L16, L06 | S09 | S09 | `technical_review` |
-| L18 | 6 | Competition and Order Flow | 3 | order-book, competition | order_trace | Q019 | L11 | S01 (stand-in until Phase 4) | S07 | `technical_review` |
+| L18 | 6 | Competition and Order Flow | 3 | order-book, competition | order_trace | Q019 | L11 | S07 | S07 | `technical_review` |
 | L19 | 7 | The Reference Market Maker | 3 | models, inventory | market_sandbox | Q020 | L09, L13 | S03 | S03 | `technical_review` |
 | L20 | 7 | Risk Aversion and the Reservation Price | 3 | models, risk | quote_spread | Q021 | L19 | S09 | S09 | `technical_review` |
 | L21 | 7 | Stylized Stochastic Quotes: What the Model Assumes | 3 | models | market_sandbox | Q022 | L20 | S04 | S04 | `technical_review` |

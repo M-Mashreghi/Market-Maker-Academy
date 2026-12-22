@@ -44,8 +44,8 @@
     }
   ],
   "practice": {
-    "scenarioId": "S01",
-    "text": "Play a Classic session and notice when other makers' quotes are better than yours: those trades go to them."
+    "scenarioId": "S07",
+    "text": "Play Rival Market Maker. Notice when the rival's quote is better than yours: those trades go to the rival. Then improve on it by 1 tick and compare your fills."
   },
   "checkQuestionIds": [
     "Q019"

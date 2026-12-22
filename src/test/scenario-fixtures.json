@@ -215,5 +215,40 @@
       "rejections": [],
       "finalEventDigest": "b34d47cf1bbe0eea30f92b6797ea3f9b2b4a010d31edc3913628fe9b0aecca1a"
     }
+  ],
+  "S07": [
+    {
+      "policy": "no action",
+      "seed": "rivalmaker",
+      "fills": 0,
+      "boughtUnits": 0,
+      "soldUnits": 0,
+      "finalPosition": 0,
+      "pnlMinor": 0,
+      "rejections": [],
+      "finalEventDigest": "48fbab340e9bd4d14d3ca06e87387122f0d7500c0591dc8b4516beab6d58dc59"
+    },
+    {
+      "policy": "joins the rival",
+      "seed": "rivalmaker",
+      "fills": 20,
+      "boughtUnits": 17,
+      "soldUnits": 14,
+      "finalPosition": 3,
+      "pnlMinor": 63,
+      "rejections": [],
+      "finalEventDigest": "b2788b32730686ab617aad82851e497ffd58cd9d7218604db92f30407d65b17a"
+    },
+    {
+      "policy": "improves on the rival",
+      "seed": "rivalmaker",
+      "fills": 23,
+      "boughtUnits": 20,
+      "soldUnits": 17,
+      "finalPosition": 3,
+      "pnlMinor": 23,
+      "rejections": [],
+      "finalEventDigest": "d8b856e54861d28154f2fd1baa2bf1f2f2f08c86f0cb204d73298c46ba4dafed"
+    }
   ]
 }

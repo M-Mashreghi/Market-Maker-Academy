@@ -133,6 +133,11 @@ function Objectives({ d, mode }: { readonly d: Debrief; readonly mode: GameMode 
       <p>
         Your largest position was {d.largestPosition} units against a limit of {mode.scenario.portfolio.maxAbsInventory}, and units held while the price moved {d.pnlSources.inventoryMinor < 0 ? 'cost you' : 'earned you'} {money(Math.abs(d.pnlSources.inventoryMinor))}.
       </p>
+      {d.queueLosses.length > 0 && (
+        <p>
+          {d.queueLosses.length} {d.queueLosses.length === 1 ? 'trade' : 'trades'} between other traders happened at a price where your order was already waiting. The first: at {clockText(d.queueLosses[0]?.at ?? 0)} a trade at {d.queueLosses[0]?.priceTicks} ticks, while your {d.queueLosses[0]?.side} order {d.queueLosses[0]?.orderId} (event {d.queueLosses[0]?.acceptedSeq}) rested at that price. Orders at the same price fill in the order they arrived, so an earlier order at your price was filled instead. A better price, or keeping your place in the queue, wins such trades.
+        </p>
+      )}
       {d.newsMoments.length > 0 && (
         <>
           <p>Public news and what your position did then:</p>

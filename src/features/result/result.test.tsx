@@ -12,6 +12,8 @@ import { startRunFromId } from '../play/runSetup';
 import { debriefOf, doNothingPnl, maxDrawdown } from './debrief';
 import { findFinishedRun, rememberFinishedRun } from './finishedRuns';
 import { ResultScreen } from './ResultScreen';
+import { JOIN } from '../../test/scenarioFixtures';
+import { playPolicyThroughAdapter } from '../../test/scenarioPolicies';
 
 afterEach(cleanup);
 const classic = GAME_MODES[0] as GameMode;
@@ -208,5 +210,17 @@ describe('objective-specific explanations and the after-run reveal (TASK-4.3)', 
     adapter.advanceTo(60_000);
     expect(adapter.reveal()).toBeNull();
     expect(finish('classic-sources04', () => undefined).reveal).toBeNull();
+  });
+});
+
+describe('queue priority explanation (TASK-4.5.1)', () => {
+  it('names a trade that went to an earlier order at the player price, with the accepting event', () => {
+    const rival = findMode('rival') as GameMode;
+    const r = playPolicyThroughAdapter(rival, 'rivalmaker', JOIN);
+    rememberFinishedRun({ runId: 'rival-rivalmaker', result: r.result, snapshot: r.snapshot, reveal: null });
+    render(<ResultScreen runId="rival-rivalmaker" />);
+    expect(screen.getByRole('region', { name: "This scenario's objectives and risks" })).toHaveTextContent(
+      '3 trades between other traders happened at a price where your order was already waiting. The first: at 0:22 a trade at 10000 ticks, while your buy order b2 (event 9) rested at that price.',
+    );
   });
 });

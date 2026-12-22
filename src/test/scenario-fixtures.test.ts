@@ -2,13 +2,14 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { modeForScenario, type GameMode } from '../features/play/modes';
-import { BALANCE_SEEDS, FIXTURES, fixtureOutcomes, IGNORES_INVENTORY, NEWS_AWARE, POLICY_LABEL, SKEWED, STALE, TIGHT, WIDE } from './scenarioFixtures';
+import { BALANCE_SEEDS, FIXTURES, fixtureOutcomes, IGNORES_INVENTORY, IMPROVE, JOIN, NEWS_AWARE, POLICY_LABEL, SKEWED, STALE, TIGHT, WIDE } from './scenarioFixtures';
 import { createGameAdapter } from '../app/gameAdapter';
 import { createEngine, ENGINE_VERSION, isRejection, revealRun } from '../core/sim';
 import { startRunFromId } from '../features/play/runSetup';
 import type { OrderId, PriceTicks, Quantity } from '../core/types';
 import { summarizeReveal } from '../features/result/reveal';
-import { IDLE, playPolicy, type PolicyOutcome } from './scenarioPolicies';
+import { debriefOf } from '../features/result/debrief';
+import { IDLE, playPolicy, playPolicyThroughAdapter, type PolicyOutcome } from './scenarioPolicies';
 
 const FIXTURE = join(import.meta.dirname, 'scenario-fixtures.json');
 type Pinned = Record<string, PolicyOutcome[]>;
@@ -159,6 +160,38 @@ describe('balance of S06 Liquidity Drought', () => {
     }
     const mean = (mode: GameMode) => BALANCE_SEEDS.reduce((n, seed) => n + averageSpread(mode, seed), 0) / BALANCE_SEEDS.length;
     expect(mean(drought)).toBeGreaterThan(mean(classic));
+  });
+});
+
+describe('balance of S07 Rival Market Maker', () => {
+  const mode = modeForScenario('S07') as GameMode;
+  const runs = BALANCE_SEEDS.map((seed) => ({ seed, join: playPolicy(mode, seed, JOIN).outcome, improve: playPolicy(mode, seed, IMPROVE).outcome }));
+  const losses = (seed: string, policy: typeof JOIN) => {
+    const r = playPolicyThroughAdapter(mode, seed, policy);
+    return debriefOf(r.snapshot, r.result, mode).queueLosses;
+  };
+
+  it('gives fills to the better price: improving on the rival fills more in total and on most seeds, not on every one', () => {
+    const total = (k: 'join' | 'improve') => runs.reduce((n, r) => n + r[k].fills, 0);
+    expect(total('improve')).toBeGreaterThan(total('join'));
+    expect(runs.filter((r) => r.improve.fills > r.join.fills).length).toBeGreaterThan(runs.length / 2);
+  });
+
+  it('shows trades lost to queue priority when joining the rival, and they never happen at a price the player was not resting at', () => {
+    const joined = BALANCE_SEEDS.map((seed) => losses(seed, JOIN));
+    expect(joined.filter((l) => l.length > 0).length).toBeGreaterThan(BALANCE_SEEDS.length / 2);
+    const r = playPolicyThroughAdapter(mode, 'balance1', JOIN);
+    for (const l of debriefOf(r.snapshot, r.result, mode).queueLosses) {
+      const accepted = r.snapshot.events[l.acceptedSeq];
+      expect(accepted?.type).toBe('order_accepted');
+      if (accepted?.type === 'order_accepted' && accepted.order.kind === 'limit') expect(accepted.order.priceTicks).toBe(l.priceTicks);
+    }
+  });
+
+  it('the S07 walkthrough reports the queue losses of the fixture runs', () => {
+    const doc = readFileSync(join(import.meta.dirname, '../../docs/scenarios/S07.md'), 'utf8');
+    expect(doc).toContain(`| Joins the rival | ${losses('rivalmaker', JOIN).length} |`);
+    expect(doc).toContain(`| Improves on the rival | ${losses('rivalmaker', IMPROVE).length} |`);
   });
 });
 
