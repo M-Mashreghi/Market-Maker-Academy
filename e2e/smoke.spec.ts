@@ -23,7 +23,9 @@ test.describe('static app smoke', () => {
     expect(externalRequests).toEqual([]);
   });
 
-  test('skip link is the first keyboard stop and moves focus to main', async ({ page }) => {
+  test('skip link is the first keyboard stop and moves focus to main', async ({ page, browserName }) => {
+    // Playwright's WebKit for Windows never moves focus with Tab (KNOWN_LIMITATIONS.md); Chromium and Firefox run this.
+    test.skip(browserName === 'webkit', 'WebKit on Windows: no Tab focus navigation in the test browser');
     await page.goto('/');
     await page.keyboard.press('Tab');
     const skip = page.getByRole('link', { name: 'Skip to main content' });

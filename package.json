@@ -15,10 +15,11 @@
     "lint": "eslint . --max-warnings 0",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:e2e": "playwright test --trace off",
+    "test:e2e": "playwright test --trace off --project=chromium --project=phone-chromium --project=phone-webkit",
     "check:plan": "python3 scripts/check_plan.py && python3 scripts/verify_examples.py && python3 scripts/check_governance.py && python3 -m unittest discover -s scripts/tests",
     "verify": "npm run typecheck && npm run lint && npm run test && npm run build",
-    "audit:deps": "npm audit --audit-level=moderate"
+    "audit:deps": "npm audit --audit-level=moderate",
+    "test:e2e:browsers": "playwright test --trace off --project=firefox --project=webkit --workers=2"
   },
   "dependencies": {
     "react": "^19.3.1",

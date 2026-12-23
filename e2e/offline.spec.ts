@@ -5,7 +5,9 @@ import { expect, test } from '@playwright/test';
  * a built-in scenario plays with the network turned off. Uses the production
  * build served by `vite preview`, so the real generated service worker runs.
  */
-test('after one online visit, the app reloads and a built-in scenario plays offline', async ({ page, context }) => {
+test('after one online visit, the app reloads and a built-in scenario plays offline', async ({ page, context, browserName }) => {
+  // Playwright's WebKit for Windows fails any reload while emulating offline ("internal error"); see KNOWN_LIMITATIONS.md.
+  test.skip(browserName === 'webkit', 'WebKit on Windows: offline reload unsupported in the test browser');
   await page.goto('/');
   await expect(page.getByRole('status').filter({ hasText: 'Ready to work offline' })).toBeVisible({ timeout: 20_000 });
   await page.waitForFunction(async () => (await navigator.serviceWorker.ready).active?.state === 'activated');

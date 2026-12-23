@@ -55,7 +55,9 @@ test('back and forward navigation restore each screen', async ({ page }) => {
   await expect(page).toHaveTitle('Play - Market Maker Academy');
 });
 
-test('the keyboard reaches every primary navigation link in order and can follow it', async ({ page }) => {
+test('the keyboard reaches every primary navigation link in order and can follow it', async ({ page, browserName }) => {
+  // Playwright's WebKit for Windows never moves focus with Tab (see KNOWN_LIMITATIONS.md); Chromium and Firefox run this.
+  test.skip(browserName === 'webkit', 'WebKit on Windows: no Tab focus navigation in the test browser');
   await page.goto('/');
   await page.keyboard.press('Tab'); // skip link
   await page.keyboard.press('Tab'); // brand

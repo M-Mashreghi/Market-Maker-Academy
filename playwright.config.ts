@@ -18,7 +18,18 @@ export default defineConfig({
     baseURL: `http://127.0.0.1:${PORT}`,
     trace: 'off',
   },
-  projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
+  // Visual baselines are per platform; a platform without one records it on first run (TASK-8.7.4).
+  updateSnapshots: 'missing',
+  expect: { toHaveScreenshot: { maxDiffPixelRatio: 0.01, animations: 'disabled' } },
+  // TASK-8.7: `npm run test:e2e` runs every suite in Chromium plus the phone suites;
+  // `npm run test:e2e:browsers` runs every suite in Firefox and WebKit. The release gate runs both.
+  projects: [
+    { name: 'chromium', use: { ...devices['Desktop Chrome'] }, testIgnore: /touch\.spec\.ts/ },
+    { name: 'phone-chromium', use: { ...devices['Pixel 7'] }, testMatch: /touch\.spec\.ts/ },
+    { name: 'phone-webkit', use: { ...devices['iPhone 14'] }, testMatch: /touch\.spec\.ts/ },
+    { name: 'firefox', use: { ...devices['Desktop Firefox'] }, testIgnore: /(touch|visual)\.spec\.ts/ },
+    { name: 'webkit', use: { ...devices['Desktop Safari'] }, testIgnore: /(touch|visual)\.spec\.ts/ },
+  ],
   webServer: {
     command: `npm run build && npx vite preview --host 127.0.0.1 --port ${PORT} --strictPort`,
     url: `http://127.0.0.1:${PORT}`,

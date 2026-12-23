@@ -5,17 +5,22 @@ import { expect, test } from '@playwright/test';
  * keyboard -> read its rules -> Start -> round 1 of a seeded run, without any
  * account. Reloading the run link rebuilds the same run.
  */
-test('choosing a mode starts a seeded run that survives reload', async ({ page }) => {
+test('choosing a mode starts a seeded run that survives reload', async ({ page, browserName }) => {
   await page.goto('/');
   await page.getByRole('link', { name: 'Play free' }).click();
   await page.getByRole('radio', { name: /^Classic/ }).focus();
   await page.keyboard.press('ArrowDown');
   await expect(page.getByRole('radio', { name: /^Tight or Wide\?/ })).toBeChecked();
-  // Arrow keys wrap around the group: up from the first mode reaches the last one, then the one before it.
-  await page.keyboard.press('ArrowUp');
-  await page.keyboard.press('ArrowUp');
-  await expect(page.getByRole('radio', { name: /^Multi-Regime Tournament/ })).toBeChecked();
-  await page.keyboard.press('ArrowUp');
+  if (browserName === 'webkit') {
+    // These are native radio buttons; WebKit stops at the ends of the group instead of wrapping.
+    await page.getByRole('radio', { name: /^Volatility Storm/ }).check();
+  } else {
+    // Arrow keys wrap around the group: up from the first mode reaches the last one, then the one before it.
+    await page.keyboard.press('ArrowUp');
+    await page.keyboard.press('ArrowUp');
+    await expect(page.getByRole('radio', { name: /^Multi-Regime Tournament/ })).toBeChecked();
+    await page.keyboard.press('ArrowUp');
+  }
   await expect(page.getByRole('radio', { name: /^Volatility Storm/ })).toBeChecked();
   await expect(page.getByRole('region', { name: 'Volatility Storm: rules' })).toContainText('90 seconds of simulated market time');
   await page.getByRole('button', { name: 'Start Volatility Storm' }).click();
