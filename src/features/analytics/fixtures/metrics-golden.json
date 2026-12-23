@@ -1,0 +1,44 @@
+{
+  "description": "Hand-calculated metrics (TASK-6.2). Expected values were computed by hand from the inputs; see the comments in metrics.test.ts. Never regenerate from code.",
+  "input": {
+    "points": [
+      { "at": 0, "cashMinor": 1000, "position": 2, "markTicks": 100 },
+      { "at": 1000, "cashMinor": -1971, "position": 5, "markTicks": 99 },
+      { "at": 4000, "cashMinor": 2107, "position": 1, "markTicks": 101 },
+      { "at": 5000, "cashMinor": 2107, "position": 1, "markTicks": 98 },
+      { "at": 11000, "cashMinor": 2107, "position": 1, "markTicks": 104 },
+      { "at": 12000, "cashMinor": 4126, "position": -1, "markTicks": 101 },
+      { "at": 17000, "cashMinor": 4126, "position": -1, "markTicks": 100 },
+      { "at": 25000, "cashMinor": 1126, "position": 2, "markTicks": 100 },
+      { "at": 30000, "cashMinor": 1126, "position": 2, "markTicks": 103 }
+    ],
+    "fills": [
+      { "at": 1000, "side": "buy", "quantity": 3, "priceTicks": 99, "feeMinor": 1 },
+      { "at": 4000, "side": "sell", "quantity": 4, "priceTicks": 102, "feeMinor": 2 },
+      { "at": 12000, "side": "sell", "quantity": 2, "priceTicks": 101, "feeMinor": 1 },
+      { "at": 25000, "side": "buy", "quantity": 3, "priceTicks": 100, "feeMinor": 0 }
+    ],
+    "acceptedOrders": 5,
+    "acceptedQuantity": 14,
+    "rejectedOrders": 1,
+    "endMs": 30000,
+    "finalMarkTicks": 103,
+    "tickValueMinor": 10,
+    "startMidTicks": 100,
+    "startInventory": 2,
+    "startCashMinor": 1000
+  },
+  "expected": {
+    "equity": [3000, 2979, 3117, 3087, 3147, 3116, 3126, 3126, 3186],
+    "drawdown": { "amountMinor": 31, "peakAt": 11000, "troughAt": 12000, "shareOfPeak": "31/3147" },
+    "inventory": { "maxAbsPosition": 5, "maxAbsChange": 3, "timeWeightedAbsChange": "56000/30000" },
+    "fillRatio": { "filledQuantity": 12, "acceptedQuantity": 14, "ratio": "12/14" },
+    "markouts": [
+      { "horizonMs": 1000, "measured": 4, "tooLate": 0, "averageTicks": "4/4", "totalMinor": 160 },
+      { "horizonMs": 5000, "measured": 4, "tooLate": 0, "averageTicks": "7/4", "totalMinor": 240 },
+      { "horizonMs": 10000, "measured": 3, "tooLate": 1, "averageTicks": "7/3", "totalMinor": 210 },
+      { "horizonMs": 30000, "measured": 0, "tooLate": 4, "averageTicks": null, "totalMinor": null }
+    ],
+    "pnl": { "realizedMinor": 130, "markToMarketMinor": 60, "feesMinor": 4, "pnlMinor": 186, "openPosition": 2 }
+  }
+}

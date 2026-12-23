@@ -19,6 +19,15 @@ Let `cash_t` include all executed trades and fees, `inventory_t` be signed units
 - **Post-fill markout:** signed reference price change after fixed virtual time horizon, measured per fill; report unavailable at horizon edge.
 - **Adverse selection:** avoid overstating inference; negative markouts are a proxy, not proof of informed counterparties.
 
+## Implemented measures (TASK-6.2)
+`src/features/analytics/metrics.ts` computes, from the player's own fills and orders and the public price path only:
+- **Equity curve and largest fall:** equity at each point is cash plus position times the public mark; the largest fall is the biggest drop from an earlier high, in money, with its times and, when the high is above zero, as a share of it.
+- **Inventory path:** largest absolute position, largest change from the starting units, and the time-weighted average distance from the starting units.
+- **Fill ratio:** units filled divided by units in **accepted** orders; cancelled and expired units stay in the denominator, refused orders are counted separately and are not in it.
+- **Markouts:** at 1, 5, 10 and 30 seconds of virtual time after each fill, the public mark against the fill price, signed in the player's favor, per fill and weighted by quantity in money; fills closer to the end than a horizon are counted as "too late", not as zero.
+- **Realized and mark-to-market:** first-in, first-out lots (starting units are one lot at the starting mid), all exact integers; realized plus open units at the final mark minus fees equals the run's profit or loss exactly.
+- **Missing data:** a measure that cannot be computed (no accepted orders, no fills, one price point, a zero-length session) is reported as unavailable with the reason, never as zero. Golden values are hand-calculated in `src/features/analytics/fixtures/metrics-golden.json`.
+
 ## Score principles
 No universal arbitrary P&L-to-100 mapping. Each scenario defines explicit objectives, weights and minimum safety constraints, tuned against documented reference bots and seed fixtures. Suggested high-level dimensions (weights per scenario):
 - pricing quality and quote competitiveness;

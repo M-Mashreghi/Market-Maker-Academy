@@ -10,6 +10,8 @@ import { parseRunId } from '../play/runSetup';
 import { debriefOf, type Debrief } from './debrief';
 import { findFinishedRun, type FinishedRun } from './finishedRuns';
 import { RevealPanel } from './RevealPanel';
+import { metricsOfRun } from '../analytics/fromRun';
+import { MetricsPanel } from '../analytics/MetricsPanel';
 
 /** Debrief of a finished run (TASK-2.7.4). */
 export function ResultScreen({ runId }: { readonly runId: string }) {
@@ -41,6 +43,7 @@ export function ResultScreen({ runId }: { readonly runId: string }) {
 
 function DebriefView({ run, mode }: { readonly run: FinishedRun; readonly mode: GameMode }) {
   const d = useMemo(() => debriefOf(run.snapshot, run.result, mode), [run, mode]);
+  const metrics = useMemo(() => metricsOfRun(run.snapshot.events, run.snapshot.samples, run.result, mode.scenario), [run, mode]);
   const { result } = d;
   const { view, samples, events } = run.snapshot;
   const { scenario } = mode;
@@ -81,6 +84,7 @@ function DebriefView({ run, mode }: { readonly run: FinishedRun; readonly mode: 
       </Panel>
       <Measures d={d} max={scenario.portfolio.maxAbsInventory} />
       <Sources d={d} />
+      <MetricsPanel metrics={metrics} />
       <Objectives d={d} mode={mode} />
       {d.chapters.length > 0 && <Chapters d={d} />}
       {run.reveal !== null && <RevealPanel reveal={run.reveal} informedTrader={scenario.agents.some((a) => a.type === 'informed_trader')} />}
