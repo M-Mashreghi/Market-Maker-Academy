@@ -142,6 +142,7 @@ function grade(q: Question, r: QuestionResponse): Graded {
  * makes the response invalid (score 0).
  */
 export function choiceScore(correctIds: readonly string[], optionIds: readonly string[], chosen: readonly string[]): number {
+  if (chosen.length > optionIds.length) return 0;
   const set = new Set(chosen);
   if (set.size !== chosen.length || chosen.some((id) => !optionIds.includes(id)) || set.size === 0) return 0;
   const right = correctIds.filter((id) => set.has(id)).length;
@@ -212,6 +213,9 @@ function deepFreeze<T>(value: T): T {
   return value;
 }
 
+/** The longest typed answer read at all (TASK-5.7.4); inputs also stop there. */
+export const MAX_INPUT_LENGTH = 32;
+
 /** The largest magnitude a typed answer may have. */
 export const MAX_TYPED = 1e12;
 
@@ -225,6 +229,7 @@ const GROUPED = /^-?\d{1,3}(,\d{3})+(\.\d*)?$/;
  * the number and anything beyond +/-1e12 are refused.
  */
 export function parseTypedNumber(text: string): number | null {
+  if (text.length > MAX_INPUT_LENGTH) return null;
   const t = text.trim();
   if (!PLAIN.test(t) && !GROUPED.test(t)) return null;
   const n = Number(t.replaceAll(',', ''));
@@ -245,6 +250,7 @@ function unitForms(unit: string): readonly string[] {
  * refused as the wrong unit rather than guessed.
  */
 export function parseNumericAnswer(text: string, unit: string): NumericParse {
+  if (text.length > MAX_INPUT_LENGTH) return { ok: false, reason: 'not_a_number' };
   const t = text.trim();
   if (t === '') return { ok: false, reason: 'empty' };
   const m = /^(.*?)\s*([a-zA-Z%][a-zA-Z ]*)$/.exec(t);

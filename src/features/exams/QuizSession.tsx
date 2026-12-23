@@ -15,6 +15,10 @@ import {
 } from "../academy/CheckQuestion";
 import { percentOf } from "./quizzes";
 
+/** Honest limit of a static app (TASK-5.7.5): there is no server to keep the key away from the browser. */
+export const ANSWER_SECRECY =
+  "The whole app runs in your browser, so the answers are part of the page's code. Anyone who looks can find them; these quizzes are for practice and are not protected against cheating.";
+
 export interface QuizView {
   readonly id: string;
   readonly title: string;
@@ -118,6 +122,7 @@ export function QuizSession({
           </li>
           <li>{(quiz.variant ?? 0) === 0 ? 'Questions come in lesson order.' : `Questions come in a shuffled order (variant ${quiz.variant ?? 0}); your score does not depend on the order.`}</li>
           <li>Your score is saved in this browser only.</li>
+          <li>{ANSWER_SECRECY}</li>
         </ul>
         <p>
           {past === null
@@ -268,7 +273,7 @@ export function QuizSession({
                   setResponses((all) => all.map((x, j) => (j === i ? r : x)))
                 }
               />
-              <HintList hints={hints[i] ?? []} />
+              <HintList hints={hints[i] ?? []} total={c.question.hintCount} />
             </fieldset>
           </div>
         ))}

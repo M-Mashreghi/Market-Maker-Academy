@@ -28,7 +28,7 @@ export function ExamsIndex({ academy, store = appProgress() }: { readonly academ
   const quizzes = quizzesOf(academy);
   return (
     <>
-      <p>Knowledge quizzes, one per academy level, and timed decision exams on a fixed market, graded the same way every time. Scores stay in this browser and are not certificates.</p>
+      <p>Knowledge quizzes, one per academy level, and timed decision exams on a fixed market, graded the same way every time. Scores stay in this browser and are not certificates. Answers ship inside the app, so they are not hidden from anyone who reads its code.</p>
       <table className="skills-table">
         <caption>Knowledge quizzes</caption>
         <thead>

@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { SHIPPED_ACADEMY } from '../../content/content';
 import { createMemoryProgress, parseProgress } from '../../content/progress';
 import { channelFor } from '../academy/CheckQuestion';
-import { QuizSession } from './QuizSession';
+import { ANSWER_SECRECY, QuizSession } from './QuizSession';
 import { percentOf, quizzesOf } from './quizzes';
 import { examScreen, examsScreen } from './screens';
 
@@ -141,6 +141,25 @@ describe('quiz session (TASK-5.3)', () => {
     await user.click(screen.getByRole('button', { name: 'Next' }));
     await user.click(screen.getByRole('button', { name: 'Show a hint' }));
     expect(screen.getByRole('list', { name: 'Hints' })).toHaveTextContent('A market order always trades at once');
+  });
+
+  it('accessibility (TASK-5.7.6): the rules disclose that answers ship with the app, the last hint takes focus, and a variant says its order', async () => {
+    const store = createMemoryProgress();
+    const user = userEvent.setup();
+    render(<QuizSession quiz={view} store={store} />);
+    expect(screen.getByText(ANSWER_SECRECY)).toBeInTheDocument();
+    expect(screen.getByText('Questions come in lesson order.')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Start quiz' }));
+    await user.click(screen.getByRole('button', { name: 'Next' }));
+    for (;;) {
+      const more = screen.queryByRole('button', { name: /^Show (a|another) hint$/ });
+      if (more === null) break;
+      await user.click(more);
+    }
+    expect(screen.getByRole('list', { name: 'Hints' })).toHaveFocus();
+    cleanup();
+    render(<QuizSession quiz={{ ...view, variant: 2 }} store={store} />);
+    expect(screen.getByText('Questions come in a shuffled order (variant 2); your score does not depend on the order.')).toBeInTheDocument();
   });
 });
 

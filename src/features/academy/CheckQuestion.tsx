@@ -1,5 +1,5 @@
-import { useId, useState } from 'react';
-import { gradeResponse, hintOf, parseNumericAnswer, parseTypedNumber, publicQuestion, type GradeResult, type PublicQuestion, type QuestionResponse } from '../../content/grading';
+import { useEffect, useId, useRef, useState } from 'react';
+import { gradeResponse, hintOf, MAX_INPUT_LENGTH, parseNumericAnswer, parseTypedNumber, publicQuestion, type GradeResult, type PublicQuestion, type QuestionResponse } from '../../content/grading';
 import type { ProgressStore } from '../../content/progress';
 import type { Question } from '../../content/schema';
 import { Button } from '../../shared/ui';
@@ -45,7 +45,7 @@ export function CheckQuestion({ channel, store }: { readonly channel: QuestionCh
     <fieldset className="check-question">
       <legend>{question.prompt}</legend>
       <QuestionInput question={question} onChange={change} />
-      <HintList hints={hints} />
+      <HintList hints={hints} total={question.hintCount} />
       <p>
         <Button variant="secondary" disabled={response === null} onClick={check}>
           Check answer
@@ -84,10 +84,21 @@ export function QuestionInput({ question, onChange }: { readonly question: Publi
   return null;
 }
 
-export function HintList({ hints }: { readonly hints: readonly string[] }) {
+/**
+ * Hints shown so far. When the last hint appears, the "Show another hint"
+ * button disappears, so focus moves to the list instead of being lost (TASK-5.7.6).
+ */
+export function HintList({ hints, total }: { readonly hints: readonly string[]; readonly total: number }) {
+  const list = useRef<HTMLUListElement>(null);
+  const shown = hints.length;
+  const previous = useRef(shown);
+  useEffect(() => {
+    if (shown > previous.current && shown === total) list.current?.focus();
+    previous.current = shown;
+  }, [shown, total]);
   if (hints.length === 0) return null;
   return (
-    <ul className="hints" aria-label="Hints">
+    <ul className="hints" aria-label="Hints" ref={list} tabIndex={-1}>
       {hints.map((h) => (
         <li key={h}>{h}</li>
       ))}
@@ -156,6 +167,7 @@ function NumericInput({ unit, onChange }: { readonly unit: string; readonly onCh
         id={id}
         className="ui-number-input"
         inputMode="decimal"
+        maxLength={MAX_INPUT_LENGTH}
         autoComplete="off"
         value={text}
         aria-invalid={invalid ? 'true' : 'false'}
@@ -229,10 +241,10 @@ function OrderInput({ book, onChange }: { readonly book: Extract<PublicQuestion,
       <p>
         {draft.kind === 'place_limit' && (
           <>
-            <label htmlFor={`${id}-price`}>Limit price (ticks)</label> <input id={`${id}-price`} className="ui-number-input" inputMode="numeric" autoComplete="off" value={draft.price} onChange={(e) => update({ price: e.target.value })} />{' '}
+            <label htmlFor={`${id}-price`}>Limit price (ticks)</label> <input id={`${id}-price`} className="ui-number-input" inputMode="numeric" maxLength={MAX_INPUT_LENGTH} autoComplete="off" value={draft.price} onChange={(e) => update({ price: e.target.value })} />{' '}
           </>
         )}
-        <label htmlFor={`${id}-quantity`}>Quantity (units)</label> <input id={`${id}-quantity`} className="ui-number-input" inputMode="numeric" autoComplete="off" value={draft.quantity} onChange={(e) => update({ quantity: e.target.value })} />
+        <label htmlFor={`${id}-quantity`}>Quantity (units)</label> <input id={`${id}-quantity`} className="ui-number-input" inputMode="numeric" maxLength={MAX_INPUT_LENGTH} autoComplete="off" value={draft.quantity} onChange={(e) => update({ quantity: e.target.value })} />
       </p>
     </>
   );

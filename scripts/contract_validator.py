@@ -270,7 +270,8 @@ def question_checks(q: dict[str, Any]) -> list[str]:
         option_ids = [o["id"] for o in q["options"]]
         if len(set(option_ids)) != len(option_ids):
             errors.append(f"$.options: option ids must be unique, found {option_ids}")
-        texts = [o["text"].strip().lower() for o in q["options"]]
+        # Texts that differ only in case, spacing or punctuation count as duplicates (TASK-5.7.3).
+        texts = [" ".join(re.sub(r"[^a-z0-9.+-]+", " ", o["text"].lower()).split()) for o in q["options"]]
         if q["schemaVersion"] >= 2 and len(set(texts)) != len(texts):
             errors.append("$.options: option texts must be unique")
         for i, cid in enumerate(q["correctIds"]):

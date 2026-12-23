@@ -10,6 +10,7 @@
 ## Integrity rules
 - Each question has a stable ID, schema version, learning objective, difficulty, source/reviewer status and feedback.
 - Never leak answers in DOM before submission in graded mode (note: static client cannot guarantee adversarial secrecy; use honesty rather than anti-cheat claims).
+  Status (TASK-5.7.5): views receive only a public question without key, explanation or tolerance (tested for every shipped question), the DOM shows no explanation before submission (unit and browser tests), and the quiz rules and the exams page say plainly that the answers ship inside the app and are not protected against cheating.
 - Numeric inputs reject NaN, infinity, oversized numbers and ambiguous separator parsing; support negative values and zero when valid.
 - For multiple-choice, shuffle choices with a seeded view RNG but preserve stable answer ids and grade from ids, not displayed position.
 - An exam is not an official certification; a locally graded score is unverified.

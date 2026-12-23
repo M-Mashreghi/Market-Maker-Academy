@@ -11,6 +11,7 @@ test('a learner completes a quiz by keyboard, confirms, reviews solutions and se
   await table.getByRole('link', { name: 'Level 4: Execution and the order book' }).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Level 4: Execution and the order book');
 
+  await expect(page.getByText(/answers are part of the page's code/)).toBeVisible();
   await page.getByRole('button', { name: 'Start quiz' }).press('Enter');
   await expect(page.getByRole('heading', { name: 'Question 1 of 7' })).toBeFocused();
   const explanation = 'The order trades 3 at 10,002 and 4 at 10,003.';

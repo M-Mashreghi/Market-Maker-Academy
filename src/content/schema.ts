@@ -363,6 +363,9 @@ export function validateGlossary(value: unknown): Validated<Glossary> {
   return c.done(value);
 }
 
+/** An option's text for duplicate checks: lower case; letters, digits, signs and points kept. */
+export const optionKey = (text: string) => text.toLowerCase().replace(/[^a-z0-9.+-]+/g, ' ').trim();
+
 const QUESTION_FIELDS: Readonly<Record<string, readonly string[]>> = {
   single_select: ['options', 'correctIds'],
   multi_select: ['options', 'correctIds'],
@@ -405,7 +408,8 @@ export function validateQuestion(value: unknown): Validated<Question> {
       const ids = opts.map((o) => o.id);
       const correct = v.correctIds as string[];
       c.unique(ids, '$.options', 'option ids');
-      c.unique(opts.map((o) => o.text.trim().toLowerCase()), '$.options', 'option texts');
+      // Texts that differ only in case, spacing or punctuation count as duplicates (TASK-5.7.3).
+      c.unique(opts.map((o) => optionKey(o.text)), '$.options', 'option texts');
       c.unique(correct, '$.correctIds', 'answer ids');
       correct.forEach((id, i) => !ids.includes(id) && c.fail(`$.correctIds[${i}]`, `"${id}" is not an option id`));
       if (v.type === 'single_select' && correct.length !== 1) c.fail('$.correctIds', 'single_select needs exactly 1 correct id');
