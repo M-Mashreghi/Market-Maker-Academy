@@ -1,8 +1,10 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "id": "Q014",
+  "version": 1,
   "lessonId": "L13",
   "type": "single_select",
+  "difficulty": "intermediate",
   "prompt": "You buy 2 units at 9,998 and sell 1 at 10,002. The market price is 10,000. What is your equity change?",
   "options": [
     {

@@ -1,8 +1,10 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "id": "Q025",
+  "version": 1,
   "lessonId": "L24",
   "type": "single_select",
+  "difficulty": "advanced",
   "prompt": "A quote earns +8, +8, +8, -112 and -17 ticks on five seeds. What is its mean result?",
   "options": [
     {

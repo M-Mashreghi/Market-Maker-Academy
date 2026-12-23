@@ -52,7 +52,8 @@
     "text": "Play Rival Market Maker. Join the rival at its price for one round, then improve on it by 1 tick, and read which trades at your price went to an order ahead of yours."
   },
   "checkQuestionIds": [
-    "Q012"
+    "Q012",
+    "Q029"
   ],
   "reviewStatus": "technical_review"
 }

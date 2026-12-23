@@ -1,8 +1,10 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "id": "Q024",
+  "version": 1,
   "lessonId": "L23",
   "type": "single_select",
+  "difficulty": "advanced",
   "prompt": "You test 20 quote settings and report only the one with the best result. Which pitfall is this?",
   "options": [
     {

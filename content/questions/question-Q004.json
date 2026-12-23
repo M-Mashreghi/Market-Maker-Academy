@@ -1,8 +1,10 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "id": "Q004",
+  "version": 1,
   "lessonId": "L04",
   "type": "single_select",
+  "difficulty": "beginner",
   "prompt": "A claim pays 10 ticks times the face of one roll of a fair six-sided die. What is its expected value?",
   "options": [
     {

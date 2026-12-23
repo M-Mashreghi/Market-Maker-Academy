@@ -16,7 +16,7 @@ const lesson = (id: string) => academy.lessons.find((l) => l.id === id) as Lesso
 const textOf = (id: string) => lesson(id).blocks.map((b) => b.text).join('\n');
 const answerOf = (qid: string) => {
   const q = academy.questions.get(qid);
-  return q?.options.find((o) => q.correctIds.includes(o.id))?.text;
+  return q !== undefined && 'options' in q ? q.options.find((o) => q.correctIds.includes(o.id))?.text : undefined;
 };
 const n = (v: number) => v.toLocaleString('en-US', { maximumFractionDigits: 3 });
 const ev = (faces: Parameters<typeof expectedValue>[0]) => {
@@ -246,7 +246,7 @@ describe('honest claims', () => {
   it('no lesson or question promises profit or presents a simulated result as a real-world prediction', () => {
     const banned = /guarantee|risk[- ]free|sure profit|always (profit|win|make money)|will make money|real[- ]world (returns?|results?)|predicts? (the|real)/i;
     for (const l of academy.lessons) expect(`${l.title} ${l.summary} ${textOf(l.id)}`, l.id).not.toMatch(banned);
-    for (const q of academy.questions.values()) expect(`${q.prompt} ${q.options.map((o) => o.text).join(' ')} ${q.explanation}`, q.id).not.toMatch(banned);
+    for (const q of academy.questions.values()) expect(`${q.prompt} ${'options' in q ? q.options.map((o) => o.text).join(' ') : ''} ${q.hints.join(' ')} ${q.explanation}`, q.id).not.toMatch(banned);
     expect(textOf('L16')).toContain('not a forecast of how any real asset reacts to news');
   });
 });

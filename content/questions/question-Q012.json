@@ -1,8 +1,10 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "id": "Q012",
+  "version": 1,
   "lessonId": "L11",
   "type": "single_select",
+  "difficulty": "intermediate",
   "prompt": "At 10,002 the queue is Trader A (2 units), then you (2 units), then Trader B (3 units). A market buy of 3 arrives. How many of your units trade?",
   "options": [
     {

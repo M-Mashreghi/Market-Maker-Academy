@@ -72,7 +72,8 @@
     "text": "Play a Tight or Wide? session and ask yourself before each quote: what do I think one unit is worth right now?"
   },
   "checkQuestionIds": [
-    "Q004"
+    "Q004",
+    "Q026"
   ],
   "reviewStatus": "technical_review"
 }

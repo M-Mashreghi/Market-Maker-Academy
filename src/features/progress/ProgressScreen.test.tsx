@@ -6,7 +6,7 @@ import { SHIPPED_ACADEMY } from '../../content/content';
 import { recommendNext, skillLabel, skillSummaries } from '../../content/learning';
 import { createMemoryProgress, createProgressStore } from '../../content/progress';
 import { memoryBackend } from '../../storage/backend';
-import { CheckQuestion } from '../academy/CheckQuestion';
+import { CheckQuestion, channelFor } from '../academy/CheckQuestion';
 import { ProgressScreen } from './ProgressScreen';
 
 afterEach(cleanup);
@@ -62,7 +62,7 @@ describe('check question', () => {
     const store = createMemoryProgress();
     const q = academy.questions.get('Q004');
     if (q === undefined) throw new Error('Q004');
-    render(<CheckQuestion question={q} store={store} />);
+    render(<CheckQuestion channel={channelFor(q)} store={store} />);
     const check = screen.getByRole('button', { name: 'Check answer' });
     expect(check).toBeDisabled();
     await userEvent.click(screen.getByLabelText('30 ticks'));
@@ -109,5 +109,66 @@ describe('my progress screen', () => {
     await store.ready;
     render(<ProgressScreen academy={academy} store={store} />);
     expect(screen.getByText(/does not allow saving/)).toBeInTheDocument();
+  });
+});
+
+describe('check questions of every type (TASK-5.1)', () => {
+  const channel = (id: string) => {
+    const q = academy.questions.get(id);
+    if (q === undefined) throw new Error(id);
+    return channelFor(q);
+  };
+
+  it('never hands the answer key to the view', () => {
+    const c = channel('Q028');
+    expect(JSON.stringify(c.question)).not.toMatch(/expect|explanation/);
+    expect(Object.keys(c)).toEqual(['question', 'grade', 'hint']);
+  });
+
+  it('grades a typed number, refuses text that is not a number, and shows hints one at a time', async () => {
+    const store = createMemoryProgress();
+    render(<CheckQuestion channel={channel('Q026')} store={store} />);
+    const input = screen.getByLabelText('Your answer (ticks)');
+    await userEvent.type(input, 'abc');
+    expect(screen.getByText('Enter a number, such as 12 or 0.5.')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Check answer' })).toBeDisabled();
+    await userEvent.click(screen.getByRole('button', { name: 'Show a hint' }));
+    expect(screen.getByRole('list', { name: 'Hints' })).toHaveTextContent('Multiply each outcome by its probability');
+    await userEvent.click(screen.getByRole('button', { name: 'Show another hint' }));
+    expect(screen.queryByRole('button', { name: /hint/ })).toBeNull();
+    await userEvent.clear(input);
+    await userEvent.type(input, '0.4');
+    await userEvent.click(screen.getByRole('button', { name: 'Check answer' }));
+    expect(screen.getByRole('status')).toHaveTextContent('Correct.');
+    expect(store.attemptsOf('Q026')).toEqual({ attempts: 1, correct: 1, lastCorrect: true });
+  });
+
+  it('grades an order placed against a shown book', async () => {
+    const store = createMemoryProgress();
+    render(<CheckQuestion channel={channel('Q028')} store={store} />);
+    expect(screen.getByRole('table', { name: 'The order book for this question' })).toHaveTextContent('9998');
+    await userEvent.type(screen.getByLabelText('Limit price (ticks)'), '10002');
+    await userEvent.type(screen.getByLabelText('Quantity (units)'), '3');
+    await userEvent.click(screen.getByRole('button', { name: 'Check answer' }));
+    expect(screen.getByRole('status')).toHaveTextContent('Not quite.');
+    await userEvent.clear(screen.getByLabelText('Limit price (ticks)'));
+    await userEvent.type(screen.getByLabelText('Limit price (ticks)'), '10000');
+    await userEvent.click(screen.getByRole('button', { name: 'Check answer' }));
+    expect(screen.getByRole('status')).toHaveTextContent('Correct.');
+    await userEvent.selectOptions(screen.getByLabelText('Order type'), 'place_market');
+    expect(screen.queryByLabelText('Limit price (ticks)')).toBeNull();
+    await userEvent.click(screen.getByRole('button', { name: 'Check answer' }));
+    expect(screen.getByRole('status')).toHaveTextContent('Not quite.');
+    expect(store.attemptsOf('Q028')).toEqual({ attempts: 3, correct: 1, lastCorrect: false });
+  });
+
+  it('asks for every answer that applies on a multi-select question', async () => {
+    const store = createMemoryProgress();
+    render(<CheckQuestion channel={channel('Q027')} store={store} />);
+    expect(screen.getByText('Choose every answer that applies.')).toBeInTheDocument();
+    await userEvent.click(screen.getByLabelText(/The price usually moves against you/));
+    await userEvent.click(screen.getByLabelText(/Your buys tend to happen/));
+    await userEvent.click(screen.getByRole('button', { name: 'Check answer' }));
+    expect(screen.getByRole('status')).toHaveTextContent('Correct.');
   });
 });

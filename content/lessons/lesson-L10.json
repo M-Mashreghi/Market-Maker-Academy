@@ -54,7 +54,8 @@
     "text": "Play a Classic session. Your quotes are limit orders: watch them rest until someone crosses them."
   },
   "checkQuestionIds": [
-    "Q011"
+    "Q011",
+    "Q028"
   ],
   "reviewStatus": "technical_review"
 }

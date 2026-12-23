@@ -45,8 +45,13 @@ class SchemaKeywordTests(unittest.TestCase):
             cv.check_schema({"type": "object", "additionalProperties": {"type": "string"}})
         with self.assertRaisesRegex(cv.SchemaError, "must be anchored"):
             cv.check_schema({"type": "string", "pattern": "S[0-9]+"})
-        with self.assertRaisesRegex(cv.SchemaError, 'unsupported type "number"'):
-            cv.check_schema({"type": "number"})
+        with self.assertRaisesRegex(cv.SchemaError, 'unsupported type "null"'):
+            cv.check_schema({"type": "null"})
+        # "number" is supported since question v2 (TASK-5.1) and rejects non-finite values.
+        cv.check_schema({"type": "number"})
+        self.assertEqual(cv.validate(0.4, {"type": "number", "minimum": 0}), [])
+        self.assertEqual(cv.validate(True, {"type": "number"}), ["$: expected a finite number, found boolean true"])
+        self.assertEqual(cv.validate(-1, {"type": "number", "minimum": 0}), ["$: expected number >= 0, found -1"])
 
     def test_all_repository_schemas_use_only_supported_keywords(self):
         for kind, versions in cv.SCHEMA_REGISTRY.items():
@@ -282,6 +287,33 @@ class ScenarioRegimeTests(unittest.TestCase):
         s = self.scenario("S09")
         s["prerequisiteLessons"] = ["L1"]
         self.assertTrue(any(e.startswith("$.prerequisiteLessons[0]") for e in cv.validate_contract(s, "scenario")))
+
+
+class QuestionV2Tests(unittest.TestCase):
+    def question(self, qid):
+        return json.loads((cv.ROOT / "content" / "questions" / f"question-{qid}.json").read_text(encoding="utf-8"))
+
+    def test_every_type_is_accepted_and_malformed_keys_are_refused(self):
+        for qid in ("Q001", "Q026", "Q027", "Q028", "Q029"):
+            self.assertEqual(cv.validate_contract(self.question(qid), "question"), [], qid)
+        q = self.question("Q026")
+        del q["answer"]
+        self.assertEqual(cv.validate_contract(q, "question"), ['$: missing required property "answer" for a numeric question'])
+        q = self.question("Q026")
+        q["correctIds"] = ["A"]
+        self.assertEqual(cv.validate_contract(q, "question"), ['$: unexpected property "correctIds" for a numeric question'])
+        q = self.question("Q027")
+        q["correctIds"] = ["A", "B", "C", "D"]
+        self.assertEqual(cv.validate_contract(q, "question"), ["$.correctIds: multi_select needs at least one wrong option"])
+        q = self.question("Q027")
+        q["options"][1]["text"] = q["options"][0]["text"]
+        self.assertEqual(cv.validate_contract(q, "question"), ["$.options: option texts must be unique"])
+        q = self.question("Q028")
+        q["action"]["expect"]["minPriceTicks"] = 10_005
+        self.assertEqual(cv.validate_contract(q, "question"), ["$.action.expect: minPriceTicks is above maxPriceTicks: no answer can be correct"])
+        q = self.question("Q028")
+        q["action"]["book"]["bids"][0]["priceTicks"] = 10_002
+        self.assertEqual(cv.validate_contract(q, "question"), ["$.action.book: the best bid must be below the best ask"])
 
 
 class NegativeFixtureTests(unittest.TestCase):

@@ -1,8 +1,10 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "id": "Q007",
+  "version": 1,
   "lessonId": "L03",
   "type": "single_select",
+  "difficulty": "beginner",
   "prompt": "The asks are 3 units at 10,002, 4 units at 10,003 and 5 units at 10,005. What is the average price per unit of a market buy for 8 units?",
   "options": [
     {

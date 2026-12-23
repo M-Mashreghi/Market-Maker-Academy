@@ -1,8 +1,10 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "id": "Q001",
+  "version": 1,
   "lessonId": "L01",
   "type": "single_select",
+  "difficulty": "beginner",
   "prompt": "A market maker quotes bid $99.95 and ask $100.05. What is the quoted spread?",
   "options": [
     {

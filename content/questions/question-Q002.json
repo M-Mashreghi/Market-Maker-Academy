@@ -1,8 +1,10 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "id": "Q002",
+  "version": 1,
   "lessonId": "L02",
   "type": "single_select",
+  "difficulty": "beginner",
   "prompt": "A market maker quotes a bid of 9,998 ticks and an ask of 10,002 ticks. A customer sends a market buy for 1 unit. At what price does it trade?",
   "options": [
     {

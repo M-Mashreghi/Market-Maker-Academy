@@ -1,8 +1,10 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "id": "Q023",
+  "version": 1,
   "lessonId": "L22",
   "type": "single_select",
+  "difficulty": "advanced",
   "prompt": "You want to know whether a wider quote helps. Which comparison is fair?",
   "options": [
     {

@@ -1,8 +1,10 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "id": "Q016",
+  "version": 1,
   "lessonId": "L15",
   "type": "single_select",
+  "difficulty": "intermediate",
   "prompt": "You sold 2 units at 10,002. Later the market price is 10,058. What is the markout of that sale?",
   "options": [
     {

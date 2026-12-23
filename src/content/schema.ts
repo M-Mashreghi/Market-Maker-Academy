@@ -90,17 +90,45 @@ export interface QuestionOption {
   readonly text: string;
 }
 
-export interface Question {
-  readonly schemaVersion: 1;
+export type QuestionDifficulty = 'beginner' | 'intermediate' | 'advanced';
+
+/** Fields every question has (question schema v2, TASK-5.1). */
+interface QuestionBase {
+  readonly schemaVersion: 2;
+  /** Stable id; `version` grows when the question's meaning or key changes. */
   readonly id: string;
+  readonly version: number;
   readonly lessonId: LessonId;
-  readonly type: 'single_select' | 'multi_select';
+  readonly difficulty: QuestionDifficulty;
   readonly prompt: string;
-  readonly options: readonly QuestionOption[];
-  readonly correctIds: readonly string[];
+  /** Up to three hints, shown one at a time on request; empty when absent in the file. */
+  readonly hints: readonly string[];
   readonly explanation: string;
   readonly reviewStatus: ReviewStatus;
 }
+
+export interface BookLevel {
+  readonly priceTicks: number;
+  readonly quantity: number;
+}
+
+/** The order an action question expects: kind, side and inclusive ranges. */
+export interface ExpectedOrder {
+  readonly kind: 'place_limit' | 'place_market';
+  readonly side: 'buy' | 'sell';
+  /** Inclusive limit price range; only for limit orders. */
+  readonly minPriceTicks?: number;
+  readonly maxPriceTicks?: number;
+  readonly minQuantity: number;
+  readonly maxQuantity: number;
+}
+
+export type Question = QuestionBase &
+  (
+    | { readonly type: 'single_select' | 'multi_select'; readonly options: readonly QuestionOption[]; readonly correctIds: readonly string[] }
+    | { readonly type: 'numeric'; readonly answer: { readonly value: number; readonly tolerance: number; readonly unit: string } }
+    | { readonly type: 'action'; readonly action: { readonly book: { readonly bids: readonly BookLevel[]; readonly asks: readonly BookLevel[] }; readonly expect: ExpectedOrder } }
+  );
 
 export type Validated<T> = { readonly ok: true; readonly value: T } | { readonly ok: false; readonly problems: readonly string[] };
 
@@ -318,30 +346,94 @@ export function validateGlossary(value: unknown): Validated<Glossary> {
   return c.done(value);
 }
 
+const QUESTION_FIELDS: Readonly<Record<string, readonly string[]>> = {
+  single_select: ['options', 'correctIds'],
+  multi_select: ['options', 'correctIds'],
+  numeric: ['answer'],
+  action: ['action'],
+};
+
+/**
+ * Question schema v2 (TASK-5.1): four types, each with exactly its own answer
+ * key, plus checks that every question can be answered and only one way.
+ */
 export function validateQuestion(value: unknown): Validated<Question> {
   const c = new Checker();
-  if (!c.object(value, '$', ['schemaVersion', 'id', 'lessonId', 'type', 'prompt', 'options', 'correctIds', 'explanation', 'reviewStatus'])) return c.done(value);
+  const common = ['schemaVersion', 'id', 'version', 'lessonId', 'type', 'difficulty', 'prompt', 'explanation', 'reviewStatus'];
+  const type = typeof value === 'object' && value !== null ? (value as Obj).type : undefined;
+  const own = typeof type === 'string' ? (QUESTION_FIELDS[type] ?? []) : [];
+  if (!c.object(value, '$', [...common, ...own], ['hints'])) return c.done(value);
   const v = value as Obj;
-  if (v.schemaVersion !== 1) c.fail('$.schemaVersion', 'expected 1');
+  if (v.schemaVersion !== 2) c.fail('$.schemaVersion', 'expected 2');
   c.string(v.id, '$.id', 4, 4, QUESTION_ID);
+  c.int(v.version, '$.version', 1, 1_000);
   c.string(v.lessonId, '$.lessonId', 3, 3, LESSON_ID);
-  c.oneOf(v.type, '$.type', ['single_select', 'multi_select'] as const);
+  c.oneOf(v.type, '$.type', ['single_select', 'multi_select', 'numeric', 'action'] as const);
+  c.oneOf(v.difficulty, '$.difficulty', ['beginner', 'intermediate', 'advanced'] as const);
   c.string(v.prompt, '$.prompt', 10, 2_000);
-  const options = c.array(v.options, '$.options', 2, 6, (o, p) => {
-    if (!c.object(o, p, ['id', 'text'])) return;
-    c.string((o as Obj).id, `${p}.id`, 1, 3);
-    c.string((o as Obj).text, `${p}.text`, 1, 600);
-  });
-  c.array(v.correctIds, '$.correctIds', 1, 6, (x, p) => c.string(x, p, 1, 3));
+  if (v.hints !== undefined) c.array(v.hints, '$.hints', 1, 3, (h, p) => c.string(h, p, 10, 300));
   c.string(v.explanation, '$.explanation', 15, 2_000);
   c.oneOf(v.reviewStatus, '$.reviewStatus', ['draft', 'technical_review', 'approved'] as const);
-  if (options && c.problems.length === 0) {
-    const ids = (v.options as QuestionOption[]).map((o) => o.id);
-    const correct = v.correctIds as string[];
-    c.unique(ids, '$.options', 'option ids');
-    c.unique(correct, '$.correctIds', 'answer ids');
-    correct.forEach((id, i) => !ids.includes(id) && c.fail(`$.correctIds[${i}]`, `"${id}" is not an option id`));
-    if (v.type === 'single_select' && correct.length !== 1) c.fail('$.correctIds', 'single_select needs exactly 1 correct id');
+  if (v.type === 'single_select' || v.type === 'multi_select') {
+    const options = c.array(v.options, '$.options', 2, 6, (o, p) => {
+      if (!c.object(o, p, ['id', 'text'])) return;
+      c.string((o as Obj).id, `${p}.id`, 1, 3);
+      c.string((o as Obj).text, `${p}.text`, 1, 600);
+    });
+    c.array(v.correctIds, '$.correctIds', 1, 6, (x, p) => c.string(x, p, 1, 3));
+    if (options && c.problems.length === 0) {
+      const opts = v.options as QuestionOption[];
+      const ids = opts.map((o) => o.id);
+      const correct = v.correctIds as string[];
+      c.unique(ids, '$.options', 'option ids');
+      c.unique(opts.map((o) => o.text.trim().toLowerCase()), '$.options', 'option texts');
+      c.unique(correct, '$.correctIds', 'answer ids');
+      correct.forEach((id, i) => !ids.includes(id) && c.fail(`$.correctIds[${i}]`, `"${id}" is not an option id`));
+      if (v.type === 'single_select' && correct.length !== 1) c.fail('$.correctIds', 'single_select needs exactly 1 correct id');
+      if (v.type === 'multi_select' && correct.length === ids.length) c.fail('$.correctIds', 'multi_select needs at least one wrong option');
+    }
   }
-  return c.done(value);
+  if (v.type === 'numeric' && c.object(v.answer, '$.answer', ['value', 'tolerance', 'unit'])) {
+    const a = v.answer as Obj;
+    if (typeof a.value !== 'number' || !Number.isFinite(a.value) || Math.abs(a.value) > 1e12) c.fail('$.answer.value', 'expected a finite number');
+    if (typeof a.tolerance !== 'number' || !Number.isFinite(a.tolerance) || a.tolerance < 0 || a.tolerance > 1e6) c.fail('$.answer.tolerance', 'expected a number from 0 to 1000000');
+    c.string(a.unit, '$.answer.unit', 1, 20);
+  }
+  if (v.type === 'action' && c.object(v.action, '$.action', ['book', 'expect'])) {
+    const a = v.action as Obj;
+    const level = (l: unknown, p: string) => {
+      if (c.object(l, p, ['priceTicks', 'quantity'])) {
+        c.int((l as Obj).priceTicks, `${p}.priceTicks`, 1, 100_000_000);
+        c.int((l as Obj).quantity, `${p}.quantity`, 1, 1_000_000);
+      }
+    };
+    if (c.object(a.book, '$.action.book', ['bids', 'asks'])) {
+      const book = a.book as Obj;
+      c.array(book.bids, '$.action.book.bids', 1, 5, level);
+      c.array(book.asks, '$.action.book.asks', 1, 5, level);
+    }
+    if (c.object(a.expect, '$.action.expect', ['kind', 'side', 'minQuantity', 'maxQuantity'], ['minPriceTicks', 'maxPriceTicks'])) {
+      const e = a.expect as Obj;
+      c.oneOf(e.kind, '$.action.expect.kind', ['place_limit', 'place_market'] as const);
+      c.oneOf(e.side, '$.action.expect.side', ['buy', 'sell'] as const);
+      c.int(e.minQuantity, '$.action.expect.minQuantity', 1, 1_000_000);
+      c.int(e.maxQuantity, '$.action.expect.maxQuantity', 1, 1_000_000);
+      if (e.minPriceTicks !== undefined) c.int(e.minPriceTicks, '$.action.expect.minPriceTicks', 1, 100_000_000);
+      if (e.maxPriceTicks !== undefined) c.int(e.maxPriceTicks, '$.action.expect.maxPriceTicks', 1, 100_000_000);
+    }
+    if (c.problems.length === 0) {
+      const { bids, asks } = a.book as { bids: BookLevel[]; asks: BookLevel[] };
+      const e = a.expect as unknown as ExpectedOrder;
+      bids.forEach((b, i) => i > 0 && b.priceTicks >= (bids[i - 1] as BookLevel).priceTicks && c.fail(`$.action.book.bids[${i}]`, 'bids must fall strictly from best to worst'));
+      asks.forEach((x, i) => i > 0 && x.priceTicks <= (asks[i - 1] as BookLevel).priceTicks && c.fail(`$.action.book.asks[${i}]`, 'asks must rise strictly from best to worst'));
+      if ((bids[0] as BookLevel).priceTicks >= (asks[0] as BookLevel).priceTicks) c.fail('$.action.book', 'the best bid must be below the best ask');
+      if (e.minQuantity > e.maxQuantity) c.fail('$.action.expect', 'minQuantity is above maxQuantity: no answer can be correct');
+      if (e.kind === 'place_limit') {
+        if (e.minPriceTicks === undefined || e.maxPriceTicks === undefined) c.fail('$.action.expect', 'a limit order answer needs minPriceTicks and maxPriceTicks');
+        else if (e.minPriceTicks > e.maxPriceTicks) c.fail('$.action.expect', 'minPriceTicks is above maxPriceTicks: no answer can be correct');
+      } else if (e.minPriceTicks !== undefined || e.maxPriceTicks !== undefined) c.fail('$.action.expect', 'a market order answer has no price range');
+    }
+  }
+  if (c.problems.length > 0) return c.done(value);
+  return c.done({ ...v, hints: v.hints ?? [] });
 }

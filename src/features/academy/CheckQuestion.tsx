@@ -1,39 +1,68 @@
 import { useId, useState } from 'react';
+import { gradeResponse, hintOf, parseTypedNumber, publicQuestion, type GradeResult, type PublicQuestion, type QuestionResponse } from '../../content/grading';
 import type { ProgressStore } from '../../content/progress';
 import type { Question } from '../../content/schema';
 import { Button } from '../../shared/ui';
 
+/** What the question view may use: the public question, and functions that grade and give hints. */
+export interface QuestionChannel {
+  readonly question: PublicQuestion;
+  readonly grade: (response: QuestionResponse, hintsShown: number) => GradeResult;
+  readonly hint: (index: number) => string | null;
+}
+
+/** Keep the answer key on the grading side: the view receives only the channel. */
+export function channelFor(q: Question): QuestionChannel {
+  return { question: publicQuestion(q), grade: (r, h) => gradeResponse(q, r, h), hint: (i) => hintOf(q, i) };
+}
+
 /**
- * One check question at the end of a lesson (TASK-3.6.2). Each answer is
- * recorded as an attempt in local progress; the explanation follows.
+ * One check question (TASK-3.6.2, TASK-5.1): choice, numeric or order-entry.
+ * Each answer is recorded as an attempt in local progress; the explanation
+ * follows. Hints are shown one at a time on request and counted.
  */
-export function CheckQuestion({ question, store }: { readonly question: Question; readonly store: ProgressStore }) {
-  const name = useId();
-  const [chosen, setChosen] = useState<readonly string[]>([]);
-  const [result, setResult] = useState<boolean | null>(null);
-  const multi = question.type === 'multi_select';
-  const toggle = (id: string) => {
+export function CheckQuestion({ channel, store }: { readonly channel: QuestionChannel; readonly store: ProgressStore }) {
+  const { question } = channel;
+  const [response, setResponse] = useState<QuestionResponse | null>(null);
+  const [result, setResult] = useState<GradeResult | null>(null);
+  const [hints, setHints] = useState<readonly string[]>([]);
+  const change = (r: QuestionResponse | null) => {
     setResult(null);
-    setChosen((c) => (multi ? (c.includes(id) ? c.filter((x) => x !== id) : [...c, id]) : [id]));
+    setResponse(r);
   };
   const check = () => {
-    const correct = chosen.length === question.correctIds.length && chosen.every((c) => question.correctIds.includes(c));
-    store.recordAttempt(question.id, correct);
-    setResult(correct);
+    if (response === null) return;
+    const graded = channel.grade(response, hints.length);
+    store.recordAttempt(question.id, graded.attempt.correct);
+    setResult(graded);
+  };
+  const showHint = () => {
+    const next = channel.hint(hints.length);
+    if (next !== null) setHints([...hints, next]);
   };
   const tried = store.attemptsOf(question.id);
   return (
     <fieldset className="check-question">
       <legend>{question.prompt}</legend>
-      {question.options.map((o) => (
-        <label key={o.id}>
-          <input type={multi ? 'checkbox' : 'radio'} name={name} checked={chosen.includes(o.id)} onChange={() => toggle(o.id)} /> {o.text}
-        </label>
-      ))}
+      {(question.type === 'single_select' || question.type === 'multi_select') && <ChoiceInput question={question} onChange={change} />}
+      {question.type === 'numeric' && <NumericInput unit={question.unit} onChange={change} />}
+      {question.type === 'action' && <OrderInput book={question.book} onChange={change} />}
+      {hints.length > 0 && (
+        <ul className="hints" aria-label="Hints">
+          {hints.map((h) => (
+            <li key={h}>{h}</li>
+          ))}
+        </ul>
+      )}
       <p>
-        <Button variant="secondary" disabled={chosen.length === 0} onClick={check}>
+        <Button variant="secondary" disabled={response === null} onClick={check}>
           Check answer
         </Button>{' '}
+        {hints.length < question.hintCount && (
+          <Button variant="secondary" onClick={showHint}>
+            {hints.length === 0 ? 'Show a hint' : 'Show another hint'}
+          </Button>
+        )}{' '}
         {tried !== null && (
           <span className="muted">
             Tried {tried.attempts} {tried.attempts === 1 ? 'time' : 'times'}, correct {tried.correct}.
@@ -44,12 +73,127 @@ export function CheckQuestion({ question, store }: { readonly question: Question
         {result !== null && (
           <>
             <p>
-              <strong>{result ? 'Correct.' : 'Not quite.'}</strong>
+              <strong>{result.attempt.correct ? 'Correct.' : 'Not quite.'}</strong>
             </p>
-            <p>{question.explanation}</p>
+            <p>{result.explanation}</p>
           </>
         )}
       </div>
     </fieldset>
+  );
+}
+
+function ChoiceInput({ question, onChange }: { readonly question: Extract<PublicQuestion, { type: 'single_select' | 'multi_select' }>; readonly onChange: (r: QuestionResponse | null) => void }) {
+  const name = useId();
+  const [chosen, setChosen] = useState<readonly string[]>([]);
+  const multi = question.type === 'multi_select';
+  const toggle = (id: string) => {
+    const next = multi ? (chosen.includes(id) ? chosen.filter((x) => x !== id) : [...chosen, id]) : [id];
+    setChosen(next);
+    onChange(next.length === 0 ? null : { kind: 'choice', optionIds: next });
+  };
+  return (
+    <>
+      {multi && <p className="muted">Choose every answer that applies.</p>}
+      {question.options.map((o) => (
+        <label key={o.id}>
+          <input type={multi ? 'checkbox' : 'radio'} name={name} checked={chosen.includes(o.id)} onChange={() => toggle(o.id)} /> {o.text}
+        </label>
+      ))}
+    </>
+  );
+}
+
+function NumericInput({ unit, onChange }: { readonly unit: string; readonly onChange: (r: QuestionResponse | null) => void }) {
+  const id = useId();
+  const [text, setText] = useState('');
+  const value = parseTypedNumber(text);
+  const invalid = text.trim() !== '' && value === null;
+  return (
+    <p>
+      <label htmlFor={id}>Your answer ({unit})</label>{' '}
+      <input
+        id={id}
+        className="ui-number-input"
+        inputMode="decimal"
+        autoComplete="off"
+        value={text}
+        aria-invalid={invalid ? 'true' : 'false'}
+        aria-describedby={invalid ? `${id}-error` : undefined}
+        onChange={(e) => {
+          setText(e.target.value);
+          const v = parseTypedNumber(e.target.value);
+          onChange(v === null ? null : { kind: 'numeric', value: v });
+        }}
+      />
+      {invalid && (
+        <span id={`${id}-error`} className="ui-field__error">
+          {' '}
+          Enter a number, such as 12 or 0.5.
+        </span>
+      )}
+    </p>
+  );
+}
+
+type OrderDraft = { readonly kind: 'place_limit' | 'place_market'; readonly side: 'buy' | 'sell'; readonly price: string; readonly quantity: string };
+
+function OrderInput({ book, onChange }: { readonly book: Extract<PublicQuestion, { type: 'action' }>['book']; readonly onChange: (r: QuestionResponse | null) => void }) {
+  const id = useId();
+  const [draft, setDraft] = useState<OrderDraft>({ kind: 'place_limit', side: 'buy', price: '', quantity: '' });
+  const update = (patch: Partial<OrderDraft>) => {
+    const next = { ...draft, ...patch };
+    setDraft(next);
+    const quantity = parseTypedNumber(next.quantity);
+    const price = parseTypedNumber(next.price);
+    const wholeQuantity = quantity !== null && Number.isSafeInteger(quantity) && quantity > 0;
+    if (next.kind === 'place_market') onChange(wholeQuantity ? { kind: 'order', order: { kind: 'place_market', side: next.side, quantity } } : null);
+    else onChange(wholeQuantity && price !== null && Number.isSafeInteger(price) && price > 0 ? { kind: 'order', order: { kind: 'place_limit', side: next.side, priceTicks: price, quantity } } : null);
+  };
+  const rows = Math.max(book.bids.length, book.asks.length);
+  return (
+    <>
+      <table className="measures">
+        <caption>The order book for this question</caption>
+        <thead>
+          <tr>
+            <th scope="col">Bid size</th>
+            <th scope="col">Bid price (ticks)</th>
+            <th scope="col">Ask price (ticks)</th>
+            <th scope="col">Ask size</th>
+          </tr>
+        </thead>
+        <tbody>
+          {Array.from({ length: rows }, (_, i) => (
+            <tr key={i}>
+              <td>{book.bids[i]?.quantity ?? ''}</td>
+              <td>{book.bids[i]?.priceTicks ?? ''}</td>
+              <td>{book.asks[i]?.priceTicks ?? ''}</td>
+              <td>{book.asks[i]?.quantity ?? ''}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p>
+        <label htmlFor={`${id}-kind`}>Order type</label>{' '}
+        <select id={`${id}-kind`} value={draft.kind} onChange={(e) => update({ kind: e.target.value as OrderDraft['kind'] })}>
+          <option value="place_limit">Limit order</option>
+          <option value="place_market">Market order</option>
+        </select>{' '}
+        <label htmlFor={`${id}-side`}>Side</label>{' '}
+        <select id={`${id}-side`} value={draft.side} onChange={(e) => update({ side: e.target.value as OrderDraft['side'] })}>
+          <option value="buy">Buy</option>
+          <option value="sell">Sell</option>
+        </select>
+      </p>
+      <p>
+        {draft.kind === 'place_limit' && (
+          <>
+            <label htmlFor={`${id}-price`}>Limit price (ticks)</label> <input id={`${id}-price`} className="ui-number-input" inputMode="numeric" autoComplete="off" value={draft.price} onChange={(e) => update({ price: e.target.value })} />{' '}
+          </>
+        )}
+        <label htmlFor={`${id}-quantity`}>Quantity (units)</label> <input id={`${id}-quantity`} className="ui-number-input" inputMode="numeric" autoComplete="off" value={draft.quantity} onChange={(e) => update({ quantity: e.target.value })} />
+      </p>
+    </>
   );
 }

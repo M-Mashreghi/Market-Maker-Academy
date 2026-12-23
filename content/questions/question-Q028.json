@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 2,
+  "id": "Q028",
+  "version": 1,
+  "lessonId": "L10",
+  "type": "action",
+  "difficulty": "intermediate",
+  "prompt": "Place an order that becomes the new best bid for 3 units without trading straight away.",
+  "action": {
+    "book": {
+      "bids": [
+        {
+          "priceTicks": 9998,
+          "quantity": 5
+        },
+        {
+          "priceTicks": 9997,
+          "quantity": 3
+        }
+      ],
+      "asks": [
+        {
+          "priceTicks": 10002,
+          "quantity": 4
+        },
+        {
+          "priceTicks": 10003,
+          "quantity": 6
+        }
+      ]
+    },
+    "expect": {
+      "kind": "place_limit",
+      "side": "buy",
+      "minPriceTicks": 9999,
+      "maxPriceTicks": 10001,
+      "minQuantity": 3,
+      "maxQuantity": 3
+    }
+  },
+  "hints": [
+    "A market order always trades at once, so it cannot rest as a bid.",
+    "To be the best bid you must bid above 9,998 ticks; to avoid trading you must stay below the best ask."
+  ],
+  "explanation": "A buy limit order at 9,999, 10,000 or 10,001 ticks rests in the book above the old best bid (9,998) and below the best ask (10,002), so it becomes the new best bid without trading. At 10,002 or more it would trade against the ask straight away.",
+  "reviewStatus": "technical_review"
+}

@@ -41,7 +41,7 @@ SCHEMA_REGISTRY: dict[str, dict[int, str]] = {
     "lesson": {1: "lesson-v1.schema.json", 2: "lesson-v2.schema.json"},
     "course": {1: "course-v1.schema.json"},
     "glossary": {1: "glossary-v1.schema.json"},
-    "question": {1: "question-v1.schema.json"},
+    "question": {1: "question-v1.schema.json", 2: "question-v2.schema.json"},
     "run-manifest": {1: "run-manifest-v1.schema.json"},
 }
 
@@ -148,7 +148,7 @@ def check_schema(schema: Any, path: str = "#") -> None:
             raise SchemaError(f"{path}: only additionalProperties: false is supported")
         elif key == "pattern" and not (isinstance(sub, str) and sub.startswith("^") and sub.endswith("$")):
             raise SchemaError(f"{path}: pattern {json.dumps(sub)} must be anchored with ^ and $")
-        elif key == "type" and sub not in {"object", "array", "integer", "boolean", "string"}:
+        elif key == "type" and sub not in {"object", "array", "integer", "number", "boolean", "string"}:
             raise SchemaError(f"{path}: unsupported type {json.dumps(sub)}")
 
 
@@ -190,6 +190,13 @@ def validate(value: Any, schema: dict[str, Any], path: str = "$") -> list[str]:
             errors.append(f"{path}: expected integer >= {schema['minimum']}, found {value}")
         if "maximum" in schema and value > schema["maximum"]:
             errors.append(f"{path}: expected integer <= {schema['maximum']}, found {value}")
+    elif kind == "number":
+        if not isinstance(value, (int, float)) or isinstance(value, bool) or value != value or value in (float("inf"), float("-inf")):
+            return errors + [f"{path}: expected a finite number, found {describe(value)}"]
+        if "minimum" in schema and value < schema["minimum"]:
+            errors.append(f"{path}: expected number >= {schema['minimum']}, found {value}")
+        if "maximum" in schema and value > schema["maximum"]:
+            errors.append(f"{path}: expected number <= {schema['maximum']}, found {value}")
     elif kind == "boolean":
         if not isinstance(value, bool):
             errors.append(f"{path}: expected boolean, found {describe(value)}")
@@ -242,6 +249,59 @@ def validate_contract(value: Any, kind: str) -> list[str]:
     return semantic_checks(value, kind)
 
 
+QUESTION_KEYS = {"single_select": {"options", "correctIds"}, "multi_select": {"options", "correctIds"}, "numeric": {"answer"}, "action": {"action"}}
+
+
+def question_checks(q: dict[str, Any]) -> list[str]:
+    """Answer keys present for the type and only for it; no impossible or ambiguous answers (TASK-5.1.4)."""
+    errors: list[str] = []
+    qtype = q["type"]
+    if q["schemaVersion"] >= 2:
+        for key in sorted({"options", "correctIds", "answer", "action"}):
+            if key in QUESTION_KEYS[qtype] and key not in q:
+                errors.append(f"$: missing required property {json.dumps(key)} for a {qtype} question")
+            elif key not in QUESTION_KEYS[qtype] and key in q:
+                errors.append(f"$: unexpected property {json.dumps(key)} for a {qtype} question")
+        if errors:
+            return errors
+    if qtype in ("single_select", "multi_select"):
+        option_ids = [o["id"] for o in q["options"]]
+        if len(set(option_ids)) != len(option_ids):
+            errors.append(f"$.options: option ids must be unique, found {option_ids}")
+        texts = [o["text"].strip().lower() for o in q["options"]]
+        if q["schemaVersion"] >= 2 and len(set(texts)) != len(texts):
+            errors.append("$.options: option texts must be unique")
+        for i, cid in enumerate(q["correctIds"]):
+            if cid not in option_ids:
+                errors.append(f"$.correctIds[{i}]: {json.dumps(cid)} is not an option id; options: {option_ids}")
+        if len(set(q["correctIds"])) != len(q["correctIds"]):
+            errors.append("$.correctIds: duplicate answer ids")
+        if qtype == "single_select" and len(q["correctIds"]) != 1:
+            errors.append(f"$.correctIds: single_select needs exactly 1 correct id, found {len(q['correctIds'])}")
+        if qtype == "multi_select" and q["schemaVersion"] >= 2 and len(set(q["correctIds"])) == len(option_ids):
+            errors.append("$.correctIds: multi_select needs at least one wrong option")
+    elif qtype == "action":
+        bids, asks, e = q["action"]["book"]["bids"], q["action"]["book"]["asks"], q["action"]["expect"]
+        for i in range(1, len(bids)):
+            if bids[i]["priceTicks"] >= bids[i - 1]["priceTicks"]:
+                errors.append(f"$.action.book.bids[{i}]: bids must fall strictly from best to worst")
+        for i in range(1, len(asks)):
+            if asks[i]["priceTicks"] <= asks[i - 1]["priceTicks"]:
+                errors.append(f"$.action.book.asks[{i}]: asks must rise strictly from best to worst")
+        if bids[0]["priceTicks"] >= asks[0]["priceTicks"]:
+            errors.append("$.action.book: the best bid must be below the best ask")
+        if e["minQuantity"] > e["maxQuantity"]:
+            errors.append("$.action.expect: minQuantity is above maxQuantity: no answer can be correct")
+        if e["kind"] == "place_limit":
+            if "minPriceTicks" not in e or "maxPriceTicks" not in e:
+                errors.append("$.action.expect: a limit order answer needs minPriceTicks and maxPriceTicks")
+            elif e["minPriceTicks"] > e["maxPriceTicks"]:
+                errors.append("$.action.expect: minPriceTicks is above maxPriceTicks: no answer can be correct")
+        elif "minPriceTicks" in e or "maxPriceTicks" in e:
+            errors.append("$.action.expect: a market order answer has no price range")
+    return errors
+
+
 def semantic_checks(value: dict[str, Any], kind: str) -> list[str]:
     errors: list[str] = []
     if kind == "scenario":
@@ -254,16 +314,7 @@ def semantic_checks(value: dict[str, Any], kind: str) -> list[str]:
         if value["schemaVersion"] >= 2:
             errors.extend(scenario_v2_checks(value))
     elif kind == "question":
-        option_ids = [o["id"] for o in value["options"]]
-        if len(set(option_ids)) != len(option_ids):
-            errors.append(f"$.options: option ids must be unique, found {option_ids}")
-        for i, cid in enumerate(value["correctIds"]):
-            if cid not in option_ids:
-                errors.append(f"$.correctIds[{i}]: {json.dumps(cid)} is not an option id; options: {option_ids}")
-        if len(set(value["correctIds"])) != len(value["correctIds"]):
-            errors.append("$.correctIds: duplicate answer ids")
-        if value["type"] == "single_select" and len(value["correctIds"]) != 1:
-            errors.append(f"$.correctIds: single_select needs exactly 1 correct id, found {len(value['correctIds'])}")
+        errors.extend(question_checks(value))
     elif kind == "lesson":
         ids = value["checkQuestionIds"]
         if len(set(ids)) != len(ids):

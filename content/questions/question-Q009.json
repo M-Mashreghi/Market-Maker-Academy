@@ -1,8 +1,10 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "id": "Q009",
+  "version": 1,
   "lessonId": "L08",
   "type": "single_select",
+  "difficulty": "intermediate",
   "prompt": "You bought 5 units at 9,998 and the market falls to 9,990 before you sell. How much value did those 5 units lose?",
   "options": [
     {

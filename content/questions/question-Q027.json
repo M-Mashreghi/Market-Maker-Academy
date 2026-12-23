@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 2,
+  "id": "Q027",
+  "version": 1,
+  "lessonId": "L15",
+  "type": "multi_select",
+  "difficulty": "intermediate",
+  "prompt": "Which of these are signs that your fills are adversely selected?",
+  "options": [
+    {
+      "id": "A",
+      "text": "The price usually moves against you in the seconds after a fill."
+    },
+    {
+      "id": "B",
+      "text": "Your buys tend to happen just before the price falls."
+    },
+    {
+      "id": "C",
+      "text": "You get fewer fills when the market is quiet."
+    },
+    {
+      "id": "D",
+      "text": "Your fills are spread evenly through the session."
+    }
+  ],
+  "correctIds": [
+    "A",
+    "B"
+  ],
+  "hints": [
+    "Adverse selection is about who trades with you and what they know, not how often you trade."
+  ],
+  "explanation": "Adverse selection means the traders who fill you tend to know something: the price then moves against you (a negative markout), and your buys cluster before falls. Fewer fills in a quiet market and evenly spread fills say nothing about who you traded with.",
+  "reviewStatus": "technical_review"
+}

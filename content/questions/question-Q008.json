@@ -1,8 +1,10 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "id": "Q008",
+  "version": 1,
   "lessonId": "L07",
   "type": "single_select",
+  "difficulty": "intermediate",
   "prompt": "You quote 9,998 to 10,002 for 1 unit. Both sides trade and the value has not moved. How much did the round trip capture?",
   "options": [
     {

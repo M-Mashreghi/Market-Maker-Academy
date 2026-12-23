@@ -1,8 +1,10 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "id": "Q015",
+  "version": 1,
   "lessonId": "L14",
   "type": "single_select",
+  "difficulty": "intermediate",
   "prompt": "Your equity change goes 0, +12, +20, +5, +9. What is the maximum drawdown?",
   "options": [
     {

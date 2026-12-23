@@ -1,8 +1,10 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "id": "Q011",
+  "version": 1,
   "lessonId": "L10",
   "type": "single_select",
+  "difficulty": "intermediate",
   "prompt": "In the exercise book, a trader sends a limit buy of 8 at 10,003. How many units are left resting in the book?",
   "options": [
     {

@@ -1,8 +1,10 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "id": "Q022",
+  "version": 1,
   "lessonId": "L21",
   "type": "single_select",
+  "difficulty": "advanced",
   "prompt": "Which feature of this game's market does the Avellaneda-Stoikov model assume away?",
   "options": [
     {

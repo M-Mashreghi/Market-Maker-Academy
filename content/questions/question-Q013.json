@@ -1,8 +1,10 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "id": "Q013",
+  "version": 1,
   "lessonId": "L12",
   "type": "single_select",
+  "difficulty": "intermediate",
   "prompt": "A limit buy of 5 at 10,002 trades 3 units, and the trader then cancels. What is the trader's position from this order?",
   "options": [
     {

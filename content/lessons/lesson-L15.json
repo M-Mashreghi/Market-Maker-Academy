@@ -76,7 +76,8 @@
     "text": "Play Informed Traders and, after each fill, watch which way the price goes."
   },
   "checkQuestionIds": [
-    "Q016"
+    "Q016",
+    "Q027"
   ],
   "reviewStatus": "technical_review"
 }

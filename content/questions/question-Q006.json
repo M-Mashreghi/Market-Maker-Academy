@@ -1,8 +1,10 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "id": "Q006",
+  "version": 1,
   "lessonId": "L06",
   "type": "single_select",
+  "difficulty": "beginner",
   "prompt": "Informed traders join a market you quote in. Which change to your quote makes the most sense, all else equal?",
   "options": [
     {

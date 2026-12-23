@@ -1,8 +1,10 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "id": "Q005",
+  "version": 1,
   "lessonId": "L05",
   "type": "single_select",
+  "difficulty": "beginner",
   "prompt": "A claim pays 60 ticks on a six and nothing otherwise. You learn that the roll is even. What is the claim's expected value now?",
   "options": [
     {

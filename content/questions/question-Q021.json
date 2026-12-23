@@ -1,8 +1,10 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "id": "Q021",
+  "version": 1,
   "lessonId": "L20",
   "type": "single_select",
+  "difficulty": "advanced",
   "prompt": "With r = s - q x gamma x sigma^2 x (T - t), midprice 10,000, position +4 and gamma x sigma^2 x (T - t) = 0.5, what is the reservation price?",
   "options": [
     {

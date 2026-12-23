@@ -1,0 +1,254 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/marketmaker/question-v2.schema.json",
+  "title": "Question v2 (TASK-5.1)",
+  "description": "Each type carries exactly its own answer key: options and correctIds for single_select and multi_select, answer for numeric, action for action. Type-specific presence rules are semantic checks.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "id",
+    "version",
+    "lessonId",
+    "type",
+    "difficulty",
+    "prompt",
+    "explanation",
+    "reviewStatus"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 2
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^Q[0-9]{3}$"
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 1000
+    },
+    "lessonId": {
+      "type": "string",
+      "pattern": "^L[0-9]{2}$"
+    },
+    "type": {
+      "enum": [
+        "single_select",
+        "multi_select",
+        "numeric",
+        "action"
+      ]
+    },
+    "difficulty": {
+      "enum": [
+        "beginner",
+        "intermediate",
+        "advanced"
+      ]
+    },
+    "prompt": {
+      "type": "string",
+      "minLength": 10,
+      "maxLength": 2000
+    },
+    "options": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 6,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "text"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 3
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 600
+          }
+        }
+      }
+    },
+    "correctIds": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 6,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 3
+      }
+    },
+    "answer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "value",
+        "tolerance",
+        "unit"
+      ],
+      "properties": {
+        "value": {
+          "type": "number",
+          "minimum": -1000000000000,
+          "maximum": 1000000000000
+        },
+        "tolerance": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000000
+        },
+        "unit": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 20
+        }
+      }
+    },
+    "action": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "book",
+        "expect"
+      ],
+      "properties": {
+        "book": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "bids",
+            "asks"
+          ],
+          "properties": {
+            "bids": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 5,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "priceTicks",
+                  "quantity"
+                ],
+                "properties": {
+                  "priceTicks": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 100000000
+                  },
+                  "quantity": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 1000000
+                  }
+                }
+              }
+            },
+            "asks": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 5,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "priceTicks",
+                  "quantity"
+                ],
+                "properties": {
+                  "priceTicks": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 100000000
+                  },
+                  "quantity": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 1000000
+                  }
+                }
+              }
+            }
+          }
+        },
+        "expect": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "side",
+            "minQuantity",
+            "maxQuantity"
+          ],
+          "properties": {
+            "kind": {
+              "enum": [
+                "place_limit",
+                "place_market"
+              ]
+            },
+            "side": {
+              "enum": [
+                "buy",
+                "sell"
+              ]
+            },
+            "minPriceTicks": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100000000
+            },
+            "maxPriceTicks": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100000000
+            },
+            "minQuantity": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000000
+            },
+            "maxQuantity": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000000
+            }
+          }
+        }
+      }
+    },
+    "hints": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 3,
+      "items": {
+        "type": "string",
+        "minLength": 10,
+        "maxLength": 300
+      }
+    },
+    "explanation": {
+      "type": "string",
+      "minLength": 15,
+      "maxLength": 2000
+    },
+    "reviewStatus": {
+      "enum": [
+        "draft",
+        "technical_review",
+        "approved"
+      ]
+    }
+  }
+}

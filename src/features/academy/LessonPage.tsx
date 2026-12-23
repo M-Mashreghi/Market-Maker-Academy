@@ -6,7 +6,7 @@ import type { Lesson } from '../../content/schema';
 import { modeForScenario } from '../play/modes';
 import { newSeed, runIdFor } from '../play/runSetup';
 import { Button } from '../../shared/ui';
-import { CheckQuestion } from './CheckQuestion';
+import { CheckQuestion, channelFor } from './CheckQuestion';
 import { LessonView, sectionCount } from './LessonView';
 import { useReadingProgress, type ObserverFactory } from './useReadingProgress';
 
@@ -76,7 +76,7 @@ export function LessonPage({ academy, lesson, store = appProgress(), observerFac
         <section aria-labelledby={`${lesson.id}-check`}>
           <h2 id={`${lesson.id}-check`}>Check your understanding</h2>
           {questions.map((q) => (
-            <CheckQuestion key={q.id} question={q} store={store} />
+            <CheckQuestion key={q.id} channel={channelFor(q)} store={store} />
           ))}
         </section>
       )}
