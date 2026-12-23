@@ -4,7 +4,7 @@
 |---|---|
 | **ID** | `TASK-8.4` |
 | **Phase** | 8 — Accessibility, localization, offline and security |
-| **Status** | `[ ]` Pending *(see authoritative status in [TASKS.md](../TASKS.md))* |
+| **Status** | `[x]` Verified *(see authoritative status in [TASKS.md](../TASKS.md))* |
 | **Priority** | P1 v1 |
 | **Dependencies** | [TASK-6.6](./TASK-6.6.md), [TASK-8.1](./TASK-8.1.md) |
 | **Rules** | [CLAUDE.md](../../CLAUDE.md) · [RULES.md](../RULES.md) |
@@ -26,10 +26,10 @@ Make the game usable with unreliable connections and free static hosting.
 
 ## 3. Concrete subtasks (complete each)
 
-- [ ] **8.4.1** — Add app manifest and service worker with versioned cache strategy.
-- [ ] **8.4.2** — Cache shell and built-in scenario content for offline play.
-- [ ] **8.4.3** — Provide first-load offline messaging and update prompt.
-- [ ] **8.4.4** — Document cache invalidation and fallback when storage denied.
+- [x] **8.4.1** — Add app manifest and service worker with versioned cache strategy.
+- [x] **8.4.2** — Cache shell and built-in scenario content for offline play.
+- [x] **8.4.3** — Provide first-load offline messaging and update prompt.
+- [x] **8.4.4** — Document cache invalidation and fallback when storage denied.
 
 ## 4. Deliverables
 
@@ -40,11 +40,11 @@ Make the game usable with unreliable connections and free static hosting.
 
 ## 5. Acceptance criteria — **NOT optional**
 
-- [ ] Play built-in scenario after first successful online load offline.
-- [ ] New deployment invalidates stale content predictably.
-- [ ] No regression in relevant existing code, content or routes; changes respect deterministic/local-first architecture.
-- [ ] User-visible errors (where relevant) are accurate; hidden market information stays out of the player view.
-- [ ] New behavior has concrete test coverage and can be demonstrated from a clean local checkout.
+- [x] Play built-in scenario after first successful online load offline.
+- [x] New deployment invalidates stale content predictably.
+- [x] No regression in relevant existing code, content or routes; changes respect deterministic/local-first architecture.
+- [x] User-visible errors (where relevant) are accurate; hidden market information stays out of the player view.
+- [x] New behavior has concrete test coverage and can be demonstrated from a clean local checkout.
 
 ## 6. Test plan and evidence to collect
 
@@ -62,20 +62,15 @@ Make the game usable with unreliable connections and free static hosting.
 
 ## 8. Completion checkpoint and verification log
 
-**Unverified at blueprint creation — fill this only after execution.**
-
-| Field | Execution agent entry |
+| Item | Actual execution evidence |
 |---|---|
-| Implementation summary | _Pending_ |
-| Files created/modified | _Pending_ |
-| Tests and exact commands | _Not run_ |
-| Test outputs / exit codes | _Not run_ |
-| Edge cases covered | _Pending_ |
-| Documentation updated | _Pending_ |
-| Remaining risks / blockers | _Pending_ |
-| Completed date | _Pending_ |
-
-After verification, update status **in `docs/TASKS.md` first**, then reflect it here and set next eligible task in `docs/HANDOFF.md`.
+| Files changed | config/serviceWorker.ts and serviceWorker.test.ts (new); vite.config.ts; public/manifest.webmanifest, public/icon.svg (new); index.html (manifest, icon, theme color); src/app/offline.ts, OfflineNotice.tsx, offline.test.tsx (new); src/app/AppShell.tsx, App.test.tsx; src/styles/global.css; e2e/offline.spec.ts (new), e2e/smoke.spec.ts; docs/OFFLINE.md (new), docs/FILE_MAP.md. One commit on `main`, then this log. |
+| Commands and exit codes | `npm run typecheck`, `npm run lint`, `npm run test` (1406 tests), `npm run build`, `npm run test:e2e` (89 tests), `python scripts/check_plan.py`, `python scripts/verify_examples.py`, `python scripts/check_governance.py`, `python -m unittest discover -s scripts/tests` (58 tests), `python scripts/reference/prng_reference.py`: all exit 0 on the final run. The first offline browser run failed: cached scripts did not match because the preview server sends `Vary: Origin` and module scripts carry an Origin header, so the worker now matches with `ignoreVary`. An offline reload was reported as unsupported because `register()` can fail offline; a page already controlled by the worker now counts as ready. The gate then found two tests assuming one status region per page, and a click that missed because the Ready message appeared above the desk and moved it; the notice now sits in the footer. |
+| Scenario/fixture or E2E evidence | 8.4.1: the manifest names the app with standalone display, theme color and an SVG icon; `npm run build` writes `sw.js` whose cache `mma-<version>` uses a SHA-256 of every precached file name and content (equal builds give equal versions; any change gives a new one), and the generator refuses unsafe paths. 8.4.2: the precache holds the page, all emitted files except source maps (the script carries all built-in content), the manifest and icon; a script-context test shows install fills it and offline requests are served without network, and the real browser test loads the build, goes offline, reloads, plays a round of Inventory Trap and opens lesson L05. 8.4.3: messages for ready (once), offline when saved, offline before the first save, no worker support, and a waiting update with Reload to update that sends SKIP_WAITING and reloads exactly once (tests with simulated workers). 8.4.4: docs/OFFLINE.md covers what is cached, versioning, invalidation (activation deletes older `mma-` caches only, shown by test), IndexedDB staying separate, and fallbacks when the worker or storage is refused. Acceptance: offline play of a built-in scenario after one online visit (browser test); a new deployment gets a new cache and older ones are deleted on activation (tests). The worker handles only same-origin GET requests and never POSTs or caches other sites (test). |
+| Security/accessibility notes | The notice is a polite status region present from the start; the update action is a named button and its text explains what reloading ends. |
+| Changes to contracts or ADRs | docs/OFFLINE.md. |
+| Remaining blockers | None. The worker runs only where the site is served over HTTPS or localhost (browser rule); GitHub Pages serves HTTPS. |
+| Review / completion date | 2026-12-23 |
 
 ## 9. Strengthened behavior contract (Advanced English Edition)
 
