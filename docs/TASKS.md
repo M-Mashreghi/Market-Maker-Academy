@@ -187,7 +187,7 @@ Evidence (TASK-5.7, 2026-12-23): typecheck, lint, 1168 unit tests, build, 38 bro
 
 - [x] **TASK-6.1** — [Event log serialization and replay controls](./tasks/TASK-6.1.md) — depends: `1.9`; `2.7`
 - [x] **TASK-6.2** — [Performance analytics and risk metrics](./tasks/TASK-6.2.md) — depends: `6.1`
-- [ ] **TASK-6.3** — [Reference bots and fair benchmark comparisons](./tasks/TASK-6.3.md) — depends: `6.2`; `4.7`
+- [x] **TASK-6.3** — [Reference bots and fair benchmark comparisons](./tasks/TASK-6.3.md) — depends: `6.2`; `4.7`
 - [ ] **TASK-6.4** — [Rule-based educational diagnostics](./tasks/TASK-6.4.md) — depends: `6.2`
 - [ ] **TASK-6.5** — [Results, charts and run comparison](./tasks/TASK-6.5.md) — depends: `6.3`; `6.4`
 - [ ] **TASK-6.6** — [Import/export and client-side persistence](./tasks/TASK-6.6.md) — depends: `6.1`; `6.5`
@@ -196,6 +196,8 @@ Evidence (TASK-5.7, 2026-12-23): typecheck, lint, 1168 unit tests, build, 38 bro
 Evidence (TASK-6.1, 2026-12-23): typecheck, lint, 1281 unit tests, build, 38 browser tests and all Python checks exit 0; see [TASK-6.1](./tasks/TASK-6.1.md).
 
 Evidence (TASK-6.2, 2026-12-23): typecheck, lint, 1290 unit tests, build, 38 browser tests and all Python checks exit 0; see [TASK-6.2](./tasks/TASK-6.2.md).
+
+Evidence (TASK-6.3, 2026-12-23): typecheck, lint, 1296 unit tests, build, 38 browser tests and all Python checks exit 0; see [TASK-6.3](./tasks/TASK-6.3.md).
 
 **Phase verification:** Not run. **Phase sign-off:** Pending.
 
