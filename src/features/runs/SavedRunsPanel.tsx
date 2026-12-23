@@ -16,8 +16,8 @@ const STORAGE_TEXT: Readonly<Record<StorageState, string>> = {
 };
 
 /** Save a text file on this device; nothing leaves the browser. */
-export function downloadText(name: string, text: string): void {
-  const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
+export function downloadText(name: string, text: string, type = 'application/json'): void {
+  const url = URL.createObjectURL(new Blob([text], { type }));
   const a = document.createElement('a');
   a.href = url;
   a.download = name;

@@ -1,3 +1,4 @@
+import { ISSUES_URL, SOURCE_URL } from './project';
 import type { MouseEvent, ReactNode } from 'react';
 import { hrefFor, ROUTES, type RouteArea } from './routes';
 
@@ -49,6 +50,11 @@ export function AppShell({ activeArea, children }: AppShellProps) {
       <footer className="site-footer">
         <p>All markets in this game are synthetic. Nothing here is investment advice.</p>
         <p>Free and open source. No account, no tracking and no real money.</p>
+        <ul className="footer-links" aria-label="Project links">
+          <li><a href={SOURCE_URL} rel="noopener noreferrer">Source code</a></li>
+          <li><a href={ISSUES_URL} rel="noopener noreferrer">Report a problem or suggest an idea</a></li>
+        </ul>
+        <p>These links open the project's page on GitHub; this app sends nothing there.</p>
       </footer>
     </>
   );

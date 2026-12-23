@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 import { playPolicy } from '../../app/referencePolicies';
 import { fillRows } from '../account/account';
 import { AccountChart } from '../analytics/AccountChart';
@@ -12,7 +12,7 @@ import { findMode } from '../play/modes';
 import { recordOfRun } from '../replay/replayRecord';
 import { buildTimeline } from '../replay/timeline';
 import type { FinishedRun } from './finishedRuns';
-import { BenchmarkPanel, candidateOf, ComparePanel, SharePanel, shareText } from './ResultPanels';
+import { BenchmarkPanel, candidateOf, ComparePanel } from './ResultPanels';
 
 afterEach(cleanup);
 const mode = findMode('classic');
@@ -70,27 +70,6 @@ describe('results panels (TASK-6.5)', () => {
     await user.keyboard('{End}');
     expect(slider.getAttribute('aria-valuetext')).toMatch(new RegExp(`^Fill ${rows.length} of ${rows.length}`));
     expect(within(screen.getByRole('table', { name: 'Your account after each fill' })).getAllByRole('row')).toHaveLength(rows.length + 1);
-  });
-
-  it('share summary leaves out the seed and details by default and never claims verification (6.5.4)', async () => {
-    const user = userEvent.setup();
-    const copy = vi.fn(() => Promise.resolve());
-    expect(shareText(a, mode, { includeSeed: false, includeDetails: false })).not.toContain(a.result.seed);
-    render(<SharePanel run={a} mode={mode} copy={copy} />);
-    const text = screen.getByLabelText('Summary text');
-    expect(text).toHaveValue(shareText(a, mode, { includeSeed: false, includeDetails: false }));
-    expect((text as HTMLTextAreaElement).value).toContain('Local, unverified personal result; not a ranking.');
-    await user.click(screen.getByLabelText(/A challenge link with the seed/));
-    expect((text as HTMLTextAreaElement).value).toContain(`seed ${a.result.seed}`);
-    // The link opens the same market through a checked challenge code (TASK-7.2).
-    expect((text as HTMLTextAreaElement).value).toMatch(new RegExp(`#/challenge/c1_classic_${mode.scenario.version}_${a.result.seed}_[0-9a-f]{6}$`, 'm'));
-    await user.click(screen.getByRole('button', { name: 'Copy summary' }));
-    expect(copy).toHaveBeenCalledWith((text as HTMLTextAreaElement).value);
-    expect(await screen.findByText('Copied.')).toBeInTheDocument();
-    cleanup();
-    render(<SharePanel run={a} mode={mode} copy={() => Promise.reject(new Error('blocked'))} />);
-    await user.click(screen.getByRole('button', { name: 'Copy summary' }));
-    expect(await screen.findByText(/select the text above and copy it/)).toBeInTheDocument();
   });
 
   it('metrics agree with the raw run record: re-simulated events give the same fills, fill ratio and profit sources', () => {

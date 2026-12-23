@@ -1,9 +1,8 @@
 import { useMemo, useState } from 'react';
 import { hrefFor } from '../../app/routes';
-import { Button, Feedback, Panel } from '../../shared/ui';
+import { Feedback, Panel } from '../../shared/ui';
 import { money, signedMoney } from '../account/account';
 import { compatibility, type RunRules } from '../analytics/compare';
-import { challengeCode, challengeLink, currentPageUrl } from '../daily/challengeCode';
 import { metricsOfRun } from '../analytics/fromRun';
 import type { BenchmarkComparison, ScoreVector } from '../benchmark/bots';
 import { clockText } from '../market/series';
@@ -134,64 +133,6 @@ export function ComparePanel({ run, mode, others }: { readonly run: FinishedRun;
           <p><a href={hrefFor('result', { runId: other.runId })}>Open the chosen run's debrief</a></p>
         </>
       )}
-    </Panel>
-  );
-}
-
-export interface ShareOptions {
-  /** A challenge link to the same market (it contains the seed). */
-  readonly includeSeed: boolean;
-  readonly includeDetails: boolean;
-  /** This page's address, for the challenge link. */
-  readonly pageUrl?: string;
-}
-
-/**
- * A plain-text summary to share (TASK-6.5.4). Defaults share the least:
- * no seed and no trade details unless the player ticks them; never an
- * account, a name or anything about the device. It says it is unverified.
- */
-export function shareText(run: FinishedRun, mode: GameMode, options: ShareOptions): string {
-  const r = run.result;
-  const lines = [
-    `Market Maker Academy: ${mode.title} (scenario ${r.scenarioId} v${r.scenarioVersion}, engine ${r.engineVersion}).`,
-    `Result: ${signedMoney(r.valuation.pnlMinor)} with ${r.fillCount} ${r.fillCount === 1 ? 'fill' : 'fills'}.`,
-  ];
-  if (options.includeDetails) lines.push(`Ended at ${clockText(r.endedAtMs)} holding ${r.finalPortfolio.position} units; fees ${money(r.totalFeesMinor)}.`);
-  if (options.includeSeed) lines.push(`Play the same market (seed ${r.seed}): ${challengeLink(options.pageUrl ?? '', challengeCode(mode.id, r.scenarioVersion, r.seed))}`);
-  lines.push('Local, unverified personal result; not a ranking.');
-  return lines.join('\n');
-}
-
-export function SharePanel({ run, mode, copy = (text: string) => navigator.clipboard.writeText(text) }: { readonly run: FinishedRun; readonly mode: GameMode; readonly copy?: (text: string) => Promise<void> }) {
-  const [includeSeed, setIncludeSeed] = useState(false);
-  const [includeDetails, setIncludeDetails] = useState(false);
-  const [status, setStatus] = useState('');
-  const text = shareText(run, mode, { includeSeed, includeDetails, pageUrl: currentPageUrl() });
-  return (
-    <Panel title="Share a summary">
-      <p>Nothing is uploaded: copy the text and share it where you like. By default it leaves out the seed and trade details.</p>
-      <fieldset className="share-options">
-        <legend>Include</legend>
-        <label><input type="checkbox" checked={includeSeed} onChange={(e) => setIncludeSeed(e.target.checked)} /> A challenge link with the seed, so others can play the same market</label>
-        <label><input type="checkbox" checked={includeDetails} onChange={(e) => setIncludeDetails(e.target.checked)} /> End time, final position and fees</label>
-      </fieldset>
-      <label htmlFor="share-text">Summary text</label>
-      <textarea id="share-text" className="share-text" readOnly rows={5} value={text} />
-      <p>
-        <Button
-          variant="secondary"
-          onClick={() => {
-            copy(text).then(
-              () => setStatus('Copied.'),
-              () => setStatus('Copying is blocked here; select the text above and copy it.'),
-            );
-          }}
-        >
-          Copy summary
-        </Button>{' '}
-        <span role="status">{status}</span>
-      </p>
     </Panel>
   );
 }

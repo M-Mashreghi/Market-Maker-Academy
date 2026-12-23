@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
+import { ISSUES_URL, SOURCE_URL } from './project';
 import { App } from './App';
 
 afterEach(() => {
@@ -38,6 +39,14 @@ describe('App shell', () => {
   it('discloses that markets are synthetic', () => {
     render(<App />);
     expect(screen.getByText(/synthetic/i)).toBeInTheDocument();
+  });
+
+  it('offers unobtrusive source and feedback links in the footer (TASK-7.5.4)', () => {
+    render(<App />);
+    const links = screen.getByRole('list', { name: 'Project links' });
+    expect(within(links).getByRole('link', { name: 'Source code' })).toHaveAttribute('href', SOURCE_URL);
+    expect(within(links).getByRole('link', { name: 'Report a problem or suggest an idea' })).toHaveAttribute('href', ISSUES_URL);
+    for (const a of within(links).getAllByRole('link')) expect(a).toHaveAttribute('rel', 'noopener noreferrer');
   });
 
   it('renders a known route from the hash with its content', () => {

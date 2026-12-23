@@ -11,7 +11,8 @@ import { debriefOf, type Debrief } from './debrief';
 import { listFinishedRuns, type FinishedRun } from './finishedRuns';
 import { appRuns, type RunStore } from '../runs/runStore';
 import { restoreRun, useFinishedRun } from '../runs/savedRuns';
-import { BenchmarkPanel, candidateOf, ComparePanel, SharePanel, type CompareCandidate } from './ResultPanels';
+import { BenchmarkPanel, candidateOf, ComparePanel, type CompareCandidate } from './ResultPanels';
+import { SharePanel } from '../share/SharePanel';
 import { AccountChart } from '../analytics/AccountChart';
 import { compareWithBenchmarks } from '../benchmark/bots';
 import { RevealPanel } from './RevealPanel';
@@ -110,7 +111,7 @@ function DebriefView({ run, mode, store = appRuns() }: { readonly run: FinishedR
       <AccountChart curve={metrics.equityCurve} fills={d.rows} durationMs={result.endedAtMs} startEquityMinor={scenario.portfolio.initialCashMinor + scenario.portfolio.initialInventory * scenario.asset.initialMidTicks * scenario.asset.tickValueMinor} startInventory={scenario.portfolio.initialInventory} />
       <TradeLog events={events} samples={samples} scenario={scenario} />
       <ComparePanel run={run} mode={mode} others={candidates} />
-      <SharePanel run={run} mode={mode} />
+      <SharePanel run={run} mode={mode} curve={metrics.equityCurve} />
       <Panel title="Run record">
         <dl className="mode-facts">
           <Fact name="Scenario">{result.scenarioId}, version {result.scenarioVersion}</Fact>
