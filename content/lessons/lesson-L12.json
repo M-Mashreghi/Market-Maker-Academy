@@ -44,7 +44,7 @@
     },
     {
       "kind": "warning",
-      "text": "Cancelling is a request that takes effect at its turn. In the game, a customer order that arrives first can still fill your quote before the cancel."
+      "text": "Canceling is a request that takes effect at its turn. In the game, a customer order that arrives first can still fill your quote before the cancel."
     }
   ],
   "practice": {

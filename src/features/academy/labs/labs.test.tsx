@@ -19,11 +19,11 @@ afterEach(cleanup);
 describe('quote spread lab', () => {
   it('computes spread and midprice as you type, including a half-tick midprice', async () => {
     render(<QuoteSpreadLab bidTicks={9_995} askTicks={10_005} />);
-    expect(screen.getByRole('status')).toHaveTextContent('Spread: 10 ticks (0.10 in cash). Midprice: 10,000 ticks (100.00).');
+    expect(screen.getByRole('status')).toHaveTextContent('Spread: 10 ticks ($0.10 in cash). Midprice: 10,000 ticks ($100.00).');
     const ask = screen.getByLabelText('Ask (ticks)');
     await userEvent.clear(ask);
     await userEvent.type(ask, '10004');
-    expect(screen.getByRole('status')).toHaveTextContent('Spread: 9 ticks (0.09 in cash). Midprice: 9,999.5 ticks, halfway between two ticks (99.995).');
+    expect(screen.getByRole('status')).toHaveTextContent('Spread: 9 ticks ($0.09 in cash). Midprice: 9,999.5 ticks, halfway between two ticks ($99.995).');
   });
 
   it('explains why a crossed or empty quote has no spread', async () => {
@@ -66,7 +66,7 @@ describe('market sandbox lab', () => {
     render(<MarketSandboxLab params={{ ...params, bidTicks: 9_998, askTicks: 10_002, size: 2 }} />);
     expect(screen.getByRole('status')).toBeEmptyDOMElement();
     await userEvent.click(screen.getByRole('button', { name: 'Run 30 seconds' }));
-    expect(screen.getByRole('status')).toHaveTextContent(/^\d+ fills?\. Position change [+-]\d+ units, cash change [+-][\d,]+\.\d\d\. Market price at the end: [\d,]+ ticks\. Your trades are worth [+-][\d,]+\.\d\d at that price\./);
+    expect(screen.getByRole('status')).toHaveTextContent(/^\d+ fills?\. Position change [+-]\d+ units, cash change ([+-]\$[\d,]+\.\d\d|\$0\.00)\. Market price at the end: [\d,]+ ticks\. Your trades are worth ([+-]\$[\d,]+\.\d\d|\$0\.00) at that price\./);
     expect(screen.getAllByRole('listitem')[0]).toHaveTextContent(/^0:\d\d: you (bought|sold) \d+ at [\d,]+ ticks$/);
   });
 });

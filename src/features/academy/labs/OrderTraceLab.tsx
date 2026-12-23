@@ -110,7 +110,7 @@ export function OrderTraceLab({ size, limitTicks, book = 'levels' }: { readonly 
             </ol>
             <p>{summary(trace, side, limit)}</p>
             {queue && side === 'buy' && <p>{yours > 0 ? `Your sell order traded ${units(yours)}.` : 'Your sell order did not trade: the orders ahead of it in the queue absorbed the buy.'}</p>}
-            {canceled && <p>You cancelled the resting {units(trace.rested)}. Cancelling removes it from the book; nothing else changes.</p>}
+            {canceled && <p>You canceled the resting {units(trace.rested)}. Canceling removes it from the book; nothing else changes.</p>}
           </>
         )}
       </div>

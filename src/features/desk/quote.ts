@@ -9,11 +9,11 @@
  * before submission. The engine stays the authority: anything it still
  * rejects is reported with its own reason.
  */
-import { formatMinor } from '../../core/domain';
+import { usd } from '../../shared/format';
 import { ZERO_FEES, type FeeSchedule } from '../../core/portfolio/ledger';
 import { limitBuyReservation, riskPolicyFromScenario } from '../../core/risk';
 import { exposureSummary, type ExposureSummary } from '../../core/sim';
-import { LIMITS, type CashMinor, type PriceTicks, type PublicRunView, type Quantity, type ScenarioDefinition } from '../../core/types';
+import { LIMITS, type PriceTicks, type PublicRunView, type Quantity, type ScenarioDefinition } from '../../core/types';
 import { parseIntegerInput, type IntegerParseResult } from '../../shared/ui';
 
 export interface QuoteDraft {
@@ -128,7 +128,7 @@ export function analyzeQuote(draft: QuoteDraft, ctx: QuoteContext): QuoteAnalysi
 
 /** Minor units as a fixed two-decimal string (the core formatter; exact for any safe integer). */
 export function money(minor: number): string {
-  return formatMinor(minor as CashMinor);
+  return usd(minor);
 }
 
 /** Initial draft: one tick inside the market on each side when possible, size 1. */

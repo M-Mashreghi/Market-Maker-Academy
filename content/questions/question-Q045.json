@@ -32,6 +32,6 @@
   "categories": [
     "market_event"
   ],
-  "explanation": "Your old ask is now far below the value, so buyers will take it at once. Cancelling it and quoting around the new value protect you; keeping it or adding size hands the move to other traders.",
+  "explanation": "Your old ask is now far below the value, so buyers will take it at once. Canceling it and quoting around the new value protect you; keeping it or adding size hands the move to other traders.",
   "reviewStatus": "technical_review"
 }

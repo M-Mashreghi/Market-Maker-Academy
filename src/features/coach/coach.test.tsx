@@ -28,7 +28,7 @@ describe('first moments', () => {
       const [m] = firstMoments(a.getSnapshot().events, classic.scenario, fees);
       const reserved = (a.getView().portfolio.reservedCashMinor / 100).toFixed(2);
       expect(m).toMatchObject({ id: 'quote', eventSeq: 1 });
-      expect(m?.text).toContain(`reserves ${reserved} of your cash`);
+      expect(m?.text).toContain(`reserves $${reserved} of your cash`);
       expect(m?.text.includes('highest possible fee')).toBe(fees !== undefined);
     }
   });
@@ -43,7 +43,7 @@ describe('first moments', () => {
     if (event?.type !== 'fill') throw new Error('not a fill');
     expect(event.fill.id).toBe(view.myFills[0]?.id);
     expect(m?.text).toContain(`you bought 2 units at ${event.fill.priceTicks} ticks`);
-    expect(m?.text).toContain(`The fee of ${(event.fill.makerFeeMinor / 100).toFixed(2)} is already included`);
+    expect(m?.text).toContain(`The fee of $${(event.fill.makerFeeMinor / 100).toFixed(2)} is already included`);
   });
 
   it('does not claim a reservation for an order that traded at once', () => {

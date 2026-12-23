@@ -9,6 +9,7 @@
  */
 import type { EngineOptions } from '../core/sim';
 import type { AgentType, BasisPoints, Difficulty, EventModelType, RevealPolicy, ScenarioDefinition } from '../core/types';
+import { usd } from '../shared/format';
 import { Checker, type Obj, type Validated } from './schema';
 
 export interface ScenarioShock {
@@ -253,7 +254,7 @@ export function engineOptions(s: ScenarioFile): Pick<EngineOptions, 'fees' | 'sh
   return { ...fees, ...(s.shocks.length === 0 ? {} : { shocks: s.shocks }) };
 }
 
-const money = (minor: number) => (minor / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const money = (minor: number) => usd(minor);
 const units = (n: number) => `${n.toLocaleString('en-US')} ${n === 1 ? 'unit' : 'units'}`;
 const bps = (n: number) => `${(n / 100).toLocaleString('en-US', { maximumFractionDigits: 2 })}%`;
 

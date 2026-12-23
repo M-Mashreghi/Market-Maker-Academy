@@ -32,13 +32,13 @@ describe('scenario files', () => {
 
   it('generate rules from the numbers', () => {
     expect(scenarioRules(s01 as unknown as ScenarioFile)).toEqual([
-      'You start with 10,000.00 in cash and 10 units of SYNTH-USD.',
+      'You start with $10,000.00 in cash and 10 units of SYNTH-USD.',
       'Your position must stay between 0 and 25 units; short selling is not allowed.',
       'Orders that would break the limit, or need more cash or units than you have free, are rejected with the reason.',
       'Trading is free in this mode: no fees.',
       'The market session lasts 2 minutes of simulated time.',
     ]);
-    expect(scenarioRules(s09 as unknown as ScenarioFile).slice(0, 2)).toEqual(['You start with 10,000.00 in cash and no units; short selling is allowed down to -15 units.', 'Your position must stay between -15 and 15 units.']);
+    expect(scenarioRules(s09 as unknown as ScenarioFile).slice(0, 2)).toEqual(['You start with $10,000.00 in cash and no units; short selling is allowed down to -15 units.', 'Your position must stay between -15 and 15 units.']);
     const paid = { ...(s01 as unknown as ScenarioFile), fees: { makerBps: 2, takerBps: 10 }, durationVirtualSec: 60, notes: [] };
     expect(scenarioRules(paid).slice(2)).toEqual(['Fees: 0.02% of the trade value when your resting quote is filled, 0.1% when your order takes liquidity.', 'The market session lasts 1 minute of simulated time.']);
   });

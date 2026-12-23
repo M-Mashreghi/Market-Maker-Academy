@@ -15,7 +15,7 @@ describe('Quote check on a live run', () => {
     expect(check).toHaveTextContent('Your midpoint10000 ticks');
     expect(check).toHaveTextContent('Your spread2 ticks');
     expect(check).toHaveTextContent('Skew from marketNot available');
-    expect(check).toHaveTextContent('Cash the bid reserves99.99 of 10000.00 free');
+    expect(check).toHaveTextContent('Cash the bid reserves$99.99 of $10,000.00 free');
     expect(check).toHaveTextContent('Position if your bid fills11 units (limit 25)');
     expect(check).toHaveTextContent('Position if your ask fills9 units (lowest allowed 0)');
   });

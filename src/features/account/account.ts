@@ -2,13 +2,13 @@
  * Account model (TASK-2.6). Pure: derived only from the player's own events,
  * the public view and the scenario's public numbers.
  */
-import { formatMinor } from '../../core/domain';
+import { signedUsd, usd } from '../../shared/format';
 import { exposureSummary } from '../../core/sim';
-import { PLAYER_ACTOR_ID, type CashMinor, type DomainEvent, type Fill, type PublicRunView, type ScenarioDefinition, type Side } from '../../core/types';
+import { PLAYER_ACTOR_ID, type DomainEvent, type Fill, type PublicRunView, type ScenarioDefinition, type Side } from '../../core/types';
 
-export const money = (minor: number) => formatMinor(minor as CashMinor);
+export const money = (minor: number) => usd(minor);
 /** Money with an explicit sign, so gain and loss never depend on color. */
-export const signedMoney = (minor: number) => (minor > 0 ? `+${money(minor)}` : money(minor));
+export const signedMoney = (minor: number) => signedUsd(minor);
 export const signed = (n: number) => (n > 0 ? `+${n}` : String(n));
 
 export interface AccountValue {

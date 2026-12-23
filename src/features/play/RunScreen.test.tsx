@@ -15,7 +15,7 @@ describe('RunScreen', () => {
     expect(record).toHaveTextContent(ENGINE_VERSION);
     expect(record).toHaveTextContent('00010f10ffab');
     const account = screen.getByRole('region', { name: 'Your account' });
-    expect(account).toHaveTextContent('10000.00');
+    expect(account).toHaveTextContent('$10,000.00');
     expect(account).toHaveTextContent('10 units');
     expect(screen.getByRole('region', { name: 'Market depth' })).toHaveTextContent(/No buy orders/);
   });

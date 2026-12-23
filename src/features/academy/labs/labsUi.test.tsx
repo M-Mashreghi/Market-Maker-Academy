@@ -24,12 +24,12 @@ describe('order trace lab', () => {
 });
 
 describe('order trace lab with limit orders and a queue', () => {
-  it('shows a crossing limit order trade, rest and get cancelled', async () => {
+  it('shows a crossing limit order trade, rest and get canceled', async () => {
     render(<OrderTraceLab size={8} limitTicks={10_003} />);
     expect(screen.getByRole('status')).toHaveTextContent('The other 1 unit could not trade at 10,003 or better, so it now rests in the book as a bid at 10,003 ticks.');
     expect(screen.getByRole('table', { name: 'The book after the order' })).toHaveTextContent('Bid10,0031');
     await userEvent.click(screen.getByRole('button', { name: 'Cancel the resting 1 unit' }));
-    expect(screen.getByRole('status')).toHaveTextContent('You cancelled the resting 1 unit.');
+    expect(screen.getByRole('status')).toHaveTextContent('You canceled the resting 1 unit.');
     expect(screen.getByRole('table', { name: 'The book after the cancel' })).not.toHaveTextContent('10,003');
     const limit = screen.getByLabelText(/^Limit price/);
     await userEvent.clear(limit);

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { createGameAdapter, submitQuote } from '../../../app/gameAdapter';
 import { createEngine, isRejection } from '../../../core/sim';
+import { signedUsd } from '../../../shared/format';
 import { Button, NumberInput, parseIntegerInput } from '../../../shared/ui';
 import { modeForScenario } from '../../play/modes';
 
@@ -55,7 +56,7 @@ export function runSandbox(params: SandboxParams, quote: { readonly bid: number;
 }
 
 const clock = (ms: number) => `${Math.floor(ms / 60_000)}:${String(Math.floor(ms / 1_000) % 60).padStart(2, '0')}`;
-const money = (minor: number) => `${minor < 0 ? '-' : '+'}${(Math.abs(minor) / 100).toLocaleString('en-US', { minimumFractionDigits: 2 })}`;
+const money = (minor: number) => signedUsd(minor);
 
 const SEED_TEXT = /^[a-z0-9-]{1,32}$/;
 

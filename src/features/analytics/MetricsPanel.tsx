@@ -22,7 +22,7 @@ export function MetricsPanel({ metrics: m }: { readonly metrics: Metrics }) {
     [
       'Fill ratio',
       show(m.fillRatio, (f) => `${percent(f.ratio)} (${f.filledQuantity} of ${f.acceptedQuantity} units)`),
-      'Units filled divided by units in orders the market accepted. Cancelled and unfilled units count in the total; refused orders do not.',
+      'Units filled divided by units in orders the market accepted. Canceled and unfilled units count in the total; refused orders do not.',
     ],
     ['Refused orders', `${m.rejectedOrders}`, 'Orders the market did not accept, for example over a limit. They are not in the fill ratio.'],
     ...m.markouts.map((h): [string, ReactNode, string] => [

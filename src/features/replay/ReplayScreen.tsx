@@ -218,7 +218,7 @@ function eventText(e: DomainEvent): string {
     case 'order_rejected':
       return `${at}: an order was refused: ${e.rejection.message}`;
     case 'order_canceled':
-      return `${at}: ${e.actorId === PLAYER_ACTOR_ID ? 'your' : 'an'} order was cancelled.`;
+      return `${at}: ${e.actorId === PLAYER_ACTOR_ID ? 'your' : 'an'} order was canceled.`;
     case 'order_expired':
       return `${at}: an order expired with ${e.unfilled} unfilled.`;
     case 'fill':

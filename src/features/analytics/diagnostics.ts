@@ -164,7 +164,7 @@ function adverseMarkouts(input: DiagnosticInput): Diagnosis | null {
   return {
     id: 'adverse_markouts',
     title: 'Prices tended to move against you after your fills',
-    text: `Ten seconds after ${against} of your ${measured.length} measurable fills the public price had moved against you, by ${Math.abs(average).toFixed(1)} ticks on average. When this happens often, cancelling or widening quotes after a price move can help.`,
+    text: `Ten seconds after ${against} of your ${measured.length} measurable fills the public price had moved against you, by ${Math.abs(average).toFixed(1)} ticks on average. When this happens often, canceling or widening quotes after a price move can help.`,
     evidence: worst.map((m) => ({ atMs: m.fill.at, text: `${m.fill.side === 'buy' ? 'Bought' : 'Sold'} ${m.fill.quantity} at ${m.fill.priceTicks}; ten seconds later the public price was ${m.later} (${m.edge} ticks).` })),
     lessonId: 'L15',
     lessonTitle: 'Adverse Selection',

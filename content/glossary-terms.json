@@ -232,7 +232,7 @@
     {
       "id": "partial-fill",
       "term": "Partial fill",
-      "definition": "When only part of an order trades. For a limit order, the rest stays in the book until it trades or is cancelled.",
+      "definition": "When only part of an order trades. For a limit order, the rest stays in the book until it trades or is canceled.",
       "related": [
         "cancel",
         "limit-order"

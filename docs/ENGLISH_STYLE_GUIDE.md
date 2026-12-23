@@ -14,4 +14,4 @@ This project must be delivered entirely in English: filenames, documentation, UI
 - Do not introduce random locale format variations in the simulation core; render decimals, currency and dates at the presentation boundary.
 
 ## QA
-`python scripts/check_plan.py` scans text files for Arabic/Persian code points and rejects non-English filenames. Manual review must also catch untranslated words written in Latin script. Mathematical notation and standard Unicode symbols may be used when helpful.
+`python scripts/check_plan.py` scans text files for Arabic/Persian code points and rejects non-English filenames. Manual review must also catch untranslated words written in Latin script. `src/test/english-copy.test.tsx` also rejects letters from any non-Latin script (Greek allowed for math), variant spellings, forbidden claims and placeholder text; wording and terms are listed in [COPY_REFERENCE.md](./COPY_REFERENCE.md). Mathematical notation and standard Unicode symbols may be used when helpful.

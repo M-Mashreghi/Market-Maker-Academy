@@ -1,10 +1,11 @@
 import { useState } from 'react';
+import { usd } from '../../../shared/format';
 import { NumberInput, parseIntegerInput } from '../../../shared/ui';
 
 const MAX = 1_000_000;
 const group = (n: number) => n.toLocaleString('en-US');
-/** One tick is one cent in the standard scenarios. */
-const cash = (ticks: number) => (ticks / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 3 });
+/** One tick is one cent in the standard scenarios; exact integer text, with a half cent shown as a third decimal. */
+const cashOfTwice = (twiceTicks: number) => (twiceTicks % 2 === 0 ? usd(twiceTicks / 2) : `${usd((twiceTicks - 1) / 2)}5`);
 
 /** Spread and midprice from two quotes, recomputed as you type (TASK-3.1.4). */
 export function QuoteSpreadLab({ bidTicks, askTicks }: { readonly bidTicks: number; readonly askTicks: number }) {
@@ -19,7 +20,7 @@ export function QuoteSpreadLab({ bidTicks, askTicks }: { readonly bidTicks: numb
     const spread = a.value - b.value;
     const twiceMid = a.value + b.value;
     const mid = twiceMid % 2 === 0 ? `${group(twiceMid / 2)} ticks` : `${group((twiceMid - 1) / 2)}.5 ticks, halfway between two ticks`;
-    result = `Spread: ${group(spread)} ticks (${cash(spread)} in cash). Midprice: ${mid} (${cash(twiceMid / 2)}).`;
+    result = `Spread: ${group(spread)} ticks (${usd(spread)} in cash). Midprice: ${mid} (${cashOfTwice(twiceMid)}).`;
   }
   return (
     <div className="lab" role="group" aria-label="Spread calculator">

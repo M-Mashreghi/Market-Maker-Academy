@@ -68,7 +68,7 @@ export const ROUTES: readonly RouteSpec[] = [
     pattern: '/result/:runId',
     area: 'play',
     title: 'Debrief',
-    success: 'Read final equity, P&L, fills, drawdown and one evidence-backed mistake, then replay or retry the same seed.',
+    success: 'Read final equity, profit or loss, fills, drawdown and one evidence-backed mistake, then replay or retry the same seed.',
     emptyState: 'A run with no fills explains why nothing traded instead of showing zeros alone.',
     scope: 'v0.1',
     inPrimaryNav: false,

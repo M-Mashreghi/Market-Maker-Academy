@@ -128,7 +128,7 @@ export function DeskPanels({ adapter, mode, request }: { readonly adapter: GameA
           <OnTheWay snapshot={adapter.getSnapshot()} />
         </div>
         <div>
-          <DepthView view={view} />
+          <DepthView view={view} tickValueMinor={mode.scenario.asset.tickValueMinor} />
           <PriceChart samples={samples} durationMs={durationMs} initialTicks={scenario.asset.initialMidTicks} myOrders={view.myOrders} myFills={view.myFills} />
         </div>
       </div>

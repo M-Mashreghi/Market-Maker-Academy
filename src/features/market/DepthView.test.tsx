@@ -26,7 +26,7 @@ describe('DepthView', () => {
       for (const [caption, levels] of [[/^Asks/, view.asks], [/^Bids/, view.bids]] as const) {
         const rows = within(screen.getByRole('table', { name: caption })).getAllByRole('row').slice(1);
         if (levels.length === 0) expect(rows[0]).toHaveTextContent(/^No (buy|sell) orders$/);
-        else expect(rows.map((r) => [parseInt(within(r).getByRole('rowheader').textContent, 10), Number(within(r).getAllByRole('cell')[0]?.textContent)])).toEqual(levels.map((l) => [l.priceTicks, l.quantity]));
+        else expect(rows.map((r) => [parseInt(within(r).getByRole('rowheader').textContent, 10), Number(within(r).getAllByRole('cell')[1]?.textContent)])).toEqual(levels.map((l) => [l.priceTicks, l.quantity]));
       }
       cleanup();
     }
@@ -47,7 +47,10 @@ describe('DepthView', () => {
     const row = depthOf(adapter.getView()).bids.find((r) => r.priceTicks === 9_998);
     expect(row?.mine).toBe(1);
     render(<DepthView view={adapter.getView()} />);
-    expect(screen.getByText('0:10: you bought 2 at 9998 ticks')).toBeInTheDocument();
+    expect(screen.getByText('0:10: you bought 2 at 9998 ticks ($99.98 each)')).toBeInTheDocument();
+    // Dollar prices are display only, beside the exact ticks (TASK-8.1.4).
+    const levels = within(screen.getByRole('table', { name: /^Bids/ })).getAllByRole('row').slice(1);
+    expect(levels.map((r) => within(r).getAllByRole('cell')[0]?.textContent)).toEqual(depthOf(adapter.getView()).bids.map((b) => `$${(b.priceTicks / 100).toFixed(2)}`));
   });
 
   it('is honest about an empty book', () => {

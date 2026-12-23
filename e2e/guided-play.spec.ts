@@ -10,7 +10,7 @@ test('a first game by keyboard alone explains the order and the fill', async ({ 
   const tips = page.getByRole('region', { name: 'Tips for your first game' });
   await expect(tips).toContainText('Step 1 of 4');
   await press('Submit quote');
-  await expect(tips).toContainText('reserves 99.99 of your cash');
+  await expect(tips).toContainText('reserves $99.99 of your cash');
   await press('Play one round');
   await press('Play one round');
   await expect(tips).toContainText('Your first fill');

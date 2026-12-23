@@ -99,7 +99,7 @@ describe('analyzeQuote blocking problems', () => {
 
   it('blocks a bid that needs more than free cash, at the exact boundary', () => {
     expect(problems('10000', '10004', '2', 20_000)).toEqual([]);
-    expect(problems('10000', '10004', '2', 19_999)).toEqual(['Not enough free cash for the bid: it reserves 200.00, you have 199.99 free.']);
+    expect(problems('10000', '10004', '2', 19_999)).toEqual(['Not enough free cash for the bid: it reserves $200.00, you have $199.99 free.']);
   });
 
   it('blocks an ask larger than free inventory without shorts, and checks the short limit with shorts', () => {

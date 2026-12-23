@@ -99,7 +99,7 @@ describe('account panel', () => {
   });
 
   it('writes signs on money', () => {
-    expect([signedMoney(150), signedMoney(-150), signedMoney(0)]).toEqual(['+1.50', '-1.50', '0.00']);
+    expect([signedMoney(150), signedMoney(-150), signedMoney(0)]).toEqual(['+$1.50', '-$1.50', '$0.00']);
   });
 });
 
