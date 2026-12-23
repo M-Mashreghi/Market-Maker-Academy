@@ -33,7 +33,8 @@ export interface AttemptSnapshot {
   readonly questionId: string;
   readonly questionVersion: number;
   readonly type: Question['type'];
-  readonly response: QuestionResponse;
+  /** Null when the question was left unanswered (a quiz submitted with gaps). */
+  readonly response: QuestionResponse | null;
   /** Fully right. Only a fully right answer counts as correct in progress. */
   readonly correct: boolean;
   /** Partial credit from 0 to 1 (TASK-5.2.1); 1 exactly when `correct`. */
@@ -83,8 +84,8 @@ export function hintOf(q: Question, index: number): string | null {
  * expression evaluation, no generated text. A response of the wrong kind, or
  * with a non-finite or out-of-range number, is wrong with score 0.
  */
-export function gradeResponse(q: Question, response: QuestionResponse, hintsShown = 0): GradeResult {
-  const graded = grade(q, response);
+export function gradeResponse(q: Question, response: QuestionResponse | null, hintsShown = 0): GradeResult {
+  const graded = response === null ? unanswered(q) : grade(q, response);
   const attempt: AttemptSnapshot = {
     questionId: q.id,
     questionVersion: q.version,
@@ -101,6 +102,27 @@ interface Graded {
   readonly score: number;
   readonly feedback: readonly string[];
   readonly options: readonly OptionFeedback[];
+}
+
+function unanswered(q: Question): Graded {
+  const options = 'options' in q ? q.options.map((o) => ({ optionId: o.id, text: o.text, chosen: false, isAnswer: q.correctIds.includes(o.id) })) : [];
+  return { score: 0, feedback: ['No answer was given.'], options };
+}
+
+/** The answer a person gave, in words, for a review screen. */
+export function describeResponse(q: PublicQuestion, r: QuestionResponse | null): string {
+  if (r === null) return 'No answer';
+  if (r.kind === 'choice' && 'options' in q) {
+    const texts = q.options.filter((o) => r.optionIds.includes(o.id)).map((o) => o.text);
+    return texts.length === 0 ? 'No answer' : texts.join('; ');
+  }
+  if (r.kind === 'numeric' && q.type === 'numeric') return `${formatNumber(r.value)} ${q.unit}`;
+  if (r.kind === 'order') {
+    const o = r.order;
+    const what = `${o.side === 'buy' ? 'Buy' : 'Sell'} ${formatNumber(o.quantity)} ${o.quantity === 1 ? 'unit' : 'units'}`;
+    return o.kind === 'place_market' ? `${what} with a market order` : `${what} with a limit order at ${formatNumber(o.priceTicks ?? 0)} ticks`;
+  }
+  return 'An answer that does not fit the question';
 }
 
 const WRONG_KIND: Graded = { score: 0, feedback: ['This answer does not fit the question.'], options: [] };

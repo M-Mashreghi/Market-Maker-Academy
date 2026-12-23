@@ -19,11 +19,19 @@ export interface AttemptRecord {
   readonly lastCorrect: boolean;
 }
 
-/** The saved record, format version 1 (docs/DATA_CONTRACTS.md). */
+/** Submitted quizzes (TASK-5.3): scores are whole percentages, 0 to 100. */
+export interface QuizRecord {
+  readonly attempts: number;
+  readonly bestPercent: number;
+  readonly lastPercent: number;
+}
+
+/** The saved record, format version 1 (docs/DATA_CONTRACTS.md). `quizzes` is an additive field; records without it read as no quizzes. */
 export interface ProgressRecord {
   readonly schemaVersion: 1;
   readonly lessons: Readonly<Record<string, LessonProgress>>;
   readonly attempts: Readonly<Record<string, AttemptRecord>>;
+  readonly quizzes: Readonly<Record<string, QuizRecord>>;
 }
 
 export type LessonStatus = 'not_started' | 'in_progress' | 'read';
@@ -40,6 +48,9 @@ export interface ProgressStore {
   markSeen(lessonId: string, sectionIndex: number, sectionCount: number): void;
   attemptsOf(questionId: string): AttemptRecord | null;
   recordAttempt(questionId: string, correct: boolean): void;
+  quizOf(quizId: string): QuizRecord | null;
+  /** Record one submitted quiz; `percent` is clamped and rounded to 0..100. */
+  recordQuiz(quizId: string, percent: number): void;
   /** Deletes every learning record, in memory and in the browser. */
   reset(): Promise<void>;
   snapshot(): ProgressRecord;
@@ -52,7 +63,8 @@ export interface ProgressStore {
 }
 
 export const PROGRESS_KEY = 'progress';
-export const EMPTY_PROGRESS: ProgressRecord = Object.freeze({ schemaVersion: 1, lessons: Object.freeze({}), attempts: Object.freeze({}) });
+export const EMPTY_PROGRESS: ProgressRecord = Object.freeze({ schemaVersion: 1, lessons: Object.freeze({}), attempts: Object.freeze({}), quizzes: Object.freeze({}) });
+const QUIZ_ID = /^[a-z][a-z0-9-]{1,31}$/;
 
 export function statusOf(progress: LessonProgress | null): LessonStatus {
   if (progress === null) return 'not_started';
@@ -73,6 +85,8 @@ const count = (v: unknown, max: number): v is number => typeof v === 'number' &&
  */
 export function parseProgress(raw: unknown): ProgressRecord | null {
   if (!isObj(raw) || raw.schemaVersion !== 1 || !isObj(raw.lessons) || !isObj(raw.attempts)) return null;
+  const rawQuizzes = raw.quizzes ?? {};
+  if (!isObj(rawQuizzes) || Object.keys(rawQuizzes).length > 200) return null;
   const lessonEntries = Object.entries(raw.lessons);
   const attemptEntries = Object.entries(raw.attempts);
   if (lessonEntries.length > 500 || attemptEntries.length > 5_000) return null;
@@ -90,7 +104,12 @@ export function parseProgress(raw: unknown): ProgressRecord | null {
     if (v.attempts < 1 || v.correct > v.attempts || (v.lastCorrect && v.correct === 0)) return null;
     attempts[id] = Object.freeze({ attempts: v.attempts, correct: v.correct, lastCorrect: v.lastCorrect });
   }
-  return Object.freeze({ schemaVersion: 1, lessons: Object.freeze(lessons), attempts: Object.freeze(attempts) });
+  const quizzes: Record<string, QuizRecord> = {};
+  for (const [id, v] of Object.entries(rawQuizzes)) {
+    if (!QUIZ_ID.test(id) || !isObj(v) || !count(v.attempts, 1_000_000) || v.attempts < 1 || !count(v.bestPercent, 100) || !count(v.lastPercent, 100) || v.lastPercent > v.bestPercent) return null;
+    quizzes[id] = Object.freeze({ attempts: v.attempts, bestPercent: v.bestPercent, lastPercent: v.lastPercent });
+  }
+  return Object.freeze({ schemaVersion: 1, lessons: Object.freeze(lessons), attempts: Object.freeze(attempts), quizzes: Object.freeze(quizzes) });
 }
 
 function mergeLessons(a: LessonProgress | undefined, b: LessonProgress): LessonProgress {
@@ -155,7 +174,12 @@ export function createProgressStore(options: ProgressStoreOptions = {}): Progres
         const before = attempts[id];
         attempts[id] = before === undefined ? a : { attempts: before.attempts + a.attempts, correct: before.correct + a.correct, lastCorrect: a.lastCorrect };
       }
-      record = { schemaVersion: 1, lessons, attempts };
+      const quizzes: Record<string, QuizRecord> = { ...parsed.quizzes };
+      for (const [id, q] of Object.entries(record.quizzes)) {
+        const before = quizzes[id];
+        quizzes[id] = before === undefined ? q : { attempts: before.attempts + q.attempts, bestPercent: Math.max(before.bestPercent, q.bestPercent), lastPercent: q.lastPercent };
+      }
+      record = { schemaVersion: 1, lessons, attempts, quizzes };
       state = b.kind === 'indexeddb' ? 'saved' : 'memory';
       if (version > 0) persist();
     }
@@ -180,6 +204,14 @@ export function createProgressStore(options: ProgressStoreOptions = {}): Progres
       const before = record.attempts[id];
       const next = { attempts: (before?.attempts ?? 0) + 1, correct: (before?.correct ?? 0) + (correct ? 1 : 0), lastCorrect: correct };
       update({ ...record, attempts: { ...record.attempts, [id]: next } });
+    },
+    quizOf: (id) => record.quizzes[id] ?? null,
+    recordQuiz(id, percent) {
+      if (!QUIZ_ID.test(id) || !Number.isFinite(percent)) return;
+      const p = Math.max(0, Math.min(100, Math.round(percent)));
+      const before = record.quizzes[id];
+      const next = { attempts: (before?.attempts ?? 0) + 1, bestPercent: Math.max(before?.bestPercent ?? 0, p), lastPercent: p };
+      update({ ...record, quizzes: { ...record.quizzes, [id]: Object.freeze(next) } });
     },
     async reset() {
       record = EMPTY_PROGRESS;

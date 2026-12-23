@@ -7,7 +7,7 @@ import { Button } from '../../shared/ui';
 /** What the question view may use: the public question, and functions that grade and give hints. */
 export interface QuestionChannel {
   readonly question: PublicQuestion;
-  readonly grade: (response: QuestionResponse, hintsShown: number) => GradeResult;
+  readonly grade: (response: QuestionResponse | null, hintsShown: number) => GradeResult;
   readonly hint: (index: number) => string | null;
 }
 
@@ -44,16 +44,8 @@ export function CheckQuestion({ channel, store }: { readonly channel: QuestionCh
   return (
     <fieldset className="check-question">
       <legend>{question.prompt}</legend>
-      {(question.type === 'single_select' || question.type === 'multi_select') && <ChoiceInput question={question} onChange={change} />}
-      {question.type === 'numeric' && <NumericInput unit={question.unit} onChange={change} />}
-      {question.type === 'action' && <OrderInput book={question.book} onChange={change} />}
-      {hints.length > 0 && (
-        <ul className="hints" aria-label="Hints">
-          {hints.map((h) => (
-            <li key={h}>{h}</li>
-          ))}
-        </ul>
-      )}
+      <QuestionInput question={question} onChange={change} />
+      <HintList hints={hints} />
       <p>
         <Button variant="secondary" disabled={response === null} onClick={check}>
           Check answer
@@ -75,20 +67,45 @@ export function CheckQuestion({ channel, store }: { readonly channel: QuestionCh
             <p>
               <strong>{result.attempt.correct ? 'Correct.' : result.attempt.score > 0 ? 'Partly right.' : 'Not quite.'}</strong> {result.feedback.join(' ')}
             </p>
-            {result.options.length > 0 && (
-              <ul className="option-feedback" aria-label="Each option">
-                {result.options.map((o) => (
-                  <li key={o.optionId}>
-                    {o.text} <strong>{optionVerdict(o.chosen, o.isAnswer)}</strong>
-                  </li>
-                ))}
-              </ul>
-            )}
+            <OptionFeedbackList result={result} />
             <p>{result.explanation}</p>
           </>
         )}
       </div>
     </fieldset>
+  );
+}
+
+/** The answer input for any question type; reports a complete response or null. */
+export function QuestionInput({ question, onChange }: { readonly question: PublicQuestion; readonly onChange: (r: QuestionResponse | null) => void }) {
+  if (question.type === 'single_select' || question.type === 'multi_select') return <ChoiceInput question={question} onChange={onChange} />;
+  if (question.type === 'numeric') return <NumericInput unit={question.unit} onChange={onChange} />;
+  if (question.type === 'action') return <OrderInput book={question.book} onChange={onChange} />;
+  return null;
+}
+
+export function HintList({ hints }: { readonly hints: readonly string[] }) {
+  if (hints.length === 0) return null;
+  return (
+    <ul className="hints" aria-label="Hints">
+      {hints.map((h) => (
+        <li key={h}>{h}</li>
+      ))}
+    </ul>
+  );
+}
+
+/** After grading only: every option with whether it was chosen and whether it is right. */
+export function OptionFeedbackList({ result }: { readonly result: GradeResult }) {
+  if (result.options.length === 0) return null;
+  return (
+    <ul className="option-feedback" aria-label="Each option">
+      {result.options.map((o) => (
+        <li key={o.optionId}>
+          {o.text} <strong>{optionVerdict(o.chosen, o.isAnswer)}</strong>
+        </li>
+      ))}
+    </ul>
   );
 }
 
@@ -132,6 +149,9 @@ function NumericInput({ unit, onChange }: { readonly unit: string; readonly onCh
   return (
     <p>
       <label htmlFor={id}>Your answer ({unit})</label>{' '}
+      <span id={`${id}-format`} className="ui-field__hint">
+        Type a number such as 12, -3 or 0.5; you may add the unit.
+      </span>{' '}
       <input
         id={id}
         className="ui-number-input"
@@ -139,7 +159,7 @@ function NumericInput({ unit, onChange }: { readonly unit: string; readonly onCh
         autoComplete="off"
         value={text}
         aria-invalid={invalid ? 'true' : 'false'}
-        aria-describedby={invalid ? `${id}-error` : undefined}
+        aria-describedby={invalid ? `${id}-format ${id}-error` : `${id}-format`}
         onChange={(e) => {
           setText(e.target.value);
           const next = parseNumericAnswer(e.target.value, unit);

@@ -2,6 +2,7 @@ import { GAME_MODES } from '../features/play/modes';
 import type { ReactNode } from 'react';
 import { ScenariosScreen } from '../features/scenarios/ScenariosScreen';
 import { academyScreen, lessonScreen, progressScreen } from '../features/academy/screens';
+import { examScreen, examsScreen } from '../features/exams/screens';
 import { PlayScreen } from '../features/play/PlayScreen';
 import { RunScreen } from '../features/play/RunScreen';
 import { ResultScreen } from '../features/result/ResultScreen';
@@ -36,7 +37,6 @@ function Links({ items }: { readonly items: readonly (readonly [string, string])
 
 const HOME = hrefFor('home');
 const PLAY = hrefFor('play');
-const EXAMS = hrefFor('exams');
 
 export function notFoundScreen(path: string): ScreenContent {
   return {
@@ -72,7 +72,7 @@ export function screenFor(match: RouteMatch): ScreenContent {
             <Panel title="Project status">
               <Feedback tone="info">
                 Early development. You can play full sessions in {GAME_MODES.length} scenarios, read a debrief and
-                study 24 lessons with saved progress. Exams and replays are not built yet.
+                study 24 lessons with saved progress and take knowledge quizzes. Replays are not built yet.
               </Feedback>
             </Panel>
           </>
@@ -91,27 +91,9 @@ export function screenFor(match: RouteMatch): ScreenContent {
     case 'scenarios':
       return { heading: 'Scenarios', body: <ScenariosScreen /> };
     case 'exams':
-      return {
-        heading: 'Exams',
-        body: (
-          <>
-            <p>Knowledge tests and timed decision challenges, graded the same way every time.</p>
-            <Feedback tone="info">No exams are available yet. No attempts yet.</Feedback>
-          </>
-        ),
-      };
+      return examsScreen();
     case 'exam':
-      return {
-        heading: 'Exam session',
-        body: (
-          <>
-            <Feedback tone="warning">
-              There is no exam <code>{params.examId}</code>.
-            </Feedback>
-            <Links items={[['Go to Exams', EXAMS]]} />
-          </>
-        ),
-      };
+      return examScreen(params.examId ?? '');
     case 'replay':
       return {
         heading: 'Replay',

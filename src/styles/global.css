@@ -239,6 +239,12 @@ body { overflow-wrap: break-word; }
 .check-question legend { font-weight: 600; }
 .check-question .hints, .check-question .option-feedback { margin: 0; padding-left: var(--space-4); }
 .check-question .ui-number-input { max-width: 10rem; }
+.quiz-nav ol { list-style: none; display: flex; flex-wrap: wrap; gap: var(--space-2); padding: 0; margin: var(--space-2) 0; }
+.quiz-nav__item { min-width: 2.75rem; min-height: 2.75rem; border: var(--border-width) solid var(--color-border); border-radius: var(--radius-sm); background: transparent; color: inherit; font: inherit; cursor: pointer; }
+.quiz-nav__item[aria-current='step'] { border-width: 3px; font-weight: var(--weight-semibold); }
+.quiz-nav progress { width: 100%; max-width: 20rem; }
+.quiz-confirm { border-left: 4px solid var(--color-warning, currentColor); padding-left: var(--space-3); }
+.quiz-review > li { margin-bottom: var(--space-4); }
 .skills-table { border-collapse: collapse; }
 .skills-table th, .skills-table td { padding: var(--space-1) var(--space-3); text-align: left; border-bottom: var(--border-width) solid var(--color-border); }
 .reset-confirm { border-left: 4px solid var(--color-warning, currentColor); padding-left: var(--space-3); }
