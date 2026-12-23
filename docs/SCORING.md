@@ -42,6 +42,18 @@ A bot decides from the public player view at that moment only; it never receives
 
 **Normalization across difficulty:** result position = (player - no action) / (better bot - no action), so 0 is doing nothing and 1 the better bot; it is reported as unavailable when the better bot beats doing nothing by less than 10 ticks of one unit, because the scale would magnify noise. Exposure is the largest distance from the starting units divided by the scenario's position limit; quote availability is already a share. Same version and seed give identical vectors; pinned in `src/test/benchmark-vectors.json`. On the pinned seed the bots lose money against doing nothing in most scenarios: market making is not a guaranteed profit.
 
+## Diagnostics (TASK-6.4)
+`src/features/analytics/diagnostics.ts` applies four fixed rules to the player's own orders, fills and rejections and the public price path. Each diagnosis lists the times of its evidence, links one lesson and states what it does not show; none claims a cause, and a rule without enough data stays silent.
+
+| Pattern | Fires when | Lesson |
+|---|---|---|
+| Long-held position | at least max(3, half the position limit) units from the starting units without a break for 30 s or more | L09 Quote Skew |
+| Many refused orders | 3 or more refused and at least 25% of orders sent | L14 (mostly risk-limit refusals) or L10 (mostly order errors) |
+| Far-away prices | 5 or more limit orders, at least half 8+ ticks from the public price at placement, and at most 0.2 fills per order | L07 Spread Versus Fill Rate |
+| Prices moving against fills | 5 or more fills measurable 10 s later, average -2 ticks or worse, and at least 60% against | L15 Adverse Selection |
+
+Every rule has a trigger test and tests just below each threshold (false positives) in `diagnostics.test.ts`.
+
 ## Score principles
 No universal arbitrary P&L-to-100 mapping. Each scenario defines explicit objectives, weights and minimum safety constraints, tuned against documented reference bots and seed fixtures. Suggested high-level dimensions (weights per scenario):
 - pricing quality and quote competitiveness;

@@ -12,6 +12,8 @@ import { findFinishedRun, type FinishedRun } from './finishedRuns';
 import { RevealPanel } from './RevealPanel';
 import { metricsOfRun } from '../analytics/fromRun';
 import { MetricsPanel } from '../analytics/MetricsPanel';
+import { DiagnosesPanel } from '../analytics/DiagnosesPanel';
+import { diagnose, diagnosticInputOfRun } from '../analytics/diagnostics';
 
 /** Debrief of a finished run (TASK-2.7.4). */
 export function ResultScreen({ runId }: { readonly runId: string }) {
@@ -43,6 +45,7 @@ export function ResultScreen({ runId }: { readonly runId: string }) {
 
 function DebriefView({ run, mode }: { readonly run: FinishedRun; readonly mode: GameMode }) {
   const d = useMemo(() => debriefOf(run.snapshot, run.result, mode), [run, mode]);
+  const diagnoses = useMemo(() => diagnose(diagnosticInputOfRun(run.snapshot.events, run.snapshot.samples, run.result, mode.scenario)), [run, mode]);
   const metrics = useMemo(() => metricsOfRun(run.snapshot.events, run.snapshot.samples, run.result, mode.scenario), [run, mode]);
   const { result } = d;
   const { view, samples, events } = run.snapshot;
@@ -60,6 +63,7 @@ function DebriefView({ run, mode }: { readonly run: FinishedRun; readonly mode: 
       <Panel title="One thing to work on">
         <p>{d.lesson}</p>
       </Panel>
+      <DiagnosesPanel diagnoses={diagnoses} />
       <p className="quote-controls">
         <a className="ui-button ui-button--primary link-button" href={hrefFor('play-run', { runId: run.runId })}>
           Play the same market again
