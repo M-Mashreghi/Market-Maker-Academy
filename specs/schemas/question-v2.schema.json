@@ -110,7 +110,13 @@
         "unit": {
           "type": "string",
           "minLength": 1,
-          "maxLength": 20
+          "maxLength": 20,
+          "pattern": "^[a-z%][a-z ]*$"
+        },
+        "relativeTolerance": {
+          "type": "number",
+          "minimum": 1e-06,
+          "maximum": 0.5
         }
       }
     },

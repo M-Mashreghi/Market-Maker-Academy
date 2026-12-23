@@ -70,7 +70,8 @@ describe('check question', () => {
     expect(screen.getByRole('status')).toHaveTextContent('Not quite.');
     await userEvent.click(screen.getByLabelText('35 ticks'));
     await userEvent.click(check);
-    expect(screen.getByRole('status')).toHaveTextContent(`Correct.${q.explanation}`);
+    expect(screen.getByRole('status')).toHaveTextContent('Correct. You chose the right answer.');
+    expect(screen.getByRole('status')).toHaveTextContent(q.explanation);
     expect(store.attemptsOf('Q004')).toEqual({ attempts: 2, correct: 1, lastCorrect: true });
     expect(screen.getByText('Tried 2 times, correct 1.')).toBeInTheDocument();
   });
@@ -137,7 +138,10 @@ describe('check questions of every type (TASK-5.1)', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Show another hint' }));
     expect(screen.queryByRole('button', { name: /hint/ })).toBeNull();
     await userEvent.clear(input);
-    await userEvent.type(input, '0.4');
+    await userEvent.type(input, '0.4 cents');
+    expect(screen.getByText('Give the answer in the unit asked for.')).toBeInTheDocument();
+    await userEvent.clear(input);
+    await userEvent.type(input, '0.4 ticks');
     await userEvent.click(screen.getByRole('button', { name: 'Check answer' }));
     expect(screen.getByRole('status')).toHaveTextContent('Correct.');
     expect(store.attemptsOf('Q026')).toEqual({ attempts: 1, correct: 1, lastCorrect: true });
@@ -167,8 +171,14 @@ describe('check questions of every type (TASK-5.1)', () => {
     render(<CheckQuestion channel={channel('Q027')} store={store} />);
     expect(screen.getByText('Choose every answer that applies.')).toBeInTheDocument();
     await userEvent.click(screen.getByLabelText(/The price usually moves against you/));
+    await userEvent.click(screen.getByRole('button', { name: 'Check answer' }));
+    expect(screen.getByRole('status')).toHaveTextContent('Partly right. You missed 1 right answer. Partial credit: 50%.');
+    const each = screen.getByRole('list', { name: 'Each option' });
+    expect(each).toHaveTextContent('Your buys tend to happen just before the price falls. You did not choose it, but it is right.');
+    expect(each).toHaveTextContent('You get fewer fills when the market is quiet. Not chosen, and not right.');
+    expect(store.attemptsOf('Q027')).toEqual({ attempts: 1, correct: 0, lastCorrect: false });
     await userEvent.click(screen.getByLabelText(/Your buys tend to happen/));
     await userEvent.click(screen.getByRole('button', { name: 'Check answer' }));
-    expect(screen.getByRole('status')).toHaveTextContent('Correct.');
+    expect(screen.getByRole('status')).toHaveTextContent('Correct. You chose all 2 right answers and nothing else.');
   });
 });

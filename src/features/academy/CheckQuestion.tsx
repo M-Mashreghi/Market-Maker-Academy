@@ -1,5 +1,5 @@
 import { useId, useState } from 'react';
-import { gradeResponse, hintOf, parseTypedNumber, publicQuestion, type GradeResult, type PublicQuestion, type QuestionResponse } from '../../content/grading';
+import { gradeResponse, hintOf, parseNumericAnswer, parseTypedNumber, publicQuestion, type GradeResult, type PublicQuestion, type QuestionResponse } from '../../content/grading';
 import type { ProgressStore } from '../../content/progress';
 import type { Question } from '../../content/schema';
 import { Button } from '../../shared/ui';
@@ -73,8 +73,17 @@ export function CheckQuestion({ channel, store }: { readonly channel: QuestionCh
         {result !== null && (
           <>
             <p>
-              <strong>{result.attempt.correct ? 'Correct.' : 'Not quite.'}</strong>
+              <strong>{result.attempt.correct ? 'Correct.' : result.attempt.score > 0 ? 'Partly right.' : 'Not quite.'}</strong> {result.feedback.join(' ')}
             </p>
+            {result.options.length > 0 && (
+              <ul className="option-feedback" aria-label="Each option">
+                {result.options.map((o) => (
+                  <li key={o.optionId}>
+                    {o.text} <strong>{optionVerdict(o.chosen, o.isAnswer)}</strong>
+                  </li>
+                ))}
+              </ul>
+            )}
             <p>{result.explanation}</p>
           </>
         )}
@@ -104,11 +113,22 @@ function ChoiceInput({ question, onChange }: { readonly question: Extract<Public
   );
 }
 
+function optionVerdict(chosen: boolean, isAnswer: boolean): string {
+  if (chosen) return isAnswer ? 'You chose it, and it is right.' : 'You chose it, but it is not right.';
+  return isAnswer ? 'You did not choose it, but it is right.' : 'Not chosen, and not right.';
+}
+
+const NUMBER_ERRORS = {
+  not_a_number: 'Enter a number, such as 12 or 0.5.',
+  wrong_unit: 'Give the answer in the unit asked for.',
+} as const;
+
 function NumericInput({ unit, onChange }: { readonly unit: string; readonly onChange: (r: QuestionResponse | null) => void }) {
   const id = useId();
   const [text, setText] = useState('');
-  const value = parseTypedNumber(text);
-  const invalid = text.trim() !== '' && value === null;
+  const parsed = parseNumericAnswer(text, unit);
+  const error = parsed.ok || parsed.reason === 'empty' ? null : NUMBER_ERRORS[parsed.reason];
+  const invalid = error !== null;
   return (
     <p>
       <label htmlFor={id}>Your answer ({unit})</label>{' '}
@@ -122,14 +142,14 @@ function NumericInput({ unit, onChange }: { readonly unit: string; readonly onCh
         aria-describedby={invalid ? `${id}-error` : undefined}
         onChange={(e) => {
           setText(e.target.value);
-          const v = parseTypedNumber(e.target.value);
-          onChange(v === null ? null : { kind: 'numeric', value: v });
+          const next = parseNumericAnswer(e.target.value, unit);
+          onChange(next.ok ? { kind: 'numeric', value: next.value } : null);
         }}
       />
       {invalid && (
         <span id={`${id}-error`} className="ui-field__error">
           {' '}
-          Enter a number, such as 12 or 0.5.
+          {error}
         </span>
       )}
     </p>

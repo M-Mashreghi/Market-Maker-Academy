@@ -107,6 +107,18 @@ interface QuestionBase {
   readonly reviewStatus: ReviewStatus;
 }
 
+/**
+ * A numeric answer key (TASK-5.2.3). A response is correct when it is within
+ * `tolerance` (absolute, in `unit`) or within `relativeTolerance` (a fraction
+ * of |value|) of `value`, whichever allows more.
+ */
+export interface NumericAnswer {
+  readonly value: number;
+  readonly tolerance: number;
+  readonly relativeTolerance?: number;
+  readonly unit: string;
+}
+
 export interface BookLevel {
   readonly priceTicks: number;
   readonly quantity: number;
@@ -126,7 +138,7 @@ export interface ExpectedOrder {
 export type Question = QuestionBase &
   (
     | { readonly type: 'single_select' | 'multi_select'; readonly options: readonly QuestionOption[]; readonly correctIds: readonly string[] }
-    | { readonly type: 'numeric'; readonly answer: { readonly value: number; readonly tolerance: number; readonly unit: string } }
+    | { readonly type: 'numeric'; readonly answer: NumericAnswer }
     | { readonly type: 'action'; readonly action: { readonly book: { readonly bids: readonly BookLevel[]; readonly asks: readonly BookLevel[] }; readonly expect: ExpectedOrder } }
   );
 
@@ -393,11 +405,12 @@ export function validateQuestion(value: unknown): Validated<Question> {
       if (v.type === 'multi_select' && correct.length === ids.length) c.fail('$.correctIds', 'multi_select needs at least one wrong option');
     }
   }
-  if (v.type === 'numeric' && c.object(v.answer, '$.answer', ['value', 'tolerance', 'unit'])) {
+  if (v.type === 'numeric' && c.object(v.answer, '$.answer', ['value', 'tolerance', 'unit'], ['relativeTolerance'])) {
     const a = v.answer as Obj;
     if (typeof a.value !== 'number' || !Number.isFinite(a.value) || Math.abs(a.value) > 1e12) c.fail('$.answer.value', 'expected a finite number');
     if (typeof a.tolerance !== 'number' || !Number.isFinite(a.tolerance) || a.tolerance < 0 || a.tolerance > 1e6) c.fail('$.answer.tolerance', 'expected a number from 0 to 1000000');
-    c.string(a.unit, '$.answer.unit', 1, 20);
+    if (a.relativeTolerance !== undefined && (typeof a.relativeTolerance !== 'number' || !Number.isFinite(a.relativeTolerance) || a.relativeTolerance <= 0 || a.relativeTolerance > 0.5)) c.fail('$.answer.relativeTolerance', 'expected a fraction above 0 and at most 0.5');
+    c.string(a.unit, '$.answer.unit', 1, 20, /^[a-z%][a-z ]*$/);
   }
   if (v.type === 'action' && c.object(v.action, '$.action', ['book', 'expect'])) {
     const a = v.action as Obj;
