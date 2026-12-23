@@ -54,6 +54,14 @@ A bot decides from the public player view at that moment only; it never receives
 
 Every rule has a trigger test and tests just below each threshold (false positives) in `diagnostics.test.ts`.
 
+## Personal bests, achievements and streaks (TASK-7.3)
+Computed in `src/features/history/achievements.ts` from the local run history only, and labelled on screen as local and not verified by any server. Only **complete** runs count: the session ran to its scheduled end (`endedAtMs` equals the scenario's session length) on a scenario this app knows. A session ended early is listed but never sets a best, earns an achievement or extends a streak.
+
+- **Personal best:** the highest P&L per scenario id, scenario version and engine version (different versions are different markets); the earliest run keeps a tie.
+- **Achievements**, each earned by its first qualifying complete run (shown with the day it finished and a link to its debrief): first full session; profit after fees; at least 5 fills while never more than 3 units from the start; at least 3 fills with no refused order; complete runs in 5 different scenarios; in every scenario; a daily challenge; the daily challenges of three consecutive UTC days.
+- **Daily streak:** a UTC day counts when that day's challenge was finished to the end, whenever it was played. The current streak counts back from today, or from yesterday while today's challenge is not yet finished; a day without one resets it to 0. Missing a day costs nothing else (PLAYER_EXPERIENCE.md: no streak pressure).
+- **Reset:** "Delete run history" on My progress (with confirmation) deletes the history, so bests, achievements and the streak go with it; saved replays are kept.
+
 ## Score principles
 No universal arbitrary P&L-to-100 mapping. Each scenario defines explicit objectives, weights and minimum safety constraints, tuned against documented reference bots and seed fixtures. Suggested high-level dimensions (weights per scenario):
 - pricing quality and quote competitiveness;

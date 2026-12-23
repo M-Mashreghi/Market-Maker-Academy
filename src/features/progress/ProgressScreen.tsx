@@ -7,6 +7,8 @@ import { DECISION_EXAMS } from '../exams/decisionExams';
 import { appProgress, statusOf, type ProgressStore, type StorageState } from '../../content/progress';
 import { Button, Feedback } from '../../shared/ui';
 import type { RunStore } from '../runs/runStore';
+import { HistoryPanel } from '../history/HistoryPanel';
+import type { HistoryStore } from '../history/historyStore';
 import { SavedRunsPanel } from '../runs/SavedRunsPanel';
 
 const STORAGE_TEXT: Readonly<Record<StorageState, { tone: 'info' | 'warning'; text: string }>> = {
@@ -31,7 +33,7 @@ function download(store: ProgressStore): void {
 }
 
 /** Lessons, skills, storage notice, export and reset (TASK-3.6.3). */
-export function ProgressScreen({ academy, store = appProgress(), save = download, runs }: { readonly academy: Academy; readonly store?: ProgressStore; readonly save?: (store: ProgressStore) => void; readonly runs?: RunStore }) {
+export function ProgressScreen({ academy, store = appProgress(), save = download, runs, history }: { readonly academy: Academy; readonly store?: ProgressStore; readonly save?: (store: ProgressStore) => void; readonly runs?: RunStore; readonly history?: HistoryStore }) {
   useSyncExternalStore(store.subscribe, store.version);
   const [confirming, setConfirming] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
@@ -112,6 +114,7 @@ export function ProgressScreen({ academy, store = appProgress(), save = download
           </ul>
         )}
       </section>
+      {history === undefined ? <HistoryPanel /> : <HistoryPanel history={history} />}
       {runs === undefined ? <SavedRunsPanel /> : <SavedRunsPanel store={runs} />}
       <section aria-labelledby="progress-data">
         <h2 id="progress-data">Your learning data</h2>
