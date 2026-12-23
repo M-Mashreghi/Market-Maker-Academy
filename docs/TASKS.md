@@ -214,13 +214,15 @@ Evidence (TASK-6.7, 2026-12-23): typecheck, lint, 1330 unit tests, build, 39 bro
 ## Phase 7 — Daily challenge and shareable play
 
 - [x] **TASK-7.1** — [Offline daily UTC challenge selection](./tasks/TASK-7.1.md) — depends: `4.7`; `6.3`
-- [ ] **TASK-7.2** — [Challenge share codes and deep links](./tasks/TASK-7.2.md) — depends: `7.1`; `6.6`
+- [x] **TASK-7.2** — [Challenge share codes and deep links](./tasks/TASK-7.2.md) — depends: `7.1`; `6.6`
 - [ ] **TASK-7.3** — [Personal bests and local achievements](./tasks/TASK-7.3.md) — depends: `7.1`; `3.6`
 - [ ] **TASK-7.4** — [Community scenario import and sandboxing](./tasks/TASK-7.4.md) — depends: `4.1`; `6.6`
 - [ ] **TASK-7.5** — [Sharing UX and honest community design](./tasks/TASK-7.5.md) — depends: `7.2`; `7.3`
 - [ ] **TASK-7.6** — [UTC daily challenge and local-score fairness](./tasks/TASK-7.6.md) — depends: `7.5`; `6.7`
 
 Evidence (TASK-7.1, 2026-12-23): typecheck, lint, 1339 unit tests, build, 40 browser tests and all Python checks exit 0; see [TASK-7.1](./tasks/TASK-7.1.md).
+
+Evidence (TASK-7.2, 2026-12-23): typecheck, lint, 1347 unit tests, build, 41 browser tests and all Python checks exit 0; see [TASK-7.2](./tasks/TASK-7.2.md).
 
 **Phase verification:** Not run. **Phase sign-off:** Pending.
 
