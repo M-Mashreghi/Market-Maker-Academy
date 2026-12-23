@@ -69,6 +69,18 @@ The objectives in each scenario are illustrative learning goals, not a promise o
 
 **Fail states are explained, never silent.** Rejected orders show the reason on the desk; a session that ends with commands still on their way says so (S08); a run that cannot start (bad run link, invalid scenario file) shows an error instead of a market.
 
+## Reference signatures (TASK-4.8)
+
+`src/test/scenario-signatures.json` pins, for every scenario, its version, a SHA-256 hash of the scenario file (keys sorted, so formatting does not matter), the engine version, and two baseline seeds (the first two QA seeds). For each seed it records a no-action trace and a reference-policy trace (the second policy of the walkthrough): event and result digests, fills, profit or loss and the count of each player-visible event type. `src/test/scenario-signatures.test.ts` fails when a scenario file changes without a version bump (it names the scenario and asks for the bump), and whenever a trace no longer matches, so a scenario change cannot leave stale golden fixtures behind.
+
+**Reveal boundaries.** For all ten scenarios the engine refuses a reveal while the run is going (`REVEAL_NOT_ALLOWED`); after the end only S04, whose reveal policy allows it, returns one.
+
+**Fair comparison.** Two runs are comparable when they share scenario id, scenario version, engine version and seed; every run result records all four. With those equal, the fair value path and the news are identical whatever the player does (checked for every scenario between a no-action run and an active one), while other traders' orders may differ because they react to the player's quotes. A different seed gives a different market.
+
+**Event counts and duration.** Measured on this machine with a player re-quoting every 5 seconds: between 290 events (S02, 90 seconds) and 1,081 events (S10, 3 minutes) per run, each simulated in well under a second. The test keeps every shipped scenario below 20,000 events and 60 events per simulated second. A scenario at the content limits (30 minutes, 50 agents, 300 arrivals a minute) produced 28,558 events in about 3 seconds and finished without a fault; the test keeps such a run below 500,000 events. The engine itself refuses runs longer than one hour or with more than 50 agents.
+
+**Readable debriefs.** For every scenario the reference run is rendered as the player sees it; the test checks the standard panels, the scenario's objectives, no placeholder text (such as NaN or undefined), and exactly the scenario-specific parts: the reveal only for S04, chapters only for S09 and S10, and the delay summary only for S08.
+
 ## Changing a scenario
 
-Any change to a scenario's market (agents, events, regimes, limits) changes these runs. Bump the scenario version, regenerate with `UPDATE_GOLDEN=1 npx vitest run src/test/scenario-acceptance.test.ts`, read the new matrix and update the review above if a claim no longer holds. New scenarios start from the template in [SCENARIO_AUTHORING.md](./SCENARIO_AUTHORING.md#contributor-template).
+Any change to a scenario's market (agents, events, regimes, limits) changes these runs. Bump the scenario version, regenerate with `UPDATE_GOLDEN=1 npx vitest run src/test/scenario-acceptance.test.ts src/test/scenario-signatures.test.ts src/test/qa-seeds.test.ts src/test/scenario-fixtures.test.ts`, read the new matrix and update the review above if a claim no longer holds. New scenarios start from the template in [SCENARIO_AUTHORING.md](./SCENARIO_AUTHORING.md#contributor-template).

@@ -1,0 +1,655 @@
+{
+  "S01": {
+    "version": 2,
+    "engineVersion": "0.3.0",
+    "contentHash": "cd192ce111fad6a203a3b9e41d8f0ed8cbc1bd4a369664bdc78e9b4134a61455",
+    "seeds": [
+      {
+        "seed": "firstquote",
+        "noAction": {
+          "policy": "no action",
+          "finalEventDigest": "637a92646032a870cea4cd5cd380e284804d6630cca73a178307ceb252a02750",
+          "finalResultDigest": "8e136d24ed56d7dc9fd8c04eced31e6b623bb05158dda78345803b9bf49fb71d",
+          "fills": 0,
+          "pnlMinor": -130,
+          "playerVisibleEvents": {
+            "run_finished": 1,
+            "run_started": 1
+          }
+        },
+        "reference": {
+          "policy": "tight",
+          "finalEventDigest": "828c15c4b28a02ab53139a8577994a8d041f5729aeb76113869f434bcbd814ef",
+          "finalResultDigest": "415f2db4b161afc360336892b895c691c30e5320aee86c23386c726df5f562d7",
+          "fills": 18,
+          "pnlMinor": -58,
+          "playerVisibleEvents": {
+            "fill": 18,
+            "order_accepted": 24,
+            "order_canceled": 11,
+            "run_finished": 1,
+            "run_started": 1
+          }
+        }
+      },
+      {
+        "seed": "qas01seed1",
+        "noAction": {
+          "policy": "no action",
+          "finalEventDigest": "9bfab0d704bc00caaad773649f91d3ae281639a8f893bc2772901558c0f6ecb7",
+          "finalResultDigest": "84055d9bd0c587bf544740c31681a83f1357992fc3150576a328373633426cc2",
+          "fills": 0,
+          "pnlMinor": -160,
+          "playerVisibleEvents": {
+            "run_finished": 1,
+            "run_started": 1
+          }
+        },
+        "reference": {
+          "policy": "tight",
+          "finalEventDigest": "24fefbe48015ba931ca0814e523adf27e4b6119fc943f3768a3152162ae24d87",
+          "finalResultDigest": "75bae404f89f45fd44898d139e46588a8decd57a22d915d80a788aafda8bc8f2",
+          "fills": 16,
+          "pnlMinor": -82,
+          "playerVisibleEvents": {
+            "fill": 16,
+            "order_accepted": 24,
+            "order_canceled": 12,
+            "run_finished": 1,
+            "run_started": 1
+          }
+        }
+      }
+    ]
+  },
+  "S02": {
+    "version": 1,
+    "engineVersion": "0.3.0",
+    "contentHash": "8874b4914a0d241eebaa4cc914ec49a74fb71188d24483c49cdf35e27a952dfe",
+    "seeds": [
+      {
+        "seed": "tightorwide",
+        "noAction": {
+          "policy": "no action",
+          "finalEventDigest": "e04b50611abffdbbd11a693f4b7448601f07cb914e5de6978c9c4ec7c64d2fae",
+          "finalResultDigest": "969d0e9cc96b2167d52bdc647ea16d76f199f7b41e41e68630b74991fdde2971",
+          "fills": 0,
+          "pnlMinor": 120,
+          "playerVisibleEvents": {
+            "run_finished": 1,
+            "run_started": 1
+          }
+        },
+        "reference": {
+          "policy": "tight",
+          "finalEventDigest": "532d1f6eb38d4248526f37d2ad2cb6672b9f2fc4fcd68d9076c66a4a1c101969",
+          "finalResultDigest": "2abd69e021466b12290df1cd99a6b757c52c3edae8175d380971820f220cbbfb",
+          "fills": 15,
+          "pnlMinor": 18,
+          "playerVisibleEvents": {
+            "fill": 15,
+            "order_accepted": 18,
+            "order_canceled": 5,
+            "run_finished": 1,
+            "run_started": 1
+          }
+        }
+      },
+      {
+        "seed": "qas02seed1",
+        "noAction": {
+          "policy": "no action",
+          "finalEventDigest": "95edad7f159dccd9a46c0867eb744e2d5eba00dc28efa669021fe4bc251ed62c",
+          "finalResultDigest": "22c6517b72d30aabb97522d6bea102630441abf742bbc1ae7621b3059cb0bf4b",
+          "fills": 0,
+          "pnlMinor": -60,
+          "playerVisibleEvents": {
+            "run_finished": 1,
+            "run_started": 1
+          }
+        },
+        "reference": {
+          "policy": "tight",
+          "finalEventDigest": "2c39ff92986565db714b9b2106669264eac18e7286b5162b5e89e19c6b51f5a7",
+          "finalResultDigest": "380b5e67ff079e605432a49b45f925303494909624ed7664d9b75a7d9f1fac25",
+          "fills": 17,
+          "pnlMinor": -107,
+          "playerVisibleEvents": {
+            "fill": 17,
+            "order_accepted": 18,
+            "order_canceled": 8,
+            "run_finished": 1,
+            "run_started": 1
+          }
+        }
+      }
+    ]
+  },
+  "S03": {
+    "version": 1,
+    "engineVersion": "0.3.0",
+    "contentHash": "3368017bb1c7c648c44105d8382162119b96ae42b6de74e7810627bd292298da",
+    "seeds": [
+      {
+        "seed": "inventorytrap",
+        "noAction": {
+          "policy": "no action",
+          "finalEventDigest": "3b1db83002671bef37774d2ebcdbbf5b720ff59259756847b0ac405a03101afd",
+          "finalResultDigest": "c48e754bae429017f9e8afba68cbf14f8d4a13e7256b60d20f790d2780c67d0e",
+          "fills": 0,
+          "pnlMinor": 0,
+          "playerVisibleEvents": {
+            "news": 7,
+            "run_finished": 1,
+            "run_started": 1
+          }
+        },
+        "reference": {
+          "policy": "ignores inventory",
+          "finalEventDigest": "e01bd6f13cf54d8c6d0c52f1d958836d0d365a710f3539f1090191a87e8f4994",
+          "finalResultDigest": "d9d932a095cd5f6a08ff597f52cc6efadab954f5115fa5d313d3fb1e92be8750",
+          "fills": 24,
+          "pnlMinor": -528,
+          "playerVisibleEvents": {
+            "fill": 24,
+            "news": 7,
+            "order_accepted": 42,
+            "order_canceled": 27,
+            "order_rejected": 6,
+            "run_finished": 1,
+            "run_started": 1
+          }
+        }
+      },
+      {
+        "seed": "qas03seed1",
+        "noAction": {
+          "policy": "no action",
+          "finalEventDigest": "54791328febf20d0a1526fcc0d616fe4ff9a59f1b675970d3e47fcf0255ab34d",
+          "finalResultDigest": "15535bd1e48660429fb962136dddbb40daf715451cefc75f9ac52c3e709eca1a",
+          "fills": 0,
+          "pnlMinor": 0,
+          "playerVisibleEvents": {
+            "news": 7,
+            "run_finished": 1,
+            "run_started": 1
+          }
+        },
+        "reference": {
+          "policy": "ignores inventory",
+          "finalEventDigest": "25dc5cfe97f6e1f5e89996c972b1c5a1dfc308e510f8e69415eaf16216671ecc",
+          "finalResultDigest": "fd5056ef2455b44b72cf90777eeea7fa11658a9ca052241377f3af8cde5790ed",
+          "fills": 26,
+          "pnlMinor": 42,
+          "playerVisibleEvents": {
+            "fill": 26,
+            "news": 7,
+            "order_accepted": 48,
+            "order_canceled": 29,
+            "run_finished": 1,
+            "run_started": 1
+          }
+        }
+      }
+    ]
+  },
+  "S04": {
+    "version": 3,
+    "engineVersion": "0.3.0",
+    "contentHash": "6d65391aff4bf8ab19c746c28a520cb1d4aa8cf4fa520f8b54016e0cc213063f",
+    "seeds": [
+      {
+        "seed": "informedflow",
+        "noAction": {
+          "policy": "no action",
+          "finalEventDigest": "6271fd9c6dad2b7662feffcdacfb9ec109f698704fff51e9e8150287f3a776bb",
+          "finalResultDigest": "a2c439a7c648a14b4b6f48298434da653d294fd2b6859be5d13cbc4141e3a6cb",
+          "fills": 0,
+          "pnlMinor": 310,
+          "playerVisibleEvents": {
+            "run_finished": 1,
+            "run_started": 1
+          }
+        },
+        "reference": {
+          "policy": "tight",
+          "finalEventDigest": "de1a815d11a23f9c4904e2d119cb67ff6dbab11da3055aeab3bfe31c47160ffe",
+          "finalResultDigest": "f8771e4360ac1f840ab10dcd27c06bdb156bdb854c7590ef038ac15d73e10718",
+          "fills": 26,
+          "pnlMinor": 267,
+          "playerVisibleEvents": {
+            "fill": 26,
+            "order_accepted": 24,
+            "order_canceled": 7,
+            "run_finished": 1,
+            "run_started": 1
+          }
+        }
+      },
+      {
+        "seed": "qas04seed1",
+        "noAction": {
+          "policy": "no action",
+          "finalEventDigest": "c3f075540e24472e3e085ac88d25667acc6d523c7b60d30e2a075ace7c77de90",
+          "finalResultDigest": "489abab843098322f2ac83d888f9d01229c6bc71f052ff0c482be120676f3272",
+          "fills": 0,
+          "pnlMinor": -350,
+          "playerVisibleEvents": {
+            "run_finished": 1,
+            "run_started": 1
+          }
+        },
+        "reference": {
+          "policy": "tight",
+          "finalEventDigest": "1bda072d96b2d44153d03ae7e93a16da6d9280071c0b5fc6936d563f8ef7a71a",
+          "finalResultDigest": "f01a39b82cf43e9b597f2126e5a7fd267da5b31be68fcded6c64f62c39f8eb06",
+          "fills": 23,
+          "pnlMinor": -480,
+          "playerVisibleEvents": {
+            "fill": 23,
+            "order_accepted": 22,
+            "order_canceled": 7,
+            "run_finished": 1,
+            "run_started": 1
+          }
+        }
+      }
+    ]
+  },
+  "S05": {
+    "version": 1,
+    "engineVersion": "0.3.0",
+    "contentHash": "82bb9e069235b192fd7d935ed4b5641482214b868d8134c6a74eda8a9cea60c1",
+    "seeds": [
+      {
+        "seed": "breakingnews",
+        "noAction": {
+          "policy": "no action",
+          "finalEventDigest": "f14997f8bbbd994a7aaeb66b0aff70aae4cdb5e0deee7139e44e74886492439a",
+          "finalResultDigest": "bad1869813e1bba5c2fcb1c037da7928b64c4dd225770a87554f60a61dd938c7",
+          "fills": 0,
+          "pnlMinor": 0,
+          "playerVisibleEvents": {
+            "news": 2,
+            "run_finished": 1,
+            "run_started": 1
+          }
+        },
+        "reference": {
+          "policy": "ignores news",
+          "finalEventDigest": "2d324400d1a1f16e5987f9f3b876cca593233d791a06599fd265c06bdb0d0297",
+          "finalResultDigest": "2d9837103d2aa2efe5d89ad6110b8251319ef092a520cdcf0513b10bdea21bb0",
+          "fills": 22,
+          "pnlMinor": -136,
+          "playerVisibleEvents": {
+            "fill": 22,
+            "news": 2,
+            "order_accepted": 24,
+            "order_canceled": 8,
+            "run_finished": 1,
+            "run_started": 1
+          }
+        }
+      },
+      {
+        "seed": "qas05seed1",
+        "noAction": {
+          "policy": "no action",
+          "finalEventDigest": "5b5df8f40f87e58dbcb823d38db36dbb3239ced91cc8ae3a17252aa387091d73",
+          "finalResultDigest": "715f2cfcc7affd6ebe635dcb827ff00cf777bfcc5882de33beec5b18ddcbcc1f",
+          "fills": 0,
+          "pnlMinor": 0,
+          "playerVisibleEvents": {
+            "news": 2,
+            "run_finished": 1,
+            "run_started": 1
+          }
+        },
+        "reference": {
+          "policy": "ignores news",
+          "finalEventDigest": "5409d792c9ce7b9c63dee215e9450b443dccbb31ea6703381b90fdc4bd5ec833",
+          "finalResultDigest": "e243b0c32df25891dccd4d7dba0739f282b3ab0e41a7615dc038757891d8e362",
+          "fills": 24,
+          "pnlMinor": -3,
+          "playerVisibleEvents": {
+            "fill": 24,
+            "news": 2,
+            "order_accepted": 24,
+            "order_canceled": 12,
+            "run_finished": 1,
+            "run_started": 1
+          }
+        }
+      }
+    ]
+  },
+  "S06": {
+    "version": 1,
+    "engineVersion": "0.3.0",
+    "contentHash": "cc1bc6341968ca5bdee42ff53607ab629ba312b44d7d1fc9b466ce94a843f91b",
+    "seeds": [
+      {
+        "seed": "thinmarket",
+        "noAction": {
+          "policy": "no action",
+          "finalEventDigest": "fdc1afeeae0b66b9e05ed23c2b41656e4c04608a087790d3628f98ae19df7a5b",
+          "finalResultDigest": "6a9f761ebefa913eea87050b726b44b6f3bf467409a68f034ead8875927a8f55",
+          "fills": 0,
+          "pnlMinor": -140,
+          "playerVisibleEvents": {
+            "run_finished": 1,
+            "run_started": 1
+          }
+        },
+        "reference": {
+          "policy": "tight",
+          "finalEventDigest": "9e391a3b39b9dfbae858d2a6bb49d8b7814d768a7935c24869aea39b8059dacc",
+          "finalResultDigest": "4e9801a7e6ae19b07240f9e0e7d5f9e9851d632bd740511af210c7bac93e0f90",
+          "fills": 8,
+          "pnlMinor": -211,
+          "playerVisibleEvents": {
+            "fill": 8,
+            "order_accepted": 24,
+            "order_canceled": 20,
+            "run_finished": 1,
+            "run_started": 1
+          }
+        }
+      },
+      {
+        "seed": "qas06seed1",
+        "noAction": {
+          "policy": "no action",
+          "finalEventDigest": "b9d4821e0c68afa2da56765c4b5ed53429523e02915a196c0d338a28d89d33bb",
+          "finalResultDigest": "a5d3111ac1e91fbb046975fc9759d626e44ecc0cded361c2f6ebed0a1616cf14",
+          "fills": 0,
+          "pnlMinor": -70,
+          "playerVisibleEvents": {
+            "run_finished": 1,
+            "run_started": 1
+          }
+        },
+        "reference": {
+          "policy": "tight",
+          "finalEventDigest": "1b03be6eace2f0fe3779f471c979741ded7f06dee65455d22f1815b2f51406c8",
+          "finalResultDigest": "0f3ad548fa2dbda343456a2ed5b4516f53b749a95c8ae4c77a5faacc93e9a79a",
+          "fills": 6,
+          "pnlMinor": -39,
+          "playerVisibleEvents": {
+            "fill": 6,
+            "order_accepted": 24,
+            "order_canceled": 19,
+            "run_finished": 1,
+            "run_started": 1
+          }
+        }
+      }
+    ]
+  },
+  "S07": {
+    "version": 1,
+    "engineVersion": "0.3.0",
+    "contentHash": "5f236be82232b2d2a863aaa35dcdbc67f67fd12497c2ec9c8f1ca6aa19d7ed7e",
+    "seeds": [
+      {
+        "seed": "rivalmaker",
+        "noAction": {
+          "policy": "no action",
+          "finalEventDigest": "48fbab340e9bd4d14d3ca06e87387122f0d7500c0591dc8b4516beab6d58dc59",
+          "finalResultDigest": "c6021502b79dd720f06c3e92035c5479800667b3ac59e9212b8a8782696c3156",
+          "fills": 0,
+          "pnlMinor": 0,
+          "playerVisibleEvents": {
+            "run_finished": 1,
+            "run_started": 1
+          }
+        },
+        "reference": {
+          "policy": "joins the rival",
+          "finalEventDigest": "b2788b32730686ab617aad82851e497ffd58cd9d7218604db92f30407d65b17a",
+          "finalResultDigest": "8b16bfcdb99f0fa46a287f4e535015f14a6a3068acf7c3e1fcf2d29793b070aa",
+          "fills": 20,
+          "pnlMinor": 63,
+          "playerVisibleEvents": {
+            "fill": 20,
+            "order_accepted": 24,
+            "order_canceled": 9,
+            "run_finished": 1,
+            "run_started": 1
+          }
+        }
+      },
+      {
+        "seed": "qas07seed1",
+        "noAction": {
+          "policy": "no action",
+          "finalEventDigest": "f775d13f38fae05e04e5386a423e3a4c45e7ee65c240445f947376929cd6343e",
+          "finalResultDigest": "e219819a25489c0e70d7274d4074ee00308a46423db0513aadf450f79c3f4fb8",
+          "fills": 0,
+          "pnlMinor": 0,
+          "playerVisibleEvents": {
+            "run_finished": 1,
+            "run_started": 1
+          }
+        },
+        "reference": {
+          "policy": "joins the rival",
+          "finalEventDigest": "bac50ad9d9e71d67c1558f67fa2cbe29e6f3d9471c126e317cae5ad7155f7be0",
+          "finalResultDigest": "3600bd479e827887234334c751227f3450c8ea2393203f1a695706d7fab2501b",
+          "fills": 22,
+          "pnlMinor": 80,
+          "playerVisibleEvents": {
+            "fill": 22,
+            "order_accepted": 24,
+            "order_canceled": 9,
+            "run_finished": 1,
+            "run_started": 1
+          }
+        }
+      }
+    ]
+  },
+  "S08": {
+    "version": 1,
+    "engineVersion": "0.3.0",
+    "contentHash": "0d99c9e0b04f8c3409741a01535a0eadc1eee6b82ac1eeb03762ea3f44d50306",
+    "seeds": [
+      {
+        "seed": "slowlink",
+        "noAction": {
+          "policy": "no action",
+          "finalEventDigest": "1107da1a8f4d0841329d0e9111d8aec81ed2d0c3fba21783c823164cba246d95",
+          "finalResultDigest": "2b7b95ab2a9453ad73b5f2fc4a7482a951bd292405d967127c3efabf72fb6e86",
+          "fills": 0,
+          "pnlMinor": 0,
+          "playerVisibleEvents": {
+            "news": 3,
+            "run_finished": 1,
+            "run_started": 1
+          }
+        },
+        "reference": {
+          "policy": "ignores news",
+          "finalEventDigest": "ecb91f7e7b15e454fd8bcc0585acc185986e50491ac58adf93929ab66c39fcdf",
+          "finalResultDigest": "57a5ea5c7757a8dfaad3a6921822fda8e6cd760db2dbd7a2b0c3c8be9362443b",
+          "fills": 19,
+          "pnlMinor": -80,
+          "playerVisibleEvents": {
+            "fill": 19,
+            "news": 3,
+            "order_accepted": 24,
+            "order_canceled": 10,
+            "order_rejected": 3,
+            "run_finished": 1,
+            "run_started": 1
+          }
+        }
+      },
+      {
+        "seed": "qas08seed1",
+        "noAction": {
+          "policy": "no action",
+          "finalEventDigest": "7304e96482cada195882cde559ef64caf774fa3a5995c9fa227cf1332b4c9842",
+          "finalResultDigest": "8357cb66a0cb1d9cb182d7e86099f4bbf91d101eac7f7dc054db086619fb4598",
+          "fills": 0,
+          "pnlMinor": 0,
+          "playerVisibleEvents": {
+            "news": 3,
+            "run_finished": 1,
+            "run_started": 1
+          }
+        },
+        "reference": {
+          "policy": "ignores news",
+          "finalEventDigest": "f837a37762cb272648432e9aacceba14c5063193a127ee4bfd9843ab60dc0877",
+          "finalResultDigest": "989a93791c9ffc851ff71db02b866f9e8b60f6a2817ff33aa76eb2e80a10c205",
+          "fills": 20,
+          "pnlMinor": -64,
+          "playerVisibleEvents": {
+            "fill": 20,
+            "news": 3,
+            "order_accepted": 24,
+            "order_canceled": 11,
+            "order_rejected": 1,
+            "run_finished": 1,
+            "run_started": 1
+          }
+        }
+      }
+    ]
+  },
+  "S09": {
+    "version": 2,
+    "engineVersion": "0.3.0",
+    "contentHash": "b0faf805080ceb29c5353fcc33c3af233af5f023872a39e72e224626c3201b94",
+    "seeds": [
+      {
+        "seed": "stormfront",
+        "noAction": {
+          "policy": "no action",
+          "finalEventDigest": "e0fcadf5aa64d5bbe59fc8890343e5105875bef674bea49987f76fc15f18f284",
+          "finalResultDigest": "bc70d4fcde7e0c1238ebed788bcd31ac2bb9d948fdf36207b6045a6f6bf63c19",
+          "fills": 0,
+          "pnlMinor": 0,
+          "playerVisibleEvents": {
+            "news": 1,
+            "run_finished": 1,
+            "run_started": 1
+          }
+        },
+        "reference": {
+          "policy": "same quote throughout",
+          "finalEventDigest": "45f5c45733c1e0dce038c4943e43b682aa4c84a19f0aee7497352437ccd2c90a",
+          "finalResultDigest": "3a9c3371d318341d09eabc73b1fdf18bf93e7335efc15259c082ca580979b1a1",
+          "fills": 35,
+          "pnlMinor": 97,
+          "playerVisibleEvents": {
+            "fill": 35,
+            "news": 1,
+            "order_accepted": 36,
+            "order_canceled": 11,
+            "run_finished": 1,
+            "run_started": 1
+          }
+        }
+      },
+      {
+        "seed": "qas09seed1",
+        "noAction": {
+          "policy": "no action",
+          "finalEventDigest": "c077af5c37882a4c8660fd41690ef025e6043313dc469decde986dbfe7ebd660",
+          "finalResultDigest": "fda7c59407e3c73b3df8894804b9082da00cd4c86bd3d2d0a095d08069f572a8",
+          "fills": 0,
+          "pnlMinor": 0,
+          "playerVisibleEvents": {
+            "news": 1,
+            "run_finished": 1,
+            "run_started": 1
+          }
+        },
+        "reference": {
+          "policy": "same quote throughout",
+          "finalEventDigest": "5803582c6b249ec4f7c24600bc3fb8d68d6b3b6598cf4ed8c42ab7d7798e356d",
+          "finalResultDigest": "ec46027d8ff21d6123e56581e28011102890eb902e66d11d91e9ea3e4732782f",
+          "fills": 32,
+          "pnlMinor": -129,
+          "playerVisibleEvents": {
+            "fill": 32,
+            "news": 1,
+            "order_accepted": 36,
+            "order_canceled": 13,
+            "run_finished": 1,
+            "run_started": 1
+          }
+        }
+      }
+    ]
+  },
+  "S10": {
+    "version": 1,
+    "engineVersion": "0.3.0",
+    "contentHash": "0da79586ccd76d5a4c09a0a075762aa144084aae8f37be875d4fb255eee42156",
+    "seeds": [
+      {
+        "seed": "tournament",
+        "noAction": {
+          "policy": "no action",
+          "finalEventDigest": "9988fe106bfb9389dd8fc42d586e4430b909d32a15e1aa7bff753ff337206cf8",
+          "finalResultDigest": "a89a05441ba04a66e3a0c428b1451a589e98bca6133109fe95f66052e154f52c",
+          "fills": 0,
+          "pnlMinor": 0,
+          "playerVisibleEvents": {
+            "news": 1,
+            "run_finished": 1,
+            "run_started": 1
+          }
+        },
+        "reference": {
+          "policy": "same quote throughout",
+          "finalEventDigest": "cdc8618616d2b0645569930b352564dfc3fb4ce348c3e4dfd704d0a6bd955056",
+          "finalResultDigest": "3fe927d0f27bb3cb3e725d5a5977bbd79e85a45fec87ec5cd3c627e9f4052ff8",
+          "fills": 30,
+          "pnlMinor": 107,
+          "playerVisibleEvents": {
+            "fill": 30,
+            "news": 1,
+            "order_accepted": 62,
+            "order_canceled": 42,
+            "run_finished": 1,
+            "run_started": 1
+          }
+        }
+      },
+      {
+        "seed": "qas10seed1",
+        "noAction": {
+          "policy": "no action",
+          "finalEventDigest": "c7300713ea4e37a4f1fa8afe337062ff20c453f7c87b7d14daf5edc4c001b286",
+          "finalResultDigest": "5e58d29e3c1acb9576831e2cb9a770ae543935841f58c795eef25206391fe5a5",
+          "fills": 0,
+          "pnlMinor": 0,
+          "playerVisibleEvents": {
+            "news": 1,
+            "run_finished": 1,
+            "run_started": 1
+          }
+        },
+        "reference": {
+          "policy": "same quote throughout",
+          "finalEventDigest": "6dc1d0c188c28d1b8ddcc33bd066e1f77fb28de8e70bc2c78b667f00cc14726e",
+          "finalResultDigest": "9fb6cf6aad830aa9380a987d49328a98579d7b00c09f86f5beabd2e99b18d807",
+          "fills": 35,
+          "pnlMinor": 121,
+          "playerVisibleEvents": {
+            "fill": 35,
+            "news": 1,
+            "order_accepted": 65,
+            "order_canceled": 44,
+            "run_finished": 1,
+            "run_started": 1
+          }
+        }
+      }
+    ]
+  }
+}
