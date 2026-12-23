@@ -2,6 +2,7 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { BASE_PATH_ENV, resolveBasePath } from './config/basePath.ts';
+import { cspPlugin } from './config/csp.ts';
 import { serviceWorkerPlugin } from './config/serviceWorker.ts';
 
 // Static, server-free build. `base` is relative by default so the bundle works
@@ -9,7 +10,7 @@ import { serviceWorkerPlugin } from './config/serviceWorker.ts';
 // configuration; MMA_BASE_PATH pins an absolute base (config/basePath.ts).
 export default defineConfig({
   base: resolveBasePath(process.env[BASE_PATH_ENV]),
-  plugins: [react(), serviceWorkerPlugin()],
+  plugins: [react(), serviceWorkerPlugin(), cspPlugin()],
   build: {
     outDir: 'dist',
     sourcemap: true,

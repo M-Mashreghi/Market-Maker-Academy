@@ -41,7 +41,7 @@ A detailed, English-only engineering plan for Claude Code: **95 atomic tasks in 
 - [Product and user journey](./docs/PRODUCT.md) · [Player experience](./docs/PLAYER_EXPERIENCE.md)
 - [Formal market engine](./docs/ENGINE_FORMAL_SPEC.md) · [System architecture](./docs/ARCHITECTURE.md)
 - [Scenario bible](./docs/SCENARIO_BIBLE.md) · [Curriculum](./docs/CURRICULUM_BLUEPRINT.md) · [Exam protocol](./docs/ASSESSMENT_PROTOCOL.md)
-- [Replay contract](./docs/REPLAY_PROTOCOL.md) · [Quality gates](./docs/QUALITY_AND_SECURITY_GATES.md)
+- [Replay contract](./docs/REPLAY_PROTOCOL.md) · [Quality gates](./docs/QUALITY_AND_SECURITY_GATES.md) · [Security and privacy](./docs/SECURITY_AND_PRIVACY.md) · [Reporting a vulnerability](./SECURITY.md)
 - [Task ledger](./docs/TASKS.md) · [Plan](./docs/PROJECT_PHASES_AND_TASKS.md) · [Change notes](./docs/PROJECT_UPGRADE_NOTES.md)
 
 ## Status and honesty

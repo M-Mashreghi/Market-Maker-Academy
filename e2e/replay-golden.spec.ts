@@ -27,7 +27,9 @@ test('the browser reproduces every pinned replay digest', async ({ page }) => {
   if (chunk === undefined || chunk.type !== 'chunk') throw new Error('golden bundle missing');
 
   await page.goto('/');
-  await page.addScriptTag({ content: chunk.code });
+  // The test bundle of the engine is injected as a script, which the page's content
+  // security policy rightly forbids; run it through the test driver instead.
+  await page.evaluate(chunk.code);
   const inBrowser = await page.evaluate(() => (window as unknown as { MMAGolden: { runAllGoldenCases: () => unknown[] } }).MMAGolden.runAllGoldenCases());
   const pinned = (JSON.parse(readFileSync(join(ROOT, 'src/test/replay-golden.json'), 'utf8')) as { cases: unknown[] }).cases;
   expect(inBrowser).toHaveLength(100);

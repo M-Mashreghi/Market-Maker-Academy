@@ -41,7 +41,8 @@ test('low vision: 320px wide with doubled text has no sideways scroll, and force
   await page.setViewportSize({ width: 320, height: 700 });
   await page.emulateMedia({ forcedColors: 'active' });
   await page.goto('/#/play/classic-00010f10ffab');
-  await page.addStyleTag({ content: 'html { font-size: 200%; }' });
+  // Through the style object API: the page's content security policy blocks injected style elements.
+  await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
   await page.getByRole('button', { name: 'Submit quote' }).click();
   for (let i = 0; i < 2; i += 1) await page.getByRole('button', { name: 'Play one round' }).press('Enter');
   const overflow = () => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);

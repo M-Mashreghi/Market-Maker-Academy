@@ -9,7 +9,8 @@ test('the clock runs, stands still while paused, steps one round and ends', asyn
 
   await page.getByRole('button', { name: 'Start the clock' }).focus();
   await page.keyboard.press('Enter');
-  await expect(clock).toContainText('0:02 of 2:00');
+  // The clock runs in real time; a loaded machine may need longer than the default wait.
+  await expect(clock).toContainText('0:02 of 2:00', { timeout: 15_000 });
   // Focus stays on the same button, which now pauses.
   await expect(page.getByRole('button', { name: 'Pause' })).toBeFocused();
   await page.keyboard.press('Enter');

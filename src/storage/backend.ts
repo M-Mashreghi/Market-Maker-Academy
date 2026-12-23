@@ -22,7 +22,7 @@ export function memoryBackend(): StorageBackend {
   };
 }
 
-const DB_NAME = 'market-maker-academy';
+export const DB_NAME = 'market-maker-academy';
 const STORE = 'records';
 
 function request<T>(r: IDBRequest<T>): Promise<T> {
@@ -38,6 +38,8 @@ export async function openIndexedDb(factory: IDBFactory): Promise<StorageBackend
     if (!open.result.objectStoreNames.contains(STORE)) open.result.createObjectStore(STORE);
   };
   const db = await request(open);
+  // Let "Delete all data in this browser" remove the database instead of waiting on this open connection.
+  db.onversionchange = () => db.close();
   const run = <T>(mode: IDBTransactionMode, act: (s: IDBObjectStore) => IDBRequest<T>) => request(act(db.transaction(STORE, mode).objectStore(STORE)));
   return {
     kind: 'indexeddb',

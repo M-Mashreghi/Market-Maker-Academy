@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react';
 import { Panel } from '../../shared/ui';
 import { appPreferences, type PreferencesStore } from './preferences';
+import { DataPanel } from './DataPanel';
 import { ShortcutList } from './ShortcutList';
 
 /** Motion and keyboard preferences (TASK-8.3). Saved in this browser; they never change results. */
@@ -30,6 +31,7 @@ export function SettingsScreen({ store = appPreferences() }: { readonly store?: 
         </label>
         <ShortcutList enabled={prefs.shortcuts} />
       </Panel>
+      <DataPanel />
     </>
   );
 }

@@ -1,0 +1,29 @@
+# Dependency vulnerability report (TASK-8.6.3). See SECURITY.md.
+#
+# Manual only, like the Pages workflow: it runs when the repository owner
+# starts it from the Actions tab. It installs exactly what the lockfile pins
+# and fails on any known vulnerability of moderate severity or worse.
+name: Dependency audit
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npm run audit:deps
+      - name: Lockfile matches package.json
+        run: npm ls --all > /dev/null
