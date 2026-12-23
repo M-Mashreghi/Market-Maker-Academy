@@ -4,7 +4,7 @@
 |---|---|
 | **ID** | `TASK-4.5` |
 | **Phase** | 4 — Ten scenario packs and editor contracts |
-| **Status** | `[ ]` Pending *(see authoritative status in [TASKS.md](../TASKS.md))* |
+| **Status** | `[x]` Verified *(see authoritative status in [TASKS.md](../TASKS.md))* |
 | **Priority** | P1 v1 |
 | **Dependencies** | [TASK-4.1](./TASK-4.1.md), [TASK-1.6](./TASK-1.6.md) |
 | **Rules** | [CLAUDE.md](../../CLAUDE.md) · [RULES.md](../RULES.md) |
@@ -26,10 +26,10 @@ Create advanced strategic pressure from rivals and delays.
 
 ## 3. Concrete subtasks (complete each)
 
-- [ ] **4.5.1** — Build S07 Maker Competition with quote competition.
-- [ ] **4.5.2** — Build S08 Latency Challenge with explicit delayed action queue.
-- [ ] **4.5.3** — Keep delay semantics deterministic and visible.
-- [ ] **4.5.4** — Label simplified network latency model assumptions.
+- [x] **4.5.1** — Build S07 Maker Competition with quote competition.
+- [x] **4.5.2** — Build S08 Latency Challenge with explicit delayed action queue.
+- [x] **4.5.3** — Keep delay semantics deterministic and visible.
+- [x] **4.5.4** — Label simplified network latency model assumptions.
 
 ## 4. Deliverables
 
@@ -40,11 +40,11 @@ Create advanced strategic pressure from rivals and delays.
 
 ## 5. Acceptance criteria — **NOT optional**
 
-- [ ] Delayed actions cannot execute before scheduled time.
-- [ ] Competition affects queue or fills without arbitrary cheats.
-- [ ] No regression in relevant existing code, content or routes; changes respect deterministic/local-first architecture.
-- [ ] User-visible errors (where relevant) are accurate; hidden market information stays out of the player view.
-- [ ] New behavior has concrete test coverage and can be demonstrated from a clean local checkout.
+- [x] Delayed actions cannot execute before scheduled time.
+- [x] Competition affects queue or fills without arbitrary cheats.
+- [x] No regression in relevant existing code, content or routes; changes respect deterministic/local-first architecture.
+- [x] User-visible errors (where relevant) are accurate; hidden market information stays out of the player view.
+- [x] New behavior has concrete test coverage and can be demonstrated from a clean local checkout.
 
 ## 6. Test plan and evidence to collect
 
@@ -62,17 +62,12 @@ Create advanced strategic pressure from rivals and delays.
 
 ## 8. Completion checkpoint and verification log
 
-**Unverified at blueprint creation — fill this only after execution.**
-
-| Field | Execution agent entry |
+| Item | Actual execution evidence |
 |---|---|
-| Implementation summary | _Pending_ |
-| Files created/modified | _Pending_ |
-| Tests and exact commands | _Not run_ |
-| Test outputs / exit codes | _Not run_ |
-| Edge cases covered | _Pending_ |
-| Documentation updated | _Pending_ |
-| Remaining risks / blockers | _Pending_ |
-| Completed date | _Pending_ |
-
-After verification, update status **in `docs/TASKS.md` first**, then reflect it here and set next eligible task in `docs/HANDOFF.md`.
+| Files changed | content/scenarios/scenario-S07.json and scenario-S08.json (new); specs/schemas/scenario-v2.schema.json (optional latencyMs); src/app/adapter.ts and gameAdapter.ts (delayed command queue: pending, delivered, dropped); src/content/scenarios.ts (latency field, generated rule); src/features/play/{modes.ts, RunScreen.tsx, OnTheWay.tsx}; src/features/desk/TradingDesk.tsx (quote sent message); src/features/result/{debrief.ts, ResultScreen.tsx} (queue losses, delay summary); src/test/{scenarioPolicies.ts (now plays through the game adapter), scenarioFixtures.ts, scenario-fixtures.test.ts, scenario-fixtures.json}; adapter, result and e2e tests; docs/scenarios/S07.md and S08.md; lessons L11 and L18 relinked to S07; ENGINE_FORMAL_SPEC, ARCHITECTURE, SCENARIO_AUTHORING, DATA_CONTRACTS. Two commits on `main`, then this log. |
+| Commands and exit codes | `npm run typecheck`, `npm run lint`, `npm run test` (891 tests), `npm run build`, `npm run test:e2e` (35 tests), `python scripts/check_plan.py`, `python scripts/verify_examples.py`, `python scripts/check_governance.py`, `python -m unittest discover -s scripts/tests` (50 tests), `python scripts/reference/prng_reference.py`: all exit 0 on the final run. On the way: my first S07 test claimed improving fills at least as often on every seed; seed balance7 filled fewer (24 against 25), so the test and walkthrough now claim more in total and on most seeds. In the S08 browser test the quote buttons are disabled before the first round (no market yet), so the test plays one round first. |
+| Scenario/fixture or E2E evidence | S07: a rival market maker quotes 2 ticks from its price in up to 4 units. On eight seeds, improving on it by 1 tick fills more in total and on most seeds (not on every seed: one seed fills fewer), and joining its price loses trades to queue priority on most seeds. The debrief names each such trade (time, price, the player's order and the event that accepted it) from public data only; for seed rivalmaker the joining round shows 3, the improving round 0, and a component test checks the exact sentence. S08: every player command is held by the game adapter for exactly 2 s and handed to the engine in the order sent; adapter tests check delivery at sent time + delay and never earlier, order within one advance, delayed rejections reported on arrival, dropped commands after the end, identical digests for two identical runs, and an engine replay of the recorded actions that reproduces the run. Balance on eight seeds: the news-reacting player never fills within 2 s after a headline without the delay but does on most seeds with it, late cancels (UNKNOWN_ORDER) occur only with the delay, and the same player does worse with the delay on most seeds but not all. The policy harness now runs through the game adapter, and every earlier pinned fixture is unchanged, which also shows the adapter matches the engine. A browser test shows the waiting quote (sent 0:10, arrives 0:12), its delivery, and the delay sentence in the debrief. |
+| Security/accessibility notes | Orders on their way is a labelled region with an ordered list named Commands on the way; each entry gives the command in words with its send and arrival time. A delayed rejection uses the error Feedback (role alert) with the reason. The quote message for a delayed quote is an info Feedback. |
+| Changes to contracts or ADRs | Optional `latencyMs` (100 to 5000) in scenario v2; `RunSnapshot` gains `latencyMs`, `pending`, `delivered` and `dropped`; `createGameAdapter(api, state, { latencyMs })`; `GameMode.latencyMs`; `Debrief.queueLosses` and `Debrief.delay`. New scenarios S07 (mode `rival`) and S08 (mode `latency`), version 1. Engine, engine scenario v1 and run records are unchanged. |
+| Remaining blockers | None. |
+| Review / completion date | 2026-12-23 |
