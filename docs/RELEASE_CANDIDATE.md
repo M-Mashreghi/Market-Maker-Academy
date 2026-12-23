@@ -9,9 +9,9 @@ Recorded 2026-12-23 on Windows 11, Node 24, Playwright 1.63 (Chromium, Firefox 1
 | Command | What it covers | Result |
 |---|---|---|
 | `npm run typecheck`, `npm run lint` | Strict TypeScript, lint rules | exit 0 |
-| `npm run test` | Engine, content, grading, storage, security, performance and screen tests (Vitest) | see the TASK-8.7 log |
+| `npm run test` | Engine, content, grading, storage, security, performance and screen tests (Vitest) | 1424 passed, exit 0 |
 | `npm run build` | Static build with service worker and content security policy | exit 0 |
-| `npm run test:e2e` | Every browser suite in Chromium, plus taps on a Pixel 7 (Chromium) and an iPhone 14 profile (WebKit), plus visual baselines | see the TASK-8.7 log |
+| `npm run test:e2e` | Every browser suite in Chromium, plus taps on a Pixel 7 (Chromium) and an iPhone 14 profile (WebKit), plus visual baselines | 102 passed, exit 0 |
 | `npm run test:e2e:browsers` | Every browser suite in Firefox and WebKit | 184 passed, 4 skipped, exit 0 |
 | `python scripts/check_plan.py`, `python scripts/verify_examples.py` | Plan and examples | exit 0 |
 
