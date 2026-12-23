@@ -133,7 +133,7 @@ Evidence (TASK-3.7, 2026-12-22): typecheck, lint, 782 unit tests, build, 30 brow
 - [x] **TASK-4.5** — [Competitor and latency scenarios S07–S08](./tasks/TASK-4.5.md) — depends: `4.1`; `1.6`
 - [x] **TASK-4.6** — [High volatility and tournament S09–S10](./tasks/TASK-4.6.md) — depends: `4.2`; `4.3`; `4.4`; `4.5`
 - [x] **TASK-4.7** — [Scenario balance, trust and author documentation](./tasks/TASK-4.7.md) — depends: `4.6`
-- [ ] **TASK-4.8** — [Scenario golden seeds and difficulty audit](./tasks/TASK-4.8.md) — depends: `4.7`; `1.10`
+- [x] **TASK-4.8** — [Scenario golden seeds and difficulty audit](./tasks/TASK-4.8.md) — depends: `4.7`; `1.10`
 
 Evidence (TASK-4.1, 2026-12-22): typecheck, lint, 792 unit tests, build, 31 browser tests and all Python checks exit 0; see [TASK-4.1](./tasks/TASK-4.1.md).
 
@@ -148,6 +148,8 @@ Evidence (TASK-4.5, 2026-12-23): typecheck, lint, 891 unit tests, build, 35 brow
 Evidence (TASK-4.6, 2026-12-23): typecheck, lint, 934 unit tests, build, 36 browser tests and all Python checks exit 0; see [TASK-4.6](./tasks/TASK-4.6.md).
 
 Evidence (TASK-4.7, 2026-12-23): typecheck, lint, 949 unit tests, build, 36 browser tests and all Python checks exit 0; see [TASK-4.7](./tasks/TASK-4.7.md).
+
+Evidence (TASK-4.8, 2026-12-23): typecheck, lint, 993 unit tests, build, 36 browser tests and all Python checks exit 0; see [TASK-4.8](./tasks/TASK-4.8.md).
 
 **Phase verification:** Not run. **Phase sign-off:** Pending.
 
