@@ -2,13 +2,14 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { BASE_PATH_ENV, resolveBasePath } from './config/basePath.ts';
+import { serviceWorkerPlugin } from './config/serviceWorker.ts';
 
 // Static, server-free build. `base` is relative by default so the bundle works
 // from any sub-path (for example a GitHub Pages project site) without
 // configuration; MMA_BASE_PATH pins an absolute base (config/basePath.ts).
 export default defineConfig({
   base: resolveBasePath(process.env[BASE_PATH_ENV]),
-  plugins: [react()],
+  plugins: [react(), serviceWorkerPlugin()],
   build: {
     outDir: 'dist',
     sourcemap: true,

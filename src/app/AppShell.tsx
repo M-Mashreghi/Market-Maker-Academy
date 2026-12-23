@@ -1,3 +1,4 @@
+import { OfflineNotice } from './OfflineNotice';
 import { ISSUES_URL, SOURCE_URL } from './project';
 import type { MouseEvent, ReactNode } from 'react';
 import { hrefFor, ROUTES, type RouteArea } from './routes';
@@ -48,6 +49,7 @@ export function AppShell({ activeArea, children }: AppShellProps) {
         {children}
       </main>
       <footer className="site-footer">
+        <OfflineNotice />
         <p>All markets in this game are synthetic. Nothing here is investment advice.</p>
         <p>Free and open source. No account, no tracking and no real money.</p>
         <ul className="footer-links" aria-label="Project links">

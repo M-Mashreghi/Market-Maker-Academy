@@ -32,7 +32,7 @@ describe('App shell', () => {
 
   it('states honestly that the game is not playable yet and shows no money figures', () => {
     const { container } = render(<App />);
-    expect(screen.getByRole('status')).toHaveTextContent(/play full sessions in \d+ scenarios/i);
+    expect(screen.getByRole('main').querySelector('[role=status]')).toHaveTextContent(/play full sessions in \d+ scenarios/i);
     expect(container.textContent).not.toMatch(/\$\s?\d|P&L|profit of/i);
   });
 

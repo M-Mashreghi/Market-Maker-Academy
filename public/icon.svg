@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Market Maker Academy">
+  <rect width="512" height="512" rx="96" fill="#1d4ed8"/>
+  <path d="M96 352 L176 272 L240 320 L336 200 L416 240" fill="none" stroke="#ffffff" stroke-width="32" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M128 144 H232 M280 144 H384" stroke="#bfdbfe" stroke-width="28" stroke-linecap="round"/>
+</svg>

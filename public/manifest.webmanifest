@@ -1,0 +1,12 @@
+{
+  "name": "Market Maker Academy",
+  "short_name": "MM Academy",
+  "description": "A free, browser-only market-making game and academy. Every market is synthetic; no real money is involved.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#1d4ed8",
+  "lang": "en",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}
