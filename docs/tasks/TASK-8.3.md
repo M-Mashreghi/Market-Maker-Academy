@@ -4,7 +4,7 @@
 |---|---|
 | **ID** | `TASK-8.3` |
 | **Phase** | 8 — Accessibility, localization, offline and security |
-| **Status** | `[ ]` Pending *(see authoritative status in [TASKS.md](../TASKS.md))* |
+| **Status** | `[x]` Verified *(see authoritative status in [TASKS.md](../TASKS.md))* |
 | **Priority** | P1 v1 |
 | **Dependencies** | [TASK-8.2](./TASK-8.2.md) |
 | **Rules** | [CLAUDE.md](../../CLAUDE.md) · [RULES.md](../RULES.md) |
@@ -26,10 +26,10 @@ Prevent the visual market from excluding users.
 
 ## 3. Concrete subtasks (complete each)
 
-- [ ] **8.3.1** — Implement reduced-motion mode and pause live visuals.
-- [ ] **8.3.2** — Add semantic live regions for major updates without flooding.
-- [ ] **8.3.3** — Document shortcut keys and ensure discoverability.
-- [ ] **8.3.4** — Test screen-reader reading order and charts' text summaries.
+- [x] **8.3.1** — Implement reduced-motion mode and pause live visuals.
+- [x] **8.3.2** — Add semantic live regions for major updates without flooding.
+- [x] **8.3.3** — Document shortcut keys and ensure discoverability.
+- [x] **8.3.4** — Test screen-reader reading order and charts' text summaries.
 
 ## 4. Deliverables
 
@@ -40,11 +40,11 @@ Prevent the visual market from excluding users.
 
 ## 5. Acceptance criteria — **NOT optional**
 
-- [ ] No essential interaction relies on drag only.
-- [ ] Reduced-motion mode does not change engine decisions.
-- [ ] No regression in relevant existing code, content or routes; changes respect deterministic/local-first architecture.
-- [ ] User-visible errors (where relevant) are accurate; hidden market information stays out of the player view.
-- [ ] New behavior has concrete test coverage and can be demonstrated from a clean local checkout.
+- [x] No essential interaction relies on drag only.
+- [x] Reduced-motion mode does not change engine decisions.
+- [x] No regression in relevant existing code, content or routes; changes respect deterministic/local-first architecture.
+- [x] User-visible errors (where relevant) are accurate; hidden market information stays out of the player view.
+- [x] New behavior has concrete test coverage and can be demonstrated from a clean local checkout.
 
 ## 6. Test plan and evidence to collect
 
@@ -62,17 +62,12 @@ Prevent the visual market from excluding users.
 
 ## 8. Completion checkpoint and verification log
 
-**Unverified at blueprint creation — fill this only after execution.**
-
-| Field | Execution agent entry |
+| Item | Actual execution evidence |
 |---|---|
-| Implementation summary | _Pending_ |
-| Files created/modified | _Pending_ |
-| Tests and exact commands | _Not run_ |
-| Test outputs / exit codes | _Not run_ |
-| Edge cases covered | _Pending_ |
-| Documentation updated | _Pending_ |
-| Remaining risks / blockers | _Pending_ |
-| Completed date | _Pending_ |
-
-After verification, update status **in `docs/TASKS.md` first**, then reflect it here and set next eligible task in `docs/HANDOFF.md`.
+| Files changed | src/features/settings/preferences.ts, shortcuts.ts, SettingsScreen.tsx, ShortcutList.tsx, DeskShortcuts.tsx, settings.test.tsx (new); src/features/account/RiskAnnouncer.tsx (new); src/test/motion-engine.test.ts, e2e/screen-reader.spec.ts (new); src/app/App.tsx (applies the motion attribute), src/app/screens.tsx (Settings screen) and screens.test.tsx; src/features/play/RunScreen.tsx; src/styles/global.css; docs/ACCESSIBILITY.md. One commit on `main`, then this log. |
+| Commands and exit codes | `npm run typecheck`, `npm run lint`, `npm run test` (1400 tests), `npm run build`, `npm run test:e2e` (87 tests), `python scripts/check_plan.py`, `python scripts/verify_examples.py`, `python scripts/check_governance.py`, `python -m unittest discover -s scripts/tests` (58 tests), `python scripts/reference/prng_reference.py`: all exit 0 on the final run. One browser assertion used a pattern that needed ten non-space characters in a row; I corrected the pattern. The route test listed screens expected to show a status message; Settings now shows real controls, so it joined the exceptions. |
+| Scenario/fixture or E2E evidence | 8.3.1: Settings → Motion offers follow-system or always reduce; the choice is saved under `preferences`, set as `<html data-motion="reduce">` and survives a reload (browser test); the stylesheet turns off animation, transition and smooth scroll for both the media query and the attribute (test); nothing moves on its own (the clock and replay start only on a press). 8.3.2: risk warnings are announced once when they appear and once when cleared, not again on a new price (test); round reports keep their existing quiet-while-running rule. 8.3.3: four Alt+Shift desk shortcuts (no single keys), `aria-keyshortcuts` on their targets, a Keyboard shortcuts disclosure on the desk and the same list in Settings; turning them off stops the keys and removes the labels (unit and browser tests). 8.3.4: heading order equals visual order on a phone and reads column by column on desktop; the price history and debrief charts have text summaries, keyboard sliders with value text, tables, and every drawing is `aria-hidden` (browser test). Acceptance: no essential drag-only interaction (charts and sliders work with keys); `src/core` never reads preferences, media queries or the page (scan test), so reduced motion cannot change engine decisions. |
+| Security/accessibility notes | This task is accessibility work; see evidence. |
+| Changes to contracts or ADRs | Preferences record `{ schemaVersion: 1, motion, shortcuts }` under key `preferences` and shortcut policy in docs/ACCESSIBILITY.md. |
+| Remaining blockers | None. A person's screen-reader pass is still recommended before release. |
+| Review / completion date | 2026-12-23 |
