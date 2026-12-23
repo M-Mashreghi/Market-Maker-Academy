@@ -4,7 +4,7 @@
 |---|---|
 | **ID** | `TASK-7.5` |
 | **Phase** | 7 — Daily challenges and community-friendly sharing |
-| **Status** | `[ ]` Pending *(see authoritative status in [TASKS.md](../TASKS.md))* |
+| **Status** | `[x]` Verified *(see authoritative status in [TASKS.md](../TASKS.md))* |
 | **Priority** | P1 v1 |
 | **Dependencies** | [TASK-7.2](./TASK-7.2.md), [TASK-7.3](./TASK-7.3.md) |
 | **Rules** | [CLAUDE.md](../../CLAUDE.md) · [RULES.md](../RULES.md) |
@@ -26,11 +26,11 @@ Encourage organic GitHub discovery without fake leaderboards.
 
 ## 3. Concrete subtasks (complete each)
 
-- [ ] **7.5.1** — Create share result text/image from local analytics.
-- [ ] **7.5.2** — Offer share challenge and source link with clear attribution.
-- [ ] **7.5.3** — Explain that scores are self-reported and not globally verified.
-- [ ] **7.5.4** — Add unobtrusive feedback and contribution links.
-- [ ] **7.5.5** — Respect browser share/copy fallbacks.
+- [x] **7.5.1** — Create share result text/image from local analytics.
+- [x] **7.5.2** — Offer share challenge and source link with clear attribution.
+- [x] **7.5.3** — Explain that scores are self-reported and not globally verified.
+- [x] **7.5.4** — Add unobtrusive feedback and contribution links.
+- [x] **7.5.5** — Respect browser share/copy fallbacks.
 
 ## 4. Deliverables
 
@@ -41,11 +41,11 @@ Encourage organic GitHub discovery without fake leaderboards.
 
 ## 5. Acceptance criteria — **NOT optional**
 
-- [ ] No fabricated global rank visible anywhere.
-- [ ] Works without any remote service.
-- [ ] No regression in relevant existing code, content or routes; changes respect deterministic/local-first architecture.
-- [ ] User-visible errors (where relevant) are accurate; hidden market information stays out of the player view.
-- [ ] New behavior has concrete test coverage and can be demonstrated from a clean local checkout.
+- [x] No fabricated global rank visible anywhere.
+- [x] Works without any remote service.
+- [x] No regression in relevant existing code, content or routes; changes respect deterministic/local-first architecture.
+- [x] User-visible errors (where relevant) are accurate; hidden market information stays out of the player view.
+- [x] New behavior has concrete test coverage and can be demonstrated from a clean local checkout.
 
 ## 6. Test plan and evidence to collect
 
@@ -63,20 +63,15 @@ Encourage organic GitHub discovery without fake leaderboards.
 
 ## 8. Completion checkpoint and verification log
 
-**Unverified at blueprint creation — fill this only after execution.**
-
-| Field | Execution agent entry |
+| Item | Actual execution evidence |
 |---|---|
-| Implementation summary | _Pending_ |
-| Files created/modified | _Pending_ |
-| Tests and exact commands | _Not run_ |
-| Test outputs / exit codes | _Not run_ |
-| Edge cases covered | _Pending_ |
-| Documentation updated | _Pending_ |
-| Remaining risks / blockers | _Pending_ |
-| Completed date | _Pending_ |
-
-After verification, update status **in `docs/TASKS.md` first**, then reflect it here and set next eligible task in `docs/HANDOFF.md`.
+| Files changed | src/features/share/share.ts, SharePanel.tsx, share.test.tsx (new; sharing moved out of ResultPanels.tsx); src/app/project.ts (new), AppShell.tsx and App.test.tsx (footer links); src/features/runs/SavedRunsPanel.tsx (`downloadText` takes a type); src/features/result/ResultScreen.tsx, ResultPanels.tsx and its test; src/styles/global.css; docs/SECURITY_AND_PRIVACY.md. One commit on `main`, then this log. |
+| Commands and exit codes | `npm run typecheck`, `npm run lint`, `npm run test` (1366 tests), `npm run build`, `npm run test:e2e` (42 tests), `python scripts/check_plan.py`, `python scripts/verify_examples.py`, `python scripts/check_governance.py`, `python -m unittest discover -s scripts/tests` (58 tests), `python scripts/reference/prng_reference.py`: all exit 0 on the final run. None. |
+| Scenario/fixture or E2E evidence | 7.5.1: the summary text and a standalone SVG image (title, description, equity line) come from the run's own result and equity curve; neither contains the seed by default; markup in titles is escaped; ticking options adds the seed and details. 7.5.2: the text includes a challenge link (checked code) when chosen and a source link with the project name by default, which can be unticked. 7.5.3: every text and image ends with "Local, unverified personal result; not a ranking.", the panel says nobody can verify results and there is no leaderboard or global ranking, and a pattern check finds no ranking or verified-score wording. 7.5.4: the footer lists Source code and Report a problem links with `rel="noopener noreferrer"` and says the app sends nothing there. 7.5.5: the share-sheet button appears only where the browser has one, a refused share says to copy instead (a cancelled one says nothing), copying falls back to selecting the text, and the image saves as a file. Acceptance: no remote service is used (the no-network source scan still passes), and no global rank is shown. |
+| Security/accessibility notes | Share options are labelled checkboxes in a fieldset; the summary is a labelled text area with a named Copy button; results of share and copy are announced; the SVG has a title and description; footer links are in a labelled list. |
+| Changes to contracts or ADRs | Sharing behaviour documented in docs/SECURITY_AND_PRIVACY.md "Sharing". |
+| Remaining blockers | None. The footer links point at the GitHub repository named in `src/app/project.ts`; whether that repository is public is the owner's choice (Phase 9). |
+| Review / completion date | 2026-12-23 |
 
 ## 9. Strengthened behavior contract (Advanced English Edition)
 
