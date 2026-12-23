@@ -245,7 +245,7 @@ Evidence (TASK-7.6, 2026-12-23): typecheck, lint, 1371 unit tests, build, 45 bro
 - [x] **TASK-8.5** — [Performance and rendering optimization](./tasks/TASK-8.5.md) — depends: `6.1`; `8.4`
 - [x] **TASK-8.6** — [Security, privacy and dependency review](./tasks/TASK-8.6.md) — depends: `8.4`; `7.4`
 - [x] **TASK-8.7** — [Cross-browser quality and release candidate gate](./tasks/TASK-8.7.md) — depends: `8.3`; `8.5`; `8.6`
-- [ ] **TASK-8.8** — [English-only product and static privacy gate](./tasks/TASK-8.8.md) — depends: `8.7`; `3.7`; `5.7`
+- [x] **TASK-8.8** — [English-only product and static privacy gate](./tasks/TASK-8.8.md) — depends: `8.7`; `3.7`; `5.7`
 
 Evidence (TASK-8.1, 2026-12-23): typecheck, lint, 1391 unit tests, build, 50 browser tests and all Python checks exit 0; see [TASK-8.1](./tasks/TASK-8.1.md).
 
@@ -260,6 +260,8 @@ Evidence (TASK-8.5, 2026-12-23): typecheck, lint, 1411 unit tests, build, 91 bro
 Evidence (TASK-8.6, 2026-12-23): typecheck, lint, 1424 unit tests, build, 93 browser tests and all Python checks exit 0; see [TASK-8.6](./tasks/TASK-8.6.md).
 
 Evidence (TASK-8.7, 2026-12-23): typecheck, lint, 1424 unit tests, build, 102 browser tests and all Python checks exit 0; see [TASK-8.7](./tasks/TASK-8.7.md).
+
+Evidence (TASK-8.8, 2026-12-23): typecheck, lint, 1424 unit tests, build, 106 browser tests and all Python checks exit 0; see [TASK-8.8](./tasks/TASK-8.8.md).
 
 **Phase verification:** Not run. **Phase sign-off:** Pending.
 
