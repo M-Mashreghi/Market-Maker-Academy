@@ -4,7 +4,7 @@
 |---|---|
 | **ID** | `TASK-4.6` |
 | **Phase** | 4 — Ten scenario packs and editor contracts |
-| **Status** | `[ ]` Pending *(see authoritative status in [TASKS.md](../TASKS.md))* |
+| **Status** | `[x]` Verified *(see authoritative status in [TASKS.md](../TASKS.md))* |
 | **Priority** | P1 v1 |
 | **Dependencies** | [TASK-4.2](./TASK-4.2.md), [TASK-4.3](./TASK-4.3.md), [TASK-4.4](./TASK-4.4.md), [TASK-4.5](./TASK-4.5.md) |
 | **Rules** | [CLAUDE.md](../../CLAUDE.md) · [RULES.md](../RULES.md) |
@@ -26,10 +26,10 @@ Complete launch scenario catalog.
 
 ## 3. Concrete subtasks (complete each)
 
-- [ ] **4.6.1** — Build S09 Volatility Shock with regime switch.
-- [ ] **4.6.2** — Build S10 Multi-Regime Tournament with several chapters.
-- [ ] **4.6.3** — Add difficulty labels and suggested prerequisite lessons.
-- [ ] **4.6.4** — Provide 3 stable seeds per scenario for QA.
+- [x] **4.6.1** — Build S09 Volatility Shock with regime switch.
+- [x] **4.6.2** — Build S10 Multi-Regime Tournament with several chapters.
+- [x] **4.6.3** — Add difficulty labels and suggested prerequisite lessons.
+- [x] **4.6.4** — Provide 3 stable seeds per scenario for QA.
 
 ## 4. Deliverables
 
@@ -40,11 +40,11 @@ Complete launch scenario catalog.
 
 ## 5. Acceptance criteria — **NOT optional**
 
-- [ ] Ten registered scenarios complete from start to finish.
-- [ ] Tournament aggregates round metrics correctly.
-- [ ] No regression in relevant existing code, content or routes; changes respect deterministic/local-first architecture.
-- [ ] User-visible errors (where relevant) are accurate; hidden market information stays out of the player view.
-- [ ] New behavior has concrete test coverage and can be demonstrated from a clean local checkout.
+- [x] Ten registered scenarios complete from start to finish.
+- [x] Tournament aggregates round metrics correctly.
+- [x] No regression in relevant existing code, content or routes; changes respect deterministic/local-first architecture.
+- [x] User-visible errors (where relevant) are accurate; hidden market information stays out of the player view.
+- [x] New behavior has concrete test coverage and can be demonstrated from a clean local checkout.
 
 ## 6. Test plan and evidence to collect
 
@@ -62,17 +62,12 @@ Complete launch scenario catalog.
 
 ## 8. Completion checkpoint and verification log
 
-**Unverified at blueprint creation — fill this only after execution.**
-
-| Field | Execution agent entry |
+| Item | Actual execution evidence |
 |---|---|
-| Implementation summary | _Pending_ |
-| Files created/modified | _Pending_ |
-| Tests and exact commands | _Not run_ |
-| Test outputs / exit codes | _Not run_ |
-| Edge cases covered | _Pending_ |
-| Documentation updated | _Pending_ |
-| Remaining risks / blockers | _Pending_ |
-| Completed date | _Pending_ |
-
-After verification, update status **in `docs/TASKS.md` first**, then reflect it here and set next eligible task in `docs/HANDOFF.md`.
+| Files changed | content/scenarios/scenario-S09.json (version 2) and scenario-S10.json (new); prerequisiteLessons in all ten scenario files; lessons L22, L23, L24 relinked to S10; specs/schemas/scenario-v1 and v2 (optional eventModel.regimes; v2 chapters and prerequisiteLessons); src/core/types/scenario.ts, src/core/market/fairValue.ts, src/core/sim/run.ts (regimes); src/content/scenarios.ts and scripts/contract_validator.py (rules); src/features/play/modes.ts; src/features/result/{debrief.ts (chapterResults), ResultScreen.tsx (Chapter by chapter)}; src/features/scenarios/ScenariosScreen.tsx (Study first links); src/test/{qa-seeds.test.ts, qa-seeds.json, scenarioPolicies.ts, scenarioFixtures.ts, scenario-fixtures.test.ts, news-reaction.test.ts}; agent, content, result, scenarios-screen and e2e tests; docs/QA_SEEDS.md, docs/scenarios/S09.md and S10.md, CURRICULUM_AUDIT, SCENARIO_AUTHORING, DATA_CONTRACTS, ENGINE_FORMAL_SPEC, AGENT_AND_MARKET_MODELS. One commit on `main`, then this log. |
+| Commands and exit codes | `npm run typecheck`, `npm run lint`, `npm run test` (934 tests), `npm run build`, `npm run test:e2e` (36 tests), `python scripts/check_plan.py`, `python scripts/verify_examples.py`, `python scripts/check_governance.py`, `python -m unittest discover -s scripts/tests` (51 tests), `python scripts/reference/prng_reference.py`: all exit 0 on the final run. On the way: a public-news regression test zeroed the S09 volatility without removing its new regimes and the engine rightly refused the scenario; the test now builds a single-regime calm copy. The keyboard test needed one more ArrowUp to reach Volatility Storm now that the tournament is last, and a run-record test expected S09 version 1. |
+| Scenario/fixture or E2E evidence | Ten registered scenarios complete from start to finish: for every scenario and each of its three QA seeds, a quoting player runs through the game adapter to the end (status finished, last event run_finished, end time equal to the session length, at least one fill), and the no-action runs reproduce pinned digests in src/test/qa-seeds.json; docs/QA_SEEDS.md lists the 30 run links. Tournament aggregation: on eight seeds and two policies the S10 chapters are exactly 0:00-1:00, 1:00-2:00, 2:00-3:00, their profit or loss adds up to the engine's result, their fills to the run's fill count, their units to the units traded, and the largest chapter position equals the session's; an independent equity calculation matches the first two chapters. Regimes: the engine switches the fair-value step size at each regime time (tested on the generated path), refuses malformed regimes, and scenarios without regimes keep identical configs and digests (all earlier golden replays and fixtures unchanged). S09 balance on eight seeds: the same quote has a positive markout in the calm start on every seed and a lower one in the storm on most seeds; widening in the storm always cuts storm fills but wins the storm on some seeds and loses on others. Difficulty labels and Study first links appear on every scenario card (component test), and every suggested lesson exists (content test). Browser tests play the tournament to the end through both review checkpoints and read the chapter table. |
+| Security/accessibility notes | Chapter by chapter is a labelled region with a captioned table (row headers per chapter, a Whole session footer row) inside a focusable scroll region. Study first links have the lesson id and title as their text. |
+| Changes to contracts or ADRs | Optional `eventModel.regimes` in scenario v1 and v2 (engine-visible); optional `chapters` and `prerequisiteLessons` in scenario v2; `GameMode.chapters`, `GameMode.prerequisiteLessons`; `Debrief.chapters` (`ChapterResult`). S09 is now version 2 (regimes, chapters); S10 (mode `tournament`) is version 1. ENGINE_VERSION unchanged at 0.3.0. |
+| Remaining blockers | None. |
+| Review / completion date | 2026-12-23 |
