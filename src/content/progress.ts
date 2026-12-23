@@ -53,6 +53,8 @@ export interface ProgressStore {
   recordQuiz(quizId: string, percent: number): void;
   /** Deletes every learning record, in memory and in the browser. */
   reset(): Promise<void>;
+  /** Replaces every learning record with a validated one (restore from a backup, TASK-7.6.6). */
+  restore(next: ProgressRecord): Promise<void>;
   snapshot(): ProgressRecord;
   storage(): StorageState;
   /** Resolves once the saved record has been read (or found missing). */
@@ -225,6 +227,14 @@ export function createProgressStore(options: ProgressStoreOptions = {}): Progres
         }
       }
       changed();
+    },
+    async restore(next) {
+      const valid = parseProgress(next);
+      if (valid === null) throw new Error('Not a valid progress record.');
+      await writes;
+      if (state === 'unreadable' && backend !== null) state = backend.kind === 'indexeddb' ? 'saved' : 'memory';
+      update(valid);
+      await writes;
     },
     snapshot: () => record,
     storage: () => state,

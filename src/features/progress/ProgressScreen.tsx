@@ -8,6 +8,7 @@ import { appProgress, statusOf, type ProgressStore, type StorageState } from '..
 import { Button, Feedback } from '../../shared/ui';
 import type { RunStore } from '../runs/runStore';
 import { HistoryPanel } from '../history/HistoryPanel';
+import { BackupPanel } from '../backup/BackupPanel';
 import type { HistoryStore } from '../history/historyStore';
 import { SavedRunsPanel } from '../runs/SavedRunsPanel';
 
@@ -142,6 +143,7 @@ export function ProgressScreen({ academy, store = appProgress(), save = download
         )}
         <div role="status">{notice}</div>
       </section>
+      <BackupPanel progress={store} {...(history === undefined ? {} : { history })} {...(runs === undefined ? {} : { runs })} />
     </>
   );
 }

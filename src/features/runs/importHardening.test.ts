@@ -82,7 +82,7 @@ describe('totals are recomputed, never read (TASK-6.7.5)', () => {
     expect(refusal(fileWith({ record: { ...record, pnlMinor: 99_999_999 } }))).toMatch(/unexpected property "pnlMinor"/);
     const newer = parseRunImport(fileWith({ formatVersion: '1.4', score: 100, pnlMinor: 99_999_999 }));
     if (!newer.ok) throw new Error(newer.problems.join());
-    expect(newer.runs[0]?.migrated).toBe('Read a file of format 1.4 (newer than 1.0); its extra fields score, pnlMinor were ignored.');
+    expect(newer.runs[0]?.migrated).toBe('Read a file of format 1.4 (newer than 1.1); its extra fields score, pnlMinor were ignored.');
     const restored = restoreRun(newer.runs[0]?.record ?? record);
     if (!restored.ok) throw new Error(restored.reason);
     expect(restored.run.result.valuation.pnlMinor).toBe(played.result.valuation.pnlMinor);
@@ -92,7 +92,13 @@ describe('totals are recomputed, never read (TASK-6.7.5)', () => {
 
 describe('version migrations and digest failures (TASK-6.7.1, 6.7.6)', () => {
   it('reads 1, "1.0" and newer minors; refuses newer majors, malformed versions and unknown fields at a known minor', () => {
-    expect(parseRunImport(fileWith({ formatVersion: '1.0' })).ok).toBe(true);
+    const oldFile: Record<string, unknown> = { ...runFileOf(record) };
+    delete oldFile.note;
+    expect(parseRunImport(JSON.stringify({ ...oldFile, formatVersion: '1.0' })).ok).toBe(true);
+    expect(parseRunImport(JSON.stringify({ ...oldFile, formatVersion: 1 })).ok).toBe(true);
+    // A 1.1 file's note is known; a note in a 1.0 file is not.
+    expect(parseRunImport(fileWith({ formatVersion: '1.1' })).ok).toBe(true);
+    expect(refusal(fileWith({ formatVersion: '1.1', note: 7 }))).toMatch(/unexpected fields note/);
     expect(parseRunImport(exportRun(record)).ok).toBe(true);
     expect(refusal(fileWith({ formatVersion: '1.0', note: 'x' }))).toMatch(/unexpected fields note/);
     for (const v of ['2', '2.1', 'v1', '01.0.0', '', -1, null, true]) expect(refusal(fileWith({ formatVersion: v }))).toMatch(/formatVersion|newer version/);

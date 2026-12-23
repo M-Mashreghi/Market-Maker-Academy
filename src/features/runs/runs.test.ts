@@ -18,8 +18,10 @@ describe('run files (TASK-6.6.1, 6.6.2)', () => {
   it('export then import replays to the same result, digests and debrief numbers', () => {
     const text = exportRun(record);
     const file = JSON.parse(text) as Record<string, unknown>;
-    expect(Object.keys(file)).toEqual(['format', 'formatVersion', 'checksum', 'record']);
+    expect(Object.keys(file)).toEqual(['format', 'formatVersion', 'note', 'checksum', 'record']);
     expect(file.format).toBe(RUN_FILE_FORMAT);
+    // Exports say what they are (TASK-7.6.4).
+    expect(file).toMatchObject({ formatVersion: '1.1', note: expect.stringMatching(/^Self-reported run record.*not a verified score\.$/) as unknown });
     expect(file.checksum).toBe(checksumOf(record));
     expect((file.record as ReplayRecord).actionLog.length).toBe(played.result.actionLog.length);
     const parsed = parseRunImport(text);

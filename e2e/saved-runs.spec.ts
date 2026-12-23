@@ -22,7 +22,7 @@ test('a finished run is saved in the browser, survives a reload, exports and imp
   expect(download.suggestedFilename()).toBe('mma-run-classic-savedrun0001.json');
   const path = await download.path();
   const text = await readFile(path, 'utf8');
-  expect(JSON.parse(text)).toMatchObject({ format: 'market-maker-academy-run', formatVersion: 1 });
+  expect(JSON.parse(text)).toMatchObject({ format: 'market-maker-academy-run', formatVersion: '1.1' });
 
   await page.getByRole('button', { name: 'Delete all saved runs' }).click();
   await page.getByRole('button', { name: 'Yes, delete all saved runs' }).click();

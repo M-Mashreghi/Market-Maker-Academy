@@ -18,6 +18,38 @@ test("the daily challenge follows the device's UTC day, and a finished one stays
   const row = page.getByRole('row', { name: /2026-12-24/ });
   await expect(row).toContainText('Inventory Trap');
   await expect(row.getByRole('link', { name: 'Play again' })).toHaveAttribute('href', '#/play/inventory-d202612244548d4');
+  await expect(row.getByRole('link', { name: 'Replay' })).toHaveAttribute('href', '#/replay/inventory-d202612244548d4');
+});
+
+for (const timezoneId of ['Pacific/Kiritimati', 'Pacific/Pago_Pago']) {
+  test(`at the same instant, a browser in ${timezoneId} gets the same UTC challenge (TASK-7.6.2)`, async ({ browser }) => {
+    const context = await browser.newContext({ timezoneId });
+    const page = await context.newPage();
+    await page.clock.setFixedTime(new Date('2026-12-24T00:00:00Z'));
+    await page.goto('/#/daily');
+    await expect(page.getByRole('heading', { name: 'Today: 2026-12-24 (UTC)' })).toBeVisible();
+    await expect(page.getByRole('link', { name: "Play today's challenge" })).toHaveAttribute('href', '#/play/inventory-d202612244548d4');
+    await context.close();
+  });
+}
+
+test('a backup moves progress and runs to a fresh browser with no account (TASK-7.6.6)', async ({ page, browser }) => {
+  await page.goto('/#/play/classic-backup00001');
+  await page.getByRole('button', { name: 'End session' }).click();
+  await page.getByRole('button', { name: 'Yes, end it now' }).click();
+  await page.goto('/#/stats');
+  const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Download a backup' }).click()]);
+  const path = await download.path();
+  const fresh = await browser.newContext();
+  const other = await fresh.newPage();
+  await other.goto('/#/stats');
+  await other.getByLabel(/Restore from a backup file/).setInputFiles(path);
+  await expect(other.getByText(/1 history entry and 1 saved run/)).toBeVisible();
+  await other.getByRole('button', { name: 'Yes, restore this backup' }).click();
+  await expect(other.getByText('Restored your learning progress, 1 history entry and 1 saved run.')).toBeVisible();
+  await other.goto('/#/result/classic-backup00001');
+  await expect(other.getByText(/rebuilt from a saved run/)).toBeVisible();
+  await fresh.close();
 });
 
 test('a challenge link from the daily page opens the same market in a fresh browser, and a changed link is refused', async ({ page, browser }) => {

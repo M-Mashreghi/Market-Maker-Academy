@@ -105,6 +105,7 @@ export function DailyScreen({ nowMs, history = appHistory() }: { readonly nowMs?
                         {c.ok && (
                           <>
                             <a href={hrefFor('result', { runId: c.challenge.runId })}>Debrief</a>{' '}
+                            <a href={hrefFor('replay', { runId: c.challenge.runId })}>Replay</a>{' '}
                             <a href={hrefFor('play-run', { runId: c.challenge.runId })}>Play again</a>
                           </>
                         )}

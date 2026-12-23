@@ -1,0 +1,80 @@
+{
+  "note": "Challenge links made by earlier builds. Every later build must open each one as the same run (TASK-7.6.3). Never edit an entry; add new ones.",
+  "links": [
+    {
+      "link": "https://example.invalid/app/#/challenge/c1_tournament_1_d20260101d4f509_12cc2d",
+      "runId": "tournament-d20260101d4f509",
+      "dailyDay": "2026-01-01"
+    },
+    {
+      "link": "https://example.invalid/app/#/challenge/c1_inventory_1_d202612244548d4_45f37c",
+      "runId": "inventory-d202612244548d4",
+      "dailyDay": "2026-12-24"
+    },
+    {
+      "link": "https://example.invalid/app/#/challenge/c1_rival_1_d202706159eb0e0_58611e",
+      "runId": "rival-d202706159eb0e0",
+      "dailyDay": "2027-06-15"
+    },
+    {
+      "link": "https://example.invalid/app/#/challenge/c1_informed_3_d203002284e0d32_02a67f",
+      "runId": "informed-d203002284e0d32",
+      "dailyDay": "2030-02-28"
+    },
+    {
+      "link": "https://example.invalid/app/#/challenge/c1_news_1_d209912311f511c_46a1a1",
+      "runId": "news-d209912311f511c",
+      "dailyDay": "2099-12-31"
+    },
+    {
+      "link": "https://example.invalid/app/#/challenge/c1_classic_2_00010f10ffab_5de7ec",
+      "runId": "classic-00010f10ffab",
+      "dailyDay": null
+    },
+    {
+      "link": "https://example.invalid/app/#/challenge/c1_tightwide_1_00010f10ffab_1a225d",
+      "runId": "tightwide-00010f10ffab",
+      "dailyDay": null
+    },
+    {
+      "link": "https://example.invalid/app/#/challenge/c1_inventory_1_00010f10ffab_98fb3b",
+      "runId": "inventory-00010f10ffab",
+      "dailyDay": null
+    },
+    {
+      "link": "https://example.invalid/app/#/challenge/c1_informed_3_00010f10ffab_25e622",
+      "runId": "informed-00010f10ffab",
+      "dailyDay": null
+    },
+    {
+      "link": "https://example.invalid/app/#/challenge/c1_news_1_00010f10ffab_aaecea",
+      "runId": "news-00010f10ffab",
+      "dailyDay": null
+    },
+    {
+      "link": "https://example.invalid/app/#/challenge/c1_drought_1_00010f10ffab_17215b",
+      "runId": "drought-00010f10ffab",
+      "dailyDay": null
+    },
+    {
+      "link": "https://example.invalid/app/#/challenge/c1_rival_1_00010f10ffab_4541a5",
+      "runId": "rival-00010f10ffab",
+      "dailyDay": null
+    },
+    {
+      "link": "https://example.invalid/app/#/challenge/c1_latency_1_00010f10ffab_77ee03",
+      "runId": "latency-00010f10ffab",
+      "dailyDay": null
+    },
+    {
+      "link": "https://example.invalid/app/#/challenge/c1_storm_2_00010f10ffab_ca4050",
+      "runId": "storm-00010f10ffab",
+      "dailyDay": null
+    },
+    {
+      "link": "https://example.invalid/app/#/challenge/c1_tournament_1_00010f10ffab_551ed3",
+      "runId": "tournament-00010f10ffab",
+      "dailyDay": null
+    }
+  ]
+}

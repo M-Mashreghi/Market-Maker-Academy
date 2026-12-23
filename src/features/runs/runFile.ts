@@ -18,7 +18,9 @@ export const RUN_BUNDLE_FORMAT = 'market-maker-academy-runs';
 /** Major format version written and read. */
 export const RUN_FILE_VERSION = 1;
 /** Highest minor version of the current major this version knows; minors only add optional top-level fields. */
-export const RUN_FILE_MINOR = 0;
+export const RUN_FILE_MINOR = 1;
+/** Written into every exported file (format 1.1 adds this optional field; 1.0 readers ignore it). */
+export const RUN_FILE_NOTE = 'Self-reported run record: the seed and your actions. Any result is recomputed by replay when imported; it is not a verified score.';
 /** The largest file read at all, checked before parsing. */
 export const MAX_IMPORT_BYTES = 4 * 1024 * 1024;
 /** Most runs in one bundle (the same as the saved-run limit). */
@@ -26,21 +28,23 @@ export const MAX_BUNDLE_RUNS = 20;
 
 export interface RunFile {
   readonly format: typeof RUN_FILE_FORMAT;
-  readonly formatVersion: 1;
+  readonly formatVersion: string | number;
+  readonly note?: string;
   readonly checksum: string;
   readonly record: ReplayRecord;
 }
 
 export interface RunBundle {
   readonly format: typeof RUN_BUNDLE_FORMAT;
-  readonly formatVersion: 1;
+  readonly formatVersion: string;
+  readonly note: string;
   readonly runs: readonly RunFile[];
 }
 
 export const checksumOf = (record: ReplayRecord): string => sha256Hex(serializeRecord(record));
 
 export function runFileOf(record: ReplayRecord): RunFile {
-  return { format: RUN_FILE_FORMAT, formatVersion: RUN_FILE_VERSION, checksum: checksumOf(record), record };
+  return { format: RUN_FILE_FORMAT, formatVersion: `${RUN_FILE_VERSION}.${RUN_FILE_MINOR}`, note: RUN_FILE_NOTE, checksum: checksumOf(record), record };
 }
 
 /** Readable, stable JSON for a download (two-space indent; key order fixed by construction). */
@@ -49,7 +53,7 @@ export function exportRun(record: ReplayRecord): string {
 }
 
 export function exportBundle(records: readonly ReplayRecord[]): string {
-  const bundle: RunBundle = { format: RUN_BUNDLE_FORMAT, formatVersion: RUN_FILE_VERSION, runs: records.slice(0, MAX_BUNDLE_RUNS).map(runFileOf) };
+  const bundle: RunBundle = { format: RUN_BUNDLE_FORMAT, formatVersion: `${RUN_FILE_VERSION}.${RUN_FILE_MINOR}`, note: RUN_FILE_NOTE, runs: records.slice(0, MAX_BUNDLE_RUNS).map(runFileOf) };
   return `${JSON.stringify(bundle, null, 2)}\n`;
 }
 
@@ -76,6 +80,8 @@ export function readFormatVersion(v: unknown): FormatVersion | null {
 }
 
 const FILE_KEYS = ['format', 'formatVersion', 'checksum', 'record'];
+/** Optional fields by the minor version that added them. */
+const OPTIONAL_KEYS: Readonly<Record<string, number>> = { note: 1 };
 
 /**
  * The upgrade policy (TASK-6.7.1; DATA_CONTRACTS.md "Run file versions"):
@@ -100,13 +106,14 @@ function migrate(value: Record<string, unknown>): { readonly file: Record<string
   if (version === null) return { problem: '"formatVersion" must be a whole number of at least 1, or text such as "1.0".' };
   if (version.major > RUN_FILE_VERSION) return { problem: `This file uses format version ${version.major}, made by a newer version of the app; this version reads up to ${RUN_FILE_VERSION}.` };
   if (version.major < RUN_FILE_VERSION) return { problem: `Format version ${version.major} has no upgrade step in this version.` };
-  const extra = Object.keys(value).filter((k) => !FILE_KEYS.includes(k));
+  const known = (k: string) => FILE_KEYS.includes(k) || ((OPTIONAL_KEYS[k] ?? Infinity) <= version.minor && typeof value[k] === 'string' && (value[k] as string).length <= 500);
+  const extra = Object.keys(value).filter((k) => !known(k));
   if (version.minor <= RUN_FILE_MINOR) {
     if (extra.length > 0) return { problem: `unexpected fields ${extra.join(', ')}.` };
-    return { file: value, migrated: null };
+    return { file: Object.fromEntries(FILE_KEYS.map((k) => [k, value[k]])), migrated: null };
   }
-  const known = Object.fromEntries(FILE_KEYS.map((k) => [k, value[k]]));
-  return { file: known, migrated: `Read a file of format ${version.major}.${version.minor} (newer than ${RUN_FILE_VERSION}.${RUN_FILE_MINOR}); ${extra.length === 0 ? 'it had no extra fields' : `its extra fields ${extra.join(', ')} were ignored`}.` };
+  const knownFields = Object.fromEntries(FILE_KEYS.map((k) => [k, value[k]]));
+  return { file: knownFields, migrated: `Read a file of format ${version.major}.${version.minor} (newer than ${RUN_FILE_VERSION}.${RUN_FILE_MINOR}); ${extra.length === 0 ? 'it had no extra fields' : `its extra fields ${extra.join(', ')} were ignored`}.` };
 }
 
 function readRunFile(value: unknown, where: string): { readonly run: ImportedRun } | { readonly problems: readonly string[] } {

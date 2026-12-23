@@ -76,6 +76,8 @@ export interface HistoryStore {
   readonly ready: Promise<void>;
   list(): readonly RunSummary[];
   add(summary: RunSummary): void;
+  /** Replaces the whole history with validated entries (restore from a backup, TASK-7.6.6). */
+  replace(next: readonly RunSummary[]): Promise<void>;
   clear(): Promise<void>;
   storage(): StorageState;
   skipped(): number;
@@ -136,6 +138,14 @@ export function createHistoryStore(options: { readonly backend?: Promise<Storage
       runs = [summary, ...runs].slice(0, MAX_HISTORY);
       changed();
       persist();
+    },
+    async replace(next) {
+      await writes;
+      if (state === 'unreadable' && backend !== null) state = backend.kind === 'indexeddb' ? 'saved' : 'memory';
+      runs = next.filter(isSummary).slice(0, MAX_HISTORY);
+      changed();
+      persist();
+      await writes;
     },
     async clear() {
       runs = [];
