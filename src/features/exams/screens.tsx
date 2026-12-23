@@ -8,6 +8,9 @@ import type { Validated } from '../../content/schema';
 import { Feedback } from '../../shared/ui';
 import { channelFor } from '../academy/CheckQuestion';
 import { ContentProblems } from '../academy/screens';
+import { clockText } from '../market/series';
+import { DecisionExamSession } from './DecisionExamSession';
+import { DECISION_EXAMS, examMode, type DecisionExam } from './decisionExams';
 import { QuizSession } from './QuizSession';
 import { quizzesOf, type Quiz } from './quizzes';
 
@@ -25,7 +28,7 @@ export function ExamsIndex({ academy, store = appProgress() }: { readonly academ
   const quizzes = quizzesOf(academy);
   return (
     <>
-      <p>Knowledge quizzes, one per academy level, graded the same way every time. Scores stay in this browser.</p>
+      <p>Knowledge quizzes, one per academy level, and timed decision exams on a fixed market, graded the same way every time. Scores stay in this browser and are not certificates.</p>
       <table className="skills-table">
         <caption>Knowledge quizzes</caption>
         <thead>
@@ -50,6 +53,30 @@ export function ExamsIndex({ academy, store = appProgress() }: { readonly academ
           })}
         </tbody>
       </table>
+      <table className="skills-table">
+        <caption>Timed decision exams</caption>
+        <thead>
+          <tr>
+            <th scope="col">Exam</th>
+            <th scope="col">Market time</th>
+            <th scope="col">Your best</th>
+          </tr>
+        </thead>
+        <tbody>
+          {DECISION_EXAMS.map((e) => {
+            const past = store.quizOf(e.id);
+            return (
+              <tr key={e.id}>
+                <th scope="row">
+                  <a href={hrefFor('exam', { examId: e.id })}>{e.title}</a>
+                </th>
+                <td>{clockText(examMode(e).scenario.durationVirtualSec * 1_000)}</td>
+                <td>{past === null ? 'No attempts yet' : `${past.bestPercent} of 100 (${past.attempts} ${past.attempts === 1 ? 'attempt' : 'attempts'})`}</td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
     </>
   );
 }
@@ -60,6 +87,11 @@ function QuizPage({ quiz, store = appProgress() }: { readonly quiz: Quiz; readon
   return <QuizSession quiz={view} store={store} />;
 }
 
+function DecisionPage({ exam, store = appProgress() }: { readonly exam: DecisionExam; readonly store?: ProgressStore | undefined }) {
+  useProgress(store);
+  return <DecisionExamSession exam={exam} store={store} />;
+}
+
 export function examsScreen(content: Validated<Academy> = SHIPPED_ACADEMY, store?: ProgressStore): ExamScreen {
   if (!content.ok) return { heading: 'Exams', body: <ContentProblems problems={content.problems} /> };
   return { heading: 'Exams', body: <ExamsIndex academy={content.value} store={store} /> };
@@ -67,6 +99,8 @@ export function examsScreen(content: Validated<Academy> = SHIPPED_ACADEMY, store
 
 export function examScreen(examId: string, content: Validated<Academy> = SHIPPED_ACADEMY, store?: ProgressStore): ExamScreen {
   if (!content.ok) return { heading: 'Exam session', body: <ContentProblems problems={content.problems} /> };
+  const decision = DECISION_EXAMS.find((e) => e.id === examId);
+  if (decision !== undefined) return { heading: decision.title, body: <DecisionPage key={decision.id} exam={decision} store={store} /> };
   const quiz = quizzesOf(content.value).find((q) => q.id === examId);
   if (quiz === undefined) {
     return {

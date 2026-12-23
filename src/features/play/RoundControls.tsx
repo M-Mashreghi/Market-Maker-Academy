@@ -59,7 +59,7 @@ export function RoundControls({ clock, state, now, durationMs }: RoundControlsPr
           <strong>Review at {clockText(state.checkpoint.atMs)}: {state.checkpoint.title}.</strong> {state.checkpoint.text} The clock is holding here; look at the book and your orders, then go on when you are ready.
         </Feedback>
       )}
-      <p className="muted">{HELP[phase]}</p>
+      <p className="muted">{policy.stepAllowed ? HELP[phase] : TIMED_HELP[phase]}</p>
       {state.report !== null && <LastRound report={state.report} quiet={phase === 'auto'} />}
     </Panel>
   );
@@ -69,6 +69,14 @@ const HELP = {
   held: 'Time is standing still and you can place or cancel orders. Play one round (10 seconds of market time), or let the clock run.',
   auto: 'The market is moving. Place and cancel orders at any time.',
   paused: 'Time is standing still. You can edit your quote, but orders are accepted only after you resume.',
+  finished: 'No more orders are accepted.',
+} as const;
+
+/** The timed clock (exams): no single rounds and no pause once started. */
+const TIMED_HELP = {
+  held: 'Time is standing still until you start the clock. Once started, the clock cannot be paused.',
+  auto: 'The market is moving and the clock cannot be paused. Place and cancel orders at any time.',
+  paused: 'Time is standing still.',
   finished: 'No more orders are accepted.',
 } as const;
 

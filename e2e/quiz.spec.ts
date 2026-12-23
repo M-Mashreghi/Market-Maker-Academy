@@ -54,3 +54,33 @@ test('a learner completes a quiz by keyboard, confirms, reviews solutions and se
   await expect(page.getByRole('table', { name: 'Knowledge quizzes' }).getByText('80% (1 attempt)')).toBeVisible();
   expect(errors).toEqual([]);
 });
+
+/** Timed decision exam: rules, timed desk, early end, replayed score (TASK-5.4). */
+test('a learner takes a timed decision exam, ends early and gets a replayed score', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto('/#/exams');
+  await page.getByRole('table', { name: 'Timed decision exams' }).getByRole('link', { name: 'Timed exam: Inventory control' }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Timed exam: Inventory control');
+  await page.getByRole('button', { name: 'Open the exam desk' }).click();
+  await expect(page.getByRole('region', { name: 'Exam time' })).toContainText('Time left: 2:00');
+  await expect(page.getByRole('button', { name: 'Play one round' })).toHaveCount(0);
+
+  await page.getByRole('button', { name: 'Start the clock' }).click();
+  await expect(page.getByRole('button', { name: 'Pause' })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Center on market' }).click();
+  await page.getByRole('button', { name: 'Submit quote' }).click();
+  await expect(page.getByRole('region', { name: 'Exam time' })).not.toContainText('Time left: 2:00');
+  await expect(page.locator('main')).not.toContainText('Your score');
+
+  await page.getByRole('button', { name: 'End session' }).click();
+  await page.getByRole('button', { name: 'Yes, end it now' }).click();
+  const heading = page.getByRole('heading', { name: /^Your score: [0-9.]+ of 100$/ });
+  await expect(heading).toBeFocused();
+  await expect(page.getByRole('table', { name: 'How the score is made' }).getByRole('row')).toHaveCount(5);
+  await expect(page.locator('main')).toContainText('Computed by replaying your 2 recorded actions on the same market');
+
+  await page.getByRole('link', { name: 'All exams' }).click();
+  await expect(page.getByRole('table', { name: 'Timed decision exams' })).toContainText(/[0-9]+ of 100 \(1 attempt\)/);
+  expect(errors).toEqual([]);
+});

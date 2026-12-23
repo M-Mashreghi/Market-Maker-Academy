@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import type { GameAdapter } from '../../app/adapter';
 import { createGameAdapter } from '../../app/gameAdapter';
 import { browserTimer, createSessionClock, PRACTICE_CLOCK } from '../../app/sessionClock';
 import { hrefFor } from '../../app/routes';
@@ -51,7 +52,7 @@ function LiveRun({ run, mode, onRestart }: { readonly run: StartedRun; readonly 
     const created = createGameAdapter(run.api, run.state, { latencyMs: mode.latencyMs });
     return { adapter: created, clock: createSessionClock(created, durationMs, PRACTICE_CLOCK, browserTimer, mode.checkpoints) };
   });
-  const { view, samples, events } = useSyncExternalStore(adapter.subscribe, adapter.getSnapshot);
+  const { view, events } = useSyncExternalStore(adapter.subscribe, adapter.getSnapshot);
   const clockState = useSyncExternalStore(clock.subscribe, clock.getState);
   useEffect(() => () => clock.dispose(), [clock]);
   const { metadata } = run;
@@ -83,18 +84,7 @@ function LiveRun({ run, mode, onRestart }: { readonly run: StartedRun; readonly 
         </p>
       )}
       <Coach events={events} view={view} scenario={scenario} fees={mode.engineOptions.fees} onShowEvent={(seq) => setEventRequest({ seq })} />
-      <div className="desk-layout">
-        <div>
-          <AccountPanel view={view} scenario={scenario} />
-          <TradingDesk adapter={adapter} view={view} scenario={scenario} fees={mode.engineOptions.fees} />
-          <OnTheWay snapshot={adapter.getSnapshot()} />
-        </div>
-        <div>
-          <DepthView view={view} />
-          <PriceChart samples={samples} durationMs={durationMs} initialTicks={scenario.asset.initialMidTicks} myOrders={view.myOrders} myFills={view.myFills} />
-        </div>
-      </div>
-      <TradeLog events={events} samples={samples} scenario={scenario} request={eventRequest} />
+      <DeskPanels adapter={adapter} mode={mode} request={eventRequest} />
       <Panel title="Run record">
         <dl className="mode-facts">
           <div>
@@ -120,6 +110,29 @@ function LiveRun({ run, mode, onRestart }: { readonly run: StartedRun; readonly 
         </dl>
         <p className="muted">Open this link again to get exactly the same market: same scenario, engine and seed.</p>
       </Panel>
+    </>
+  );
+}
+
+/** The desk itself: account, quote entry, orders on the way, book, chart and trade log. Shared by practice runs and timed exams. */
+export function DeskPanels({ adapter, mode, request }: { readonly adapter: GameAdapter; readonly mode: GameMode; readonly request: EventRequest | null }) {
+  const { view, samples, events } = useSyncExternalStore(adapter.subscribe, adapter.getSnapshot);
+  const { scenario } = mode;
+  const durationMs = scenario.durationVirtualSec * 1_000;
+  return (
+    <>
+      <div className="desk-layout">
+        <div>
+          <AccountPanel view={view} scenario={scenario} />
+          <TradingDesk adapter={adapter} view={view} scenario={scenario} fees={mode.engineOptions.fees} />
+          <OnTheWay snapshot={adapter.getSnapshot()} />
+        </div>
+        <div>
+          <DepthView view={view} />
+          <PriceChart samples={samples} durationMs={durationMs} initialTicks={scenario.asset.initialMidTicks} myOrders={view.myOrders} myFills={view.myFills} />
+        </div>
+      </div>
+      <TradeLog events={events} samples={samples} scenario={scenario} request={request} />
     </>
   );
 }

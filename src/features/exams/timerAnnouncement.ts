@@ -27,9 +27,3 @@ export function timerAnnouncement(
   }
   return null;
 }
-
-/** "m:ss" for a visible clock. */
-export function clockText(remainingSeconds: number): string {
-  const s = Math.max(0, Math.ceil(remainingSeconds));
-  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
-}

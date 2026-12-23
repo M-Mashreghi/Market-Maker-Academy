@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { clockText, timerAnnouncement } from './timerAnnouncement';
+import { timerAnnouncement } from './timerAnnouncement';
 
 describe('timer announcements (TASK-5.3.5)', () => {
   it('announces whole minutes, 30 s, 10 s and time up, and nothing else', () => {
@@ -18,11 +18,5 @@ describe('timer announcements (TASK-5.3.5)', () => {
     expect(timerAnnouncement(50, 50)).toBeNull();
     expect(timerAnnouncement(50, 70)).toBeNull();
     expect(timerAnnouncement(Number.NaN, 5)).toBeNull();
-  });
-
-  it('formats a clock', () => {
-    expect(clockText(125)).toBe('2:05');
-    expect(clockText(0.2)).toBe('0:01');
-    expect(clockText(-4)).toBe('0:00');
   });
 });
