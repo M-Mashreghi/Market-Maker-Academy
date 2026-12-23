@@ -7,7 +7,7 @@ import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { fillRows } from '../account/account';
 import { dailyDayOfRun, utcDayOf } from '../daily/daily';
 import { appHistory, summaryOf, type HistoryStore, type RunSummary } from '../history/historyStore';
-import type { GameMode } from '../play/modes';
+import { isShippedMode, type GameMode } from '../play/modes';
 import { parseRunId } from '../play/runSetup';
 import { recordOfRun, type ReplayRecord } from '../replay/replayRecord';
 import { buildTimeline, finishedRunOf } from '../replay/timeline';
@@ -34,7 +34,8 @@ export function historySummaryOf(run: FinishedRun, mode: GameMode, nowMs: number
 export function saveFinishedRun(run: FinishedRun, store: RunStore = appRuns(), history: HistoryStore = appHistory(), nowMs: number = Date.now()): void {
   rememberFinishedRun(run);
   const parsed = parseRunId(run.runId);
-  if (!parsed.ok) return;
+  // Community scenarios exist only in this tab, so their runs cannot be restored or compared later.
+  if (!parsed.ok || !isShippedMode(parsed.mode.id)) return;
   store.save(recordOfRun(run.runId, parsed.mode.id, run.result));
   history.add(historySummaryOf(run, parsed.mode, nowMs));
 }

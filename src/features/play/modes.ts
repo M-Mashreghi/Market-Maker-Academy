@@ -83,8 +83,29 @@ export const GAME_MODES: readonly GameMode[] = SHIPPED_SCENARIOS.scenarios
   .map(modeFromScenario)
   .sort((a, b) => DIFFICULTY_ORDER.indexOf(a.difficulty) - DIFFICULTY_ORDER.indexOf(b.difficulty) || a.scenario.id.localeCompare(b.scenario.id, 'en'));
 
+/**
+ * Community scenarios imported in this tab (TASK-7.4), after validation and
+ * the player's confirmation. Memory only: a reload forgets them. They are
+ * playable through the same run links, but never part of the daily
+ * challenge, saved runs, history or achievements.
+ */
+const community = new Map<GameModeId, GameMode>();
+
+export function registerCommunityMode(mode: GameMode): void {
+  if (GAME_MODES.some((m) => m.id === mode.id || m.scenario.id === mode.scenario.id)) throw new Error('A community scenario cannot replace a shipped one.');
+  community.set(mode.id, mode);
+}
+
+export function communityModes(): readonly GameMode[] {
+  return [...community.values()];
+}
+
+export function isShippedMode(id: string): boolean {
+  return GAME_MODES.some((m) => m.id === id);
+}
+
 export function findMode(id: string): GameMode | undefined {
-  return GAME_MODES.find((m) => m.id === id);
+  return GAME_MODES.find((m) => m.id === id) ?? community.get(id);
 }
 
 /** Scenario ids a lesson can send the player to. */

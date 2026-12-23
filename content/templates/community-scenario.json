@@ -1,0 +1,69 @@
+{
+  "schemaVersion": 2,
+  "id": "S90",
+  "version": 1,
+  "modeId": "mymarket",
+  "title": "My Community Market",
+  "summary": "Describe your market in one or two plain sentences for players.",
+  "goal": "Say what a good run looks like, for example: keep both quotes and stay near your starting position.",
+  "difficulty": "beginner",
+  "estimatedMinutes": 5,
+  "durationVirtualSec": 120,
+  "asset": {
+    "symbol": "SYNTH-USD",
+    "initialMidTicks": 10000,
+    "tickValueMinor": 1
+  },
+  "portfolio": {
+    "initialCashMinor": 1000000,
+    "initialInventory": 10,
+    "maxAbsInventory": 25,
+    "shortAllowed": false
+  },
+  "agents": [
+    {
+      "type": "noise_taker",
+      "count": 4
+    },
+    {
+      "type": "uninformed_maker",
+      "count": 1
+    }
+  ],
+  "eventModel": {
+    "type": "calm",
+    "activityPerMinute": 20,
+    "volatilityTicks": 5
+  },
+  "fees": {
+    "makerBps": 0,
+    "takerBps": 0
+  },
+  "shocks": [
+    {
+      "id": "public-update",
+      "atMs": 60000,
+      "deltaTicks": 15,
+      "headline": "A public update moves the fair value up.",
+      "visibility": "public"
+    }
+  ],
+  "scoring": {
+    "rubricVersion": 1,
+    "riskLimitPenalty": 20
+  },
+  "revealPolicy": "public_only",
+  "skillTags": [
+    "quotes",
+    "spread"
+  ],
+  "notes": [
+    "Explain any rule a player should know before starting."
+  ],
+  "objectives": [
+    "Keep a quote on both sides for most of the session."
+  ],
+  "prerequisiteLessons": [
+    "L01"
+  ]
+}

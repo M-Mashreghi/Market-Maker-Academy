@@ -13,15 +13,15 @@ describe('Scenarios screen', () => {
   it('lists every scenario and filters by difficulty, skill and length, with a reset when nothing matches', async () => {
     render(<ScenariosScreen />);
     expect(screen.getByText(/scenarios shown\.$/)).toHaveTextContent('10 of 10 scenarios shown.');
-    expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual(['Classic (S01)', 'Tight or Wide? (S02)', 'Inventory Trap (S03)', 'Informed Traders (S04)', 'Breaking News (S05)', 'Liquidity Drought (S06)', 'Rival Market Maker (S07)', 'Latency Challenge (S08)', 'Volatility Storm (S09)', 'Multi-Regime Tournament (S10)']);
+    expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent).filter((t) => t !== 'Community scenarios')).toEqual(['Classic (S01)', 'Tight or Wide? (S02)', 'Inventory Trap (S03)', 'Informed Traders (S04)', 'Breaking News (S05)', 'Liquidity Drought (S06)', 'Rival Market Maker (S07)', 'Latency Challenge (S08)', 'Volatility Storm (S09)', 'Multi-Regime Tournament (S10)']);
     await userEvent.selectOptions(screen.getByLabelText('Difficulty'), 'advanced');
-    expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual(['Rival Market Maker (S07)', 'Latency Challenge (S08)', 'Volatility Storm (S09)', 'Multi-Regime Tournament (S10)']);
+    expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent).filter((t) => t !== 'Community scenarios')).toEqual(['Rival Market Maker (S07)', 'Latency Challenge (S08)', 'Volatility Storm (S09)', 'Multi-Regime Tournament (S10)']);
     await userEvent.selectOptions(screen.getByLabelText('Skill'), 'spread');
     expect(screen.getByText(/scenarios shown\.$/)).toHaveTextContent('0 of 10 scenarios shown.');
     await userEvent.click(screen.getByRole('button', { name: 'Show all scenarios' }));
     expect(screen.getByText(/scenarios shown\.$/)).toHaveTextContent('10 of 10 scenarios shown.');
     await userEvent.selectOptions(screen.getByLabelText('Session length'), 'short');
-    expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual(['Tight or Wide? (S02)', 'Volatility Storm (S09)']);
+    expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent).filter((t) => t !== 'Community scenarios')).toEqual(['Tight or Wide? (S02)', 'Volatility Storm (S09)']);
   });
 
   it('starts a new seeded run of the chosen scenario', async () => {

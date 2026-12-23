@@ -17,6 +17,7 @@ This is an **implementation-ready, documentation-only blueprint**, not yet a wor
 - [Player experience](./PLAYER_EXPERIENCE.md), [game design](./GAME_DESIGN.md), [scenarios](./SCENARIO_BIBLE.md).
 - [Curriculum](./CURRICULUM_BLUEPRINT.md), [assessment protocol](./ASSESSMENT_PROTOCOL.md), [scoring](./SCORING.md).
 - [English-only style policy](./ENGLISH_STYLE_GUIDE.md), [quality gates](./QUALITY_AND_SECURITY_GATES.md), [risk register](./RISK_REGISTER.md).
+- [Community scenario files: template, limits and safety](./COMMUNITY_SCENARIOS.md).
 - [Open-source launch strategy](./COMMUNITY_AND_OPEN_SOURCE.md) and [upgrade notes](./PROJECT_UPGRADE_NOTES.md).
 
 ## Tasks by phase

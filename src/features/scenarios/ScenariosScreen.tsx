@@ -1,3 +1,4 @@
+import { CommunityPanel } from '../community/CommunityPanel';
 import { useState } from 'react';
 import { hrefFor } from '../../app/routes';
 import type { ScenarioRegistry } from '../../content/scenarioRegistry';
@@ -144,6 +145,7 @@ export function ScenariosScreen({ modes = GAME_MODES, registry = SHIPPED_SCENARI
           ))}
         </ul>
       )}
+      <CommunityPanel randomBytes={randomBytes} />
     </>
   );
 }

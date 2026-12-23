@@ -104,9 +104,9 @@ test('the scenarios screen filters scenarios and starts a run', async ({ page })
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto('/#/scenarios');
-  await expect(page.getByRole('heading', { level: 2 })).toHaveCount(10);
+  await expect(page.getByRole('heading', { level: 2, name: /\(S\d\d\)$/ })).toHaveCount(10);
   await page.getByLabel('Difficulty').selectOption('intermediate');
-  await expect(page.getByRole('heading', { level: 2 })).toHaveText(['Inventory Trap (S03)', 'Informed Traders (S04)', 'Breaking News (S05)', 'Liquidity Drought (S06)']);
+  await expect(page.getByRole('heading', { level: 2, name: /\(S\d\d\)$/ })).toHaveText(['Inventory Trap (S03)', 'Informed Traders (S04)', 'Breaking News (S05)', 'Liquidity Drought (S06)']);
   await page.getByRole('button', { name: 'Play Informed Traders' }).click();
   await expect(page).toHaveURL(/#\/play\/informed-[0-9a-f]{12}$/);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Trading desk');

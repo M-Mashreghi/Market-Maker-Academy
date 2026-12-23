@@ -8,13 +8,13 @@
  * an unknown scenario, or a run of another scenario version still appears in
  * the history but never sets a best, earns an achievement or extends a streak.
  */
-import { findMode } from '../play/modes';
+import { findMode, isShippedMode } from '../play/modes';
 import { addDays } from '../daily/daily';
 import type { RunSummary } from './historyStore';
 
 export function isComplete(run: RunSummary): boolean {
   const mode = findMode(run.modeId);
-  return mode !== undefined && mode.scenario.id === run.scenarioId && run.endedAtMs === mode.scenario.durationVirtualSec * 1_000;
+  return mode !== undefined && isShippedMode(run.modeId) && mode.scenario.id === run.scenarioId && run.endedAtMs === mode.scenario.durationVirtualSec * 1_000;
 }
 
 export interface PersonalBest {

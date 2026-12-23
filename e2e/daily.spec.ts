@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises';
 import { expect, test } from '@playwright/test';
 
 test("the daily challenge follows the device's UTC day, and a finished one stays listed after midnight", async ({ page }) => {
@@ -34,4 +35,15 @@ test('a challenge link from the daily page opens the same market in a fresh brow
   await other.goto(link.replace('d202612244548d4', 'd202612244548d5'));
   await expect(other.getByText(/This code was mistyped or changed/)).toBeVisible();
   await other.close();
+});
+
+test('a community scenario is reviewed before it can be played', async ({ page }) => {
+  await page.goto('/#/scenarios');
+  const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Download the scenario template' }).click()]);
+  const text = await readFile(await download.path(), 'utf8');
+  await page.getByLabel(/Scenario file/).setInputFiles({ name: 's.json', mimeType: 'application/json', buffer: Buffer.from(text) });
+  await expect(page.getByRole('heading', { name: 'Review before playing: My Community Market' })).toBeVisible();
+  await page.getByRole('button', { name: 'Play this scenario' }).click();
+  await expect(page).toHaveURL(/#\/play\/mymarket-[0-9a-f]+$/);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Trading desk');
 });
