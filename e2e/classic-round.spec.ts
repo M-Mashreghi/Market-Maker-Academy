@@ -44,6 +44,23 @@ test('a new guest plays a full Classic session and reads the debrief', async ({ 
   await expect(page.getByRole('region', { name: 'Fill table' }).getByRole('row')).toHaveCount(fills);
   await expect(page.getByRole('list', { name: 'Events, newest first' }).getByRole('listitem').first()).toContainText(`Event ${lastEvent}`);
 
+  // Replay (TASK-6.1.3): re-simulated, verified, and ending on the same account.
+  await page.getByRole('link', { name: 'Watch the replay' }).click();
+  await expect(page).toHaveURL(/#\/replay\/classic-00010f10ffab$/);
+  await expect(page.getByText(/the result matches the recorded run exactly/)).toBeVisible();
+  const scrub = page.getByRole('slider', { name: /Replay time/ });
+  await scrub.focus();
+  await page.keyboard.press('End');
+  await expect(scrub).toHaveAttribute('aria-valuetext', `2:00 of 2:00, ${fills - 1} of ${fills - 1} fills`);
+  const atEnd = page.getByRole('region', { name: 'At 2:00' });
+  expect(await fact(atEnd, 'Profit or loss')).toBe(pnl);
+  expect(await fact(atEnd, 'Cash')).toBe(cash);
+  await page.keyboard.press('Home');
+  await page.getByRole('button', { name: 'Next fill' }).click();
+  await expect(page.getByRole('button', { name: /^Fill 1 at / })).toHaveAttribute('aria-current', 'step');
+  await page.getByRole('link', { name: 'Back to the debrief' }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Debrief');
+
   await page.getByRole('link', { name: 'Play the same market again' }).click();
   await expect(page).toHaveURL(/#\/play\/classic-00010f10ffab$/);
   await expect(clock).toContainText('0:00 of 2:00');

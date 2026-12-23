@@ -251,3 +251,11 @@ body { overflow-wrap: break-word; }
 .scenario-list { list-style: none; padding: 0; display: grid; gap: var(--space-4); }
 .scenario-list article { border: var(--border-width) solid var(--color-border); border-radius: var(--radius-sm); padding: var(--space-3); }
 .scenario-filters { border: none; padding: 0; flex-wrap: wrap; }
+
+/* Replay (TASK-6.1.3) */
+.replay-scrub { inline-size: 100%; max-inline-size: 40rem; min-block-size: 2.75rem; }
+.replay-speed { display: flex; flex-wrap: wrap; gap: var(--space-3); border: 0; padding: 0; margin: 0 0 var(--space-2); }
+.replay-speed legend { font-weight: var(--weight-semibold); margin-block-end: var(--space-1); }
+.replay-speed label { display: inline-flex; align-items: center; gap: var(--space-1); min-block-size: 2.75rem; }
+.replay-fills { display: flex; flex-wrap: wrap; gap: var(--space-2); list-style: none; padding: 0; }
+.replay-fills [aria-current='step'] { outline: 3px solid var(--color-focus, currentColor); }

@@ -19,7 +19,7 @@ export interface AccountValue {
 }
 
 /** Equity at the engine's public mark. */
-export function accountValue(view: PublicRunView, scenario: ScenarioDefinition): AccountValue {
+export function accountValue(view: Pick<PublicRunView, 'markTicks' | 'portfolio'>, scenario: ScenarioDefinition): AccountValue {
   const { asset, portfolio: start } = scenario;
   const { markTicks } = view;
   const inventoryMinor = view.portfolio.position * markTicks * asset.tickValueMinor;

@@ -3,6 +3,8 @@
 ## Requirements
 Every replayable run needs a manifest: `schemaVersion`, `engineVersion`, `scenarioId`, `scenarioVersion`, `seed`, `actionLog`, `initialStateDigest`, `finalEventDigest`, `finalResultDigest`. Canonical serialization must sort keys and represent amounts in exact integer units. Hashing is for corruption detection and local equivalence, **not tamper-proof proof of score**.
 
+Status (TASK-6.1): Watch and Recompute are combined in the replay screen (`#/replay/<runId>`): the record is re-simulated with `replayTimeline` and refused unless the digests match, then the viewer scrubs, steps, plays at 1x to 8x and jumps between fills using frames captured every second of virtual time and after every action (the snapshot checkpoints). Branch is not built.
+
 ## Three replay modes
 1. **Watch:** render stored immutable event stream with pause/step/scrub; does not change authoritative market state.
 2. **Recompute:** regenerate scenario, replay normalized actions and compare final digest; abort on version mismatch or canonicalization differences.

@@ -40,6 +40,7 @@ import {
   type Order,
   type OrderId,
   type PlayerAction,
+  type Portfolio,
   type PriceTicks,
   type PublicRunView,
   type RunResult,
@@ -789,6 +790,142 @@ export function replayRun(input: ReplayInput, options: EngineOptions = {}): RunR
   }
   const end = seek(s, input.endTapeCursor, input.endedAtMs);
   return end === null ? corrupted : finishInternal(end);
+}
+
+/** What the player could see at one moment of a replay (TASK-6.1.2). Public information only. */
+export interface ReplayFrame {
+  readonly atMs: number;
+  readonly status: RunStatus;
+  /** Index of the action applied at this frame, or null for a time step. */
+  readonly actionIndex: number | null;
+  readonly bids: PublicRunView['bids'];
+  readonly asks: PublicRunView['asks'];
+  readonly lastTradeTicks: PriceTicks | null;
+  readonly markTicks: PriceTicks;
+  readonly portfolio: Portfolio;
+  readonly myOrders: readonly Order[];
+  /** Player fills so far. */
+  readonly fillCount: number;
+  /** Player-visible events so far: a prefix of the timeline's `events`. */
+  readonly eventCount: number;
+}
+
+export interface ReplayTimeline {
+  readonly result: RunResult;
+  /** Frames in time order: the start, every `stepMs` of virtual time, every action, and the end. */
+  readonly frames: readonly ReplayFrame[];
+  /** Every player-visible event of the run, numbered as in the player view. */
+  readonly events: readonly DomainEvent[];
+}
+
+/** At most this many time-step frames, whatever the session length. */
+export const MAX_REPLAY_FRAMES = 5_000;
+
+/**
+ * Replay a run exactly as `replayRun` does (same tape positions, same result
+ * and digests) and capture a public frame at each `stepMs` of virtual time and
+ * after each action. Frames are the checkpoints a replay viewer scrubs through,
+ * so it never has to re-simulate. Hidden information never enters a frame.
+ */
+export function replayTimeline(input: ReplayInput, stepMs: number, options: EngineOptions = {}): ReplayTimeline | DomainRejection {
+  if (input.engineVersion !== ENGINE_VERSION) return rejection('VERSION_MISMATCH');
+  if (!Number.isSafeInteger(stepMs) || stepMs < 1) return rejection('INVALID_STEP');
+  const corrupted = rejection('CORRUPTED_REPLAY');
+  if (!Array.isArray(input.actionLog) || input.actionLog.length > LIMITS.maxActionLogLength) return corrupted;
+  if (!Number.isSafeInteger(input.endedAtMs) || input.endedAtMs < 0) return corrupted;
+  let created: Internal | DomainRejection;
+  try {
+    created = createRunInternal(input.scenario, input.seed, options);
+  } catch (error) {
+    if (error instanceof EngineFault) return rejection('INVALID_SCENARIO');
+    throw error;
+  }
+  if ('code' in created) return created;
+  const step = Math.max(stepMs, Math.ceil(created.config.durationMs / MAX_REPLAY_FRAMES));
+  const tape = created.config.tape;
+  /** Number of tape items at or before `t`. */
+  const itemsUpTo = (t: number) => {
+    let lo = 0;
+    let hi = tape.length;
+    while (lo < hi) {
+      const mid = (lo + hi) >> 1;
+      if ((tape[mid] as TapeItem).at <= t) lo = mid + 1;
+      else hi = mid;
+    }
+    return lo;
+  };
+
+  const frames: ReplayFrame[] = [];
+  const events: DomainEvent[] = [];
+  const orderSeq = new Map<string, EventSeq>();
+  let seen = 0;
+  let fills = 0;
+  const capture = (s: Internal, actionIndex: number | null) => {
+    const projection = projectPlayerEvents(s.events.slice(seen), events.length, fills);
+    seen = s.events.length;
+    events.push(...projection.events);
+    fills += projection.fills.length;
+    for (const [id, seq] of projection.orderSeq) orderSeq.set(id, seq);
+    const account = s.ledger.accounts[PLAYER_ACTOR_ID];
+    const exposure = exposureOf(s.book, PLAYER_ACTOR_ID, s.config.playerPolicy);
+    if (account === undefined || !exposure.ok) throw new Error('replayTimeline: player account missing.');
+    const levels = (side: 'buy' | 'sell') => Object.freeze(depth(s.book, side, 10).map((l) => Object.freeze({ priceTicks: l.priceTicks, quantity: l.quantity as never, orderCount: l.orderCount })));
+    const end = s.events[s.events.length - 1];
+    frames.push(
+      Object.freeze({
+        atMs: s.now,
+        status: s.status,
+        actionIndex,
+        bids: levels('buy'),
+        asks: levels('sell'),
+        lastTradeTicks: s.lastTradeTicks as PriceTicks | null,
+        markTicks: end?.type === 'run_finished' ? end.markTicks : markOfBook(s.book, s.lastTradeTicks, s.config),
+        portfolio: withReservations(account.portfolio, exposure.value),
+        myOrders: Object.freeze(
+          [...s.book.bids, ...s.book.asks]
+            .flatMap((level) => level.orders)
+            .filter((o) => o.actorId === PLAYER_ACTOR_ID)
+            .map((o) => Object.freeze({ ...o, arrivalSeq: orderSeq.get(o.id) ?? (0 as EventSeq) })),
+        ),
+        fillCount: fills,
+        eventCount: events.length,
+      }),
+    );
+  };
+  /** Time-step frames strictly before `t`, never past tape position `cursor`. */
+  const stepTo = (s: Internal, t: number, cursor: number): Internal | null => {
+    let current = s;
+    for (let next = (Math.floor(current.now / step) + 1) * step; next < t; next += step) {
+      const positioned = seek(current, Math.max(current.cursor, Math.min(itemsUpTo(next), cursor)), next);
+      if (positioned === null || positioned.status !== 'running') return null;
+      current = positioned;
+      capture(current, null);
+    }
+    return current;
+  };
+
+  let s = fromState(phaseChange(created, 'ready', 'running', true).state);
+  capture(s, null);
+  for (const [i, record] of input.actionLog.entries()) {
+    if (typeof record !== 'object' || record === null || record.seq !== i || typeof record.payload !== 'object' || record.payload === null) return corrupted;
+    const cursor = record.payload.tapeCursor;
+    if (typeof cursor !== 'number' || !Number.isSafeInteger(record.virtualTimestamp)) return corrupted;
+    const stepped = stepTo(s, record.virtualTimestamp, cursor);
+    const positioned = stepped === null ? null : seek(stepped, cursor, record.virtualTimestamp);
+    const action = actionFromRecord(record);
+    if (positioned === null || positioned.status !== 'running' || action === null) return corrupted;
+    s = fromState(submitActionInternal(positioned, action).state);
+    if (s.status === 'error') return corrupted;
+    capture(s, i);
+  }
+  const stepped = stepTo(s, input.endedAtMs, input.endTapeCursor);
+  const end = stepped === null ? null : seek(stepped, input.endTapeCursor, input.endedAtMs);
+  if (end === null) return corrupted;
+  // Close the session the way `finish` does, so the last frame shows the final mark.
+  const closed = end.status === 'finished' ? end : fromState(endInternal(end).state);
+  if (closed.status !== 'finished') return corrupted;
+  capture(closed, null);
+  return Object.freeze({ result: finishInternal(closed), frames: Object.freeze(frames), events: Object.freeze(events) });
 }
 
 // ---------------------------------------------------------------------------

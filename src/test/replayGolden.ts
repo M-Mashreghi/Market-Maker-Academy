@@ -9,13 +9,13 @@
 import scenarioS01 from '../../examples/scenario-S01.json';
 import { deriveStream, nextIntBelow, type PrngState } from '../core/engine/prng';
 import { createEngine, isRejection, replayRun, type EngineOptions } from '../core/sim';
-import type { BasisPoints, EngineApi, OrderId, PlayerAction, PriceTicks, Quantity, RunState, ScenarioDefinition, Transition } from '../core/types';
+import type { BasisPoints, EngineApi, OrderId, PlayerAction, PriceTicks, Quantity, RunState, ScenarioDefinition, Transition, RunResult } from '../core/types';
 
 export const GOLDEN_CASE_COUNT = 100;
 
 const S01 = scenarioS01 as ScenarioDefinition;
 
-interface Variant {
+export interface Variant {
   readonly name: string;
   readonly scenario: ScenarioDefinition;
   readonly options: EngineOptions;
@@ -118,7 +118,8 @@ function stepTo(api: EngineApi, s0: RunState, target: number, cadence: { chunk: 
   return s;
 }
 
-export function runGoldenCase(index: number): GoldenOutcome {
+/** Play case `index` live and return what a replay needs (also used by the replay timeline tests). */
+export function playGoldenCase(index: number): { readonly variant: Variant; readonly seed: string; readonly result: RunResult; readonly rejections: number } {
   const rng = deriveStream('mma-golden-v1', `case/${index}`);
   if (!rng.ok) throw new Error('golden: stream');
   const dice = new Dice(rng.value);
@@ -143,7 +144,13 @@ export function runGoldenCase(index: number): GoldenOutcome {
     s = t.state;
   });
   s = stepTo(api, s, earlyEnd ?? durationMs, cadence);
-  const result = api.finish(s);
+  return { variant, seed, result: api.finish(s), rejections };
+}
+
+export function runGoldenCase(index: number): GoldenOutcome {
+  const { variant, seed, result, rejections } = playGoldenCase(index);
+  const { scenario, options } = variant;
+  const api = createEngine(options);
   const replay = replayRun({ scenario, seed, engineVersion: api.engineVersion, actionLog: result.actionLog, endedAtMs: result.endedAtMs, endTapeCursor: result.endTapeCursor }, options);
   if (isRejection(replay)) throw new Error(`golden: replay rejected ${replay.code}`);
   return {

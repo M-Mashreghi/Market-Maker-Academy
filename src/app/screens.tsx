@@ -5,6 +5,7 @@ import { academyScreen, lessonScreen, progressScreen } from '../features/academy
 import { examScreen, examsScreen } from '../features/exams/screens';
 import { PlayScreen } from '../features/play/PlayScreen';
 import { RunScreen } from '../features/play/RunScreen';
+import { ReplayScreen } from '../features/replay/ReplayScreen';
 import { ResultScreen } from '../features/result/ResultScreen';
 import { Feedback, Panel } from '../shared/ui';
 import { hrefFor, type RouteMatch } from './routes';
@@ -72,7 +73,7 @@ export function screenFor(match: RouteMatch): ScreenContent {
             <Panel title="Project status">
               <Feedback tone="info">
                 Early development. You can play full sessions in {GAME_MODES.length} scenarios, read a debrief and
-                study 24 lessons with saved progress and take knowledge quizzes. Replays are not built yet.
+                study 24 lessons with saved progress, take quizzes and exams, and replay a finished run.
               </Feedback>
             </Panel>
           </>
@@ -95,17 +96,7 @@ export function screenFor(match: RouteMatch): ScreenContent {
     case 'exam':
       return examScreen(params.examId ?? '');
     case 'replay':
-      return {
-        heading: 'Replay',
-        body: (
-          <>
-            <Feedback tone="warning">
-              No run <code>{params.runId}</code> exists in this browser, so there is nothing to replay.
-            </Feedback>
-            <Links items={[['Start a new run', PLAY]]} />
-          </>
-        ),
-      };
+      return { heading: 'Replay', body: <ReplayScreen runId={params.runId ?? ''} /> };
     case 'daily':
       return {
         heading: 'Daily challenge',

@@ -61,6 +61,9 @@ function DebriefView({ run, mode }: { readonly run: FinishedRun; readonly mode: 
         <a className="ui-button ui-button--primary link-button" href={hrefFor('play-run', { runId: run.runId })}>
           Play the same market again
         </a>
+        <a className="ui-button ui-button--secondary link-button" href={hrefFor('replay', { runId: run.runId })}>
+          Watch the replay
+        </a>
         <a className="ui-button ui-button--secondary link-button" href={hrefFor('play')}>
           Choose a new run
         </a>
