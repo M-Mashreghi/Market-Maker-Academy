@@ -4,7 +4,7 @@
 |---|---|
 | **ID** | `TASK-8.1` |
 | **Phase** | 8 — Accessibility, privacy and English-only polish |
-| **Status** | `[ ]` Pending *(see authoritative status in [TASKS.md](../TASKS.md))* |
+| **Status** | `[x]` Verified *(see authoritative status in [TASKS.md](../TASKS.md))* |
 | **Priority** | P1 v1 |
 | **Dependencies** | [TASK-2.7](./TASK-2.7.md), [TASK-3.2](./TASK-3.2.md) |
 | **Rules** | [CLAUDE.md](../../CLAUDE.md) · [RULES.md](../RULES.md) |
@@ -26,11 +26,11 @@ Ensure every user-facing string, lesson, question, accessibility label and devel
 
 ## 3. Concrete subtasks (complete each)
 
-- [ ] **8.1.1** — Create a centralized English copy/glossary reference with stable terminology.
-- [ ] **8.1.2** — Audit navigation, trading controls, error messages and lesson copy in English.
-- [ ] **8.1.3** — Check responsive English layout without truncating prices or risk labels.
-- [ ] **8.1.4** — Format USD prices in UI while retaining exact integer tick/cash accounting.
-- [ ] **8.1.5** — Add missing-copy and non-English-script CI checks.
+- [x] **8.1.1** — Create a centralized English copy/glossary reference with stable terminology.
+- [x] **8.1.2** — Audit navigation, trading controls, error messages and lesson copy in English.
+- [x] **8.1.3** — Check responsive English layout without truncating prices or risk labels.
+- [x] **8.1.4** — Format USD prices in UI while retaining exact integer tick/cash accounting.
+- [x] **8.1.5** — Add missing-copy and non-English-script CI checks.
 
 ## 4. Deliverables
 
@@ -41,11 +41,11 @@ Ensure every user-facing string, lesson, question, accessibility label and devel
 
 ## 5. Acceptance criteria — **NOT optional**
 
-- [ ] All player routes pass English-only copy and label checks.
-- [ ] User display formatting cannot affect deterministic engine outcomes.
-- [ ] No regression in relevant existing code, content or routes; changes respect deterministic/local-first architecture.
-- [ ] User-visible errors (where relevant) are accurate; hidden market information stays out of the player view.
-- [ ] New behavior has concrete test coverage and can be demonstrated from a clean local checkout.
+- [x] All player routes pass English-only copy and label checks.
+- [x] User display formatting cannot affect deterministic engine outcomes.
+- [x] No regression in relevant existing code, content or routes; changes respect deterministic/local-first architecture.
+- [x] User-visible errors (where relevant) are accurate; hidden market information stays out of the player view.
+- [x] New behavior has concrete test coverage and can be demonstrated from a clean local checkout.
 
 ## 6. Test plan and evidence to collect
 
@@ -63,20 +63,15 @@ Ensure every user-facing string, lesson, question, accessibility label and devel
 
 ## 8. Completion checkpoint and verification log
 
-**Unverified at blueprint creation — fill this only after execution.**
-
-| Field | Execution agent entry |
+| Item | Actual execution evidence |
 |---|---|
-| Implementation summary | _Pending_ |
-| Files created/modified | _Pending_ |
-| Tests and exact commands | _Not run_ |
-| Test outputs / exit codes | _Not run_ |
-| Edge cases covered | _Pending_ |
-| Documentation updated | _Pending_ |
-| Remaining risks / blockers | _Pending_ |
-| Completed date | _Pending_ |
-
-After verification, update status **in `docs/TASKS.md` first**, then reflect it here and set next eligible task in `docs/HANDOFF.md`.
+| Files changed | docs/COPY_REFERENCE.md (new), docs/ENGLISH_STYLE_GUIDE.md, docs/FILE_MAP.md; src/shared/terminology.ts, format.ts, format.test.ts (new); src/test/english-copy.test.tsx, e2e/english-layout.spec.ts (new); dollar formatting in src/features/account/account.ts, desk/quote.ts, market/DepthView.tsx, play/RunScreen.tsx, academy/labs/MarketSandboxLab.tsx and QuoteSpreadLab.tsx, src/content/scenarios.ts; US spellings in OrderTraceLab.tsx, ReplayScreen.tsx, MetricsPanel.tsx, diagnostics.ts, routes.ts, glossary, L12, Q039 and Q045 (typo-level fixes, no version bump per the question checklist); test expectations updated for dollar signs. One commit on `main`, then this log. |
+| Commands and exit codes | `npm run typecheck`, `npm run lint`, `npm run test` (1391 tests), `npm run build`, `npm run test:e2e` (50 tests), `python scripts/check_plan.py`, `python scripts/verify_examples.py`, `python scripts/check_governance.py`, `python -m unittest discover -s scripts/tests` (58 tests), `python scripts/reference/prng_reference.py`: all exit 0 on the final run. The first gate found tests expecting the old spellings and dollar-less amounts (a lab, guided play, scenario rules), and the route test's ban on dollar figures, which now applies to signed amounts only because starting cash in rules is real. My first terminology list also refused correct compound modifiers ("market-maker", "adverse-selection risk") and the lab id "order-book"; I narrowed it. |
+| Scenario/fixture or E2E evidence | 8.1.1: docs/COPY_REFERENCE.md lists terms, money and price formats, control and message wording and claims; `src/shared/terminology.ts` holds the machine-checked spellings, forbidden claims and placeholders. 8.1.2: every route renders with real ids (a run, lesson L01, quiz level-1, a challenge code) and has a capitalized heading, real copy, no placeholder or forbidden claim, no foreign letters and an accessible name on every button, link, text box, checkbox, select, spin button, radio and slider; variant spellings found by the new check were fixed (cancelled, Cancelling, a P&L in route copy). 8.1.3: at 320 px the desk, debrief, daily page, My progress and lesson L13 have no horizontal page scroll and no element clipping its text, and the desk shows $10,000.00 and the quote check's reservation in full. 8.1.4: `usd`, `signedUsd` and `priceUsd` format cash as $1,234.56 and prices beside ticks (an In dollars column in Market depth, "9998 ticks ($99.98 each)" for fills) with integer string arithmetic; the digits equal the engine's `formatMinor` up to Number.MAX_SAFE_INTEGER, and non-integers throw instead of rounding; three float-based formatters in labs and scenario rules were replaced. 8.1.5: `src/test/english-copy.test.tsx` runs in `npm run test` (and so in the CI workflow) and rejects letters from non-Latin scripts (including look-alike Cyrillic) in shipped code, content and docs, variant spellings, undenied forbidden claims and placeholder text, with self-tests for each detector. Acceptance: display formatting is outside the engine, and engine golden digests are unchanged (all replay and signature tests pass). |
+| Security/accessibility notes | Signed amounts keep explicit + and - so gain and loss never depend on color; the new depth column has a header; the copy test checks accessible names on all controls of every route. |
+| Changes to contracts or ADRs | docs/COPY_REFERENCE.md (terms, formats, checks). |
+| Remaining blockers | None. |
+| Review / completion date | 2026-12-23 |
 
 ## 9. Strengthened behavior contract (Advanced English Edition)
 
