@@ -6,6 +6,7 @@ import { examScreen, examsScreen } from '../features/exams/screens';
 import { PlayScreen } from '../features/play/PlayScreen';
 import { RunScreen } from '../features/play/RunScreen';
 import { ReplayScreen } from '../features/replay/ReplayScreen';
+import { DailyScreen } from '../features/daily/DailyScreen';
 import { ResultScreen } from '../features/result/ResultScreen';
 import { Feedback, Panel } from '../shared/ui';
 import { hrefFor, type RouteMatch } from './routes';
@@ -98,15 +99,7 @@ export function screenFor(match: RouteMatch): ScreenContent {
     case 'replay':
       return { heading: 'Replay', body: <ReplayScreen runId={params.runId ?? ''} /> };
     case 'daily':
-      return {
-        heading: 'Daily challenge',
-        body: (
-          <>
-            <p>One seeded challenge per UTC day. Scores are self-reported; there is no global leaderboard.</p>
-            <Feedback tone="info">The daily challenge is not available yet.</Feedback>
-          </>
-        ),
-      };
+      return { heading: 'Daily challenge', body: <DailyScreen /> };
     case 'stats':
       return progressScreen();
     case 'settings':

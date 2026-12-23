@@ -4,17 +4,39 @@
  * finished run again only by re-simulation with every digest checked.
  */
 import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
+import { fillRows } from '../account/account';
+import { dailyDayOfRun, utcDayOf } from '../daily/daily';
+import { appHistory, summaryOf, type HistoryStore, type RunSummary } from '../history/historyStore';
+import type { GameMode } from '../play/modes';
 import { parseRunId } from '../play/runSetup';
 import { recordOfRun, type ReplayRecord } from '../replay/replayRecord';
 import { buildTimeline, finishedRunOf } from '../replay/timeline';
 import { findFinishedRun, rememberFinishedRun, type FinishedRun } from '../result/finishedRuns';
 import { appRuns, type RunStore } from './runStore';
 
-/** Keep the run for this tab and save its record in the browser. */
-export function saveFinishedRun(run: FinishedRun, store: RunStore = appRuns()): void {
+/** Summary of a just-finished run for the local history, from the engine's own result and events. */
+export function historySummaryOf(run: FinishedRun, mode: GameMode, nowMs: number): RunSummary {
+  const start = mode.scenario.portfolio.initialInventory;
+  const positions = [...fillRows(run.snapshot.events, mode.scenario).map((r) => r.positionAfter), run.result.finalPortfolio.position];
+  return summaryOf(run.result, run.runId, mode.id, {
+    maxAbsChange: Math.max(0, ...positions.map((p) => Math.abs(p - start))),
+    rejections: run.snapshot.events.filter((e) => e.type === 'order_rejected').length,
+    finishedDay: utcDayOf(nowMs),
+    dailyDay: dailyDayOfRun(run.runId),
+  });
+}
+
+/**
+ * Keep the run for this tab, save its record and add it to the local history.
+ * `nowMs` is the device clock, read here at the app boundary, only to date the
+ * history entry (never to change the run).
+ */
+export function saveFinishedRun(run: FinishedRun, store: RunStore = appRuns(), history: HistoryStore = appHistory(), nowMs: number = Date.now()): void {
   rememberFinishedRun(run);
   const parsed = parseRunId(run.runId);
-  if (parsed.ok) store.save(recordOfRun(run.runId, parsed.mode.id, run.result));
+  if (!parsed.ok) return;
+  store.save(recordOfRun(run.runId, parsed.mode.id, run.result));
+  history.add(historySummaryOf(run, parsed.mode, nowMs));
 }
 
 export type Restored = { readonly ok: true; readonly run: FinishedRun } | { readonly ok: false; readonly reason: string };
