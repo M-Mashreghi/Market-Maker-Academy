@@ -239,7 +239,7 @@ Evidence (TASK-7.6, 2026-12-23): typecheck, lint, 1371 unit tests, build, 45 bro
 ## Phase 8 — Accessibility, privacy and English-only polish
 
 - [x] **TASK-8.1** — [English-only editorial and content audit](./tasks/TASK-8.1.md) — depends: `2.7`; `3.2`
-- [ ] **TASK-8.2** — [Responsive and accessibility audit](./tasks/TASK-8.2.md) — depends: `2.7`; `5.3`
+- [x] **TASK-8.2** — [Responsive and accessibility audit](./tasks/TASK-8.2.md) — depends: `2.7`; `5.3`
 - [ ] **TASK-8.3** — [Reduced motion, screen reader and keyboard controls](./tasks/TASK-8.3.md) — depends: `8.2`
 - [ ] **TASK-8.4** — [Offline PWA and resilient storage](./tasks/TASK-8.4.md) — depends: `6.6`; `8.1`
 - [ ] **TASK-8.5** — [Performance and rendering optimization](./tasks/TASK-8.5.md) — depends: `6.1`; `8.4`
@@ -248,6 +248,8 @@ Evidence (TASK-7.6, 2026-12-23): typecheck, lint, 1371 unit tests, build, 45 bro
 - [ ] **TASK-8.8** — [English-only product and static privacy gate](./tasks/TASK-8.8.md) — depends: `8.7`; `3.7`; `5.7`
 
 Evidence (TASK-8.1, 2026-12-23): typecheck, lint, 1391 unit tests, build, 50 browser tests and all Python checks exit 0; see [TASK-8.1](./tasks/TASK-8.1.md).
+
+Evidence (TASK-8.2, 2026-12-23): typecheck, lint, 1393 unit tests, build, 83 browser tests and all Python checks exit 0; see [TASK-8.2](./tasks/TASK-8.2.md).
 
 **Phase verification:** Not run. **Phase sign-off:** Pending.
 
