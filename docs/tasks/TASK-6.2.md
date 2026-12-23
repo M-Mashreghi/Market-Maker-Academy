@@ -4,7 +4,7 @@
 |---|---|
 | **ID** | `TASK-6.2` |
 | **Phase** | 6 — Replay, analytics and explainability |
-| **Status** | `[ ]` Pending *(see authoritative status in [TASKS.md](../TASKS.md))* |
+| **Status** | `[x]` Verified *(see authoritative status in [TASKS.md](../TASKS.md))* |
 | **Priority** | P1 v1 |
 | **Dependencies** | [TASK-6.1](./TASK-6.1.md) |
 | **Rules** | [CLAUDE.md](../../CLAUDE.md) · [RULES.md](../RULES.md) |
@@ -26,11 +26,11 @@ Calculate metrics that help users understand performance.
 
 ## 3. Concrete subtasks (complete each)
 
-- [ ] **6.2.1** — Implement equity curve, inventory path and maximum drawdown.
-- [ ] **6.2.2** — Calculate fill ratio with clearly defined denominator.
-- [ ] **6.2.3** — Calculate post-fill markouts at defined virtual horizons.
-- [ ] **6.2.4** — Report fees and realized vs mark-to-market effects.
-- [ ] **6.2.5** — Flag missing market data when metric unavailable.
+- [x] **6.2.1** — Implement equity curve, inventory path and maximum drawdown.
+- [x] **6.2.2** — Calculate fill ratio with clearly defined denominator.
+- [x] **6.2.3** — Calculate post-fill markouts at defined virtual horizons.
+- [x] **6.2.4** — Report fees and realized vs mark-to-market effects.
+- [x] **6.2.5** — Flag missing market data when metric unavailable.
 
 ## 4. Deliverables
 
@@ -41,11 +41,11 @@ Calculate metrics that help users understand performance.
 
 ## 5. Acceptance criteria — **NOT optional**
 
-- [ ] Golden metric fixtures match hand calculations.
-- [ ] No divide-by-zero or misleading invented metric.
-- [ ] No regression in relevant existing code, content or routes; changes respect deterministic/local-first architecture.
-- [ ] User-visible errors (where relevant) are accurate; hidden market information stays out of the player view.
-- [ ] New behavior has concrete test coverage and can be demonstrated from a clean local checkout.
+- [x] Golden metric fixtures match hand calculations.
+- [x] No divide-by-zero or misleading invented metric.
+- [x] No regression in relevant existing code, content or routes; changes respect deterministic/local-first architecture.
+- [x] User-visible errors (where relevant) are accurate; hidden market information stays out of the player view.
+- [x] New behavior has concrete test coverage and can be demonstrated from a clean local checkout.
 
 ## 6. Test plan and evidence to collect
 
@@ -63,20 +63,15 @@ Calculate metrics that help users understand performance.
 
 ## 8. Completion checkpoint and verification log
 
-**Unverified at blueprint creation — fill this only after execution.**
-
-| Field | Execution agent entry |
+| Item | Actual execution evidence |
 |---|---|
-| Implementation summary | _Pending_ |
-| Files created/modified | _Pending_ |
-| Tests and exact commands | _Not run_ |
-| Test outputs / exit codes | _Not run_ |
-| Edge cases covered | _Pending_ |
-| Documentation updated | _Pending_ |
-| Remaining risks / blockers | _Pending_ |
-| Completed date | _Pending_ |
-
-After verification, update status **in `docs/TASKS.md` first**, then reflect it here and set next eligible task in `docs/HANDOFF.md`.
+| Files changed | src/features/analytics/metrics.ts, fromRun.ts, MetricsPanel.tsx (new) with metrics.test.ts, MetricsPanel.test.tsx and fixtures/metrics-golden.json; src/features/result/ResultScreen.tsx (measures table after the profit sources); docs/SCORING.md (implemented measures). One commit on `main`, then this log. |
+| Commands and exit codes | `npm run typecheck`, `npm run lint`, `npm run test` (1290 tests), `npm run build`, `npm run test:e2e` (38 tests), `python scripts/check_plan.py`, `python scripts/verify_examples.py`, `python scripts/check_governance.py`, `python -m unittest discover -s scripts/tests` (58 tests), `python scripts/reference/prng_reference.py`: all exit 0 on the final run. None: the hand-calculated values matched on the first run. |
+| Scenario/fixture or E2E evidence | Golden fixture with hand calculations (written by hand, never regenerated; each step is commented in the test): equity path 3000, 2979, 3117, 3087, 3147, 3116, 3126, 3126, 3186; largest fall 31 from 0:11 to 0:12 (31/3147 of the high); inventory max 5 units, max change 3, time-weighted change 56000/30000; fill ratio 12/14 with the refused order outside the denominator; markouts at 1, 5, 10 and 30 s of 1, 7/4 and 7/3 ticks (160, 240 and 210 in money) with one and four fills too late; FIFO realized 130, open units 60, fees 4, profit 186, which equals final equity minus starting equity. Unavailable cases are named, not zero: no accepted orders, one point, a negative peak (no share), no history, a zero-length session, no fills; an idle real run gives no NaN, Infinity or null. For every game mode a quoting run gives profit or loss, fees and final position equal to the engine result, filled and accepted units equal to the debrief's counts, and the 10 s markout count equal to the debrief's. The debrief shows a table of every measure with its value and definition (jsdom test with the golden values and with missing data). |
+| Security/accessibility notes | The measures are a captioned table with row headers inside a keyboard-focusable scroll region, so it does not overflow at 360 px; unavailable values are text, not blanks. |
+| Changes to contracts or ADRs | New module `src/features/analytics` with `metricsOf`, `metricsOfRun` and `MARKOUT_HORIZONS_MS`; methodology in docs/SCORING.md. |
+| Remaining blockers | None. |
+| Review / completion date | 2026-12-23 |
 
 ## 9. Strengthened behavior contract (Advanced English Edition)
 
