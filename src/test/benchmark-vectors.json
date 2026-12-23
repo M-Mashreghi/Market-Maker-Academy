@@ -1,0 +1,202 @@
+{
+  "classic": {
+    "idle": {
+      "pnlMinor": -70,
+      "maxAbsChange": 0,
+      "averageAbsChange": 0,
+      "quoteAvailability": 0
+    },
+    "passive": {
+      "pnlMinor": -57,
+      "maxAbsChange": 2,
+      "averageAbsChange": 0.5533666666666667,
+      "quoteAvailability": 0.7843333333333333
+    },
+    "inventory": {
+      "pnlMinor": -65,
+      "maxAbsChange": 2,
+      "averageAbsChange": 0.5533666666666667,
+      "quoteAvailability": 0.7843333333333333
+    }
+  },
+  "tightwide": {
+    "idle": {
+      "pnlMinor": -30,
+      "maxAbsChange": 0,
+      "averageAbsChange": 0,
+      "quoteAvailability": 0
+    },
+    "passive": {
+      "pnlMinor": -128,
+      "maxAbsChange": 2,
+      "averageAbsChange": 0.6585,
+      "quoteAvailability": 0.6447666666666667
+    },
+    "inventory": {
+      "pnlMinor": -95,
+      "maxAbsChange": 1,
+      "averageAbsChange": 0.5293,
+      "quoteAvailability": 0.45386666666666664
+    }
+  },
+  "inventory": {
+    "idle": {
+      "pnlMinor": 0,
+      "maxAbsChange": 0,
+      "averageAbsChange": 0,
+      "quoteAvailability": 0
+    },
+    "passive": {
+      "pnlMinor": -7,
+      "maxAbsChange": 4,
+      "averageAbsChange": 1.7909833333333334,
+      "quoteAvailability": 0.4696416666666667
+    },
+    "inventory": {
+      "pnlMinor": 5,
+      "maxAbsChange": 2,
+      "averageAbsChange": 0.7021583333333333,
+      "quoteAvailability": 0.43753333333333333
+    }
+  },
+  "informed": {
+    "idle": {
+      "pnlMinor": -160,
+      "maxAbsChange": 0,
+      "averageAbsChange": 0,
+      "quoteAvailability": 0
+    },
+    "passive": {
+      "pnlMinor": -62,
+      "maxAbsChange": 2,
+      "averageAbsChange": 0.47013333333333335,
+      "quoteAvailability": 0.5171333333333333
+    },
+    "inventory": {
+      "pnlMinor": -76,
+      "maxAbsChange": 1,
+      "averageAbsChange": 0.42223333333333335,
+      "quoteAvailability": 0.5050583333333334
+    }
+  },
+  "news": {
+    "idle": {
+      "pnlMinor": 0,
+      "maxAbsChange": 0,
+      "averageAbsChange": 0,
+      "quoteAvailability": 0
+    },
+    "passive": {
+      "pnlMinor": -13,
+      "maxAbsChange": 5,
+      "averageAbsChange": 3.1172416666666667,
+      "quoteAvailability": 0.6488916666666666
+    },
+    "inventory": {
+      "pnlMinor": -79,
+      "maxAbsChange": 4,
+      "averageAbsChange": 1.8205166666666666,
+      "quoteAvailability": 0.5471583333333333
+    }
+  },
+  "drought": {
+    "idle": {
+      "pnlMinor": 10,
+      "maxAbsChange": 0,
+      "averageAbsChange": 0,
+      "quoteAvailability": 0
+    },
+    "passive": {
+      "pnlMinor": -55,
+      "maxAbsChange": 2,
+      "averageAbsChange": 1.0594583333333334,
+      "quoteAvailability": 0.882225
+    },
+    "inventory": {
+      "pnlMinor": -188,
+      "maxAbsChange": 2,
+      "averageAbsChange": 1.0594583333333334,
+      "quoteAvailability": 0.882225
+    }
+  },
+  "rival": {
+    "idle": {
+      "pnlMinor": 0,
+      "maxAbsChange": 0,
+      "averageAbsChange": 0,
+      "quoteAvailability": 0
+    },
+    "passive": {
+      "pnlMinor": 13,
+      "maxAbsChange": 2,
+      "averageAbsChange": 0.7841666666666667,
+      "quoteAvailability": 0.7419333333333333
+    },
+    "inventory": {
+      "pnlMinor": 6,
+      "maxAbsChange": 2,
+      "averageAbsChange": 0.7522583333333334,
+      "quoteAvailability": 0.710025
+    }
+  },
+  "latency": {
+    "idle": {
+      "pnlMinor": 0,
+      "maxAbsChange": 0,
+      "averageAbsChange": 0,
+      "quoteAvailability": 0
+    },
+    "passive": {
+      "pnlMinor": -33,
+      "maxAbsChange": 6,
+      "averageAbsChange": 3.0012333333333334,
+      "quoteAvailability": 0.44311666666666666
+    },
+    "inventory": {
+      "pnlMinor": -98,
+      "maxAbsChange": 4,
+      "averageAbsChange": 2.4204666666666665,
+      "quoteAvailability": 0.3892
+    }
+  },
+  "storm": {
+    "idle": {
+      "pnlMinor": 0,
+      "maxAbsChange": 0,
+      "averageAbsChange": 0,
+      "quoteAvailability": 0
+    },
+    "passive": {
+      "pnlMinor": -14,
+      "maxAbsChange": 2,
+      "averageAbsChange": 0.8038222222222222,
+      "quoteAvailability": 0.2980333333333333
+    },
+    "inventory": {
+      "pnlMinor": -20,
+      "maxAbsChange": 2,
+      "averageAbsChange": 0.6140888888888889,
+      "quoteAvailability": 0.27076666666666666
+    }
+  },
+  "tournament": {
+    "idle": {
+      "pnlMinor": 0,
+      "maxAbsChange": 0,
+      "averageAbsChange": 0,
+      "quoteAvailability": 0
+    },
+    "passive": {
+      "pnlMinor": -30,
+      "maxAbsChange": 3,
+      "averageAbsChange": 1.2400888888888888,
+      "quoteAvailability": 0.5092944444444445
+    },
+    "inventory": {
+      "pnlMinor": -7,
+      "maxAbsChange": 2,
+      "averageAbsChange": 0.6290444444444444,
+      "quoteAvailability": 0.5143888888888889
+    }
+  }
+}

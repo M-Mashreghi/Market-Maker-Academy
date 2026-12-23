@@ -28,6 +28,20 @@ Let `cash_t` include all executed trades and fees, `inventory_t` be signed units
 - **Realized and mark-to-market:** first-in, first-out lots (starting units are one lot at the starting mid), all exact integers; realized plus open units at the final mark minus fees equals the run's profit or loss exactly.
 - **Missing data:** a measure that cannot be computed (no accepted orders, no fills, one price point, a zero-length session) is reported as unavailable with the reason, never as zero. Golden values are hand-calculated in `src/features/analytics/fixtures/metrics-golden.json`.
 
+## Reference bots and benchmark comparison (TASK-6.3)
+`src/features/benchmark/bots.ts` defines two reference bots that run on the real engine with the player's scenario version, seed, command delay and end time:
+- **Fixed-spread bot:** every 10 s cancels and quotes 1 unit 4 ticks either side of the public price, ignoring inventory.
+- **Inventory-aware bot:** the same spread, moved 1 tick against each unit held beyond its start, and no new buys (or sells) 4 units away from its start.
+- A **no-action** run is the baseline.
+
+A bot decides from the public player view at that moment only; it never receives the snapshot, the reveal or later events. Tests check that every event in its views is public or its own, that deciding again from a recorded view gives the same commands, and that ending the session early leaves every earlier decision unchanged (no future information).
+
+**Counterfactual limits.** The exogenous tape (value path, news, when other traders act) is identical for the player and the bots, but other traders react to the book, so a bot's fills are not what the player's fills would have been. A benchmark says how simple rules fared on the same market, not what the player "should" have earned.
+
+**Score vector (kept apart, never one number):** profit or loss, largest and time-weighted average distance from the starting units, and quote availability (share of the session with both a buy and a sell resting).
+
+**Normalization across difficulty:** result position = (player - no action) / (better bot - no action), so 0 is doing nothing and 1 the better bot; it is reported as unavailable when the better bot beats doing nothing by less than 10 ticks of one unit, because the scale would magnify noise. Exposure is the largest distance from the starting units divided by the scenario's position limit; quote availability is already a share. Same version and seed give identical vectors; pinned in `src/test/benchmark-vectors.json`. On the pinned seed the bots lose money against doing nothing in most scenarios: market making is not a guaranteed profit.
+
 ## Score principles
 No universal arbitrary P&L-to-100 mapping. Each scenario defines explicit objectives, weights and minimum safety constraints, tuned against documented reference bots and seed fixtures. Suggested high-level dimensions (weights per scenario):
 - pricing quality and quote competitiveness;
