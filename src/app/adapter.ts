@@ -23,6 +23,30 @@ export interface RunSnapshot {
   readonly samples: readonly MarketSample[];
   /** Every player-visible event since the run opened, oldest first (the view keeps only recent ones). */
   readonly events: readonly DomainEvent[];
+  /** Simulated delay of every player command, in virtual ms (0: commands act at once). */
+  readonly latencyMs: number;
+  /** Commands on their way to the market, oldest first (TASK-4.5.2). */
+  readonly pending: readonly PendingAction[];
+  /** Commands that would have arrived after the session ended, so never reached the market. */
+  readonly dropped: readonly PendingAction[];
+  /** Delayed commands that reached the market, with the engine's answer, oldest first. */
+  readonly delivered: readonly DeliveredAction[];
+}
+
+export interface DeliveredAction extends PendingAction {
+  /** Null when the engine accepted the command at `dueAt`. */
+  readonly rejection: DomainRejection | null;
+}
+
+/** A player command delayed by the scenario's simulated latency. */
+export interface PendingAction {
+  /** 1, 2, 3 ... in the order the player sent them. */
+  readonly number: number;
+  readonly action: PlayerAction;
+  /** Virtual time when the player sent it. */
+  readonly sentAt: number;
+  /** Virtual time when it reaches the market: `sentAt + latencyMs`, never earlier. */
+  readonly dueAt: number;
 }
 
 /**
@@ -40,7 +64,12 @@ export interface GameAdapter {
   getView(): PublicRunView;
   /** View plus full sample and event history. Referentially stable until the next change. */
   getSnapshot(): RunSnapshot;
-  /** Submit a validated player command; returns a rejection or null. */
+  /**
+   * Submit a player command; returns a rejection or null. With latency, a
+   * command sent while the run is running is queued and reaches the engine at
+   * `now + latencyMs`; the engine checks it then, so a rejection appears in the
+   * event log at that time.
+   */
   dispatch(action: PlayerAction): DomainRejection | null;
   /**
    * Move the market clock to `virtualMs`. The engine processes every event one

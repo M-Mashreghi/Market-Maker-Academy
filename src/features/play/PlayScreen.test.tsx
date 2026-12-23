@@ -12,7 +12,7 @@ describe('PlayScreen mode cards', () => {
     const group = screen.getByRole('group', { name: 'Choose a game mode' });
     const radios = screen.getAllByRole('radio');
     expect(group).toContainElement(radios[0] ?? null);
-    expect(radios.map((r) => r.getAttribute('value'))).toEqual(['classic', 'tightwide', 'inventory', 'informed', 'news', 'drought', 'rival', 'storm']);
+    expect(radios.map((r) => r.getAttribute('value'))).toEqual(['classic', 'tightwide', 'inventory', 'informed', 'news', 'drought', 'rival', 'latency', 'storm']);
     expect(screen.getByRole('radio', { name: /^Classic/ })).toBeChecked();
   });
 

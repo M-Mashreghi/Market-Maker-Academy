@@ -5,7 +5,7 @@
  */
 import type { RunSnapshot } from '../app/adapter';
 import { createGameAdapter } from '../app/gameAdapter';
-import { createEngine, isRejection } from '../core/sim';
+import { createEngine, isRejection, type RunReveal } from '../core/sim';
 import { PLAYER_ACTOR_ID, type EngineApi, type Fill, type OrderId, type PlayerAction, type PriceTicks, type Quantity, type RunResult, type RunState, type Transition } from '../core/types';
 import type { GameMode } from '../features/play/modes';
 
@@ -43,21 +43,29 @@ function must(t: Transition): RunState {
   return t.state;
 }
 
-export function playPolicy(mode: GameMode, seed: string, policy: QuotePolicy, api: EngineApi = createEngine(mode.engineOptions)): { result: RunResult; outcome: PolicyOutcome; state: RunState } {
+/**
+ * Play a policy through the game adapter, exactly as the app does: the
+ * scenario's command delay applies (S08), and the result comes from the same
+ * engine run a player would get from the run link with this seed.
+ */
+export function playPolicy(mode: GameMode, seed: string, policy: QuotePolicy, api: EngineApi = createEngine(mode.engineOptions)): { result: RunResult; outcome: PolicyOutcome; snapshot: RunSnapshot; reveal: RunReveal | null } {
   const created = api.createRun(mode.scenario, seed);
   if (isRejection(created)) throw new Error(`policy: ${created.code}`);
-  let s = must(api.start(created));
+  const adapter = createGameAdapter(api, must(api.start(created)), { latencyMs: mode.latencyMs });
   const durationMs = mode.scenario.durationVirtualSec * 1_000;
   const start = mode.scenario.portfolio.initialInventory;
   const rejections: string[] = [];
   let n = 0;
   const submit = (action: PlayerAction) => {
-    const t = api.submitAction(s, action);
-    if (t.rejection !== null) rejections.push(`${action.kind}:${t.rejection.code}`);
-    s = t.state;
+    const rejection = adapter.dispatch(action);
+    if (rejection !== null) rejections.push(`${action.kind}:${rejection.code}`);
+  };
+  const advance = (at: number) => {
+    const rejection = adapter.advanceTo(at);
+    if (rejection !== null) throw new Error(`policy: unexpected ${rejection.code}`);
   };
   const quote = () => {
-    const view = api.getPlayerView(s);
+    const view = adapter.getView();
     for (const o of view.myOrders) submit({ kind: 'cancel', orderId: o.id });
     if (policy.halfSpreadTicks === null) return;
     const pos = (view.portfolio.position as number) - start;
@@ -69,19 +77,22 @@ export function playPolicy(mode: GameMode, seed: string, policy: QuotePolicy, ap
   };
   if (policy.newsPauseSec === undefined) {
     for (let at = 1_000; at < durationMs && policy.halfSpreadTicks !== null; at += policy.requoteEverySec * 1_000) {
-      s = must(api.advanceUntil(s, at));
-      if (api.getPlayerView(s).status !== 'running') break;
+      advance(at);
+      if (adapter.getView().status !== 'running') break;
       quote();
     }
   } else {
     // Second by second, as a watchful player would: news cancels everything at once.
     let nextQuote = 1_000;
     for (let at = 1_000; at < durationMs && policy.halfSpreadTicks !== null; at += 1_000) {
-      const t = api.advanceUntil(s, at);
-      s = must(t);
-      if (api.getPlayerView(s).status !== 'running') break;
-      if (t.events.some((e) => e.type === 'news')) {
-        for (const o of api.getPlayerView(s).myOrders) submit({ kind: 'cancel', orderId: o.id });
+      const seen = adapter.getSnapshot().events.length;
+      advance(at);
+      if (adapter.getView().status !== 'running') break;
+      if (adapter.getSnapshot().events.slice(seen).some((e) => e.type === 'news')) {
+        // Cancel what the market has, and anything still on its way.
+        const waiting = adapter.getSnapshot().pending.flatMap((p) => (p.action.kind === 'place_limit' ? [p.action.orderId] : []));
+        for (const o of adapter.getView().myOrders) submit({ kind: 'cancel', orderId: o.id });
+        for (const orderId of waiting) submit({ kind: 'cancel', orderId });
         nextQuote = at + policy.newsPauseSec * 1_000;
       } else if (at >= nextQuote) {
         quote();
@@ -89,15 +100,18 @@ export function playPolicy(mode: GameMode, seed: string, policy: QuotePolicy, ap
       }
     }
   }
-  s = must(api.advanceUntil(s, durationMs));
-  const result = api.finish(s);
-  const view = api.getPlayerView(s);
+  advance(durationMs);
+  const snapshot = adapter.getSnapshot();
+  for (const d of snapshot.delivered) if (d.rejection !== null) rejections.push(`${d.action.kind}:${d.rejection.code}`);
+  const result = adapter.finish();
+  const view = snapshot.view;
   const playerBuys = (f: Fill) => (f.makerActorId === PLAYER_ACTOR_ID ? f.aggressorSide === 'sell' : f.aggressorSide === 'buy');
   const bought = view.myFills.filter(playerBuys).reduce((t, f) => t + (f.quantity as number), 0);
   const sold = view.myFills.filter((f) => !playerBuys(f)).reduce((t, f) => t + (f.quantity as number), 0);
   return {
     result,
-    state: s,
+    snapshot,
+    reveal: adapter.reveal(),
     outcome: {
       policy: policy.name,
       seed,
@@ -112,30 +126,8 @@ export function playPolicy(mode: GameMode, seed: string, policy: QuotePolicy, ap
   };
 }
 
-/**
- * The same quoting loop through the game adapter, as the app plays it, so the
- * debrief can be computed from a real snapshot (no news handling).
- */
+/** The same run, for tests that read the debrief from the adapter snapshot. */
 export function playPolicyThroughAdapter(mode: GameMode, seed: string, policy: QuotePolicy): { snapshot: RunSnapshot; result: RunResult } {
-  const api = createEngine(mode.engineOptions);
-  const created = api.createRun(mode.scenario, seed);
-  if (isRejection(created)) throw new Error(`policy: ${created.code}`);
-  const adapter = createGameAdapter(api, must(api.start(created)));
-  const durationMs = mode.scenario.durationVirtualSec * 1_000;
-  const start = mode.scenario.portfolio.initialInventory;
-  let n = 0;
-  for (let at = 1_000; at < durationMs && policy.halfSpreadTicks !== null; at += policy.requoteEverySec * 1_000) {
-    adapter.advanceTo(at);
-    const view = adapter.getView();
-    if (view.status !== 'running') break;
-    for (const o of view.myOrders) adapter.dispatch({ kind: 'cancel', orderId: o.id });
-    const pos = (view.portfolio.position as number) - start;
-    const mark = (view.markTicks as number) - Math.round((policy.skewTicksPerUnit ?? 0) * pos);
-    const band = policy.inventoryBand ?? Infinity;
-    if (pos < band) adapter.dispatch({ kind: 'place_limit', orderId: `b${n}` as OrderId, side: 'buy', priceTicks: (mark - policy.halfSpreadTicks) as PriceTicks, quantity: policy.size as Quantity });
-    if (pos > -band) adapter.dispatch({ kind: 'place_limit', orderId: `a${n}` as OrderId, side: 'sell', priceTicks: (mark + policy.halfSpreadTicks) as PriceTicks, quantity: policy.size as Quantity });
-    n += 1;
-  }
-  adapter.advanceTo(durationMs);
-  return { snapshot: adapter.getSnapshot(), result: adapter.finish() };
+  const { snapshot, result } = playPolicy(mode, seed, policy);
+  return { snapshot, result };
 }

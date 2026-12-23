@@ -45,6 +45,8 @@ export interface ScenarioFile {
   readonly objectives: readonly string[];
   /** Optional review checkpoints for guided play (TASK-4.4.3). */
   readonly checkpoints?: readonly ScenarioCheckpoint[];
+  /** Optional simulated delay of every player command, in ms (TASK-4.5.2). */
+  readonly latencyMs?: number;
 }
 
 export interface ScenarioCheckpoint {
@@ -57,7 +59,7 @@ export interface ScenarioCheckpoint {
 const AGENT_TYPES: readonly AgentType[] = ['noise_taker', 'uninformed_maker', 'informed_trader', 'inventory_maker'];
 const EVENT_MODELS: readonly EventModelType[] = ['calm', 'shock', 'informed', 'mixed'];
 const DIFFICULTIES: readonly Difficulty[] = ['beginner', 'intermediate', 'advanced'];
-const OPTIONAL = ['checkpoints'];
+const OPTIONAL = ['checkpoints', 'latencyMs'];
 const REQUIRED = ['schemaVersion', 'id', 'version', 'modeId', 'title', 'summary', 'goal', 'difficulty', 'estimatedMinutes', 'durationVirtualSec', 'asset', 'portfolio', 'agents', 'eventModel', 'fees', 'shocks', 'scoring', 'revealPolicy', 'skillTags', 'notes', 'objectives'];
 
 /** Structure, ranges and the semantic rules every scenario must meet. */
@@ -134,6 +136,7 @@ export function validateScenarioFile(value: unknown): Validated<ScenarioFile> {
       }
     });
   }
+  if (v.latencyMs !== undefined) c.int(v.latencyMs, '$.latencyMs', 100, 5_000);
   if (c.problems.length > 0) return c.done(value);
   for (const p of scenarioRuleProblems(value as unknown as ScenarioFile)) c.fail(p.path, p.message);
   return c.done(value);
@@ -212,6 +215,8 @@ const units = (n: number) => `${n.toLocaleString('en-US')} ${n === 1 ? 'unit' : 
 const bps = (n: number) => `${(n / 100).toLocaleString('en-US', { maximumFractionDigits: 2 })}%`;
 
 /** Player-facing rules generated from the numbers, so text and engine never disagree. */
+const seconds = (ms: number) => `${(ms / 1_000).toLocaleString('en-US', { maximumFractionDigits: 1 })} ${ms === 1_000 ? 'second' : 'seconds'}`;
+
 export function scenarioRules(s: ScenarioFile): string[] {
   const p = s.portfolio;
   const start = p.initialInventory === 0 ? 'no units' : `${units(p.initialInventory)} of ${s.asset.symbol}`;
@@ -222,6 +227,9 @@ export function scenarioRules(s: ScenarioFile): string[] {
     p.shortAllowed
       ? `Your position must stay between -${p.maxAbsInventory.toLocaleString('en-US')} and ${p.maxAbsInventory.toLocaleString('en-US')} units.`
       : `Your position must stay between 0 and ${p.maxAbsInventory.toLocaleString('en-US')} units; short selling is not allowed.`,
+    ...(s.latencyMs === undefined
+      ? []
+      : [`Every order and cancel you send takes ${seconds(s.latencyMs)} of simulated time to reach the market. Until then it is listed as on its way, and the market keeps trading without it.`]),
     ...s.notes,
     s.fees.makerBps === 0 && s.fees.takerBps === 0
       ? 'Trading is free in this mode: no fees.'

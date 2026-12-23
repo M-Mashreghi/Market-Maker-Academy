@@ -57,7 +57,7 @@ export function TradingDesk({ adapter, view, scenario, fees }: TradingDeskProps)
         </Button>
       </p>
       <p id="desk-closed">{CLOSED_REASON[view.status]}</p>
-      {submitted !== null && <SubmitResult submitted={submitted} view={view} scenario={scenario} />}
+      {submitted !== null && <SubmitResult submitted={submitted} view={view} scenario={scenario} latencyMs={adapter.getSnapshot().latencyMs} />}
       <OpenOrders adapter={adapter} view={view} />
     </>
   );
@@ -69,8 +69,15 @@ const CLOSED_REASON: Partial<Record<RunStatus, string>> = {
   finished: 'The session is over, so no more orders are accepted.',
 };
 
-function SubmitResult({ submitted, view, scenario }: { readonly submitted: Submitted; readonly view: PublicRunView; readonly scenario: ScenarioDefinition }) {
+function SubmitResult({ submitted, view, scenario, latencyMs }: { readonly submitted: Submitted; readonly view: PublicRunView; readonly scenario: ScenarioDefinition; readonly latencyMs: number }) {
   const { outcome, bid, ask, size } = submitted;
+  if (outcome.placed && latencyMs > 0) {
+    return (
+      <Feedback tone="info">
+        Quote sent: buy {size} at {bid} ticks and sell {size} at {ask} ticks. It reaches the market {latencyMs / 1_000} seconds after you sent it; see Orders on their way.
+      </Feedback>
+    );
+  }
   if (outcome.placed) {
     return (
       <Feedback tone="success">

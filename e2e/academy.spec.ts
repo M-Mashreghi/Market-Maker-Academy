@@ -104,7 +104,7 @@ test('the scenarios screen filters scenarios and starts a run', async ({ page })
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto('/#/scenarios');
-  await expect(page.getByRole('heading', { level: 2 })).toHaveCount(8);
+  await expect(page.getByRole('heading', { level: 2 })).toHaveCount(9);
   await page.getByLabel('Difficulty').selectOption('intermediate');
   await expect(page.getByRole('heading', { level: 2 })).toHaveText(['Inventory Trap (S03)', 'Informed Traders (S04)', 'Breaking News (S05)', 'Liquidity Drought (S06)']);
   await page.getByRole('button', { name: 'Play Informed Traders' }).click();
@@ -150,4 +150,22 @@ test('guided practice holds the clock at a Breaking News checkpoint and explains
   await expect(page.getByRole('main')).toContainText('Regulator fines the SYNTH issuer');
   await page.getByRole('button', { name: 'Play one round' }).click();
   await expect(clock).toContainText('Review at 0:50: Ten seconds after the news.');
+});
+
+test('latency challenge shows quotes on their way, delivers them after 2 seconds and explains the delay in the debrief', async ({ page }) => {
+  await page.goto('/#/play/latency-slowlink');
+  const onTheWay = page.getByRole('region', { name: 'Orders on their way' });
+  await expect(onTheWay).toContainText('Every order and cancel takes 2 seconds of simulated time to reach the market.');
+  await page.getByRole('button', { name: 'Play one round' }).click();
+  await page.getByRole('button', { name: 'Center on market' }).click();
+  await page.getByRole('button', { name: 'Submit quote' }).click();
+  await expect(page.getByRole('main')).toContainText('Quote sent: buy');
+  const waiting = onTheWay.getByRole('list', { name: 'Commands on the way' }).getByRole('listitem');
+  await expect(waiting).toHaveCount(2);
+  await expect(waiting.first()).toContainText('sent at 0:10, arrives at 0:12.');
+  await page.getByRole('button', { name: 'Play one round' }).click();
+  await expect(onTheWay).toContainText('Nothing on the way.');
+  for (let round = 3; round <= 12; round += 1) await page.getByRole('button', { name: 'Play one round' }).click();
+  await page.getByRole('link', { name: 'See your debrief' }).click();
+  await expect(page.getByRole('region', { name: "This scenario's objectives and risks" })).toContainText('Each of your 2 commands took 2 seconds to reach the market.');
 });

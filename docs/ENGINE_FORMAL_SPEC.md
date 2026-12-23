@@ -60,6 +60,8 @@ The published list of model assumptions and known limitations is [ENGINE_ASSUMPT
 
 The project is a **teaching sandbox**. Explain simplifications: synthetic price processes, order arrival assumptions, simplified latency, single instrument, no real exchange routing, no market impact calibration, and local-only scores. No strategy promises profits in real markets.
 
+**Simplified latency (TASK-4.5.2).** A scenario may set `latencyMs` (100 to 5,000). The game adapter, outside `src/core`, then holds every player command for exactly that much virtual time and hands it to `submitAction` in the order sent; nothing else in the market is delayed. The engine therefore sees and records each command at its arrival time, so the action log, digests and replays need no new fields, and the delay itself is deterministic. A command that would arrive after the session ends is dropped and listed as such. The model leaves out variable delays, message loss, reordering and exchange-side processing.
+
 ## Implemented determinism primitives (TASK-1.2)
 
 - **PRNG `mma-sfc32-v1`** (`src/core/engine/prng.ts`): seed = 1..256 Unicode code points, no lone surrogates. State word `i` (0..3) = 32-bit FNV-1a of the UTF-8 bytes of `"mma-sfc32-v1#" + i + ":" + seed`; then 12 discarded sfc32 outputs. Substream `name` uses seed text `seed + "/" + name`. State is an immutable value. Bounded integers use rejection sampling (`limit = 2^32 - 2^32 mod bound`), so draws are unbiased and the number of raw outputs consumed is deterministic. No floating-point draws exist yet.

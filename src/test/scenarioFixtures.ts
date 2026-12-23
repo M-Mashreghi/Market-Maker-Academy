@@ -33,6 +33,7 @@ export const FIXTURES: Readonly<Record<string, { readonly seed: string; readonly
   S05: { seed: 'breakingnews', policies: [IDLE, STALE, NEWS_AWARE] },
   S06: { seed: 'thinmarket', policies: [IDLE, TIGHT, WIDE] },
   S07: { seed: 'rivalmaker', policies: [IDLE, JOIN, IMPROVE] },
+  S08: { seed: 'slowlink', policies: [IDLE, STALE, NEWS_AWARE] },
 };
 
 /** Labels used in the walkthrough tables of docs/scenarios. */

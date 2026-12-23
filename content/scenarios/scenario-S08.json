@@ -1,0 +1,88 @@
+{
+  "schemaVersion": 2,
+  "id": "S08",
+  "version": 1,
+  "modeId": "latency",
+  "title": "Latency Challenge",
+  "summary": "Your orders and cancels take 2 seconds to reach the market, while other traders act at once. Three headlines move the price.",
+  "goal": "Keep quotes that a headline makes stale from being filled while your cancel is still on its way.",
+  "difficulty": "advanced",
+  "estimatedMinutes": 6,
+  "durationVirtualSec": 120,
+  "asset": {
+    "symbol": "SYNTH-USD",
+    "initialMidTicks": 10000,
+    "tickValueMinor": 1
+  },
+  "portfolio": {
+    "initialCashMinor": 1000000,
+    "initialInventory": 0,
+    "maxAbsInventory": 20,
+    "shortAllowed": true
+  },
+  "agents": [
+    {
+      "type": "noise_taker",
+      "count": 5
+    },
+    {
+      "type": "uninformed_maker",
+      "count": 1
+    },
+    {
+      "type": "inventory_maker",
+      "count": 1
+    }
+  ],
+  "eventModel": {
+    "type": "shock",
+    "activityPerMinute": 30,
+    "volatilityTicks": 4
+  },
+  "fees": {
+    "makerBps": 0,
+    "takerBps": 0
+  },
+  "shocks": [
+    {
+      "id": "warning",
+      "atMs": 30000,
+      "deltaTicks": -30,
+      "headline": "Profit warning from the SYNTH issuer",
+      "visibility": "public"
+    },
+    {
+      "id": "offer",
+      "atMs": 60000,
+      "deltaTicks": 25,
+      "headline": "Takeover offer for SYNTH",
+      "visibility": "public"
+    },
+    {
+      "id": "withdrawn",
+      "atMs": 90000,
+      "deltaTicks": -25,
+      "headline": "Takeover offer withdrawn",
+      "visibility": "public"
+    }
+  ],
+  "scoring": {
+    "rubricVersion": 1,
+    "riskLimitPenalty": 20
+  },
+  "revealPolicy": "public_only",
+  "skillTags": [
+    "latency",
+    "news",
+    "adverse-selection"
+  ],
+  "notes": [
+    "The delay is the same for every command and nothing else is delayed: a simplified model of a slow connection, not of a real network or exchange.",
+    "Orders that would break the limit, or need more cash or units than you have free, are rejected when they arrive, with the reason."
+  ],
+  "objectives": [
+    "Watch Orders on their way after a headline: count how long your cancel takes to arrive and what fills in the meantime.",
+    "After the run, read how many fills happened while a cancel for that order was on its way, and try quoting wider before each headline."
+  ],
+  "latencyMs": 2000
+}

@@ -107,6 +107,31 @@ export interface Debrief {
   readonly pnlSources: PnlSources;
   readonly newsMoments: readonly NewsMoment[];
   readonly queueLosses: readonly QueueLoss[];
+  readonly delay: DelaySummary | null;
+}
+
+/** What the simulated command delay cost the player (TASK-4.5.2); null when commands act at once. */
+export interface DelaySummary {
+  readonly latencyMs: number;
+  readonly sent: number;
+  /** Fills of an order while a cancel for it was already on its way. */
+  readonly fillsWhileCanceling: readonly FillRow[];
+  /** Cancels that arrived after the order had already been filled in full. */
+  readonly lateCancels: number;
+  /** Commands that would have arrived after the session ended. */
+  readonly dropped: number;
+}
+
+export function delaySummary(snapshot: RunSnapshot, rows: readonly FillRow[]): DelaySummary | null {
+  if (snapshot.latencyMs === 0) return null;
+  const cancels = snapshot.delivered.flatMap((d) => (d.action.kind === 'cancel' ? [{ orderId: d.action.orderId as string, sentAt: d.sentAt, dueAt: d.dueAt, rejected: d.rejection !== null }] : []));
+  return {
+    latencyMs: snapshot.latencyMs,
+    sent: snapshot.delivered.length + snapshot.pending.length + snapshot.dropped.length,
+    fillsWhileCanceling: rows.filter((r) => cancels.some((c) => c.orderId === r.orderId && r.at >= c.sentAt && r.at <= c.dueAt)),
+    lateCancels: cancels.filter((c) => c.rejected).length,
+    dropped: snapshot.dropped.length,
+  };
 }
 
 /**
@@ -230,6 +255,7 @@ export function debriefOf(snapshot: RunSnapshot, result: RunResult, mode: GameMo
     pnlSources: pnlSources(rows, samples, result, scenario),
     newsMoments: newsMoments(events, samples, result.endedAtMs),
     queueLosses: queueLosses(events, samples, rows),
+    delay: delaySummary(snapshot, rows),
   };
 }
 

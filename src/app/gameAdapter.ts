@@ -1,6 +1,6 @@
 import type { DomainRejection, EngineApi, OrderId, PlayerAction, PriceTicks, PublicRunView, Quantity, RunResult, RunState, Transition } from '../core/types';
 import { isRejection, revealRun, type RunReveal } from '../core/sim';
-import type { GameAdapter, MarketSample, RunSnapshot } from './adapter';
+import type { DeliveredAction, GameAdapter, MarketSample, PendingAction, RunSnapshot } from './adapter';
 
 function sampleOf(view: PublicRunView, previous: MarketSample | undefined, ownFill: boolean): MarketSample {
   const last = view.lastTradeTicks;
@@ -25,10 +25,21 @@ function sampleOf(view: PublicRunView, previous: MarketSample | undefined, ownFi
  * Rendering is throttled here, never the simulation: one `advanceTo` may run
  * hundreds of engine steps, all sampled and logged, and notifies once.
  */
-export function createGameAdapter(api: EngineApi, initial: RunState): GameAdapter {
+export interface AdapterOptions {
+  /** Simulated delay of player commands in virtual ms (S08 Latency Challenge). */
+  readonly latencyMs?: number;
+}
+
+export function createGameAdapter(api: EngineApi, initial: RunState, options: AdapterOptions = {}): GameAdapter {
   let state = initial;
+  const latencyMs = options.latencyMs ?? 0;
+  if (!Number.isSafeInteger(latencyMs) || latencyMs < 0 || latencyMs > 60_000) throw new Error('Latency must be a whole number of milliseconds from 0 to 60000.');
   const firstView = api.getPlayerView(state);
-  let snapshot: RunSnapshot = { view: firstView, samples: [sampleOf(firstView, undefined, false)], events: firstView.recentEvents };
+  let snapshot: RunSnapshot = { view: firstView, samples: [sampleOf(firstView, undefined, false)], events: firstView.recentEvents, latencyMs, pending: [], dropped: [], delivered: [] };
+  let pending: PendingAction[] = [];
+  let dropped: PendingAction[] = [];
+  let delivered: DeliveredAction[] = [];
+  let sent = 0;
   const listeners = new Set<(view: PublicRunView) => void>();
 
   /** Apply engine transitions in order, then publish one new snapshot. */
@@ -43,8 +54,33 @@ export function createGameAdapter(api: EngineApi, initial: RunState): GameAdapte
       samples.push(sampleOf(view, samples[samples.length - 1], ownFill));
       events.push(...t.events);
     }
-    snapshot = { view, samples, events };
+    if (view.status !== 'running' && view.status !== 'paused' && view.status !== 'ready' && pending.length > 0) {
+      dropped = [...dropped, ...pending];
+      pending = [];
+    }
+    snapshot = { view, samples, events, latencyMs, pending, dropped, delivered };
     for (const listener of listeners) listener(view);
+  };
+
+  /** Step the engine one tape item at a time up to `virtualMs`, collecting transitions; stops early when the run ends. */
+  const runTo = (virtualMs: number, transitions: Transition[]): DomainRejection | null => {
+    let current = state;
+    for (;;) {
+      const step = api.advance(current, 1);
+      if (step.rejection !== null) return step.rejection;
+      const view = api.getPlayerView(step.state);
+      // The engine state is immutable, so a step past the target is simply dropped.
+      if (view.now > virtualMs) break;
+      transitions.push(step);
+      current = step.state;
+      state = current;
+      if (view.status !== 'running') return null;
+    }
+    const rest = api.advanceUntil(current, virtualMs);
+    if (rest.rejection !== null) return rest.rejection;
+    transitions.push(rest);
+    state = rest.state;
+    return null;
   };
 
   /** One phase change; a refused one leaves the snapshot untouched. */
@@ -61,26 +97,43 @@ export function createGameAdapter(api: EngineApi, initial: RunState): GameAdapte
     getView: () => snapshot.view,
     getSnapshot: () => snapshot,
     dispatch(action: PlayerAction): DomainRejection | null {
+      const view = api.getPlayerView(state);
+      if (latencyMs > 0 && view.status === 'running') {
+        sent += 1;
+        pending = [...pending, { number: sent, action, sentAt: view.now, dueAt: view.now + latencyMs }];
+        commit([]);
+        return null;
+      }
       const t = api.submitAction(state, action);
       commit([t]);
       return t.rejection;
     },
     advanceTo(virtualMs: number): DomainRejection | null {
+      const start = state;
       const transitions: Transition[] = [];
-      let current = state;
-      for (;;) {
-        const step = api.advance(current, 1);
-        if (step.rejection !== null) return finishAdvance(transitions, step.rejection);
-        const view = api.getPlayerView(step.state);
-        // The engine state is immutable, so a step past the target is simply dropped.
-        if (view.now > virtualMs) break;
-        transitions.push(step);
-        current = step.state;
-        if (view.status !== 'running') return finishAdvance(transitions, null);
+      // Deliver each delayed command exactly at its due time, never earlier, in the order sent.
+      while (pending.length > 0 && (pending[0] as PendingAction).dueAt <= virtualMs) {
+        const due = (pending[0] as PendingAction).dueAt;
+        const rejection = runTo(due, transitions);
+        if (rejection !== null) {
+          state = start;
+          return finishAdvance(transitions, rejection);
+        }
+        if (api.getPlayerView(state).status !== 'running') break;
+        while (pending.length > 0 && (pending[0] as PendingAction).dueAt === due) {
+          const next = pending[0] as PendingAction;
+          pending = pending.slice(1);
+          const t = api.submitAction(state, next.action);
+          transitions.push(t);
+          state = t.state;
+          delivered = [...delivered, { ...next, rejection: t.rejection }];
+        }
       }
-      const rest = api.advanceUntil(current, virtualMs);
-      if (rest.rejection === null) transitions.push(rest);
-      return finishAdvance(transitions, rest.rejection);
+      // A run that ended while delivering commands is not an error; otherwise the engine answers for the state.
+      const endedHere = transitions.length > 0 && api.getPlayerView(state).status !== 'running';
+      const rejection = endedHere ? null : runTo(virtualMs, transitions);
+      state = start;
+      return finishAdvance(transitions, rejection);
     },
     subscribe(listener) {
       listeners.add(listener);

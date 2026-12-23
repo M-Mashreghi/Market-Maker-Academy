@@ -11,6 +11,7 @@ A playable scenario is one JSON file, `content/scenarios/scenario-SXX.json`, in 
 | Market | `durationVirtualSec`, `asset`, `portfolio`, `agents`, `eventModel`, `scoring`, `revealPolicy` | the engine, unchanged schema v1 fields |
 | Events | `fees` (basis points, 0 to 100), `shocks` (time, size, headline, `public` or `private`) | the engine's options |
 | Guided review (optional) | `checkpoints` (up to 4: time on a round boundary, title, text) | the practice clock holds there and shows the text |
+| Command delay (optional) | `latencyMs` (100 to 5,000) | every player order and cancel reaches the engine this much later; shown in the rules, the run and the debrief |
 | Agent tuning (optional) | per agent group: `halfSpreadTicks` (makers only, 1 to 50), `maxOrderQuantity` (1 to 20) | replaces that type's default parameter for the group |
 
 The rules a player reads (starting cash and units, position limits, fees, session length) are generated from the numbers, so text and engine cannot disagree. Use `notes` only for what the numbers do not say.

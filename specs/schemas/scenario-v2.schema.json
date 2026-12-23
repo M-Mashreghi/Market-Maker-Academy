@@ -314,6 +314,12 @@
         }
       }
     },
+    "latencyMs": {
+      "description": "Optional simulated delay of every player order and cancel, in virtual ms. Applied by the game adapter before the engine sees the command (TASK-4.5.2).",
+      "type": "integer",
+      "minimum": 100,
+      "maximum": 5000
+    },
     "checkpoints": {
       "description": "Optional review checkpoints for guided play: the practice clock holds at each time (a round boundary) and shows the text. Public text only.",
       "type": "array",

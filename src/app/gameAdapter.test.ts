@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createEngine, isRejection, strictInvariantProbe } from '../core/sim';
+import { createEngine, isRejection, replayRun, strictInvariantProbe } from '../core/sim';
 import type { OrderId, PriceTicks, Quantity, ScenarioDefinition } from '../core/types';
 import scenarioS01 from '../../examples/scenario-S01.json';
 import { createGameAdapter, submitQuote } from './gameAdapter';
@@ -94,5 +94,90 @@ describe('advancing the clock', () => {
     const before = adapter.getSnapshot();
     expect(adapter.advanceTo(130_000)).not.toBeNull();
     expect(adapter.getSnapshot()).toBe(before);
+  });
+});
+
+describe('delayed commands (TASK-4.5.2)', () => {
+  const delayed = (latencyMs: number, seed = 'latency') => {
+    const api = createEngine({ invariantProbe: strictInvariantProbe });
+    const created = api.createRun(S01, seed);
+    if (isRejection(created)) throw new Error(created.code);
+    return createGameAdapter(api, api.start(created).state, { latencyMs });
+  };
+  const buy = (id: string, price = 9_990) => ({ kind: 'place_limit' as const, orderId: id as OrderId, side: 'buy' as const, priceTicks: price as PriceTicks, quantity: 1 as Quantity });
+
+  it('queues a command and delivers it exactly at the time sent plus the delay, never earlier', () => {
+    const adapter = delayed(1_500);
+    adapter.advanceTo(1_000);
+    expect(adapter.dispatch(buy('b1'))).toBeNull();
+    expect(adapter.getView().myOrders).toEqual([]);
+    expect(adapter.getSnapshot().pending).toEqual([{ number: 1, action: buy('b1'), sentAt: 1_000, dueAt: 2_500 }]);
+    adapter.advanceTo(2_499);
+    expect(adapter.getView().myOrders).toEqual([]);
+    adapter.advanceTo(2_500);
+    expect(adapter.getView().myOrders.map((o) => o.id)).toEqual(['b1']);
+    const accepted = adapter.getSnapshot().events.find((e) => e.type === 'order_accepted');
+    expect(accepted?.at).toBe(2_500);
+    expect(adapter.getSnapshot().pending).toEqual([]);
+    expect(adapter.getSnapshot().delivered).toEqual([{ number: 1, action: buy('b1'), sentAt: 1_000, dueAt: 2_500, rejection: null }]);
+  });
+
+  it('delivers several commands in the order sent within one advance, and a cancel arrives after its order', () => {
+    const adapter = delayed(2_000);
+    adapter.advanceTo(1_000);
+    adapter.dispatch(buy('b1'));
+    adapter.advanceTo(1_500);
+    adapter.dispatch(buy('b2', 9_989));
+    adapter.dispatch({ kind: 'cancel', orderId: 'b1' as OrderId });
+    adapter.advanceTo(10_000);
+    const mine = adapter.getSnapshot().events.filter((e) => (e.type === 'order_accepted' && e.order.actorId === 'player') || e.type === 'order_canceled');
+    expect(mine.map((e) => [e.type, e.at])).toEqual([['order_accepted', 3_000], ['order_accepted', 3_500], ['order_canceled', 3_500]]);
+    expect(adapter.getSnapshot().delivered.map((d) => d.number)).toEqual([1, 2, 3]);
+  });
+
+  it('reports a delayed rejection when the command arrives, not when it is sent', () => {
+    const adapter = delayed(1_000);
+    adapter.advanceTo(1_000);
+    expect(adapter.dispatch({ kind: 'cancel', orderId: 'nothing' as OrderId })).toBeNull();
+    adapter.advanceTo(2_000);
+    expect(adapter.getSnapshot().delivered[0]?.rejection?.code).toBe('UNKNOWN_ORDER');
+  });
+
+  it('drops commands that would arrive after the session ends', () => {
+    const adapter = delayed(5_000);
+    adapter.advanceTo(117_000);
+    adapter.dispatch(buy('late'));
+    adapter.advanceTo(120_000);
+    expect(adapter.getView().status).toBe('finished');
+    expect(adapter.getSnapshot().pending).toEqual([]);
+    expect(adapter.getSnapshot().dropped.map((d) => d.number)).toEqual([1]);
+  });
+
+  it('is deterministic, and the engine replay of the delivered actions reproduces the run', () => {
+    const play = () => {
+      const adapter = delayed(1_500, 'latency-replay');
+      for (let at = 1_000; at < 120_000; at += 7_000) {
+        adapter.advanceTo(at);
+        for (const o of adapter.getView().myOrders) adapter.dispatch({ kind: 'cancel', orderId: o.id });
+        adapter.dispatch(buy(`b${at}`, (adapter.getView().markTicks as number) - 2));
+      }
+      adapter.advanceTo(120_000);
+      return adapter.finish();
+    };
+    const a = play();
+    const b = play();
+    expect(a.finalEventDigest).toBe(b.finalEventDigest);
+    expect(a.finalResultDigest).toBe(b.finalResultDigest);
+    const replay = replayRun({ ...a, scenario: S01 });
+    if (isRejection(replay)) throw new Error(replay.code);
+    expect(replay.finalEventDigest).toBe(a.finalEventDigest);
+    // The engine records each command at the time it reached the market: sent at 1 s + 7 s * k, plus 1.5 s.
+    expect(a.actionLog.every((x) => (x.virtualTimestamp - 2_500) % 7_000 === 0)).toBe(true);
+  });
+
+  it('refuses a delay that is not a whole number of milliseconds from 0 to 60000', () => {
+    expect(() => delayed(-1)).toThrow();
+    expect(() => delayed(1.5)).toThrow();
+    expect(() => delayed(60_001)).toThrow();
   });
 });

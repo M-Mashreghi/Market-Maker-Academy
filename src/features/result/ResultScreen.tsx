@@ -133,6 +133,16 @@ function Objectives({ d, mode }: { readonly d: Debrief; readonly mode: GameMode 
       <p>
         Your largest position was {d.largestPosition} units against a limit of {mode.scenario.portfolio.maxAbsInventory}, and units held while the price moved {d.pnlSources.inventoryMinor < 0 ? 'cost you' : 'earned you'} {money(Math.abs(d.pnlSources.inventoryMinor))}.
       </p>
+      {d.delay !== null && (
+        <p>
+          Each of your {d.delay.sent} commands took {d.delay.latencyMs / 1_000} seconds to reach the market.{' '}
+          {d.delay.fillsWhileCanceling.length === 0
+            ? 'None of your orders was filled while a cancel for it was on its way.'
+            : `${d.delay.fillsWhileCanceling.length} ${d.delay.fillsWhileCanceling.length === 1 ? 'fill' : 'fills'} happened while your cancel for that order was still on its way, the first at ${clockText(d.delay.fillsWhileCanceling[0]?.at ?? 0)} at ${d.delay.fillsWhileCanceling[0]?.priceTicks} ticks.`}{' '}
+          {d.delay.lateCancels > 0 ? `${d.delay.lateCancels} ${d.delay.lateCancels === 1 ? 'cancel' : 'cancels'} arrived after the order had already been filled.` : ''}{' '}
+          {d.delay.dropped > 0 ? `${d.delay.dropped} ${d.delay.dropped === 1 ? 'command was' : 'commands were'} still on the way when the session ended and never reached the market.` : ''}
+        </p>
+      )}
       {d.queueLosses.length > 0 && (
         <p>
           {d.queueLosses.length} {d.queueLosses.length === 1 ? 'trade' : 'trades'} between other traders happened at a price where your order was already waiting. The first: at {clockText(d.queueLosses[0]?.at ?? 0)} a trade at {d.queueLosses[0]?.priceTicks} ticks, while your {d.queueLosses[0]?.side} order {d.queueLosses[0]?.orderId} (event {d.queueLosses[0]?.acceptedSeq}) rested at that price. Orders at the same price fill in the order they arrived, so an earlier order at your price was filled instead. A better price, or keeping your place in the queue, wins such trades.

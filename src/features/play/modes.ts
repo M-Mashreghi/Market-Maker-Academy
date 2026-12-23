@@ -31,6 +31,8 @@ export interface GameMode {
   readonly skillTags: readonly string[];
   /** Review checkpoints where the practice clock holds (TASK-4.4.3). */
   readonly checkpoints: readonly ScenarioCheckpoint[];
+  /** Simulated delay of player commands in ms; 0 means they act at once (TASK-4.5.2). */
+  readonly latencyMs: number;
   /** Schema version of the scenario file this mode was loaded from. */
   readonly scenarioSchemaVersion: number;
   readonly scenario: ScenarioDefinition;
@@ -61,6 +63,7 @@ export function modeFromScenario(s: ScenarioFile): GameMode {
     objectives: s.objectives,
     skillTags: s.skillTags,
     checkpoints: s.checkpoints ?? [],
+    latencyMs: s.latencyMs ?? 0,
     scenarioSchemaVersion: s.schemaVersion,
     scenario: engineScenario(s),
     engineOptions: engineOptions(s),

@@ -250,5 +250,47 @@
       "rejections": [],
       "finalEventDigest": "d8b856e54861d28154f2fd1baa2bf1f2f2f08c86f0cb204d73298c46ba4dafed"
     }
+  ],
+  "S08": [
+    {
+      "policy": "no action",
+      "seed": "slowlink",
+      "fills": 0,
+      "boughtUnits": 0,
+      "soldUnits": 0,
+      "finalPosition": 0,
+      "pnlMinor": 0,
+      "rejections": [],
+      "finalEventDigest": "1107da1a8f4d0841329d0e9111d8aec81ed2d0c3fba21783c823164cba246d95"
+    },
+    {
+      "policy": "ignores news",
+      "seed": "slowlink",
+      "fills": 19,
+      "boughtUnits": 19,
+      "soldUnits": 11,
+      "finalPosition": 8,
+      "pnlMinor": -80,
+      "rejections": [
+        "cancel:UNKNOWN_ORDER",
+        "cancel:UNKNOWN_ORDER",
+        "cancel:UNKNOWN_ORDER"
+      ],
+      "finalEventDigest": "ecb91f7e7b15e454fd8bcc0585acc185986e50491ac58adf93929ab66c39fcdf"
+    },
+    {
+      "policy": "reacts to news",
+      "seed": "slowlink",
+      "fills": 14,
+      "boughtUnits": 13,
+      "soldUnits": 10,
+      "finalPosition": 3,
+      "pnlMinor": -139,
+      "rejections": [
+        "cancel:UNKNOWN_ORDER",
+        "cancel:UNKNOWN_ORDER"
+      ],
+      "finalEventDigest": "74d0c8f32bdeb20bb7958619c9d88c07117d5237b32818042c67d014050de7a8"
+    }
   ]
 }

@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { modeForScenario, type GameMode } from '../features/play/modes';
 import { BALANCE_SEEDS, FIXTURES, fixtureOutcomes, IGNORES_INVENTORY, IMPROVE, JOIN, NEWS_AWARE, POLICY_LABEL, SKEWED, STALE, TIGHT, WIDE } from './scenarioFixtures';
 import { createGameAdapter } from '../app/gameAdapter';
-import { createEngine, ENGINE_VERSION, isRejection, revealRun } from '../core/sim';
+import { createEngine, ENGINE_VERSION, isRejection } from '../core/sim';
 import { startRunFromId } from '../features/play/runSetup';
 import type { OrderId, PriceTicks, Quantity } from '../core/types';
 import { summarizeReveal } from '../features/result/reveal';
@@ -78,8 +78,8 @@ describe('S04 reveal walkthrough', () => {
     const doc = readFileSync(join(import.meta.dirname, '../../docs/scenarios/S04.md'), 'utf8');
     const signed = (n: number) => `${n < 0 ? '-' : '+'}${Math.abs(n).toFixed(1)}`;
     for (const [label, policy] of [['Tight', TIGHT], ['Wide', WIDE]] as const) {
-      const reveal = revealRun(playPolicy(mode, 'informedflow', policy).state);
-      if (isRejection(reveal)) throw new Error(reveal.code);
+      const reveal = playPolicy(mode, 'informedflow', policy).reveal;
+      if (reveal === null) throw new Error('no reveal');
       const s = summarizeReveal(reveal);
       expect(doc).toContain(`| ${label} | ${s.informedFills} of ${reveal.myFills.length} | ${signed(s.informedEdge ?? 0)} | ${signed(s.otherEdge ?? 0)} |`);
       expect(reveal.privateNews).toEqual([{ at: 50_000, headline: 'Private upgrade' }]);
@@ -124,7 +124,7 @@ describe('same engine as free play (TASK-4.4.4)', () => {
 describe('balance of S05 Breaking News', () => {
   const mode = modeForScenario('S05') as GameMode;
   const runs = BALANCE_SEEDS.map((seed) => ({ seed, stale: playPolicy(mode, seed, STALE), aware: playPolicy(mode, seed, NEWS_AWARE) }));
-  const fillsAfterNews = (r: ReturnType<typeof playPolicy>) => r.result.fillCount === 0 ? 0 : createEngine(mode.engineOptions).getPlayerView(r.state).myFills.filter((f) => [40_000, 80_000].some((t) => f.at >= t && f.at < t + 10_000)).length;
+  const fillsAfterNews = (r: ReturnType<typeof playPolicy>) => r.snapshot.view.myFills.filter((f) => [40_000, 80_000].some((t) => f.at >= t && f.at < t + 10_000)).length;
 
   it('fills a quote that ignores the news in the 10 seconds after a headline, never one that reacts', () => {
     expect(runs.some((r) => fillsAfterNews(r.stale) > 0)).toBe(true);
@@ -192,6 +192,43 @@ describe('balance of S07 Rival Market Maker', () => {
     const doc = readFileSync(join(import.meta.dirname, '../../docs/scenarios/S07.md'), 'utf8');
     expect(doc).toContain(`| Joins the rival | ${losses('rivalmaker', JOIN).length} |`);
     expect(doc).toContain(`| Improves on the rival | ${losses('rivalmaker', IMPROVE).length} |`);
+  });
+});
+
+describe('balance of S08 Latency Challenge', () => {
+  const mode = modeForScenario('S08') as GameMode;
+  const instant: GameMode = { ...mode, latencyMs: 0 };
+  const headlines = [30_000, 60_000, 90_000];
+  const inDelay = (r: ReturnType<typeof playPolicy>) => r.snapshot.view.myFills.filter((f) => headlines.some((t) => f.at >= t && f.at <= t + mode.latencyMs)).length;
+  const runs = BALANCE_SEEDS.map((seed) => ({ seed, slow: playPolicy(mode, seed, NEWS_AWARE), fast: playPolicy(instant, seed, NEWS_AWARE) }));
+
+  it('delays every command by exactly 2 seconds in the app and the harness', () => {
+    expect(mode.latencyMs).toBe(2_000);
+    for (const d of runs[0]?.slow.snapshot.delivered ?? []) expect(d.dueAt - d.sentAt).toBe(2_000);
+  });
+
+  it('fills a quote after a headline only because the cancel is late: never without the delay, on most seeds with it', () => {
+    for (const r of runs) expect(inDelay(r.fast), r.seed).toBe(0);
+    expect(runs.filter((r) => inDelay(r.slow) > 0).length).toBeGreaterThan(runs.length / 2);
+  });
+
+  it('shows late cancels only with the delay, and the same player does worse with it on most seeds (not all)', () => {
+    for (const r of runs) expect(r.fast.outcome.rejections, r.seed).toEqual([]);
+    expect(runs.filter((r) => r.slow.outcome.rejections.includes('cancel:UNKNOWN_ORDER')).length).toBeGreaterThan(runs.length / 2);
+    const worse = runs.filter((r) => r.slow.outcome.pnlMinor < r.fast.outcome.pnlMinor).length;
+    expect(worse).toBeGreaterThan(runs.length / 2);
+    expect(worse).toBeLessThan(runs.length);
+  });
+
+  it('the S08 walkthrough reports the delay costs of the fixture runs', () => {
+    const doc = readFileSync(join(import.meta.dirname, '../../docs/scenarios/S08.md'), 'utf8');
+    for (const [label, policy] of [['Ignores news', STALE], ['Reacts to news', NEWS_AWARE]] as const) {
+      const r = playPolicy(mode, 'slowlink', policy);
+      const delay = debriefOf(r.snapshot, r.result, mode).delay;
+      expect(doc).toContain(`| ${label} | ${delay?.sent} | ${delay?.fillsWhileCanceling.length} | ${delay?.lateCancels} |`);
+      const fast = playPolicy(instant, 'slowlink', policy).outcome;
+      expect(doc).toContain(`${fast.fills} fills and ${fast.pnlMinor < 0 ? '-' : fast.pnlMinor > 0 ? '+' : ''}${(Math.abs(fast.pnlMinor) / 100).toFixed(2)}`);
+    }
   });
 });
 

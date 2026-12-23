@@ -11,6 +11,7 @@ import { PriceChart } from '../market/PriceChart';
 import { TradingDesk } from '../desk/TradingDesk';
 import { rememberFinishedRun } from '../result/finishedRuns';
 import { findMode, type GameMode } from './modes';
+import { OnTheWay } from './OnTheWay';
 import { RoundControls } from './RoundControls';
 import { startRunFromId, type StartedRun } from './runSetup';
 
@@ -47,7 +48,7 @@ function LiveRun({ run, mode, onRestart }: { readonly run: StartedRun; readonly 
   const { scenario } = mode;
   const durationMs = scenario.durationVirtualSec * 1_000;
   const [{ adapter, clock }] = useState(() => {
-    const created = createGameAdapter(run.api, run.state);
+    const created = createGameAdapter(run.api, run.state, { latencyMs: mode.latencyMs });
     return { adapter: created, clock: createSessionClock(created, durationMs, PRACTICE_CLOCK, browserTimer, mode.checkpoints) };
   });
   const { view, samples, events } = useSyncExternalStore(adapter.subscribe, adapter.getSnapshot);
@@ -86,6 +87,7 @@ function LiveRun({ run, mode, onRestart }: { readonly run: StartedRun; readonly 
         <div>
           <AccountPanel view={view} scenario={scenario} />
           <TradingDesk adapter={adapter} view={view} scenario={scenario} fees={mode.engineOptions.fees} />
+          <OnTheWay snapshot={adapter.getSnapshot()} />
         </div>
         <div>
           <DepthView view={view} />
