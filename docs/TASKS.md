@@ -162,7 +162,7 @@ Evidence (TASK-4.8, 2026-12-23): typecheck, lint, 993 unit tests, build, 36 brow
 - [x] **TASK-5.3** — [Quiz experience, hints and review](./tasks/TASK-5.3.md) — depends: `5.2`; `2.1`
 - [x] **TASK-5.4** — [Timed decision-making examination](./tasks/TASK-5.4.md) — depends: `5.3`; `4.1`
 - [x] **TASK-5.5** — [Mastery scoring and practice recommendations](./tasks/TASK-5.5.md) — depends: `5.3`; `3.6`
-- [ ] **TASK-5.6** — [Launch question set and grading audit](./tasks/TASK-5.6.md) — depends: `5.4`; `5.5`
+- [x] **TASK-5.6** — [Launch question set and grading audit](./tasks/TASK-5.6.md) — depends: `5.4`; `5.5`
 - [ ] **TASK-5.7** — [Assessment coverage and grader adversarial audit](./tasks/TASK-5.7.md) — depends: `5.6`; `3.7`
 
 Evidence (TASK-5.1, 2026-12-23): typecheck, lint, 1033 unit tests, build, 36 browser tests and all Python checks exit 0; see [TASK-5.1](./tasks/TASK-5.1.md).
@@ -174,6 +174,8 @@ Evidence (TASK-5.3, 2026-12-23): typecheck, lint, 1077 unit tests, build, 37 bro
 Evidence (TASK-5.4, 2026-12-23): typecheck, lint, 1084 unit tests, build, 38 browser tests and all Python checks exit 0; see [TASK-5.4](./tasks/TASK-5.4.md).
 
 Evidence (TASK-5.5, 2026-12-23): typecheck, lint, 1092 unit tests, build, 38 browser tests and all Python checks exit 0; see [TASK-5.5](./tasks/TASK-5.5.md).
+
+Evidence (TASK-5.6, 2026-12-23): typecheck, lint, 1154 unit tests, build, 38 browser tests and all Python checks exit 0; see [TASK-5.6](./tasks/TASK-5.6.md).
 
 **Phase verification:** Not run. **Phase sign-off:** Pending.
 
