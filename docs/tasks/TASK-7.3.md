@@ -4,7 +4,7 @@
 |---|---|
 | **ID** | `TASK-7.3` |
 | **Phase** | 7 — Daily challenges and community-friendly sharing |
-| **Status** | `[ ]` Pending *(see authoritative status in [TASKS.md](../TASKS.md))* |
+| **Status** | `[x]` Verified *(see authoritative status in [TASKS.md](../TASKS.md))* |
 | **Priority** | P1 v1 |
 | **Dependencies** | [TASK-7.1](./TASK-7.1.md), [TASK-3.6](./TASK-3.6.md) |
 | **Rules** | [CLAUDE.md](../../CLAUDE.md) · [RULES.md](../RULES.md) |
@@ -26,10 +26,10 @@ Give player progress without misleading global rankings.
 
 ## 3. Concrete subtasks (complete each)
 
-- [ ] **7.3.1** — Save personal best by scenario and engine version.
-- [ ] **7.3.2** — Define achievement conditions from verified local run data.
-- [ ] **7.3.3** — Show streaks with UTC date policy and reset rules.
-- [ ] **7.3.4** — Label achievements local-only rather than server-verified.
+- [x] **7.3.1** — Save personal best by scenario and engine version.
+- [x] **7.3.2** — Define achievement conditions from verified local run data.
+- [x] **7.3.3** — Show streaks with UTC date policy and reset rules.
+- [x] **7.3.4** — Label achievements local-only rather than server-verified.
 
 ## 4. Deliverables
 
@@ -40,11 +40,11 @@ Give player progress without misleading global rankings.
 
 ## 5. Acceptance criteria — **NOT optional**
 
-- [ ] Achievements cannot fire from an incomplete run.
-- [ ] Reset clears streak and personal best.
-- [ ] No regression in relevant existing code, content or routes; changes respect deterministic/local-first architecture.
-- [ ] User-visible errors (where relevant) are accurate; hidden market information stays out of the player view.
-- [ ] New behavior has concrete test coverage and can be demonstrated from a clean local checkout.
+- [x] Achievements cannot fire from an incomplete run.
+- [x] Reset clears streak and personal best.
+- [x] No regression in relevant existing code, content or routes; changes respect deterministic/local-first architecture.
+- [x] User-visible errors (where relevant) are accurate; hidden market information stays out of the player view.
+- [x] New behavior has concrete test coverage and can be demonstrated from a clean local checkout.
 
 ## 6. Test plan and evidence to collect
 
@@ -62,17 +62,12 @@ Give player progress without misleading global rankings.
 
 ## 8. Completion checkpoint and verification log
 
-**Unverified at blueprint creation — fill this only after execution.**
-
-| Field | Execution agent entry |
+| Item | Actual execution evidence |
 |---|---|
-| Implementation summary | _Pending_ |
-| Files created/modified | _Pending_ |
-| Tests and exact commands | _Not run_ |
-| Test outputs / exit codes | _Not run_ |
-| Edge cases covered | _Pending_ |
-| Documentation updated | _Pending_ |
-| Remaining risks / blockers | _Pending_ |
-| Completed date | _Pending_ |
-
-After verification, update status **in `docs/TASKS.md` first**, then reflect it here and set next eligible task in `docs/HANDOFF.md`.
+| Files changed | src/features/history/achievements.ts, HistoryPanel.tsx (new) with achievements.test.ts and HistoryPanel.test.tsx; src/features/progress/ProgressScreen.tsx; docs/SCORING.md. One commit on `main`, then this log. |
+| Commands and exit codes | `npm run typecheck`, `npm run lint`, `npm run test` (1355 tests), `npm run build`, `npm run test:e2e` (41 tests), `python scripts/check_plan.py`, `python scripts/verify_examples.py`, `python scripts/check_governance.py`, `python -m unittest discover -s scripts/tests` (58 tests), `python scripts/reference/prng_reference.py`: all exit 0 on the final run. One expectation of mine left out the separate row for an older scenario version; the code was right (different versions are different markets), so I fixed the expectation. |
+| Scenario/fixture or E2E evidence | 7.3.1: one best per scenario id, scenario version and engine version; another engine version or scenario version is a separate row; the earliest run keeps a tie. 7.3.2: each of the 8 achievements fires on its first qualifying complete run and not just below its threshold (loss of 1 cent, 4 units away, 4 scenarios); a real full session summary (120,000 ms) is complete, while one ended 1 ms early, of an unknown mode or with a mismatched scenario id is not. 7.3.3: the streak counts back from today, keeps yesterday while today is open, resets after a missed day, ignores non-daily runs; three consecutive days count in any play order. 7.3.4: the panel says the data is local and not verified by any server, not a ranking. Acceptance: incomplete runs (ended early) never set a best, earn an achievement or extend a streak (test); deleting the run history clears bests, achievements and the streak, also after reopening the store (unit test and panel test with confirmation). |
+| Security/accessibility notes | The bests table has a caption and row headers in a focusable scroll region; achievements are a list with plain-text earned or not-yet status (no color or icon alone); each debrief link names its achievement; the reset uses a labelled confirmation dialog and announces the result. |
+| Changes to contracts or ADRs | Rules documented in docs/SCORING.md "Personal bests, achievements and streaks". |
+| Remaining blockers | None. |
+| Review / completion date | 2026-12-23 |
