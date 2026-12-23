@@ -4,7 +4,7 @@
 |---|---|
 | **ID** | `TASK-4.7` |
 | **Phase** | 4 — Ten scenario packs and editor contracts |
-| **Status** | `[ ]` Pending *(see authoritative status in [TASKS.md](../TASKS.md))* |
+| **Status** | `[x]` Verified *(see authoritative status in [TASKS.md](../TASKS.md))* |
 | **Priority** | P1 v1 |
 | **Dependencies** | [TASK-4.6](./TASK-4.6.md) |
 | **Rules** | [CLAUDE.md](../../CLAUDE.md) · [RULES.md](../RULES.md) |
@@ -26,11 +26,11 @@ Prevent broken or misleading challenges.
 
 ## 3. Concrete subtasks (complete each)
 
-- [ ] **4.7.1** — Create scenario acceptance spreadsheet/Markdown matrix.
-- [ ] **4.7.2** — Run scripted conservative and aggressive policies on every seed.
-- [ ] **4.7.3** — Define baseline limits, illustrative objectives and zero guarantee of positive P&L.
-- [ ] **4.7.4** — Review fairness, playability and fail states.
-- [ ] **4.7.5** — Write contributor scenario-creation template.
+- [x] **4.7.1** — Create scenario acceptance spreadsheet/Markdown matrix.
+- [x] **4.7.2** — Run scripted conservative and aggressive policies on every seed.
+- [x] **4.7.3** — Define baseline limits, illustrative objectives and zero guarantee of positive P&L.
+- [x] **4.7.4** — Review fairness, playability and fail states.
+- [x] **4.7.5** — Write contributor scenario-creation template.
 
 ## 4. Deliverables
 
@@ -41,11 +41,11 @@ Prevent broken or misleading challenges.
 
 ## 5. Acceptance criteria — **NOT optional**
 
-- [ ] Every scenario has minimum one passing reference playthrough.
-- [ ] All hidden inputs revealed only in debrief.
-- [ ] No regression in relevant existing code, content or routes; changes respect deterministic/local-first architecture.
-- [ ] User-visible errors (where relevant) are accurate; hidden market information stays out of the player view.
-- [ ] New behavior has concrete test coverage and can be demonstrated from a clean local checkout.
+- [x] Every scenario has minimum one passing reference playthrough.
+- [x] All hidden inputs revealed only in debrief.
+- [x] No regression in relevant existing code, content or routes; changes respect deterministic/local-first architecture.
+- [x] User-visible errors (where relevant) are accurate; hidden market information stays out of the player view.
+- [x] New behavior has concrete test coverage and can be demonstrated from a clean local checkout.
 
 ## 6. Test plan and evidence to collect
 
@@ -63,17 +63,12 @@ Prevent broken or misleading challenges.
 
 ## 8. Completion checkpoint and verification log
 
-**Unverified at blueprint creation — fill this only after execution.**
-
-| Field | Execution agent entry |
+| Item | Actual execution evidence |
 |---|---|
-| Implementation summary | _Pending_ |
-| Files created/modified | _Pending_ |
-| Tests and exact commands | _Not run_ |
-| Test outputs / exit codes | _Not run_ |
-| Edge cases covered | _Pending_ |
-| Documentation updated | _Pending_ |
-| Remaining risks / blockers | _Pending_ |
-| Completed date | _Pending_ |
-
-After verification, update status **in `docs/TASKS.md` first**, then reflect it here and set next eligible task in `docs/HANDOFF.md`.
+| Files changed | src/test/scenario-acceptance.test.ts and scenario-acceptance.json (new); src/test/scenarioFixtures.ts (qaSeeds moved here); src/test/qa-seeds.test.ts; src/content/scenarios.test.ts (template test); docs/SCENARIO_ACCEPTANCE.md (new, matrix generated from runs); docs/templates/scenario-template.json (new); docs/SCENARIO_AUTHORING.md (contributor template and checklist). One commit on `main`, then this log. |
+| Commands and exit codes | `npm run typecheck`, `npm run lint`, `npm run test` (949 tests), `npm run build`, `npm run test:e2e` (36 tests), `python scripts/check_plan.py`, `python scripts/verify_examples.py`, `python scripts/check_governance.py`, `python -m unittest discover -s scripts/tests` (51 tests), `python scripts/reference/prng_reference.py`: all exit 0 on the final run. On the way: my first draft of the review said S10's aggressive player had the worst single loss; the matrix shows S03 and S04 lose more, so the row now states its fill count instead. An early version imported the QA seed list from a test file, which re-ran that file's tests inside this one; the list moved to scenarioFixtures.ts. |
+| Scenario/fixture or E2E evidence | Matrix: a conservative player (6 ticks, 1 unit, inventory band 4, cancels on news) and an aggressive one (1 tick, 3 units, no position management) played all ten scenarios on eleven seeds each (eight balance seeds plus three QA seeds), 220 runs through the game adapter. All 220 complete at the scenario length; no position ever passes its limit, and orders that would are rejected with POSITION_LIMIT or INSUFFICIENT_INVENTORY; every scenario fills each player on at least one seed. No guaranteed profit: in every scenario each player loses money on at least one seed (profitable seeds range from 1 of 11 to 10 of 11), and the test fails if that changes. Reference playthroughs: every scenario has pinned fixture runs with at least two policies and an instructor walkthrough. Hidden inputs: for each scenario a test steps a QA seed second by second and finds no private headline and no fair value in the player view or event log before the end, and no reveal before the end; after it, only S04 (reveal policy reveal_private_after_finish) returns a reveal, with its private headline, and the other nine return none. The contributor template validates and registers as a playable scenario. |
+| Security/accessibility notes | Documentation and tests only; no UI change in this task. |
+| Changes to contracts or ADRs | None. New test-only data file src/test/scenario-acceptance.json and the documentation template. |
+| Remaining blockers | None. |
+| Review / completion date | 2026-12-23 |
