@@ -1,4 +1,5 @@
 import { GAME_MODES } from '../features/play/modes';
+import { SettingsScreen } from '../features/settings/SettingsScreen';
 import type { ReactNode } from 'react';
 import { ScenariosScreen } from '../features/scenarios/ScenariosScreen';
 import { academyScreen, lessonScreen, progressScreen } from '../features/academy/screens';
@@ -106,15 +107,7 @@ export function screenFor(match: RouteMatch): ScreenContent {
     case 'stats':
       return progressScreen();
     case 'settings':
-      return {
-        heading: 'Settings',
-        body: (
-          <>
-            <p>Theme, motion and your local records.</p>
-            <Feedback tone="info">Settings are not available yet. The app follows your system theme and motion preference.</Feedback>
-          </>
-        ),
-      };
+      return { heading: 'Settings', body: <SettingsScreen /> };
     default:
       return {
         heading: route.title,

@@ -81,6 +81,8 @@ main, .site-header, .site-footer { max-width: var(--reading-max); margin: 0 auto
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
+/* The same, chosen in Settings (TASK-8.3.1). */
+html[data-motion='reduce'] *, html[data-motion='reduce'] *::before, html[data-motion='reduce'] *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 
 /* App shell navigation (TASK-2.1): wraps on narrow screens, never hidden. */
 .site-header { display: grid; gap: var(--space-2); }

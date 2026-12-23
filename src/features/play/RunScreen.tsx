@@ -5,11 +5,13 @@ import { browserTimer, createSessionClock, PRACTICE_CLOCK } from '../../app/sess
 import { hrefFor } from '../../app/routes';
 import { Button, Feedback, Panel, singleClick } from '../../shared/ui';
 import { AccountPanel } from '../account/AccountPanel';
+import { RiskAnnouncer } from '../account/RiskAnnouncer';
 import { TradeLog, type EventRequest } from '../account/TradeLog';
 import { Coach } from '../coach/Coach';
 import { DepthView } from '../market/DepthView';
 import { PriceChart } from '../market/PriceChart';
 import { DeskSummary } from '../desk/DeskSummary';
+import { DeskShortcuts } from '../settings/DeskShortcuts';
 import { TradingDesk } from '../desk/TradingDesk';
 import { saveFinishedRun } from '../runs/savedRuns';
 import { findMode, type GameMode } from './modes';
@@ -124,6 +126,7 @@ export function DeskPanels({ adapter, mode, request }: { readonly adapter: GameA
   return (
     <div ref={root}>
       <DeskSummary view={view} scenario={scenario} root={root} />
+      <RiskAnnouncer view={view} scenario={scenario} />
       <div className="desk-layout">
         <div>
           <AccountPanel view={view} scenario={scenario} />
@@ -136,6 +139,7 @@ export function DeskPanels({ adapter, mode, request }: { readonly adapter: GameA
         </div>
       </div>
       <TradeLog events={events} samples={samples} scenario={scenario} request={request} />
+      <DeskShortcuts />
     </div>
   );
 }

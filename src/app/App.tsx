@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { AppShell } from './AppShell';
 import { useCurrentRoute } from './router';
 import { notFoundScreen, screenFor } from './screens';
+import { appPreferences, applyMotion } from '../features/settings/preferences';
 
 export const APP_NAME = 'Market Maker Academy';
 
@@ -29,6 +30,14 @@ export function App() {
   useEffect(() => {
     document.title = title;
   }, [title]);
+
+  // The motion preference is a page-wide attribute the stylesheet reads (TASK-8.3.1).
+  useEffect(() => {
+    const prefs = appPreferences();
+    const apply = () => applyMotion(prefs.get());
+    apply();
+    return prefs.subscribe(apply);
+  }, []);
 
   useEffect(() => {
     if (shownPath.current !== null && shownPath.current !== path) headingRef.current?.focus();

@@ -20,8 +20,8 @@ describe('screens', () => {
     const { container } = render(<>{content.body}</>);
     expect(content.heading.length).toBeGreaterThan(2);
     expect(container.querySelector('h1')).toBeNull();
-    // Every screen except Play, the Academy, Exams and Daily (which now show real choices) shows a status message.
-    if (id !== 'play' && id !== 'learn' && id !== 'exams' && id !== 'daily') expect(screen.getAllByRole('status').length + screen.queryAllByRole('alert').length).toBeGreaterThan(0);
+    // Every screen except Play, the Academy, Exams, Daily and Settings (which now show real choices) shows a status message.
+    if (id !== 'play' && id !== 'learn' && id !== 'exams' && id !== 'daily' && id !== 'settings') expect(screen.getAllByRole('status').length + screen.queryAllByRole('alert').length).toBeGreaterThan(0);
     // Starting cash in a scenario's rules is a real number; signed amounts would be results, which no screen invents.
     expect(container.textContent).not.toMatch(/[+-]\$\s?\d|P&L|profit of|score of|rank(ed)? #?\d|sign (in|up)|log ?in|password|account required/i);
   });
