@@ -6,8 +6,9 @@ import { Button, Feedback, Panel } from '../../shared/ui';
 import { accountValue, money, signedMoney } from '../account/account';
 import { clockText } from '../market/series';
 import { parseRunId } from '../play/runSetup';
-import { findFinishedRun } from '../result/finishedRuns';
-import { recordOfRun, type ReplayRecord } from './replayRecord';
+import type { RunStore } from '../runs/runStore';
+import { useRunRecord } from '../runs/savedRuns';
+import type { ReplayRecord } from './replayRecord';
 import { buildTimeline, type ReplayFrame, type Timeline } from './timeline';
 
 export const SPEEDS = [1, 2, 4, 8] as const;
@@ -18,18 +19,15 @@ export const SPEEDS = [1, 2, 4, 8] as const;
  * then the player can scrub, step, play at a chosen speed and jump between
  * fills. Only what the player saw during the run is shown.
  */
-export function ReplayScreen({ runId, timer = browserTimer }: { readonly runId: string; readonly timer?: Timer }) {
-  const run = findFinishedRun(runId);
+export function ReplayScreen({ runId, timer = browserTimer, store }: { readonly runId: string; readonly timer?: Timer; readonly store?: RunStore }) {
+  const found = useRunRecord(runId, store);
   const parsed = parseRunId(runId);
-  const record = useMemo(() => {
-    const p = parseRunId(runId);
-    return run !== undefined && p.ok ? recordOfRun(runId, p.mode.id, run.result) : null;
-  }, [run, runId]);
-  if (record === null) {
+  if (found.status === 'loading') return <p role="status">Loading saved runs from this browser.</p>;
+  if (found.status === 'missing') {
     return (
       <>
         <Feedback tone="warning">
-          No finished run <code>{runId}</code> exists in this browser tab, so there is nothing to replay. Runs are kept only until you reload or close the page.
+          No finished or saved run <code>{runId}</code> exists in this browser, so there is nothing to replay. Saved runs are listed under My progress, where you can also import a run file.
         </Feedback>
         <ul className="screen-links">
           {parsed.ok && (
@@ -44,7 +42,7 @@ export function ReplayScreen({ runId, timer = browserTimer }: { readonly runId: 
       </>
     );
   }
-  return <RecordReplay record={record} timer={timer} />;
+  return <RecordReplay record={found.record} timer={timer} />;
 }
 
 export function RecordReplay({ record, timer = browserTimer }: { readonly record: ReplayRecord; readonly timer?: Timer }) {

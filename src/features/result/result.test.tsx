@@ -1,4 +1,6 @@
 // @vitest-environment jsdom
+import { memoryBackend } from '../../storage/backend';
+import { createRunStore } from '../runs/runStore';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import type { MarketSample } from '../../app/adapter';
@@ -110,9 +112,9 @@ describe('result screen', () => {
     expect(depth()).toBe(first);
   });
 
-  it('says what happened to a result that is gone, and offers the market again', () => {
-    render(<ResultScreen runId="classic-nothere00" />);
-    expect(screen.getByRole('status')).toHaveTextContent('kept only until you reload');
+  it('says what happened to a result that is gone, and offers the market again', async () => {
+    render(<ResultScreen runId="classic-nothere00" store={createRunStore({ backend: memoryBackend() })} />);
+    expect(await screen.findByText(/No finished or saved run/)).toHaveTextContent('Saved runs are listed under My progress');
     expect(screen.getByRole('link', { name: 'Play this market from the start' })).toHaveAttribute('href', '#/play/classic-nothere00');
   });
 });

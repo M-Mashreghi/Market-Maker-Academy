@@ -9,7 +9,7 @@ import { clockText } from '../market/series';
 import { DeskPanels } from '../play/RunScreen';
 import { RoundControls } from '../play/RoundControls';
 import { runIdFor, startRunFromId } from '../play/runSetup';
-import { rememberFinishedRun } from '../result/finishedRuns';
+import { saveFinishedRun } from '../runs/savedRuns';
 import { examMode, examRecordOf, REFERENCE_POLICY, scoreRecord, type DecisionExam, type ExamRecord, type ExamScore } from './decisionExams';
 import { timerAnnouncement } from './timerAnnouncement';
 
@@ -73,7 +73,7 @@ export function DecisionExamSession({ exam, store, timer = browserTimer }: { rea
       onFinished={(adapter) => {
         const result = adapter.finish();
         const runId = runIdFor(mode.id, exam.seed);
-        rememberFinishedRun({ runId, result, snapshot: adapter.getSnapshot(), reveal: adapter.reveal() });
+        saveFinishedRun({ runId, result, snapshot: adapter.getSnapshot(), reveal: adapter.reveal() });
         const record = examRecordOf(exam, mode, result);
         const scored = scoreRecord(record);
         if (scored.ok) store.recordQuiz(exam.id, scored.score.total);

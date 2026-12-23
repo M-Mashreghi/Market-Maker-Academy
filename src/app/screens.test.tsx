@@ -31,11 +31,12 @@ describe('screens', () => {
     ['replay', 'runId', 'Start a new run', '#/play'],
     ['lesson', 'lessonId', 'Go to the Academy', '#/learn'],
     ['exam', 'examId', 'Go to Exams', '#/exams'],
-  ])('%s names the unknown %s as text and links back', (id, param, linkName, href) => {
+  ])('%s names the unknown %s as text and links back', async (id, param, linkName, href) => {
     const match = matchRoute(hrefFor(id, { [param]: SAMPLE }));
     if (match === null) throw new Error(id);
     render(<>{screenFor(match).body}</>);
-    expect(screen.getByText(SAMPLE).tagName).toBe('CODE');
+    // Result and replay first look in the saved runs, so they answer after the store has loaded.
+    expect((await screen.findByText(SAMPLE)).tagName).toBe('CODE');
     expect(screen.getByRole('link', { name: linkName })).toHaveAttribute('href', href);
   });
 

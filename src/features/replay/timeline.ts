@@ -9,8 +9,10 @@
  * Frames hold only the public player view (what the player saw), never hidden
  * values; the debrief's separate reveal is not part of a replay.
  */
-import { createEngine, isRejection, replayTimeline, type ReplayFrame } from '../../core/sim';
-import type { DomainEvent, RunResult } from '../../core/types';
+import type { MarketSample, RunSnapshot } from '../../app/adapter';
+import { createEngine, isRejection, replayTimeline, type ReplayFrame, type RunReveal } from '../../core/sim';
+import type { DomainEvent, PublicRunView, RunResult } from '../../core/types';
+import type { FinishedRun } from '../result/finishedRuns';
 import { findMode, type GameMode } from '../play/modes';
 import type { ReplayRecord } from './replayRecord';
 
@@ -26,7 +28,7 @@ export interface FillMark {
 }
 
 export type Timeline =
-  | { readonly ok: true; readonly mode: GameMode; readonly frames: readonly ReplayFrame[]; readonly events: readonly DomainEvent[]; readonly fills: readonly FillMark[]; readonly result: RunResult }
+  | { readonly ok: true; readonly mode: GameMode; readonly frames: readonly ReplayFrame[]; readonly events: readonly DomainEvent[]; readonly fills: readonly FillMark[]; readonly result: RunResult; readonly finalView: PublicRunView; readonly reveal: RunReveal | null }
   | { readonly ok: false; readonly reason: string };
 
 const REASONS: Readonly<Record<string, string>> = {
@@ -63,7 +65,7 @@ export function buildTimeline(record: ReplayRecord, stepMs = DEFAULT_STEP_MS): T
     while ((t.frames[frameIndex]?.fillCount ?? Infinity) < number) frameIndex += 1;
     fills.push({ number, atMs: e.fill.at, frameIndex });
   }
-  return { ok: true, mode, frames: t.frames, events: t.events, fills, result: t.result };
+  return { ok: true, mode, frames: t.frames, events: t.events, fills, result: t.result, finalView: t.finalView, reveal: t.reveal };
 }
 
 /** The index of the last frame at or before `atMs` (frames are in time order). */
@@ -76,4 +78,27 @@ export function frameAt(frames: readonly ReplayFrame[], atMs: number): number {
     else hi = mid - 1;
   }
   return lo;
+}
+
+/**
+ * A finished run rebuilt from a verified record (TASK-6.6): the debrief then
+ * works for saved and imported runs. Samples are the replay frames (one per
+ * second and per action), so path measures such as the largest fall can be a
+ * little coarser than in the live debrief; fills, events, the result and the
+ * reveal are exact. Command delays are not recorded, so the delay summary is
+ * left out.
+ */
+export function finishedRunOf(record: ReplayRecord, t: Extract<Timeline, { ok: true }>): FinishedRun {
+  const samples: MarketSample[] = t.frames.map((f) => ({
+    at: f.atMs,
+    bidTicks: f.bids[0]?.priceTicks ?? null,
+    askTicks: f.asks[0]?.priceTicks ?? null,
+    lastTradeTicks: f.lastTradeTicks,
+    markTicks: f.markTicks,
+    othersTradeTicks: null,
+    cashMinor: f.portfolio.cashMinor,
+    position: f.portfolio.position,
+  }));
+  const snapshot: RunSnapshot = { view: t.finalView, samples, events: t.events, latencyMs: 0, pending: [], dropped: [], delivered: [] };
+  return { runId: record.runId, result: t.result, snapshot, reveal: t.reveal };
 }

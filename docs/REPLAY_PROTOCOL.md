@@ -19,6 +19,7 @@ A challenge share code contains scenario identifier, version and seed, not hidde
 - Reject unknown schema major versions; migrate documented minor versions only with tested migrations.
 - Recompute imported totals from authoritative events; do not trust user-provided score/cash fields.
 - Display clear invalid/rejected status; delete corrupted temporary state safely.
+- Status (TASK-6.6): run files are checked for size (4 MiB per file, 2 MiB per record), JSON, format and version, fields, checksum and then replayed; the format is in DATA_CONTRACTS.md "Saved runs and run files".
 
 ## URL and offline constraints
 Share codes may be versioned base64url-encoded small JSON with checksum and bounded length, no PII and no private learning progress. Daily game selection derives from UTC date *at app boundary* plus pinned game version and challenge salt; core never queries device time. Offline app may have inaccurate system time; label as local-device UTC day and avoid claiming global fairness.

@@ -816,6 +816,10 @@ export interface ReplayTimeline {
   readonly frames: readonly ReplayFrame[];
   /** Every player-visible event of the run, numbered as in the player view. */
   readonly events: readonly DomainEvent[];
+  /** The player view at the end, exactly as the live run showed it. */
+  readonly finalView: PublicRunView;
+  /** The post-run reveal when the scenario allows one (same as `revealRun`), else null. */
+  readonly reveal: RunReveal | null;
 }
 
 /** At most this many time-step frames, whatever the session length. */
@@ -925,7 +929,8 @@ export function replayTimeline(input: ReplayInput, stepMs: number, options: Engi
   const closed = end.status === 'finished' ? end : fromState(endInternal(end).state);
   if (closed.status !== 'finished') return corrupted;
   capture(closed, null);
-  return Object.freeze({ result: finishInternal(closed), frames: Object.freeze(frames), events: Object.freeze(events) });
+  const reveal = revealRun(closed as unknown as RunState);
+  return Object.freeze({ result: finishInternal(closed), frames: Object.freeze(frames), events: Object.freeze(events), finalView: playerView(closed), reveal: 'code' in reveal ? null : reveal });
 }
 
 // ---------------------------------------------------------------------------

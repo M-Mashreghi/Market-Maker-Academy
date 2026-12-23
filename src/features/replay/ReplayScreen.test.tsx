@@ -1,4 +1,6 @@
 // @vitest-environment jsdom
+import { memoryBackend } from '../../storage/backend';
+import { createRunStore } from '../runs/runStore';
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it } from 'vitest';
@@ -102,9 +104,9 @@ describe('replay screen (TASK-6.1.3)', () => {
     expect(within(screen.getByRole('region', { name: /^At / })).getByText('Market price')).toBeInTheDocument();
   });
 
-  it('explains an unknown run and refuses a record that does not reproduce', () => {
-    render(<ReplayScreen runId="classic-unknown001" />);
-    expect(screen.getByText(/nothing to replay/)).toBeInTheDocument();
+  it('explains an unknown run and refuses a record that does not reproduce', async () => {
+    render(<ReplayScreen runId="classic-unknown001" store={createRunStore({ backend: memoryBackend() })} />);
+    expect(await screen.findByText(/nothing to replay/)).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Play this market from the start' })).toHaveAttribute('href', '#/play/classic-unknown001');
     cleanup();
     render(<RecordReplay record={{ ...recordOfRun(runId, 'classic', played.result), finalResultDigest: 'f'.repeat(64) }} />);

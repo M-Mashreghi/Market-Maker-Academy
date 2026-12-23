@@ -8,8 +8,10 @@ import { clockText } from '../market/series';
 import { findMode, type GameMode } from '../play/modes';
 import { parseRunId } from '../play/runSetup';
 import { debriefOf, type Debrief } from './debrief';
-import { findFinishedRun, listFinishedRuns, type FinishedRun } from './finishedRuns';
-import { BenchmarkPanel, ComparePanel, SharePanel } from './ResultPanels';
+import { listFinishedRuns, type FinishedRun } from './finishedRuns';
+import { appRuns, type RunStore } from '../runs/runStore';
+import { restoreRun, useFinishedRun } from '../runs/savedRuns';
+import { BenchmarkPanel, candidateOf, ComparePanel, SharePanel, type CompareCandidate } from './ResultPanels';
 import { AccountChart } from '../analytics/AccountChart';
 import { compareWithBenchmarks } from '../benchmark/bots';
 import { RevealPanel } from './RevealPanel';
@@ -19,15 +21,16 @@ import { DiagnosesPanel } from '../analytics/DiagnosesPanel';
 import { diagnose, diagnosticInputOfRun } from '../analytics/diagnostics';
 
 /** Debrief of a finished run (TASK-2.7.4). */
-export function ResultScreen({ runId }: { readonly runId: string }) {
-  const run = findFinishedRun(runId);
+export function ResultScreen({ runId, store }: { readonly runId: string; readonly store?: RunStore }) {
+  const found = useFinishedRun(runId, store);
   const parsed = parseRunId(runId);
-  if (run === undefined || !parsed.ok) {
+  if (found.status === 'loading') return <p role="status">Loading saved runs from this browser.</p>;
+  if (found.status === 'invalid') return <Feedback tone="error">The saved run <code>{runId}</code> cannot be shown: {found.reason}</Feedback>;
+  if (found.status === 'missing' || !parsed.ok) {
     return (
       <>
         <Feedback tone="warning">
-          No finished run <code>{runId}</code> exists in this browser tab. Results are kept only until you reload or
-          close the page.
+          No finished or saved run <code>{runId}</code> exists in this browser. Saved runs are listed under My progress, where you can also import a run file.
         </Feedback>
         <ul className="screen-links">
           {parsed.ok && (
@@ -43,13 +46,19 @@ export function ResultScreen({ runId }: { readonly runId: string }) {
     );
   }
   const mode = findMode(parsed.mode.id) as GameMode;
-  return <DebriefView run={run} mode={mode} />;
+  return (
+    <>
+      {found.restored && <Feedback tone="info">This debrief was rebuilt from a saved run by replaying its recorded actions; every digest matched. Path measures use one-second steps, so the largest fall can differ slightly from the live debrief.</Feedback>}
+      <DebriefView run={found.run} mode={mode} store={store} />
+    </>
+  );
 }
 
-function DebriefView({ run, mode }: { readonly run: FinishedRun; readonly mode: GameMode }) {
+function DebriefView({ run, mode, store = appRuns() }: { readonly run: FinishedRun; readonly mode: GameMode; readonly store?: RunStore | undefined }) {
   const d = useMemo(() => debriefOf(run.snapshot, run.result, mode), [run, mode]);
   const diagnoses = useMemo(() => diagnose(diagnosticInputOfRun(run.snapshot.events, run.snapshot.samples, run.result, mode.scenario)), [run, mode]);
   const benchmark = useMemo(() => compareWithBenchmarks(mode, { events: run.snapshot.events, samples: run.snapshot.samples, result: run.result }), [run, mode]);
+  const candidates = useMemo(() => compareCandidates(run, store), [run, store]);
   const metrics = useMemo(() => metricsOfRun(run.snapshot.events, run.snapshot.samples, run.result, mode.scenario), [run, mode]);
   const { result } = d;
   const { view, samples, events } = run.snapshot;
@@ -100,7 +109,7 @@ function DebriefView({ run, mode }: { readonly run: FinishedRun; readonly mode: 
       <PriceChart samples={samples} durationMs={durationMs} initialTicks={scenario.asset.initialMidTicks} myOrders={view.myOrders} myFills={view.myFills} />
       <AccountChart curve={metrics.equityCurve} fills={d.rows} durationMs={result.endedAtMs} startEquityMinor={scenario.portfolio.initialCashMinor + scenario.portfolio.initialInventory * scenario.asset.initialMidTicks * scenario.asset.tickValueMinor} startInventory={scenario.portfolio.initialInventory} />
       <TradeLog events={events} samples={samples} scenario={scenario} />
-      <ComparePanel run={run} mode={mode} others={listFinishedRuns().filter((r) => r.runId !== run.runId)} />
+      <ComparePanel run={run} mode={mode} others={candidates} />
       <SharePanel run={run} mode={mode} />
       <Panel title="Run record">
         <dl className="mode-facts">
@@ -266,4 +275,25 @@ function Measures({ d, max }: { readonly d: Debrief; readonly max: number }) {
       </div>
     </Panel>
   );
+}
+
+/** Runs of this tab first, then saved runs not already listed (rebuilt only when chosen). */
+function compareCandidates(run: FinishedRun, store: RunStore): CompareCandidate[] {
+  const live = listFinishedRuns().filter((r) => r.runId !== run.runId);
+  const saved = store
+    .list()
+    .filter((r) => r.runId !== run.runId && !live.some((l) => l.runId === r.runId))
+    .map((r): CompareCandidate => {
+      const parsed = parseRunId(r.runId);
+      return {
+        runId: r.runId,
+        label: `${parsed.ok ? parsed.mode.title : r.scenarioId}, seed ${r.seed} (saved run)`,
+        rules: r,
+        load: () => {
+          const restored = restoreRun(r);
+          return restored.ok ? restored.run : { error: restored.reason };
+        },
+      };
+    });
+  return [...live.map(candidateOf), ...saved];
 }

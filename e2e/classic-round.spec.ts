@@ -76,6 +76,7 @@ test('a new guest plays a full Classic session and reads the debrief', async ({ 
 
   await page.goto('/#/result/classic-00010f10ffab');
   await page.reload();
-  await expect(page.getByText(/kept only until you reload/)).toBeVisible();
+  // The run was saved in the browser, so after a reload the debrief is rebuilt from its record (TASK-6.6).
+  await expect(page.getByText(/rebuilt from a saved run by replaying its recorded actions; every digest matched/)).toBeVisible();
   expect(errors).toEqual([]);
 });

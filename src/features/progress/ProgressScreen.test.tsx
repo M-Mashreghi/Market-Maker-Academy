@@ -109,7 +109,7 @@ describe('my progress screen', () => {
     const store = createMemoryProgress();
     await store.ready;
     render(<ProgressScreen academy={academy} store={store} />);
-    expect(screen.getByText(/does not allow saving/)).toBeInTheDocument();
+    expect(screen.getByText(/your progress lasts only until this tab closes/)).toBeInTheDocument();
   });
 });
 

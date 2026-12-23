@@ -12,7 +12,7 @@ import { findMode } from '../play/modes';
 import { recordOfRun } from '../replay/replayRecord';
 import { buildTimeline } from '../replay/timeline';
 import type { FinishedRun } from './finishedRuns';
-import { BenchmarkPanel, ComparePanel, SharePanel, shareText } from './ResultPanels';
+import { BenchmarkPanel, candidateOf, ComparePanel, SharePanel, shareText } from './ResultPanels';
 
 afterEach(cleanup);
 const mode = findMode('classic');
@@ -36,14 +36,14 @@ describe('results panels (TASK-6.5)', () => {
 
   it('compares two runs of the same rules, and refuses other engine or scenario versions with the reason (6.5.2)', async () => {
     const user = userEvent.setup();
-    render(<ComparePanel run={a} mode={mode} others={[b]} />);
+    render(<ComparePanel run={a} mode={mode} others={[candidateOf(b)]} />);
     await user.selectOptions(screen.getByLabelText('Run to compare'), b.runId);
     const table = screen.getByRole('table', { name: 'This run against the chosen run' });
     expect(within(table).getByRole('rowheader', { name: 'Fills' }).closest('tr')).toHaveTextContent(`Fills${a.result.fillCount}${b.result.fillCount}`);
     expect(screen.getByText(/different seeds/)).toBeInTheDocument();
     cleanup();
     const old: FinishedRun = { ...b, runId: 'classic-old000001', result: { ...b.result, engineVersion: '0.2.0' } };
-    render(<ComparePanel run={a} mode={mode} others={[old]} />);
+    render(<ComparePanel run={a} mode={mode} others={[candidateOf(old)]} />);
     fireEvent.change(screen.getByLabelText('Run to compare'), { target: { value: old.runId } });
     expect(screen.getByText(/These runs cannot be compared\. These runs used different engine versions \(0\.3\.0 and 0\.2\.0\)/)).toBeInTheDocument();
     expect(screen.queryByRole('table')).toBeNull();
@@ -52,7 +52,7 @@ describe('results panels (TASK-6.5)', () => {
     expect(compatibility(a.result, a.result)).toEqual({ ok: true, sameSeed: true });
     cleanup();
     render(<ComparePanel run={a} mode={mode} others={[]} />);
-    expect(screen.getByText(/Finish another run in this tab/)).toBeInTheDocument();
+    expect(screen.getByText(/Finish or import another run/)).toBeInTheDocument();
   });
 
   it('equity and position charts step through fills by keyboard, with a table of the same facts (6.5.3)', async () => {

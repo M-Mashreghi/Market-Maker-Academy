@@ -6,6 +6,8 @@ import { masteryText, MIN_ITEMS, MIN_WEIGHT, reviewSuggestions, skillMastery } f
 import { DECISION_EXAMS } from '../exams/decisionExams';
 import { appProgress, statusOf, type ProgressStore, type StorageState } from '../../content/progress';
 import { Button, Feedback } from '../../shared/ui';
+import type { RunStore } from '../runs/runStore';
+import { SavedRunsPanel } from '../runs/SavedRunsPanel';
 
 const STORAGE_TEXT: Readonly<Record<StorageState, { tone: 'info' | 'warning'; text: string }>> = {
   loading: { tone: 'info', text: 'Loading your saved progress from this browser.' },
@@ -29,7 +31,7 @@ function download(store: ProgressStore): void {
 }
 
 /** Lessons, skills, storage notice, export and reset (TASK-3.6.3). */
-export function ProgressScreen({ academy, store = appProgress(), save = download }: { readonly academy: Academy; readonly store?: ProgressStore; readonly save?: (store: ProgressStore) => void }) {
+export function ProgressScreen({ academy, store = appProgress(), save = download, runs }: { readonly academy: Academy; readonly store?: ProgressStore; readonly save?: (store: ProgressStore) => void; readonly runs?: RunStore }) {
   useSyncExternalStore(store.subscribe, store.version);
   const [confirming, setConfirming] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
@@ -110,8 +112,9 @@ export function ProgressScreen({ academy, store = appProgress(), save = download
           </ul>
         )}
       </section>
+      {runs === undefined ? <SavedRunsPanel /> : <SavedRunsPanel store={runs} />}
       <section aria-labelledby="progress-data">
-        <h2 id="progress-data">Your data</h2>
+        <h2 id="progress-data">Your learning data</h2>
         <p>Progress is a small record of the lesson sections you read and your answers to check questions. Export it to keep a copy, or reset to delete it.</p>
         <p className="lab-inputs">
           <Button variant="secondary" onClick={() => save(store)}>

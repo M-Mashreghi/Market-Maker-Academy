@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { hrefFor } from '../../app/routes';
 import { Button, Feedback, Panel } from '../../shared/ui';
 import { money, signedMoney } from '../account/account';
-import { compatibility } from '../analytics/compare';
+import { compatibility, type RunRules } from '../analytics/compare';
 import { metricsOfRun } from '../analytics/fromRun';
 import type { BenchmarkComparison, ScoreVector } from '../benchmark/bots';
 import { clockText } from '../market/series';
@@ -55,27 +55,38 @@ export function BenchmarkPanel({ comparison }: { readonly comparison: BenchmarkC
   );
 }
 
+/** A run that can be offered for comparison; saved runs are rebuilt only when chosen. */
+export interface CompareCandidate {
+  readonly runId: string;
+  readonly label: string;
+  readonly rules: RunRules;
+  readonly load: () => FinishedRun | { readonly error: string };
+}
+
+export function candidateOf(r: FinishedRun): CompareCandidate {
+  const parsed = parseRunId(r.runId);
+  return { runId: r.runId, label: `${parsed.ok ? parsed.mode.title : r.result.scenarioId}, seed ${r.result.seed} (${signedMoney(r.result.valuation.pnlMinor)})`, rules: r.result, load: () => r };
+}
+
 /** Two finished runs side by side, only when they ran the same rules (TASK-6.5.2). */
-export function ComparePanel({ run, mode, others }: { readonly run: FinishedRun; readonly mode: GameMode; readonly others: readonly FinishedRun[] }) {
+export function ComparePanel({ run, mode, others }: { readonly run: FinishedRun; readonly mode: GameMode; readonly others: readonly CompareCandidate[] }) {
   const [otherId, setOtherId] = useState('');
-  const other = others.find((o) => o.runId === otherId);
-  const check = other === undefined ? null : compatibility(run.result, other.result);
+  const candidate = others.find((o) => o.runId === otherId);
+  const check = candidate === undefined ? null : compatibility(run.result, candidate.rules);
+  const loaded = useMemo(() => (candidate === undefined || check === null || !check.ok ? null : candidate.load()), [candidate, check]);
+  const other = loaded !== null && 'runId' in loaded ? loaded : undefined;
   const pair = useMemo(() => {
-    if (other === undefined || check === null || !check.ok) return null;
+    if (other === undefined) return null;
     const m = (r: FinishedRun) => metricsOfRun(r.snapshot.events, r.snapshot.samples, r.result, mode.scenario);
     return [m(run), m(other)] as const;
-  }, [run, other, check, mode]);
+  }, [run, other, mode]);
   if (others.length === 0) {
     return (
       <Panel title="Compare with another run">
-        <p>Finish another run in this tab to compare it with this one. Runs are kept until you reload or close the page.</p>
+        <p>Finish or import another run to compare it with this one. Saved runs are listed under My progress.</p>
       </Panel>
     );
   }
-  const labelOf = (r: FinishedRun) => {
-    const parsed = parseRunId(r.runId);
-    return `${parsed.ok ? parsed.mode.title : r.result.scenarioId}, seed ${r.result.seed} (${signedMoney(r.result.valuation.pnlMinor)})`;
-  };
   return (
     <Panel title="Compare with another run">
       <p>
@@ -83,11 +94,12 @@ export function ComparePanel({ run, mode, others }: { readonly run: FinishedRun;
         <select id="compare-run" value={otherId} onChange={(e) => setOtherId(e.target.value)}>
           <option value="">Choose a finished run</option>
           {others.map((o) => (
-            <option key={o.runId} value={o.runId}>{labelOf(o)}</option>
+            <option key={o.runId} value={o.runId}>{o.label}</option>
           ))}
         </select>
       </p>
       {check !== null && !check.ok && <Feedback tone="warning">These runs cannot be compared. {check.reason}</Feedback>}
+      {loaded !== null && 'error' in loaded && <Feedback tone="error">The chosen saved run cannot be shown: {loaded.error}</Feedback>}
       {check !== null && check.ok && pair !== null && other !== undefined && (
         <>
           {!check.sameSeed && <p className="muted">The two runs used different seeds, so the market itself was different: compare habits, not exact amounts.</p>}

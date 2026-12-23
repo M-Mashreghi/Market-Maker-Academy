@@ -89,7 +89,7 @@ test('progress is saved in the browser, survives a reload and can be reset', asy
   await page.reload();
   await page.goto('/#/stats');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('My progress');
-  await expect(page.getByText(/saved in this browser \(IndexedDB\)/)).toBeVisible();
+  await expect(page.getByText(/Your progress is saved in this browser \(IndexedDB\)/)).toBeVisible();
   const row = page.getByRole('row', { name: /^Probability/ });
   await expect(row).toContainText('1 of');
   await page.getByRole('button', { name: 'Reset progress' }).click();

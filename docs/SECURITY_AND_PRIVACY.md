@@ -3,6 +3,8 @@
 ## Offline/local-first commitments
 The v1 site requires no account, cookies for tracking, cloud user database, remote analytics, broker keys or external model service. All user progress and runs remain in-browser unless exported/shared by user action. Provide export and delete controls; document browser storage expiration/incognito limits.
 
+**No server upload (TASK-6.6.5).** The app makes no network request with player data: there is no upload endpoint, no account and no sync. Learning progress and the last 20 finished runs are saved only in this browser's IndexedDB (or in memory for the tab when the browser refuses storage, for example in a private window, and the screen says so). Data leaves the device only when the player downloads a file or copies a share summary themselves. My progress offers per-run download and delete, "Download all saved runs", "Delete all saved runs" (with confirmation), and export and reset of learning progress. Browsers may clear site storage under pressure or in private windows; download a run to keep it.
+
 ## Threat model
 - **Malicious scenario JSON:** huge/unbounded values, injected HTML, JavaScript strings, extreme event counts. Mitigate with strict schema and resource budgets; never evaluate code from JSON.
 - **Forged score links:** local results and URL query params can be edited. Never display them as verified global rankings.
