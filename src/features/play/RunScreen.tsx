@@ -9,6 +9,7 @@ import { TradeLog, type EventRequest } from '../account/TradeLog';
 import { Coach } from '../coach/Coach';
 import { DepthView } from '../market/DepthView';
 import { PriceChart } from '../market/PriceChart';
+import { DeskSummary } from '../desk/DeskSummary';
 import { TradingDesk } from '../desk/TradingDesk';
 import { saveFinishedRun } from '../runs/savedRuns';
 import { findMode, type GameMode } from './modes';
@@ -119,8 +120,10 @@ export function DeskPanels({ adapter, mode, request }: { readonly adapter: GameA
   const { view, samples, events } = useSyncExternalStore(adapter.subscribe, adapter.getSnapshot);
   const { scenario } = mode;
   const durationMs = scenario.durationVirtualSec * 1_000;
+  const root = useRef<HTMLDivElement>(null);
   return (
-    <>
+    <div ref={root}>
+      <DeskSummary view={view} scenario={scenario} root={root} />
       <div className="desk-layout">
         <div>
           <AccountPanel view={view} scenario={scenario} />
@@ -133,6 +136,6 @@ export function DeskPanels({ adapter, mode, request }: { readonly adapter: GameA
         </div>
       </div>
       <TradeLog events={events} samples={samples} scenario={scenario} request={request} />
-    </>
+    </div>
   );
 }

@@ -29,7 +29,8 @@ for (const [name, hash] of [
       await page.goto('/#/play/classic-00010f10ffab');
       await page.getByRole('button', { name: 'End session' }).click();
       await page.getByRole('button', { name: 'Yes, end it now' }).click();
-      await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+      await page.getByRole('link', { name: 'See your debrief' }).click();
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText('Debrief');
     } else {
       await page.goto(`/${hash}`);
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
