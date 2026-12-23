@@ -182,3 +182,24 @@ describe('check questions of every type (TASK-5.1)', () => {
     expect(screen.getByRole('status')).toHaveTextContent('Correct. You chose all 2 right answers and nothing else.');
   });
 });
+
+describe('mastery on my progress (TASK-5.5)', () => {
+  it('separates not attempted, not enough evidence and low scores, and links lessons to review', () => {
+    const store = createMemoryProgress();
+    store.recordAttempt('Q003', true);
+    for (const q of ['Q012', 'Q013']) store.recordAttempt(q, false);
+    store.recordAttempt('Q011', true);
+    render(<ProgressScreen academy={academy} store={store} save={() => undefined} />);
+    const row = (name: string) => screen.getByRole('rowheader', { name }).closest('tr') as HTMLElement;
+    expect(row('Order book')).toHaveTextContent('Needs review: 43% from 4 of 8 items');
+    expect(row('Liquidity')).toHaveTextContent('Not enough evidence yet (1 of 2 items tried)');
+    expect(row('Research')).toHaveTextContent('Not attempted yet (0 of 3 items)');
+    const review = screen.getByRole('region', { name: 'Review next' });
+    expect(within(review).getAllByRole('link').map((a) => a.getAttribute('href'))).toEqual(['#/learn/L11', '#/learn/L12']);
+  });
+
+  it('says plainly when there is nothing to review yet', () => {
+    render(<ProgressScreen academy={academy} store={createMemoryProgress()} save={() => undefined} />);
+    expect(screen.getByRole('region', { name: 'Review next' })).toHaveTextContent('Nothing to review yet. Answer check questions or take a quiz to find your weaker skills.');
+  });
+});

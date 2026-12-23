@@ -19,6 +19,8 @@ export interface DecisionExam {
   /** Fixed, so every candidate faces the same market. */
   readonly seed: string;
   readonly goal: string;
+  /** Skills this exam gives evidence for (TASK-5.5). */
+  readonly skillTags: readonly string[];
 }
 
 export const DECISION_EXAMS: readonly DecisionExam[] = [
@@ -28,6 +30,7 @@ export const DECISION_EXAMS: readonly DecisionExam[] = [
     modeId: 'inventory',
     seed: 'examinventory01',
     goal: 'Make a two-sided market for the whole session while keeping your position small.',
+    skillTags: ['inventory', 'risk', 'quotes'],
   },
   {
     id: 'decision-news',
@@ -35,6 +38,7 @@ export const DECISION_EXAMS: readonly DecisionExam[] = [
     modeId: 'news',
     seed: 'examnews000001',
     goal: 'Keep quoting, react to the headline without taking a large position, and protect your equity.',
+    skillTags: ['news', 'risk', 'quotes'],
   },
 ];
 
