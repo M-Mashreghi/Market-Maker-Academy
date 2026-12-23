@@ -30,6 +30,7 @@ All routes are hash paths (`#/...`) so the static build works from any sub-path 
 | `#/exams/:examId` | exam | Exam session | answer, submit and see deterministic grading with per-question review | invalid numeric answer rejected with the accepted format | v0.5 |
 | `#/replay/:runId` | replay | Replay | step, pause and scrub events and inspect each fill; digest matches the original | damaged/mismatched import rejected naming the field | v0.7 |
 | `#/daily` | challenge | Daily challenge | play the UTC-day seeded challenge and copy a self-reported, unverified share code | cross-midnight change labeled; no global leaderboard | v1 |
+| `#/challenge/:code` | challenge | Challenge | open a shared challenge link and play the same scenario and seed; the link carries no score | mistyped, changed or unknown code refused with the reason | v1 |
 | `#/stats` | stats | My progress | see local history, mastery and personal bests stored only in this browser | no history: explain how to create some, no placeholder numbers | v1 |
 | `#/settings` | settings | Settings | change theme and motion preferences; export, import and delete local records | storage unavailable: explain guest-only fallback | v1 |
 | anything else | - | Not found | return home or to the nearest section | always shows links to Home and Play | v0.1 |

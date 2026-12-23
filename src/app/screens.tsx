@@ -7,6 +7,7 @@ import { PlayScreen } from '../features/play/PlayScreen';
 import { RunScreen } from '../features/play/RunScreen';
 import { ReplayScreen } from '../features/replay/ReplayScreen';
 import { DailyScreen } from '../features/daily/DailyScreen';
+import { ChallengeScreen } from '../features/daily/ChallengeScreen';
 import { ResultScreen } from '../features/result/ResultScreen';
 import { Feedback, Panel } from '../shared/ui';
 import { hrefFor, type RouteMatch } from './routes';
@@ -100,6 +101,8 @@ export function screenFor(match: RouteMatch): ScreenContent {
       return { heading: 'Replay', body: <ReplayScreen runId={params.runId ?? ''} /> };
     case 'daily':
       return { heading: 'Daily challenge', body: <DailyScreen /> };
+    case 'challenge':
+      return { heading: 'Challenge', body: <ChallengeScreen code={params.code ?? ''} /> };
     case 'stats':
       return progressScreen();
     case 'settings':

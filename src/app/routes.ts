@@ -152,6 +152,17 @@ export const ROUTES: readonly RouteSpec[] = [
     requiresAccount: false,
   },
   {
+    id: 'challenge',
+    pattern: '/challenge/:code',
+    area: 'challenge',
+    title: 'Challenge',
+    success: 'Open a shared challenge link and play the same market (scenario and seed); the link carries no score.',
+    emptyState: 'A mistyped, changed or unknown code is refused with the reason and a link to the daily challenge.',
+    scope: 'v1',
+    inPrimaryNav: false,
+    requiresAccount: false,
+  },
+  {
     id: 'stats',
     pattern: '/stats',
     area: 'stats',

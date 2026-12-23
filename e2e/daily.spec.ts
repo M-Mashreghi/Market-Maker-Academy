@@ -18,3 +18,20 @@ test("the daily challenge follows the device's UTC day, and a finished one stays
   await expect(row).toContainText('Inventory Trap');
   await expect(row.getByRole('link', { name: 'Play again' })).toHaveAttribute('href', '#/play/inventory-d202612244548d4');
 });
+
+test('a challenge link from the daily page opens the same market in a fresh browser, and a changed link is refused', async ({ page, browser }) => {
+  await page.clock.setFixedTime(new Date('2026-12-24T12:00:00Z'));
+  await page.goto('/#/daily');
+  const link = await page.getByLabel('Challenge link for 2026-12-24').inputValue();
+  expect(link).toMatch(/#\/challenge\/c1_inventory_1_d202612244548d4_[0-9a-f]{6}$/);
+
+  const other = await browser.newPage();
+  await other.goto(link);
+  await expect(other.getByRole('heading', { name: 'Inventory Trap' })).toBeVisible();
+  await expect(other.getByText(/carries no score, name or progress/)).toBeVisible();
+  await other.getByRole('link', { name: 'Play this challenge' }).click();
+  await expect(other).toHaveURL(/#\/play\/inventory-d202612244548d4$/);
+  await other.goto(link.replace('d202612244548d4', 'd202612244548d5'));
+  await expect(other.getByText(/This code was mistyped or changed/)).toBeVisible();
+  await other.close();
+});

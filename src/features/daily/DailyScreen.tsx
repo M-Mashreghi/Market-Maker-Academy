@@ -4,6 +4,8 @@ import { Feedback, Panel } from '../../shared/ui';
 import { signedMoney } from '../account/account';
 import { appHistory, type HistoryStore, type RunSummary } from '../history/historyStore';
 import { DIFFICULTY_LABEL, sessionLength } from '../play/modes';
+import { CopyField } from '../share/CopyField';
+import { challengeCode, challengeLink, currentPageUrl } from './challengeCode';
 import { addDays, dailyChallenge, dailyStatus, FIRST_DAILY_DAY, utcDayOf, type DailyChallenge } from './daily';
 
 const hoursLeft = (ms: number) => {
@@ -27,6 +29,7 @@ function ChallengeCard({ challenge, label, history }: { readonly challenge: Dail
       <p>
         <a className="ui-button ui-button--primary" href={hrefFor('play-run', { runId: challenge.runId })}>{label}</a>
       </p>
+      <CopyField label={`Challenge link for ${challenge.day}`} value={challengeLink(currentPageUrl(), challengeCode(mode.id, challenge.scenarioVersion, challenge.seed))} />
       <p>
         {best === null
           ? 'You have not finished this challenge in this browser.'

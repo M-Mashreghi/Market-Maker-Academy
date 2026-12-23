@@ -80,8 +80,10 @@ describe('results panels (TASK-6.5)', () => {
     const text = screen.getByLabelText('Summary text');
     expect(text).toHaveValue(shareText(a, mode, { includeSeed: false, includeDetails: false }));
     expect((text as HTMLTextAreaElement).value).toContain('Local, unverified personal result; not a ranking.');
-    await user.click(screen.getByLabelText(/The seed/));
+    await user.click(screen.getByLabelText(/A challenge link with the seed/));
     expect((text as HTMLTextAreaElement).value).toContain(`seed ${a.result.seed}`);
+    // The link opens the same market through a checked challenge code (TASK-7.2).
+    expect((text as HTMLTextAreaElement).value).toMatch(new RegExp(`#/challenge/c1_classic_${mode.scenario.version}_${a.result.seed}_[0-9a-f]{6}$`, 'm'));
     await user.click(screen.getByRole('button', { name: 'Copy summary' }));
     expect(copy).toHaveBeenCalledWith((text as HTMLTextAreaElement).value);
     expect(await screen.findByText('Copied.')).toBeInTheDocument();
