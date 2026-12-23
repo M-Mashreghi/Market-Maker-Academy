@@ -44,6 +44,15 @@ test('a new guest plays a full Classic session and reads the debrief', async ({ 
   await expect(page.getByRole('region', { name: 'Fill table' }).getByRole('row')).toHaveCount(fills);
   await expect(page.getByRole('list', { name: 'Events, newest first' }).getByRole('listitem').first()).toContainText(`Event ${lastEvent}`);
 
+  // Results (TASK-6.5): benchmark rows, event-linked charts and a private-by-default summary.
+  await expect(page.getByRole('table', { name: /not added into one score/ }).getByRole('rowheader')).toHaveText(['You', 'No action', 'Fixed-spread bot', 'Inventory-aware bot']);
+  const steps = page.getByRole('slider', { name: 'Step through your fills on the equity and position charts' });
+  await steps.focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(steps).toHaveAttribute('aria-valuetext', new RegExp(`^Fill 1 of ${fills - 1}, event \\d+, at `));
+  await expect(page.getByLabel('Summary text')).not.toHaveValue(/00010f10ffab/);
+  await expect(page.getByLabel('Summary text')).toHaveValue(/Local, unverified personal result/);
+
   // Replay (TASK-6.1.3): re-simulated, verified, and ending on the same account.
   await page.getByRole('link', { name: 'Watch the replay' }).click();
   await expect(page).toHaveURL(/#\/replay\/classic-00010f10ffab$/);

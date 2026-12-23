@@ -259,3 +259,12 @@ body { overflow-wrap: break-word; }
 .replay-speed label { display: inline-flex; align-items: center; gap: var(--space-1); min-block-size: 2.75rem; }
 .replay-fills { display: flex; flex-wrap: wrap; gap: var(--space-2); list-style: none; padding: 0; }
 .replay-fills [aria-current='step'] { outline: 3px solid var(--color-focus, currentColor); }
+
+/* Account charts (TASK-6.5.3) */
+.account-chart { margin: 0 0 var(--space-2); }
+.account-chart figcaption { font-size: var(--text-sm); color: var(--color-text-muted); }
+.chart__fill--selected { stroke: var(--color-focus); stroke-width: 3; }
+.key--start { border-color: var(--color-text-muted); border-style: dashed; }
+.share-options { display: grid; gap: var(--space-2); border: 0; padding: 0; margin: 0 0 var(--space-3); }
+.share-options label { display: flex; gap: var(--space-2); align-items: center; min-block-size: 2.75rem; }
+.share-text { display: block; inline-size: 100%; max-inline-size: 40rem; font: inherit; }

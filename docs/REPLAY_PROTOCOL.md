@@ -27,3 +27,5 @@ Share codes may be versioned base64url-encoded small JSON with checksum and boun
 - “Local, unverified personal best” for personal results.
 - “Community-shared result; not independently verified” for imported score cards.
 - “Benchmark comparison uses the same exogenous scenario seed; fills may differ by strategy.”
+
+Status (TASK-6.5): the debrief compares the run with no action and two reference bots on the same seed and end time (with the benchmark disclosure above), compares two finished runs only when scenario id, scenario version and engine version match (otherwise it names the difference), and offers a plain-text summary that is copied, never uploaded. The summary leaves out the seed and trade details unless the player ticks them and always ends with "Local, unverified personal result; not a ranking."

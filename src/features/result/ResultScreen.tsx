@@ -8,7 +8,10 @@ import { clockText } from '../market/series';
 import { findMode, type GameMode } from '../play/modes';
 import { parseRunId } from '../play/runSetup';
 import { debriefOf, type Debrief } from './debrief';
-import { findFinishedRun, type FinishedRun } from './finishedRuns';
+import { findFinishedRun, listFinishedRuns, type FinishedRun } from './finishedRuns';
+import { BenchmarkPanel, ComparePanel, SharePanel } from './ResultPanels';
+import { AccountChart } from '../analytics/AccountChart';
+import { compareWithBenchmarks } from '../benchmark/bots';
 import { RevealPanel } from './RevealPanel';
 import { metricsOfRun } from '../analytics/fromRun';
 import { MetricsPanel } from '../analytics/MetricsPanel';
@@ -46,6 +49,7 @@ export function ResultScreen({ runId }: { readonly runId: string }) {
 function DebriefView({ run, mode }: { readonly run: FinishedRun; readonly mode: GameMode }) {
   const d = useMemo(() => debriefOf(run.snapshot, run.result, mode), [run, mode]);
   const diagnoses = useMemo(() => diagnose(diagnosticInputOfRun(run.snapshot.events, run.snapshot.samples, run.result, mode.scenario)), [run, mode]);
+  const benchmark = useMemo(() => compareWithBenchmarks(mode, { events: run.snapshot.events, samples: run.snapshot.samples, result: run.result }), [run, mode]);
   const metrics = useMemo(() => metricsOfRun(run.snapshot.events, run.snapshot.samples, run.result, mode.scenario), [run, mode]);
   const { result } = d;
   const { view, samples, events } = run.snapshot;
@@ -89,11 +93,15 @@ function DebriefView({ run, mode }: { readonly run: FinishedRun; readonly mode: 
       <Measures d={d} max={scenario.portfolio.maxAbsInventory} />
       <Sources d={d} />
       <MetricsPanel metrics={metrics} />
+      <BenchmarkPanel comparison={benchmark} />
       <Objectives d={d} mode={mode} />
       {d.chapters.length > 0 && <Chapters d={d} />}
       {run.reveal !== null && <RevealPanel reveal={run.reveal} informedTrader={scenario.agents.some((a) => a.type === 'informed_trader')} />}
       <PriceChart samples={samples} durationMs={durationMs} initialTicks={scenario.asset.initialMidTicks} myOrders={view.myOrders} myFills={view.myFills} />
+      <AccountChart curve={metrics.equityCurve} fills={d.rows} durationMs={result.endedAtMs} startEquityMinor={scenario.portfolio.initialCashMinor + scenario.portfolio.initialInventory * scenario.asset.initialMidTicks * scenario.asset.tickValueMinor} startInventory={scenario.portfolio.initialInventory} />
       <TradeLog events={events} samples={samples} scenario={scenario} />
+      <ComparePanel run={run} mode={mode} others={listFinishedRuns().filter((r) => r.runId !== run.runId)} />
+      <SharePanel run={run} mode={mode} />
       <Panel title="Run record">
         <dl className="mode-facts">
           <Fact name="Scenario">{result.scenarioId}, version {result.scenarioVersion}</Fact>

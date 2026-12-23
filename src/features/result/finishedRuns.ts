@@ -18,9 +18,16 @@ const runs = new Map<string, FinishedRun>();
 
 /** Keep the latest attempt per run id. */
 export function rememberFinishedRun(run: FinishedRun): void {
+  // Re-inserting moves a replayed run id to the end, so "most recent" stays true.
+  runs.delete(run.runId);
   runs.set(run.runId, run);
 }
 
 export function findFinishedRun(runId: string): FinishedRun | undefined {
   return runs.get(runId);
+}
+
+/** Every finished run of this tab, most recent first. */
+export function listFinishedRuns(): readonly FinishedRun[] {
+  return [...runs.values()].reverse();
 }
