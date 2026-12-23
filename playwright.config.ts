@@ -17,6 +17,8 @@ export default defineConfig({
   use: {
     baseURL: `http://127.0.0.1:${PORT}`,
     trace: 'off',
+    // TASK-9.1.2: CI keeps a screenshot of every failing test as an artifact.
+    screenshot: 'only-on-failure',
   },
   // Visual baselines are per platform; a platform without one records it on first run (TASK-8.7.4).
   updateSnapshots: 'missing',

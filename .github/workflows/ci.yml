@@ -1,0 +1,95 @@
+# Continuous integration (TASK-9.1). See docs/CI.md.
+#
+# Runs on every pull request to main and when started from the Actions tab.
+# It does not run on each push to main, so direct pushes spend no Actions
+# minutes; the owner can add `push: branches: [main]` below to change that.
+# Read-only: no secrets, no deployment, no write permission.
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: Plan, types, lint, unit tests and build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: npm ci
+      - name: Plan, examples and governance
+        run: |
+          python scripts/check_plan.py
+          python scripts/verify_examples.py
+          python scripts/check_governance.py
+          python -m unittest discover -s scripts/tests
+          python scripts/reference/prng_reference.py
+      - name: Content validators
+        run: |
+          python scripts/question_lint.py
+          python scripts/curriculum_matrix.py
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm run test
+      - run: npm run build
+      - run: npm run audit:deps
+
+  browsers:
+    name: Browser tests (${{ matrix.suite }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [chromium, firefox-webkit]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Cache Playwright browsers
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+      - name: Install browsers
+        run: npx playwright install --with-deps ${{ matrix.suite == 'chromium' && 'chromium webkit' || 'firefox webkit' }}
+      - name: Chromium and phone suites
+        if: matrix.suite == 'chromium'
+        run: npm run test:e2e
+        env:
+          CI: 'true'
+      - name: Firefox and WebKit suites
+        if: matrix.suite == 'firefox-webkit'
+        run: npm run test:e2e:browsers
+        env:
+          CI: 'true'
+      - name: Keep screenshots and traces of failures
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-failures-${{ matrix.suite }}
+          path: test-results/
+          retention-days: 7

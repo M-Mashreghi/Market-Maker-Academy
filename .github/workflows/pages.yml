@@ -34,7 +34,7 @@ jobs:
       - run: npm run test
       - name: Browser tests (including the nested-path test)
         run: |
-          npx playwright install --with-deps chromium
+          npx playwright install --with-deps chromium webkit
           npm run test:e2e
         env:
           CI: 'true'
