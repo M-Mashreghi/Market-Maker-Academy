@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
+import { memo, useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import type { MarketSample } from '../../app/adapter';
 import type { Fill, Order } from '../../core/types';
 import { PLAYER_ACTOR_ID } from '../../core/types';
@@ -65,10 +65,28 @@ export function PriceChart({ samples, durationMs, initialTicks, myOrders, myFill
   const y = (ticks: number) => MARGIN.top + ((scale.max - ticks) / (scale.max - scale.min)) * plotHeight;
 
   const read = cursor === null ? undefined : sampleAt(samples, cursor);
+  // Recomputed only when the data changes, not on every pointer move (TASK-8.5.5).
+  const summary = useMemo(() => summarizeHistory(samples, myFills), [samples, myFills]);
+  // Pointer moves arrive far faster than frames; keep the latest and draw it once per frame (TASK-8.5.2).
+  const pending = useRef<number | null>(null);
+  const frame = useRef<number | null>(null);
+  useEffect(() => () => {
+    if (frame.current !== null) cancelAnimationFrame(frame.current);
+  }, []);
   const onPointer = (event: PointerEvent<SVGSVGElement>) => {
     const box = event.currentTarget.getBoundingClientRect();
     const at = ((event.clientX - box.left - MARGIN.left) / plotWidth) * durationMs;
-    setCursor(Math.min(now, Math.max(0, at)));
+    pending.current = Math.min(now, Math.max(0, at));
+    if (frame.current !== null) return;
+    frame.current = requestAnimationFrame(() => {
+      frame.current = null;
+      setCursor(pending.current);
+    });
+  };
+  const leave = () => {
+    if (frame.current !== null) cancelAnimationFrame(frame.current);
+    frame.current = null;
+    setCursor(null);
   };
   const onKey = (event: KeyboardEvent<HTMLDivElement>) => {
     const move = { ArrowLeft: -1_000, ArrowRight: 1_000, PageDown: -10_000, PageUp: 10_000 }[event.key];
@@ -83,7 +101,7 @@ export function PriceChart({ samples, durationMs, initialTicks, myOrders, myFill
 
   return (
     <Panel title="Price history">
-      <p>{summarizeHistory(samples, myFills)}</p>
+      <p>{summary}</p>
       <ul className="chart-legend">
         <li><span className="key key--ask" aria-hidden="true" /> Best ask</li>
         <li><span className="key key--bid" aria-hidden="true" /> Best bid</li>
@@ -104,7 +122,7 @@ export function PriceChart({ samples, durationMs, initialTicks, myOrders, myFill
         onKeyDown={onKey}
         onBlur={() => setCursor(null)}
       >
-        <svg width="100%" height={HEIGHT} viewBox={`0 0 ${width} ${HEIGHT}`} aria-hidden="true" onPointerMove={onPointer} onPointerDown={onPointer} onPointerLeave={() => setCursor(null)}>
+        <svg width="100%" height={HEIGHT} viewBox={`0 0 ${width} ${HEIGHT}`} aria-hidden="true" onPointerMove={onPointer} onPointerDown={onPointer} onPointerLeave={leave}>
           {scale.ticks.map((t) => (
             <g key={t}>
               <line className="chart__grid" x1={MARGIN.left} x2={width - MARGIN.right} y1={y(t)} y2={y(t)} />
@@ -134,7 +152,7 @@ export function PriceChart({ samples, durationMs, initialTicks, myOrders, myFill
       </div>
       <details>
         <summary>Show price history as a table</summary>
-        <HistoryTable samples={samples} now={now} />
+        <MemoHistoryTable samples={samples} now={now} />
       </details>
     </Panel>
   );
@@ -153,6 +171,11 @@ export function summarizeHistory(samples: readonly MarketSample[], myFills: read
 }
 
 const TABLE_STEP_MS = 5_000;
+
+/** The table re-renders only when the samples change, not when the chart cursor moves. */
+const MemoHistoryTable = memo(function MemoHistoryTable(props: { readonly samples: readonly MarketSample[]; readonly now: number }) {
+  return <HistoryTable {...props} />;
+});
 
 function HistoryTable({ samples, now }: { readonly samples: readonly MarketSample[]; readonly now: number }) {
   const times: number[] = [];

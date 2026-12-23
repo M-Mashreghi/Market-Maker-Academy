@@ -19,18 +19,20 @@ export interface EventRequest {
 }
 
 const SHOWN = 20;
+/** How many more rows each press adds: the list grows in pages instead of rendering thousands at once (TASK-8.5.2). */
+const PAGE = 200;
 
 /** Every fill with its effect and source order, then the full event log (TASK-2.6.1, 2.6.3, 2.6.5). */
 export function TradeLog({ events, samples, scenario, request = null }: TradeLogProps) {
   const rows = useMemo(() => fillRows(events, scenario), [events, scenario]);
   const items = useMemo(() => timeline(events, samples, scenario), [events, samples, scenario]);
   const [others, setOthers] = useState(true);
-  const [all, setAll] = useState(false);
+  const [limit, setLimit] = useState(SHOWN);
   const [target, setTarget] = useState<EventRequest | null>(null);
   const [handled, setHandled] = useState<EventRequest | null>(null);
   if (request !== null && request !== handled) {
     setHandled(request);
-    setAll(true);
+    setLimit(Number.MAX_SAFE_INTEGER);
     setTarget(request);
   }
   const list = useRef<HTMLOListElement>(null);
@@ -40,10 +42,14 @@ export function TradeLog({ events, samples, scenario, request = null }: TradeLog
     if (target !== null) list.current?.querySelector<HTMLElement>(`[data-seq="${target.seq}"]`)?.focus();
   }, [target]);
 
-  const visible = (others ? items : items.filter((i) => i.who !== 'Other traders')).slice().reverse();
-  const shown = all ? visible : visible.slice(0, SHOWN);
+  // Built once per new data or filter, never on unrelated renders (TASK-8.5.5).
+  const visible = useMemo(() => (others ? items : items.filter((i) => i.who !== 'Other traders')).slice().reverse(), [items, others]);
+  const newestFills = useMemo(() => rows.slice().reverse(), [rows]);
+  // A requested event must be on screen: widen the window just enough to include it.
+  const wanted = target === null ? -1 : visible.findIndex((i) => i.seq === target.seq);
+  const windowSize = Math.max(Math.min(limit, visible.length), wanted + 1);
+  const shown = visible.slice(0, windowSize);
   const showOrder = (seq: number) => {
-    setAll(true);
     setTarget({ seq });
   };
 
@@ -68,7 +74,7 @@ export function TradeLog({ events, samples, scenario, request = null }: TradeLog
                 </tr>
               </thead>
               <tbody>
-                {rows.slice().reverse().map((r) => (
+                {newestFills.map((r) => (
                   <tr key={r.id}>
                     <th scope="row">{clockText(r.at)}</th>
                     <td>{r.side === 'buy' ? 'Bought' : 'Sold'} {r.quantity}</td>
@@ -104,11 +110,21 @@ export function TradeLog({ events, samples, scenario, request = null }: TradeLog
             </li>
           ))}
         </ol>
-        {visible.length > SHOWN && (
-          <Button variant="secondary" onClick={() => setAll(!all)}>
-            {all ? `Show the latest ${SHOWN} only` : `Show all ${visible.length} events`}
-          </Button>
-        )}
+        <p className="muted">
+          Showing the latest {shown.length} of {visible.length} {visible.length === 1 ? 'event' : 'events'}.
+        </p>
+        <p className="lab-inputs">
+          {shown.length < visible.length && (
+            <Button variant="secondary" onClick={() => setLimit(shown.length + PAGE)}>
+              Show {Math.min(PAGE, visible.length - shown.length)} more
+            </Button>
+          )}
+          {shown.length > SHOWN && (
+            <Button variant="secondary" onClick={() => { setLimit(SHOWN); setTarget(null); }}>
+              Show the latest {SHOWN} only
+            </Button>
+          )}
+        </p>
       </Panel>
     </>
   );
