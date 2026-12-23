@@ -2,7 +2,7 @@
 import { cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import template from '../../../content/templates/community-scenario.json';
+import template from '../../../content/templates/scenario-S90.json';
 import { findMode } from '../play/modes';
 import { CommunityPanel } from './CommunityPanel';
 

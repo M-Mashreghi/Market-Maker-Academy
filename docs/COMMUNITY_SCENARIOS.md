@@ -3,7 +3,7 @@
 Anyone can write a scenario file and share it; players import it on the **Scenarios** screen ("Community scenarios"). This page is the contract for those files (TASK-7.4).
 
 ## Start from the template
-Download the template from the Scenarios screen, or copy [`content/templates/community-scenario.json`](../content/templates/community-scenario.json). It is a complete, valid scenario of schema version 2 (the same format as the shipped files in `content/scenarios/`, described in [SCENARIO_AUTHORING.md](./SCENARIO_AUTHORING.md)). Change the text and numbers, keep the structure.
+Download the template from the Scenarios screen, or copy `content/templates/scenario-S90.json`. It is a complete, valid scenario of schema version 2 (the same format as the shipped files in `content/scenarios/`, described in [SCENARIO_AUTHORING.md](./SCENARIO_AUTHORING.md)). Change the text and numbers, keep the structure.
 
 Rules for community files, on top of the shipped scenario rules:
 - `id` must not be a shipped scenario id (`S01` to `S10`); use `S90` to `S99`.

@@ -4,7 +4,7 @@ import { Button, Feedback, Panel } from '../../shared/ui';
 import { registerCommunityMode } from '../play/modes';
 import { newSeed, runIdFor } from '../play/runSetup';
 import { downloadText } from '../runs/SavedRunsPanel';
-import template from '../../../content/templates/community-scenario.json';
+import template from '../../../content/templates/scenario-S90.json';
 import { MAX_SCENARIO_BYTES, parseScenarioImport, reviewFacts, type ScenarioImport } from './scenarioImport';
 
 const browserRandomBytes = (n: number) => crypto.getRandomValues(new Uint8Array(n));

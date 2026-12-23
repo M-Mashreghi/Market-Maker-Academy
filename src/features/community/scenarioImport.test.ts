@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import template from '../../../content/templates/community-scenario.json';
+import template from '../../../content/templates/scenario-S90.json';
 import { playPolicy } from '../../app/referencePolicies';
 import { findMode, GAME_MODES, registerCommunityMode } from '../play/modes';
 import { parseRunId } from '../play/runSetup';
