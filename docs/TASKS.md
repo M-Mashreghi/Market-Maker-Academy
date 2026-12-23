@@ -158,7 +158,7 @@ Evidence (TASK-4.8, 2026-12-23): typecheck, lint, 993 unit tests, build, 36 brow
 ## Phase 5 — Objective assessment and skill tracking
 
 - [x] **TASK-5.1** — [Question bank and assessment schema](./tasks/TASK-5.1.md) — depends: `3.1`; `0.3`
-- [ ] **TASK-5.2** — [Deterministic MCQ and numeric grading](./tasks/TASK-5.2.md) — depends: `5.1`
+- [x] **TASK-5.2** — [Deterministic MCQ and numeric grading](./tasks/TASK-5.2.md) — depends: `5.1`
 - [ ] **TASK-5.3** — [Quiz experience, hints and review](./tasks/TASK-5.3.md) — depends: `5.2`; `2.1`
 - [ ] **TASK-5.4** — [Timed decision-making examination](./tasks/TASK-5.4.md) — depends: `5.3`; `4.1`
 - [ ] **TASK-5.5** — [Mastery scoring and practice recommendations](./tasks/TASK-5.5.md) — depends: `5.3`; `3.6`
@@ -166,6 +166,8 @@ Evidence (TASK-4.8, 2026-12-23): typecheck, lint, 993 unit tests, build, 36 brow
 - [ ] **TASK-5.7** — [Assessment coverage and grader adversarial audit](./tasks/TASK-5.7.md) — depends: `5.6`; `3.7`
 
 Evidence (TASK-5.1, 2026-12-23): typecheck, lint, 1033 unit tests, build, 36 browser tests and all Python checks exit 0; see [TASK-5.1](./tasks/TASK-5.1.md).
+
+Evidence (TASK-5.2, 2026-12-23): typecheck, lint, 1067 unit tests, build, 36 browser tests and all Python checks exit 0; see [TASK-5.2](./tasks/TASK-5.2.md).
 
 **Phase verification:** Not run. **Phase sign-off:** Pending.
 

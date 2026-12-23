@@ -4,7 +4,7 @@
 |---|---|
 | **ID** | `TASK-5.2` |
 | **Phase** | 5 — Objective assessments and mastery |
-| **Status** | `[ ]` Pending *(see authoritative status in [TASKS.md](../TASKS.md))* |
+| **Status** | `[x]` Verified *(see authoritative status in [TASKS.md](../TASKS.md))* |
 | **Priority** | P1 v1 |
 | **Dependencies** | [TASK-5.1](./TASK-5.1.md) |
 | **Rules** | [CLAUDE.md](../../CLAUDE.md) · [RULES.md](../RULES.md) |
@@ -26,10 +26,10 @@ Score objective answers without using generative AI.
 
 ## 3. Concrete subtasks (complete each)
 
-- [ ] **5.2.1** — Implement keys for single/multi select and partial-credit policy.
-- [ ] **5.2.2** — Implement numerical evaluator using safe declarative operations only.
-- [ ] **5.2.3** — Define absolute/relative tolerance and unit handling.
-- [ ] **5.2.4** — Avoid eval and handle NaN/infinity/invalid input.
+- [x] **5.2.1** — Implement keys for single/multi select and partial-credit policy.
+- [x] **5.2.2** — Implement numerical evaluator using safe declarative operations only.
+- [x] **5.2.3** — Define absolute/relative tolerance and unit handling.
+- [x] **5.2.4** — Avoid eval and handle NaN/infinity/invalid input.
 
 ## 4. Deliverables
 
@@ -40,11 +40,11 @@ Score objective answers without using generative AI.
 
 ## 5. Acceptance criteria — **NOT optional**
 
-- [ ] Numerical boundary cases pass.
-- [ ] Each answer option yields accurate feedback.
-- [ ] No regression in relevant existing code, content or routes; changes respect deterministic/local-first architecture.
-- [ ] User-visible errors (where relevant) are accurate; hidden market information stays out of the player view.
-- [ ] New behavior has concrete test coverage and can be demonstrated from a clean local checkout.
+- [x] Numerical boundary cases pass.
+- [x] Each answer option yields accurate feedback.
+- [x] No regression in relevant existing code, content or routes; changes respect deterministic/local-first architecture.
+- [x] User-visible errors (where relevant) are accurate; hidden market information stays out of the player view.
+- [x] New behavior has concrete test coverage and can be demonstrated from a clean local checkout.
 
 ## 6. Test plan and evidence to collect
 
@@ -62,20 +62,15 @@ Score objective answers without using generative AI.
 
 ## 8. Completion checkpoint and verification log
 
-**Unverified at blueprint creation — fill this only after execution.**
-
-| Field | Execution agent entry |
+| Item | Actual execution evidence |
 |---|---|
-| Implementation summary | _Pending_ |
-| Files created/modified | _Pending_ |
-| Tests and exact commands | _Not run_ |
-| Test outputs / exit codes | _Not run_ |
-| Edge cases covered | _Pending_ |
-| Documentation updated | _Pending_ |
-| Remaining risks / blockers | _Pending_ |
-| Completed date | _Pending_ |
-
-After verification, update status **in `docs/TASKS.md` first**, then reflect it here and set next eligible task in `docs/HANDOFF.md`.
+| Files changed | src/content/grading.ts (partial credit `choiceScore`, `allowedError`, `parseNumericAnswer`, stricter `parseTypedNumber`, feedback); src/content/schema.ts (`NumericAnswer` with optional `relativeTolerance`, unit pattern); specs/schemas/question-v2.schema.json; src/features/academy/CheckQuestion.tsx (partly-right state, feedback lines, per-option list, unit errors); global.css; tests in src/content/grading.test.ts and src/features/progress/ProgressScreen.test.tsx; docs/DATA_CONTRACTS.md. One commit on `main`, then this log. |
+| Commands and exit codes | `npm run typecheck`, `npm run lint`, `npm run test` (1067 tests), `npm run build`, `npm run test:e2e` (36 tests), `python scripts/check_plan.py`, `python scripts/verify_examples.py`, `python scripts/check_governance.py`, `python -m unittest discover -s scripts/tests` (52 tests), `python scripts/reference/prng_reference.py`: all exit 0 on the final run. On the way: the TASK-5.1 snapshot test expected no `score` field and the old Q004 component test expected the explanation directly after 'Correct.'; both updated for the new fields and feedback line. A first draft read the grading source with node:fs, which the content tests cannot type; it now imports the source with Vite's `?raw`. |
+| Scenario/fixture or E2E evidence | Numeric boundaries: with 2.5 +/- 0.25, 2.25, 2.5 and 2.75 are right and 2.2499, 2.7501 and -2.5 are wrong; zero tolerance is exact (2.000001 wrong) while 0.1 + 0.2 still equals 0.3; relative tolerance 1% of 10,000 accepts 9,900 and 10,100 but not 10,101; with both tolerances the wider applies. NaN, both infinities and 2e12 are graded wrong with score 0 and the line 'That is not a usable number.', never an error. Typed answers: '0.4', '0.4 ticks', '1 Tick' and '12,500 units' parse; '0.4 cents' is the wrong unit; 'four', '1e3 ticks', 'Infinity', 'NaN', '2+2', '1 000', '1,2', '1234,567', '(5)' and '0x10' are not numbers; nothing is evaluated (a test reads the grading source and finds no eval or Function constructor). Partial credit: with right answers A and B, {A,B}=1, {A}=0.5, {A,B,C}=0.5, {A,C}=0, all four=0, none=0, a repeated or unknown id=0; only a full answer is recorded as correct in progress. Feedback: for each of the 27 shipped choice questions, choosing each option alone yields the right correct flag and per-option chosen/isAnswer for every option; numeric feedback says too high or too low and flags sign and factor-of-ten slips; order feedback names the wrong price direction, side, quantity or order type. Component tests show 'Partly right.' with the per-option list, the wrong-unit error, and full credit after fixing the answer. |
+| Security/accessibility notes | Feedback stays in the existing status region; per-option verdicts are a labelled list with full sentences, so the result is not conveyed by colour; unit and number errors are linked to the input with aria-describedby. |
+| Changes to contracts or ADRs | Numeric answers may add `relativeTolerance`; `unit` must be lower-case letters or `%`. `AttemptSnapshot` gains `score`; `GradeResult` gains `feedback` and `options`. New exports `choiceScore`, `allowedError`, `parseNumericAnswer`, `MAX_TYPED`. |
+| Remaining blockers | None. |
+| Review / completion date | 2026-12-23 |
 
 ## 9. Strengthened behavior contract (Advanced English Edition)
 
