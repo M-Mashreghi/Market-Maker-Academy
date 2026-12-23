@@ -243,7 +243,7 @@ Evidence (TASK-7.6, 2026-12-23): typecheck, lint, 1371 unit tests, build, 45 bro
 - [x] **TASK-8.3** — [Reduced motion, screen reader and keyboard controls](./tasks/TASK-8.3.md) — depends: `8.2`
 - [x] **TASK-8.4** — [Offline PWA and resilient storage](./tasks/TASK-8.4.md) — depends: `6.6`; `8.1`
 - [x] **TASK-8.5** — [Performance and rendering optimization](./tasks/TASK-8.5.md) — depends: `6.1`; `8.4`
-- [ ] **TASK-8.6** — [Security, privacy and dependency review](./tasks/TASK-8.6.md) — depends: `8.4`; `7.4`
+- [x] **TASK-8.6** — [Security, privacy and dependency review](./tasks/TASK-8.6.md) — depends: `8.4`; `7.4`
 - [ ] **TASK-8.7** — [Cross-browser quality and release candidate gate](./tasks/TASK-8.7.md) — depends: `8.3`; `8.5`; `8.6`
 - [ ] **TASK-8.8** — [English-only product and static privacy gate](./tasks/TASK-8.8.md) — depends: `8.7`; `3.7`; `5.7`
 
@@ -256,6 +256,8 @@ Evidence (TASK-8.3, 2026-12-23): typecheck, lint, 1400 unit tests, build, 87 bro
 Evidence (TASK-8.4, 2026-12-23): typecheck, lint, 1406 unit tests, build, 89 browser tests and all Python checks exit 0; see [TASK-8.4](./tasks/TASK-8.4.md).
 
 Evidence (TASK-8.5, 2026-12-23): typecheck, lint, 1411 unit tests, build, 91 browser tests and all Python checks exit 0; see [TASK-8.5](./tasks/TASK-8.5.md).
+
+Evidence (TASK-8.6, 2026-12-23): typecheck, lint, 1424 unit tests, build, 93 browser tests and all Python checks exit 0; see [TASK-8.6](./tasks/TASK-8.6.md).
 
 **Phase verification:** Not run. **Phase sign-off:** Pending.
 
