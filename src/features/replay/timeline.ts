@@ -37,6 +37,17 @@ const REASONS: Readonly<Record<string, string>> = {
   INVALID_SCENARIO: 'its scenario cannot be loaded.',
 };
 
+/**
+ * Which recorded digest the re-simulation failed (TASK-6.7.6), checked in the
+ * order they are produced, so the message points at the first difference.
+ */
+export function digestMismatch(record: Pick<ReplayRecord, 'initialStateDigest' | 'finalEventDigest' | 'finalResultDigest'>, result: Pick<RunResult, 'initialStateDigest' | 'finalEventDigest' | 'finalResultDigest'>): string | null {
+  if (result.initialStateDigest !== record.initialStateDigest) return 'The starting market does not match the record (its seed, scenario or starting digest was changed), so this replay is not trusted.';
+  if (result.finalEventDigest !== record.finalEventDigest) return 'Re-simulating the recorded actions gives a different result: the events differ from the recorded run, so this replay is not trusted.';
+  if (result.finalResultDigest !== record.finalResultDigest) return 'Re-simulating the recorded actions gives a different result: the events match but the final result differs, so this replay is not trusted.';
+  return null;
+}
+
 /** Re-simulate a validated record and capture its frames; refuse anything that does not reproduce. */
 export function buildTimeline(record: ReplayRecord, stepMs = DEFAULT_STEP_MS): Timeline {
   const mode = findMode(record.modeId);
@@ -45,6 +56,8 @@ export function buildTimeline(record: ReplayRecord, stepMs = DEFAULT_STEP_MS): T
   if (record.scenarioId !== scenario.id || record.scenarioVersion !== scenario.version) {
     return { ok: false, reason: `This replay was recorded on scenario ${record.scenarioId} version ${record.scenarioVersion}; this app has ${scenario.id} version ${scenario.version}.` };
   }
+  const lengthMs = scenario.durationVirtualSec * 1_000;
+  if (record.endedAtMs > lengthMs) return { ok: false, reason: `This replay claims to end at ${record.endedAtMs} ms, after the ${lengthMs} ms session of scenario ${scenario.id} ends.` };
   const engineVersion = createEngine(mode.engineOptions).engineVersion;
   if (record.engineVersion !== engineVersion) return { ok: false, reason: `This replay was recorded with engine ${record.engineVersion}; this app runs engine ${engineVersion}.` };
   if (!Number.isSafeInteger(stepMs) || stepMs < 100) return { ok: false, reason: 'The replay step must be a whole number of at least 100 milliseconds.' };
@@ -54,9 +67,8 @@ export function buildTimeline(record: ReplayRecord, stepMs = DEFAULT_STEP_MS): T
     mode.engineOptions,
   );
   if (isRejection(t)) return { ok: false, reason: `This replay cannot be re-simulated: ${REASONS[t.code] ?? t.message}` };
-  if (t.result.initialStateDigest !== record.initialStateDigest || t.result.finalEventDigest !== record.finalEventDigest || t.result.finalResultDigest !== record.finalResultDigest) {
-    return { ok: false, reason: 'Re-simulating the recorded actions gives a different result, so this replay is not trusted.' };
-  }
+  const mismatch = digestMismatch(record, t.result);
+  if (mismatch !== null) return { ok: false, reason: mismatch };
   const fills: FillMark[] = [];
   let frameIndex = 0;
   for (const e of t.events) {

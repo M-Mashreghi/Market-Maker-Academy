@@ -54,6 +54,44 @@ export function serializeRecord(record: ReplayRecord): string {
   return canonicalJson(record);
 }
 
+/** Deepest nesting a record or run file needs is 5 (bundle, run, record, action, payload); allow some room. */
+export const MAX_JSON_DEPTH = 8;
+/** More significant digits than this cannot all be kept by a JSON number. */
+const MAX_SIGNIFICANT_DIGITS = 15;
+
+/**
+ * Checks untrusted JSON text before it is parsed (TASK-6.7.2, 6.7.3): nesting
+ * deeper than MAX_JSON_DEPTH, and numbers whose digits a JavaScript number
+ * would silently change (such as 9007199254740993), are refused. Returns a
+ * problem or null. Runs in one pass and never evaluates anything.
+ */
+export function scanJsonText(text: string, maxDepth = MAX_JSON_DEPTH): string | null {
+  let depth = 0;
+  let inString = false;
+  for (let i = 0; i < text.length; i += 1) {
+    const c = text.charCodeAt(i);
+    if (inString) {
+      if (c === 92) i += 1; // backslash: skip the escaped character
+      else if (c === 34) inString = false;
+      continue;
+    }
+    if (c === 34) inString = true;
+    else if (c === 123 || c === 91) {
+      depth += 1;
+      if (depth > maxDepth) return `The data is nested more than ${maxDepth} levels deep.`;
+    } else if (c === 125 || c === 93) depth -= 1;
+    else if (c === 45 || (c >= 48 && c <= 57)) {
+      const match = /^-?(\d+)(?:\.(\d+))?(?:[eE][+-]?\d+)?/.exec(text.slice(i, i + 400));
+      if (match !== null) {
+        const digits = `${match[1] ?? ''}${match[2] ?? ''}`.replace(/^0+/, '').replace(/0+$/, '');
+        if (digits.length > MAX_SIGNIFICANT_DIGITS) return `The number ${match[0].slice(0, 40)} has more digits than can be kept exactly.`;
+        i += match[0].length - 1;
+      }
+    }
+  }
+  return null;
+}
+
 export type RecordParse = { readonly ok: true; readonly record: ReplayRecord } | { readonly ok: false; readonly problems: readonly string[] };
 
 const ID = /^[A-Za-z0-9_-]{1,64}$/;
@@ -79,6 +117,8 @@ export function parseRecord(input: unknown): RecordParse {
   let value = input;
   if (typeof input === 'string') {
     if (input.length > MAX_RECORD_BYTES) return { ok: false, problems: [`$: the record is larger than ${MAX_RECORD_BYTES} bytes`] };
+    const unsafe = scanJsonText(input);
+    if (unsafe !== null) return { ok: false, problems: [`$: ${unsafe}`] };
     try {
       value = JSON.parse(input) as unknown;
     } catch {
@@ -139,6 +179,11 @@ export function parseRecord(input: unknown): RecordParse {
   if (int(v.endedAtMs, 0, MAX_TIME_MS) && Array.isArray(log) && log.length > 0) {
     const last = log[log.length - 1] as { virtualTimestamp?: unknown } | undefined;
     if (typeof last?.virtualTimestamp === 'number' && last.virtualTimestamp > (v.endedAtMs as number)) problems.push('$.endedAtMs: the session cannot end before its last action');
+  }
+  if (int(v.endTapeCursor, 0, 10_000_000) && Array.isArray(log) && log.length > 0) {
+    const last = log[log.length - 1] as { payload?: { tapeCursor?: unknown } } | undefined;
+    const cursor = last?.payload?.tapeCursor;
+    if (typeof cursor === 'number' && cursor > (v.endTapeCursor as number)) problems.push('$.endTapeCursor: the session cannot end before the tape position of its last action');
   }
   return problems.length > 0 ? { ok: false, problems } : { ok: true, record: Object.freeze(structuredClone(v)) as unknown as ReplayRecord };
 }

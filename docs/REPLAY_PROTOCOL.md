@@ -15,7 +15,7 @@ A challenge share code contains scenario identifier, version and seed, not hidde
 
 ## Safe imports
 - Only parse data, never run imported JavaScript.
-- Limit file size (initial policy: 2 MiB), event count (initial policy: 50,000), nesting depth, string lengths and ids; refine from performance testing.
+- Limit file size (4 MiB per file, 2 MiB per record), action count (50,000), nesting depth (8), string lengths and ids (TASK-6.7; details in DATA_CONTRACTS.md "Run file versions and import hardening").
 - Reject unknown schema major versions; migrate documented minor versions only with tested migrations.
 - Recompute imported totals from authoritative events; do not trust user-provided score/cash fields.
 - Display clear invalid/rejected status; delete corrupted temporary state safely.

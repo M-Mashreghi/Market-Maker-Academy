@@ -55,6 +55,8 @@ describe('run files (TASK-6.6.1, 6.6.2)', () => {
     expect(problems(JSON.stringify({ ...file, format: 'other' }))[0]).toMatch(/not a Market Maker Academy run file/);
     expect(problems(JSON.stringify({ ...file, formatVersion: 2 }))[0]).toMatch(/format version 2, made by a newer version/);
     expect(problems(JSON.stringify({ ...file, formatVersion: 0 }))[0]).toMatch(/at least 1/);
+    expect(problems(JSON.stringify({ ...file, formatVersion: '2.0' }))[0]).toMatch(/format version 2, made by a newer version/);
+    expect(problems(JSON.stringify({ ...file, formatVersion: 1.5 }))[0]).toMatch(/"formatVersion" must be/);
     expect(problems(JSON.stringify({ ...file, extra: 1 }))[0]).toMatch(/unexpected fields extra/);
     expect(problems(JSON.stringify({ ...file, record: { ...file.record, seed: 'otherseed01' } }))[0]).toMatch(/checksum does not match/);
     expect(problems(JSON.stringify({ ...file, record: { ...file.record, endedAtMs: -1 } })).join(' ')).toMatch(/record\.endedAtMs/);
@@ -68,7 +70,7 @@ describe('run files (TASK-6.6.1, 6.6.2)', () => {
     const forged = { ...record, finalResultDigest: 'f'.repeat(64) };
     const parsed = parseRunImport(exportRun(forged));
     expect(parsed.ok).toBe(true);
-    expect(restoreRun(forged)).toEqual({ ok: false, reason: 'Re-simulating the recorded actions gives a different result, so this replay is not trusted.' });
+    expect(restoreRun(forged)).toEqual({ ok: false, reason: 'Re-simulating the recorded actions gives a different result: the events match but the final result differs, so this replay is not trusted.' });
     expect(restoreRun({ ...record, engineVersion: '0.1.0' })).toMatchObject({ ok: false, reason: expect.stringMatching(/engine 0\.1\.0/) as unknown });
   });
 });

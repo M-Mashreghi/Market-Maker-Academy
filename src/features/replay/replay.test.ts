@@ -113,14 +113,18 @@ describe('deterministic re-simulation (TASK-6.1.2)', () => {
   it('refuses a record that does not reproduce, with a reason', () => {
     const { record } = recorded();
     const tampered = (patch: Partial<ReplayRecord>) => buildTimeline({ ...record, ...patch } as ReplayRecord);
-    expect(tampered({ finalResultDigest: '0'.repeat(64) })).toEqual({ ok: false, reason: 'Re-simulating the recorded actions gives a different result, so this replay is not trusted.' });
-    expect(tampered({ seed: 'replay9999' })).toMatchObject({ ok: false });
+    // Each digest failure names where the replay first differs (TASK-6.7.6).
+    expect(tampered({ finalResultDigest: '0'.repeat(64) })).toEqual({ ok: false, reason: 'Re-simulating the recorded actions gives a different result: the events match but the final result differs, so this replay is not trusted.' });
+    expect(tampered({ finalEventDigest: '0'.repeat(64) })).toEqual({ ok: false, reason: 'Re-simulating the recorded actions gives a different result: the events differ from the recorded run, so this replay is not trusted.' });
+    expect(tampered({ initialStateDigest: '0'.repeat(64) })).toMatchObject({ ok: false, reason: expect.stringMatching(/^The starting market does not match the record/) });
+    expect(tampered({ seed: 'replay9999' })).toMatchObject({ ok: false, reason: expect.stringMatching(/^The starting market does not match|does not fit this market/) });
     expect(tampered({ engineVersion: '9.9.9' })).toEqual({ ok: false, reason: `This replay was recorded with engine 9.9.9; this app runs engine ${createEngine().engineVersion}.` });
     expect(tampered({ scenarioVersion: 99 })).toMatchObject({ ok: false, reason: expect.stringMatching(/version 99/) });
     expect(tampered({ modeId: 'nope' })).toEqual({ ok: false, reason: 'This replay is for a game mode that does not exist here (nope).' });
     const moved = record.actionLog.map((a, i) => (i === 3 ? { ...a, payload: { ...a.payload, quantity: 2 } } : a));
     expect(tampered({ actionLog: moved })).toMatchObject({ ok: false });
-    expect(tampered({ endedAtMs: 10 ** 9 })).toMatchObject({ ok: false });
+    expect(tampered({ actionLog: moved })).toMatchObject({ ok: false, reason: expect.stringMatching(/events differ|does not fit this market/) });
+    expect(tampered({ endedAtMs: 10 ** 9 })).toMatchObject({ ok: false, reason: expect.stringMatching(/after the 120000 ms session/) });
   });
 });
 
