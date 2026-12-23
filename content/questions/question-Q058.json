@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "id": "Q058",
+  "version": 1,
+  "lessonId": "L13",
+  "type": "single_select",
+  "difficulty": "intermediate",
+  "assesses": "application",
+  "prompt": "You started with no units. You now hold 4 units, and your cash is 39,980 ticks lower than at the start. The market price is 9,990. What is your equity change?",
+  "options": [
+    {
+      "id": "A",
+      "text": "-20 ticks"
+    },
+    {
+      "id": "B",
+      "text": "+20 ticks"
+    },
+    {
+      "id": "C",
+      "text": "-39,980 ticks"
+    },
+    {
+      "id": "D",
+      "text": "0 ticks"
+    }
+  ],
+  "correctIds": [
+    "A"
+  ],
+  "hints": [
+    "Value the units you hold at today's price."
+  ],
+  "categories": [
+    "calculation",
+    "risk_misconception"
+  ],
+  "explanation": "Equity change = cash change + units x price = -39,980 + 4 x 9,990 = -39,980 + 39,960 = -20 ticks. Cash alone looks like a large loss, and units alone look like a large gain: only the two together tell you the result.",
+  "reviewStatus": "technical_review"
+}

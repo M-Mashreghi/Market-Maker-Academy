@@ -5,6 +5,7 @@
   "lessonId": "L06",
   "type": "single_select",
   "difficulty": "beginner",
+  "assesses": "knowledge",
   "prompt": "Informed traders join a market you quote in. Which change to your quote makes the most sense, all else equal?",
   "options": [
     {
@@ -26,6 +27,9 @@
   ],
   "correctIds": [
     "B"
+  ],
+  "categories": [
+    "market_event"
   ],
   "explanation": "Informed traders trade mainly when your quote is wrong. A wider spread leaves more room for that error, at the cost of fewer fills from uninformed customers.",
   "reviewStatus": "technical_review"

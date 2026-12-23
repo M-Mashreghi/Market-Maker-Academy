@@ -5,6 +5,7 @@
   "lessonId": "L01",
   "type": "single_select",
   "difficulty": "beginner",
+  "assesses": "application",
   "prompt": "A market maker quotes bid $99.95 and ask $100.05. What is the quoted spread?",
   "options": [
     {
@@ -26,6 +27,9 @@
   ],
   "correctIds": [
     "B"
+  ],
+  "categories": [
+    "calculation"
   ],
   "explanation": "Quoted spread equals ask minus bid: 100.05 - 99.95 = 0.10 dollars.",
   "reviewStatus": "technical_review"

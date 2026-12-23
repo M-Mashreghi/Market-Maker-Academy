@@ -79,7 +79,9 @@
     "text": "Play Informed Traders and note where the model's no-information assumption fails."
   },
   "checkQuestionIds": [
-    "Q022"
+    "Q022",
+    "Q052",
+    "Q053"
   ],
   "reviewStatus": "technical_review"
 }

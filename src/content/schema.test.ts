@@ -3,6 +3,7 @@ import courseFile from '../../content/course-academy.json';
 import glossaryFile from '../../content/glossary-terms.json';
 import lessonFile from '../../content/lessons/lesson-L01.json';
 import questionFile from '../../content/questions/question-Q001.json';
+import question30 from '../../content/questions/question-Q030.json';
 import htmlInText from '../../examples/invalid/lesson-L01-v2-html-in-text.json';
 import crossedLab from '../../examples/invalid/lesson-L01-v2-crossed-lab.json';
 import incompleteFormula from '../../examples/invalid/lesson-L01-v2-incomplete-formula.json';
@@ -14,7 +15,7 @@ const problems = (r: Validated<unknown>) => (r.ok ? [] : r.problems);
 const lesson = () => structuredClone(lessonFile) as Record<string, unknown> & { blocks: Record<string, unknown>[] };
 /** The shipped course cut down to L01, so these tests do not depend on how many lessons ship. */
 const oneLessonCourse = () => ({ ...structuredClone(courseFile), levels: courseFile.levels.map((l) => ({ ...l, lessonIds: l.level === 1 ? ['L01'] : [] })) });
-const raw = (overrides: Partial<Parameters<typeof buildAcademy>[0]> = {}) => ({ course: oneLessonCourse(), glossary: glossaryFile, lessons: { 'lesson-L01.json': lessonFile }, questions: { 'question-Q001.json': questionFile }, ...overrides });
+const raw = (overrides: Partial<Parameters<typeof buildAcademy>[0]> = {}) => ({ course: oneLessonCourse(), glossary: glossaryFile, lessons: { 'lesson-L01.json': lessonFile }, questions: { 'question-Q001.json': questionFile, 'question-Q030.json': question30 }, ...overrides });
 const S01 = new Set(['S01']);
 
 describe('content schema', () => {

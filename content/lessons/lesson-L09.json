@@ -57,7 +57,8 @@
     "text": "Play Inventory Trap. When your position grows, skew your quote and watch whether it shrinks."
   },
   "checkQuestionIds": [
-    "Q010"
+    "Q010",
+    "Q037"
   ],
   "reviewStatus": "technical_review"
 }

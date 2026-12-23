@@ -57,7 +57,9 @@
     "text": "Play a Classic session: quote a bid and an ask, then watch which side customers trade on."
   },
   "checkQuestionIds": [
-    "Q002"
+    "Q002",
+    "Q031",
+    "Q060"
   ],
   "reviewStatus": "technical_review"
 }

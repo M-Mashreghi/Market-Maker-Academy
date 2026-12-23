@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 2,
+  "id": "Q039",
+  "version": 1,
+  "lessonId": "L12",
+  "type": "single_select",
+  "difficulty": "intermediate",
+  "assesses": "knowledge",
+  "prompt": "What does a cancel do to an order that has already partly traded?",
+  "options": [
+    {
+      "id": "A",
+      "text": "It removes only the part still resting; the trades already done stay done"
+    },
+    {
+      "id": "B",
+      "text": "It undoes the whole order, including the trades"
+    },
+    {
+      "id": "C",
+      "text": "Nothing, because a partly traded order cannot be cancelled"
+    },
+    {
+      "id": "D",
+      "text": "It sells back the units that traded"
+    }
+  ],
+  "correctIds": [
+    "A"
+  ],
+  "categories": [
+    "risk_misconception"
+  ],
+  "explanation": "Trades are final. A cancel takes the rest of the order out of the book, so nothing more of it can trade, but the units that traded stay in your position.",
+  "reviewStatus": "technical_review"
+}

@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 2,
+  "id": "Q055",
+  "version": 1,
+  "lessonId": "L23",
+  "type": "single_select",
+  "difficulty": "advanced",
+  "assesses": "knowledge",
+  "prompt": "A strategy cancels its quotes one second before each headline, using the headline times written in the scenario file. Which pitfall is this?",
+  "options": [
+    {
+      "id": "A",
+      "text": "Look-ahead: it uses information a player would not have yet"
+    },
+    {
+      "id": "B",
+      "text": "Overfitting to one seed"
+    },
+    {
+      "id": "C",
+      "text": "Selecting the best of many runs"
+    },
+    {
+      "id": "D",
+      "text": "None: it is good risk management"
+    }
+  ],
+  "correctIds": [
+    "A"
+  ],
+  "categories": [
+    "risk_misconception"
+  ],
+  "explanation": "A player does not know when news will arrive. Reading the times from the file uses future information, so the result cannot be reproduced by anyone trading the market as it happens.",
+  "reviewStatus": "technical_review"
+}

@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 2,
+  "id": "Q035",
+  "version": 1,
+  "lessonId": "L07",
+  "type": "single_select",
+  "difficulty": "intermediate",
+  "assesses": "application",
+  "prompt": "On the same market, a quote 2 ticks either side of a midprice that never moves gets 6 fills, and a quote 6 ticks either side gets 2 fills. How much does each capture against the midprice?",
+  "options": [
+    {
+      "id": "A",
+      "text": "The 2-tick quote captures more"
+    },
+    {
+      "id": "B",
+      "text": "The 6-tick quote captures more"
+    },
+    {
+      "id": "C",
+      "text": "Both capture 12 ticks"
+    },
+    {
+      "id": "D",
+      "text": "It cannot be computed"
+    }
+  ],
+  "correctIds": [
+    "C"
+  ],
+  "hints": [
+    "Edge per fill times number of fills."
+  ],
+  "categories": [
+    "calculation"
+  ],
+  "explanation": "Each fill captures the distance from the midprice: 2 x 6 = 12 ticks for the narrow quote and 6 x 2 = 12 ticks for the wide one. Width trades edge per fill against the number of fills.",
+  "reviewStatus": "technical_review"
+}

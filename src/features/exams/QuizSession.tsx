@@ -20,6 +20,8 @@ export interface QuizView {
   readonly title: string;
   /** Channels only: the view never holds an answer key (TASK-5.1, 5.3.3). */
   readonly channels: readonly QuestionChannel[];
+  /** 0 for the authored order; a later attempt gets a reproducible shuffled order (TASK-5.6.3). */
+  readonly variant?: number;
 }
 
 type Phase = "intro" | "answering" | "confirm" | "review";
@@ -114,6 +116,7 @@ export function QuizSession({
             Each fully right answer earns 1 point; a question with several right
             options earns partial credit.
           </li>
+          <li>{(quiz.variant ?? 0) === 0 ? 'Questions come in lesson order.' : `Questions come in a shuffled order (variant ${quiz.variant ?? 0}); your score does not depend on the order.`}</li>
           <li>Your score is saved in this browser only.</li>
         </ul>
         <p>

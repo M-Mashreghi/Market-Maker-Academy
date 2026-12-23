@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 2,
+  "id": "Q046",
+  "version": 1,
+  "lessonId": "L17",
+  "type": "single_select",
+  "difficulty": "advanced",
+  "assesses": "knowledge",
+  "prompt": "The market moves from a calm regime, with an average move of 2 ticks, into a storm with an average move of 12 ticks. Your quote is 3 ticks either side. What is the main danger?",
+  "options": [
+    {
+      "id": "A",
+      "text": "The typical move is now larger than your edge, so fills are often followed by moves against you"
+    },
+    {
+      "id": "B",
+      "text": "You will get no fills at all"
+    },
+    {
+      "id": "C",
+      "text": "The spread you capture grows by itself"
+    },
+    {
+      "id": "D",
+      "text": "Volatility only affects market orders"
+    }
+  ],
+  "correctIds": [
+    "A"
+  ],
+  "categories": [
+    "market_event"
+  ],
+  "explanation": "In the storm the price often moves 12 ticks while your quote waits, far more than the 3 ticks you earn per fill. Fills keep coming, but many are followed by a move against you; a wider quote is the usual answer.",
+  "reviewStatus": "technical_review"
+}

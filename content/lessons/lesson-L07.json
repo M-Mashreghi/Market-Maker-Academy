@@ -75,7 +75,8 @@
     "text": "Play Tight or Wide? twice with the same seed: one round narrow and one round wide. Which round filled more, and which earned more?"
   },
   "checkQuestionIds": [
-    "Q008"
+    "Q008",
+    "Q035"
   ],
   "reviewStatus": "technical_review"
 }

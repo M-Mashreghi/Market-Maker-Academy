@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 2,
+  "id": "Q045",
+  "version": 1,
+  "lessonId": "L16",
+  "type": "multi_select",
+  "difficulty": "advanced",
+  "assesses": "application",
+  "prompt": "A headline has just moved the fair value up by about 25 ticks. Which actions protect you?",
+  "options": [
+    {
+      "id": "A",
+      "text": "Cancel your ask before buyers lift it"
+    },
+    {
+      "id": "B",
+      "text": "Quote again around the new value"
+    },
+    {
+      "id": "C",
+      "text": "Keep the old ask to earn the spread"
+    },
+    {
+      "id": "D",
+      "text": "Increase the size of the old quote"
+    }
+  ],
+  "correctIds": [
+    "A",
+    "B"
+  ],
+  "categories": [
+    "market_event"
+  ],
+  "explanation": "Your old ask is now far below the value, so buyers will take it at once. Cancelling it and quoting around the new value protect you; keeping it or adding size hands the move to other traders.",
+  "reviewStatus": "technical_review"
+}

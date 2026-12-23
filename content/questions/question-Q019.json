@@ -5,6 +5,7 @@
   "lessonId": "L18",
   "type": "single_select",
   "difficulty": "advanced",
+  "assesses": "application",
   "prompt": "A rival's ask at 10,002 arrived before yours at 10,002. How can you trade ahead of the rival on the next buy?",
   "options": [
     {

@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "id": "Q043",
+  "version": 1,
+  "lessonId": "L15",
+  "type": "single_select",
+  "difficulty": "intermediate",
+  "assesses": "application",
+  "prompt": "You bought 2 units at 9,998. Ten seconds later the midprice is 9,990. What is the markout of the buy, per unit?",
+  "options": [
+    {
+      "id": "A",
+      "text": "-8 ticks"
+    },
+    {
+      "id": "B",
+      "text": "+8 ticks"
+    },
+    {
+      "id": "C",
+      "text": "-16 ticks"
+    },
+    {
+      "id": "D",
+      "text": "+2 ticks"
+    }
+  ],
+  "correctIds": [
+    "A"
+  ],
+  "hints": [
+    "For a buy, a falling price is bad for you."
+  ],
+  "categories": [
+    "calculation",
+    "market_event"
+  ],
+  "explanation": "For a buy, markout = later price - price paid = 9,990 - 9,998 = -8 ticks per unit (-16 ticks for both units). A negative markout means the price moved against you after the fill.",
+  "reviewStatus": "technical_review"
+}

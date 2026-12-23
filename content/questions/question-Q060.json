@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 2,
+  "id": "Q060",
+  "version": 1,
+  "lessonId": "L02",
+  "type": "numeric",
+  "difficulty": "beginner",
+  "assesses": "application",
+  "prompt": "Your quote is 9,997 to 10,003 and the midprice stays at 10,000. A customer buys 2 units at market, and later another customer sells 2 units at market. How many ticks did you capture against the midprice?",
+  "answer": {
+    "value": 12,
+    "tolerance": 0,
+    "unit": "ticks"
+  },
+  "hints": [
+    "Which side of your quote does each customer trade with?"
+  ],
+  "categories": [
+    "calculation"
+  ],
+  "explanation": "You sell 2 at 10,003 (3 ticks above the midprice each: 6 ticks) and buy 2 at 9,997 (3 ticks below each: 6 ticks). Together 12 ticks, and your position is back to zero.",
+  "reviewStatus": "technical_review"
+}

@@ -5,6 +5,7 @@
   "lessonId": "L22",
   "type": "single_select",
   "difficulty": "advanced",
+  "assesses": "knowledge",
   "prompt": "You want to know whether a wider quote helps. Which comparison is fair?",
   "options": [
     {
@@ -26,6 +27,9 @@
   ],
   "correctIds": [
     "B"
+  ],
+  "categories": [
+    "risk_misconception"
   ],
   "explanation": "Changing one input at a time on the same seed and engine isolates the effect of the quote.",
   "reviewStatus": "technical_review"

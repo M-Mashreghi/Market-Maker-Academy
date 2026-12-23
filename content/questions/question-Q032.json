@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 2,
+  "id": "Q032",
+  "version": 1,
+  "lessonId": "L03",
+  "type": "numeric",
+  "difficulty": "beginner",
+  "assesses": "application",
+  "prompt": "The bids are 4 units at 9,998, 6 units at 9,997 and 10 units at 9,995. A customer sells 12 units at market. What is the average price per unit, in ticks?",
+  "answer": {
+    "value": 9997,
+    "tolerance": 0,
+    "unit": "ticks"
+  },
+  "hints": [
+    "Fill the best bid first, then walk down the book until 12 units have traded.",
+    "Average price = total paid / units."
+  ],
+  "categories": [
+    "calculation"
+  ],
+  "explanation": "The sale fills 4 at 9,998, 6 at 9,997 and the last 2 at 9,995. Total: 39,992 + 59,982 + 19,990 = 119,964 ticks, and 119,964 / 12 = 9,997 ticks per unit, 1 tick below the best bid.",
+  "reviewStatus": "technical_review"
+}

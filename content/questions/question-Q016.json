@@ -5,6 +5,7 @@
   "lessonId": "L15",
   "type": "single_select",
   "difficulty": "intermediate",
+  "assesses": "application",
   "prompt": "You sold 2 units at 10,002. Later the market price is 10,058. What is the markout of that sale?",
   "options": [
     {
@@ -26,6 +27,10 @@
   ],
   "correctIds": [
     "C"
+  ],
+  "categories": [
+    "calculation",
+    "market_event"
   ],
   "explanation": "For a sale the sign is negative: -(10,058 - 10,002) x 2 = -112 ticks. The price rose after you sold.",
   "reviewStatus": "technical_review"

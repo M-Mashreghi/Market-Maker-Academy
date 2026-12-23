@@ -5,6 +5,7 @@
   "lessonId": "L17",
   "type": "single_select",
   "difficulty": "advanced",
+  "assesses": "application",
   "prompt": "Prices read 10,000, 10,004, 9,998, 10,006, 9,996. What is the average size of a move?",
   "options": [
     {
@@ -26,6 +27,9 @@
   ],
   "correctIds": [
     "C"
+  ],
+  "categories": [
+    "calculation"
   ],
   "explanation": "The moves are +4, -6, +8 and -10. Their sizes average (4 + 6 + 8 + 10) / 4 = 7 ticks.",
   "reviewStatus": "technical_review"

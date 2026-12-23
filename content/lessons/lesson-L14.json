@@ -60,7 +60,9 @@
     "text": "Play Volatility Storm and keep your position well inside the limit when the headline hits."
   },
   "checkQuestionIds": [
-    "Q015"
+    "Q015",
+    "Q042",
+    "Q041"
   ],
   "reviewStatus": "technical_review"
 }

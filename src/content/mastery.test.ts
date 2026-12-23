@@ -20,12 +20,16 @@ describe('skill mastery (TASK-5.5)', () => {
     expect(ob?.evidence.map((e) => [e.id, e.lessonId, e.weight])).toEqual([
       ['Q003', 'L03', 1],
       ['Q007', 'L03', 1],
+      ['Q032', 'L03', 1],
       ['Q011', 'L10', 2],
       ['Q028', 'L10', 2],
+      ['Q038', 'L10', 2],
       ['Q012', 'L11', 2],
       ['Q029', 'L11', 2],
       ['Q013', 'L12', 2],
+      ['Q039', 'L12', 2],
       ['Q019', 'L18', 3],
+      ['Q048', 'L18', 3],
     ]);
     for (const q of academy.questions.values()) expect(all.some((m) => m.evidence.some((e) => e.id === q.id)), q.id).toBe(true);
   });
@@ -35,8 +39,8 @@ describe('skill mastery (TASK-5.5)', () => {
     expect(of(store, 'order-book')).toMatchObject({ status: 'not_attempted', score: null, attemptedItems: 0 });
     for (const q of ['Q011', 'Q012', 'Q013']) store.recordAttempt(q, false);
     expect(of(store, 'order-book')).toMatchObject({ status: 'needs_review', score: 0, attemptedItems: 3 });
-    expect(masteryText(of(store, 'order-book'))).toBe('Needs review: 0% from 3 of 8 items');
-    expect(masteryText(of(createMemoryProgress(), 'order-book'))).toBe('Not attempted yet (0 of 8 items)');
+    expect(masteryText(of(store, 'order-book'))).toBe('Needs review: 0% from 3 of 12 items');
+    expect(masteryText(of(createMemoryProgress(), 'order-book'))).toBe('Not attempted yet (0 of 12 items)');
   });
 
   it('never masters a skill from a single easy item, or from too little weight', () => {
@@ -45,7 +49,7 @@ describe('skill mastery (TASK-5.5)', () => {
     expect(of(store, 'order-book')).toMatchObject({ status: 'insufficient', score: 100, attemptedItems: 1 });
     store.recordAttempt('Q007', true);
     expect(of(store, 'order-book')).toMatchObject({ status: 'insufficient', score: 100, attemptedWeight: 2 });
-    expect(masteryText(of(store, 'order-book'))).toBe('Not enough evidence yet (2 of 8 items tried)');
+    expect(masteryText(of(store, 'order-book'))).toBe('Not enough evidence yet (2 of 12 items tried)');
     store.recordAttempt('Q011', true);
     expect(of(store, 'order-book')).toMatchObject({ status: 'mastered', score: 100, attemptedWeight: 4 });
     expect(statusFor(100, 1, 3)).toBe('insufficient');
@@ -64,7 +68,7 @@ describe('skill mastery (TASK-5.5)', () => {
     store.recordAttempt('Q011', false); // 2 x 0.5
     expect(of(store, 'order-book')).toMatchObject({ score: Math.round((100 * (1 + 0 + 1)) / 6), status: 'needs_review' });
     const exams: Challenge[] = [{ id: 'decision-news', title: 'News exam', skillTags: ['news'] }];
-    expect(of(store, 'news', exams).evidence.map((e) => e.kind)).toEqual(['question', 'challenge']);
+    expect(of(store, 'news', exams).evidence.map((e) => e.kind)).toEqual(['question', 'question', 'question', 'challenge']);
     store.recordQuiz('decision-news', 90);
     store.recordQuiz('decision-news', 40);
     store.recordAttempt('Q017', true);

@@ -75,7 +75,9 @@
     "text": "Play Inventory Trap, check the account panel against your trade list, then read where your profit or loss came from in the debrief."
   },
   "checkQuestionIds": [
-    "Q014"
+    "Q014",
+    "Q040",
+    "Q058"
   ],
   "reviewStatus": "technical_review"
 }

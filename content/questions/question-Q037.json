@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 2,
+  "id": "Q037",
+  "version": 1,
+  "lessonId": "L09",
+  "type": "single_select",
+  "difficulty": "intermediate",
+  "assesses": "application",
+  "prompt": "You are short 3 units. The midprice is 10,000 and your usual quote is 9,998 to 10,002. Which quote is skewed to help you buy back?",
+  "options": [
+    {
+      "id": "A",
+      "text": "9,999 to 10,003"
+    },
+    {
+      "id": "B",
+      "text": "9,997 to 10,001"
+    },
+    {
+      "id": "C",
+      "text": "9,998 to 10,002"
+    },
+    {
+      "id": "D",
+      "text": "9,995 to 10,005"
+    }
+  ],
+  "correctIds": [
+    "A"
+  ],
+  "hints": [
+    "A short position is reduced by buying."
+  ],
+  "explanation": "To buy back a short position you move the whole quote up: a higher bid is more attractive to sellers, and a higher ask makes it less likely you sell even more. 9,999 to 10,003 keeps the 4-tick width and moves the center up by 1 tick.",
+  "reviewStatus": "technical_review"
+}

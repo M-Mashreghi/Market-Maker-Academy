@@ -16,6 +16,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from contract_validator import (  # noqa: E402
     ROOT, check_fixture_files, check_negative_cases, kind_for, load_documents, validate_content_tree, validate_example_set,
 )
+import question_lint  # noqa: E402
 
 EXAMPLES = ROOT / "examples"
 CONTENT = ROOT / "content"
@@ -51,6 +52,9 @@ def main() -> None:
     errors += negative_problems
     content, content_errors = validate_content_tree(CONTENT)
     errors += [f"content: {e}" for e in content_errors]
+    if not content_errors:
+        questions = question_lint.load(CONTENT / "questions", "question")
+        errors += [f"question bank: {e}" for e in question_lint.lint(questions, question_lint.load(CONTENT / "lessons", "lesson"))]
     if errors:
         fail(errors)
     kinds = sorted({d.kind for d in documents})
@@ -58,6 +62,7 @@ def main() -> None:
     print(f"PASS: {len(documents)} JSON contract examples ({', '.join(kinds)}) checked against local schemas.")
     print(f"PASS: example references, {fixtures} accounting/FIFO fixtures recomputed independently.")
     print(f"PASS: {len(content)} academy content files in content/ (course, glossary, lessons, questions) are valid and consistent.")
+    print(f"PASS: question bank lint (scripts/question_lint.py): {len(questions)} questions with lesson, skill, level and category coverage.")
     print(f"PASS: {negative_count} tampered fixtures in examples/invalid fail with the expected message.")
     print("These examples do NOT constitute a running browser game or test its engine.")
 

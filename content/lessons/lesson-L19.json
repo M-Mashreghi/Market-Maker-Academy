@@ -81,7 +81,8 @@
     "text": "Play Inventory Trap using the reference rule by hand: skew 1 tick per unit you hold."
   },
   "checkQuestionIds": [
-    "Q020"
+    "Q020",
+    "Q049"
   ],
   "reviewStatus": "technical_review"
 }

@@ -23,7 +23,7 @@ describe('quizzes', () => {
     const ids = quizzes.flatMap((q) => q.questions.map((x) => x.id));
     expect(new Set(ids).size).toBe(ids.length);
     expect(ids.length).toBe(academy.questions.size);
-    expect(level4.questions.map((q) => q.id)).toEqual(['Q011', 'Q028', 'Q012', 'Q029', 'Q013']);
+    expect(level4.questions.map((q) => q.id)).toEqual(['Q011', 'Q028', 'Q038', 'Q012', 'Q029', 'Q013', 'Q039']);
   });
 
   it('percent of points', () => {
@@ -42,9 +42,9 @@ describe('quiz session (TASK-5.3)', () => {
     expect(screen.getByRole('heading', { name: 'Before you start' })).toBeInTheDocument();
     expect(screen.getByText('No attempts yet.')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Start quiz' }));
-    expect(screen.getByRole('heading', { name: 'Question 1 of 5' })).toHaveFocus();
+    expect(screen.getByRole('heading', { name: 'Question 1 of 7' })).toHaveFocus();
     const nav = screen.getByRole('navigation', { name: 'Questions' });
-    expect(within(nav).getByText('0 of 5 answered')).toBeInTheDocument();
+    expect(within(nav).getByText('0 of 7 answered')).toBeInTheDocument();
 
     // No solution text anywhere before submit.
     const hidden = () => container.textContent ?? '';
@@ -52,15 +52,15 @@ describe('quiz session (TASK-5.3)', () => {
 
     // Q011: keyboard selection with arrows inside the radio group.
     await user.click(screen.getByRole('radio', { name: '1 unit' }));
-    expect(within(nav).getByText('1 of 5 answered')).toBeInTheDocument();
+    expect(within(nav).getByText('1 of 7 answered')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Next' }));
     // Q028: an order.
-    expect(screen.getByRole('heading', { name: 'Question 2 of 5' })).toHaveFocus();
-    await user.type(screen.getByLabelText('Limit price (ticks)'), '10000');
-    await user.type(screen.getByLabelText('Quantity (units)'), '3');
+    expect(screen.getByRole('heading', { name: 'Question 2 of 7' })).toHaveFocus();
+    await user.type(screen.getByRole('textbox', { name: 'Limit price (ticks)' }), '10000');
+    await user.type(screen.getByRole('textbox', { name: 'Quantity (units)' }), '3');
     // Q029 via the navigator: a number with its unit.
-    await user.click(within(nav).getByRole('button', { name: 'Question 4, not answered' }));
-    await user.type(screen.getByLabelText('Your answer (units)'), '3 units');
+    await user.click(within(nav).getByRole('button', { name: 'Question 5, not answered' }));
+    await user.type(screen.getByRole('textbox', { name: 'Your answer (units)' }), '3 units');
     // Back to question 1: the earlier choice is still there.
     await user.click(within(nav).getByRole('button', { name: 'Question 1, answered' }));
     expect(screen.getByRole('radio', { name: '1 unit' })).toBeChecked();
@@ -68,47 +68,48 @@ describe('quiz session (TASK-5.3)', () => {
 
     await user.click(screen.getByRole('button', { name: 'Submit quiz' }));
     expect(screen.getByRole('heading', { name: 'Submit your answers?' })).toHaveFocus();
-    expect(screen.getByText(/You answered 3 of 5 questions\. Unanswered questions score 0\./)).toBeInTheDocument();
-    expect(screen.getByText('2 questions are not answered.')).toBeInTheDocument();
+    expect(screen.getByText(/You answered 3 of 7 questions\. Unanswered questions score 0\./)).toBeInTheDocument();
+    expect(screen.getByText('4 questions are not answered.')).toBeInTheDocument();
     for (const q of level4.questions) expect(hidden()).not.toContain(q.explanation);
     expect(store.quizOf('level-4')).toBeNull();
 
     // Keep working returns with the typed answers intact.
     await user.click(screen.getByRole('button', { name: 'Keep working' }));
     await user.click(within(nav).getByRole('button', { name: 'Question 2, answered' }));
-    expect(screen.getByLabelText('Limit price (ticks)')).toHaveValue('10000');
+    expect(screen.getByRole('textbox', { name: 'Limit price (ticks)' })).toHaveValue('10000');
     await user.click(screen.getByRole('button', { name: 'Submit quiz' }));
     await user.click(screen.getByRole('button', { name: 'Submit answers' }));
 
-    const review = screen.getByRole('heading', { name: 'Your result: 2 of 5 points (40%)' });
+    const review = screen.getByRole('heading', { name: 'Your result: 2 of 7 points (29%)' });
     expect(review).toHaveFocus();
-    expect(screen.getByText('2 fully right, 0 partly right, 2 not answered.')).toBeInTheDocument();
+    expect(screen.getByText('2 fully right, 0 partly right, 4 not answered.')).toBeInTheDocument();
     const items = screen.getAllByRole('listitem').filter((li) => li.closest('.quiz-review') !== null && li.parentElement?.classList.contains('quiz-review'));
-    expect(items).toHaveLength(5);
+    expect(items).toHaveLength(7);
     expect(items[0]).toHaveTextContent('Question 1: correct');
     expect(items[0]).toHaveTextContent('Your answer: 1 unit');
     expect(items[1]).toHaveTextContent('Your answer: Buy 3 units with a limit order at 10,000 ticks');
     expect(items[2]).toHaveTextContent('Question 3: not answered');
     expect(items[2]).toHaveTextContent('No answer was given.');
-    expect(items[3]).toHaveTextContent('Question 4: not right');
-    expect(items[3]).toHaveTextContent('3 units is too high.');
+    expect(items[3]).toHaveTextContent('Question 4: not answered');
+    expect(items[4]).toHaveTextContent('Question 5: not right');
+    expect(items[4]).toHaveTextContent('3 units is too high.');
     for (const [i, q] of level4.questions.entries()) expect(items[i]).toHaveTextContent(q.explanation);
     expect(within(items[0] as HTMLElement).getByRole('link', { name: 'Review lesson L10' })).toHaveAttribute('href', '#/learn/L10');
 
     // Saved: per-question attempts for answered questions only, and the quiz score.
-    expect(store.quizOf('level-4')).toEqual({ attempts: 1, bestPercent: 40, lastPercent: 40 });
+    expect(store.quizOf('level-4')).toEqual({ attempts: 1, bestPercent: 29, lastPercent: 29 });
     expect(store.attemptsOf('Q011')).toEqual({ attempts: 1, correct: 1, lastCorrect: true });
     expect(store.attemptsOf('Q029')).toEqual({ attempts: 1, correct: 0, lastCorrect: false });
     expect(store.attemptsOf('Q012')).toBeNull();
 
     // Retake starts clean.
     await user.click(screen.getByRole('button', { name: 'Retake quiz' }));
-    expect(screen.getByRole('heading', { name: 'Question 1 of 5' })).toHaveFocus();
+    expect(screen.getByRole('heading', { name: 'Question 1 of 7' })).toHaveFocus();
     expect(screen.getByRole('radio', { name: '1 unit' })).not.toBeChecked();
     await user.click(screen.getByRole('button', { name: 'Submit quiz' }));
     await user.click(screen.getByRole('button', { name: 'Submit answers' }));
-    expect(screen.getByRole('heading', { name: 'Your result: 0 of 5 points (0%)' })).toBeInTheDocument();
-    expect(store.quizOf('level-4')).toEqual({ attempts: 2, bestPercent: 40, lastPercent: 0 });
+    expect(screen.getByRole('heading', { name: 'Your result: 0 of 7 points (0%)' })).toBeInTheDocument();
+    expect(store.quizOf('level-4')).toEqual({ attempts: 2, bestPercent: 29, lastPercent: 0 });
   });
 
   it('keyboard only: radios move with arrow keys and buttons work with Enter and Space', async () => {
@@ -129,7 +130,7 @@ describe('quiz session (TASK-5.3)', () => {
     await user.keyboard(' ');
     screen.getByRole('button', { name: 'Submit answers' }).focus();
     await user.keyboard('{Enter}');
-    expect(screen.getByRole('heading', { name: 'Your result: 1 of 5 points (20%)' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Your result: 1 of 7 points (14%)' })).toBeInTheDocument();
   });
 
   it('shows hints on request and counts them in the attempt', async () => {

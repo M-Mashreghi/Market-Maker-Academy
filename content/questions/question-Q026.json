@@ -5,6 +5,7 @@
   "lessonId": "L04",
   "type": "numeric",
   "difficulty": "beginner",
+  "assesses": "application",
   "prompt": "A fill earns 4 ticks with probability 0.6 and loses 5 ticks with probability 0.4. What is the expected value of one fill, in ticks?",
   "answer": {
     "value": 0.4,
@@ -14,6 +15,9 @@
   "hints": [
     "Multiply each outcome by its probability, then add the results.",
     "A loss counts as a negative number of ticks."
+  ],
+  "categories": [
+    "calculation"
   ],
   "explanation": "Expected value = 0.6 x 4 + 0.4 x (-5) = 2.4 - 2.0 = 0.4 ticks per fill. Positive, but small: a little bad luck easily outweighs it over a few fills.",
   "reviewStatus": "technical_review"

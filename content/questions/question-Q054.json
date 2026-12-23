@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 2,
+  "id": "Q054",
+  "version": 1,
+  "lessonId": "L22",
+  "type": "single_select",
+  "difficulty": "advanced",
+  "assesses": "knowledge",
+  "prompt": "You changed the seed and the quote width at the same time, and the result improved. What can you conclude about the width?",
+  "options": [
+    {
+      "id": "A",
+      "text": "Nothing yet: two things changed at once"
+    },
+    {
+      "id": "B",
+      "text": "The wider quote is better"
+    },
+    {
+      "id": "C",
+      "text": "The new seed is better"
+    },
+    {
+      "id": "D",
+      "text": "Both changes helped"
+    }
+  ],
+  "correctIds": [
+    "A"
+  ],
+  "categories": [
+    "risk_misconception"
+  ],
+  "explanation": "With two changes you cannot tell which one caused the difference, or whether the new seed was simply an easier market. Change one thing at a time on the same seed, then check across seeds.",
+  "reviewStatus": "technical_review"
+}

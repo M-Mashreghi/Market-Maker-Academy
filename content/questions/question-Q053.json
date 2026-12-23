@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 2,
+  "id": "Q053",
+  "version": 1,
+  "lessonId": "L21",
+  "type": "numeric",
+  "difficulty": "advanced",
+  "assesses": "application",
+  "prompt": "In the model's width, the risk part is gamma x sigma^2 x (T - t). With gamma = 0.2 and sigma^2 x (T - t) = 15, what is the risk part, in ticks?",
+  "answer": {
+    "value": 3,
+    "tolerance": 0,
+    "unit": "ticks"
+  },
+  "categories": [
+    "calculation"
+  ],
+  "explanation": "Risk part = 0.2 x 15 = 3 ticks. It grows with risk aversion, volatility and time left; the competition part is added to it to get the full width.",
+  "reviewStatus": "technical_review"
+}

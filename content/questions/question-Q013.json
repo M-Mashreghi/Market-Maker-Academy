@@ -5,6 +5,7 @@
   "lessonId": "L12",
   "type": "single_select",
   "difficulty": "intermediate",
+  "assesses": "application",
   "prompt": "A limit buy of 5 at 10,002 trades 3 units, and the trader then cancels. What is the trader's position from this order?",
   "options": [
     {
@@ -26,6 +27,9 @@
   ],
   "correctIds": [
     "C"
+  ],
+  "categories": [
+    "risk_misconception"
   ],
   "explanation": "The 3 units that traded stay bought. The cancel only removes the 2 units still resting in the book.",
   "reviewStatus": "technical_review"

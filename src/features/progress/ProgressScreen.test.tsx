@@ -191,9 +191,9 @@ describe('mastery on my progress (TASK-5.5)', () => {
     store.recordAttempt('Q011', true);
     render(<ProgressScreen academy={academy} store={store} save={() => undefined} />);
     const row = (name: string) => screen.getByRole('rowheader', { name }).closest('tr') as HTMLElement;
-    expect(row('Order book')).toHaveTextContent('Needs review: 43% from 4 of 8 items');
-    expect(row('Liquidity')).toHaveTextContent('Not enough evidence yet (1 of 2 items tried)');
-    expect(row('Research')).toHaveTextContent('Not attempted yet (0 of 3 items)');
+    expect(row('Order book')).toHaveTextContent('Needs review: 43% from 4 of 12 items');
+    expect(row('Liquidity')).toHaveTextContent('Not enough evidence yet (1 of 3 items tried)');
+    expect(row('Research')).toHaveTextContent('Not attempted yet (0 of 8 items)');
     const review = screen.getByRole('region', { name: 'Review next' });
     expect(within(review).getAllByRole('link').map((a) => a.getAttribute('href'))).toEqual(['#/learn/L11', '#/learn/L12']);
   });

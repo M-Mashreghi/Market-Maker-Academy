@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 2,
+  "id": "Q057",
+  "version": 1,
+  "lessonId": "L24",
+  "type": "single_select",
+  "difficulty": "advanced",
+  "assesses": "application",
+  "prompt": "Strategy A earns +40 on its best seed and -90 on its worst, with a mean of +2. Strategy B earns +10 at best and -8 at worst, with a mean of +1. Which judgement is right?",
+  "options": [
+    {
+      "id": "A",
+      "text": "B is more robust: a similar mean with a much smaller worst case"
+    },
+    {
+      "id": "B",
+      "text": "A is better because its best result is highest"
+    },
+    {
+      "id": "C",
+      "text": "A is better because its mean is higher and the worst case does not matter"
+    },
+    {
+      "id": "D",
+      "text": "They are equally good"
+    }
+  ],
+  "correctIds": [
+    "A"
+  ],
+  "categories": [
+    "risk_misconception"
+  ],
+  "explanation": "The means are close, but A can lose 90 ticks on a bad market and B at most 8. Judging by typical and worst results, B is the more robust strategy; A's best seed is the least informative number.",
+  "reviewStatus": "technical_review"
+}

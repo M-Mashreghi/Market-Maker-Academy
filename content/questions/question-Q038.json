@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 2,
+  "id": "Q038",
+  "version": 1,
+  "lessonId": "L10",
+  "type": "action",
+  "difficulty": "intermediate",
+  "assesses": "application",
+  "prompt": "Sell 4 units right away, at whatever price the book gives.",
+  "action": {
+    "book": {
+      "bids": [
+        {
+          "priceTicks": 9998,
+          "quantity": 5
+        },
+        {
+          "priceTicks": 9997,
+          "quantity": 3
+        }
+      ],
+      "asks": [
+        {
+          "priceTicks": 10002,
+          "quantity": 4
+        },
+        {
+          "priceTicks": 10003,
+          "quantity": 6
+        }
+      ]
+    },
+    "expect": {
+      "kind": "place_market",
+      "side": "sell",
+      "minQuantity": 4,
+      "maxQuantity": 4
+    }
+  },
+  "hints": [
+    "A limit order may wait in the book; this needs an order that trades at once."
+  ],
+  "explanation": "A market sell for 4 units trades at once against the best bid: all 4 units at 9,998, because 5 units rest there. A limit order could have waited instead of trading.",
+  "reviewStatus": "technical_review"
+}

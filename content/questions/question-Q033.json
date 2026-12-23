@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 2,
+  "id": "Q033",
+  "version": 1,
+  "lessonId": "L05",
+  "type": "single_select",
+  "difficulty": "beginner",
+  "assesses": "application",
+  "prompt": "A claim pays 30 ticks if two fair coin tosses are both heads, and nothing otherwise. You learn that the first toss was heads. What is the claim's expected value now?",
+  "options": [
+    {
+      "id": "A",
+      "text": "7.5 ticks"
+    },
+    {
+      "id": "B",
+      "text": "15 ticks"
+    },
+    {
+      "id": "C",
+      "text": "30 ticks"
+    },
+    {
+      "id": "D",
+      "text": "0 ticks"
+    }
+  ],
+  "correctIds": [
+    "B"
+  ],
+  "hints": [
+    "After the news, which tosses are still uncertain?"
+  ],
+  "categories": [
+    "calculation"
+  ],
+  "explanation": "Before the news the chance of two heads is 1/4, so the value is 7.5 ticks. Once the first toss is heads, only the second toss matters: 1/2 x 30 = 15 ticks.",
+  "reviewStatus": "technical_review"
+}

@@ -12,7 +12,7 @@ test('a learner completes a quiz by keyboard, confirms, reviews solutions and se
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Level 4: Execution and the order book');
 
   await page.getByRole('button', { name: 'Start quiz' }).press('Enter');
-  await expect(page.getByRole('heading', { name: 'Question 1 of 5' })).toBeFocused();
+  await expect(page.getByRole('heading', { name: 'Question 1 of 7' })).toBeFocused();
   const explanation = 'The order trades 3 at 10,002 and 4 at 10,003.';
   await expect(page.locator('main')).not.toContainText(explanation);
 
@@ -21,37 +21,42 @@ test('a learner completes a quiz by keyboard, confirms, reviews solutions and se
   await page.keyboard.press('ArrowDown');
   await expect(page.getByRole('radio', { name: '1 unit' })).toBeChecked();
   await page.getByRole('button', { name: 'Next' }).press('Enter');
-  // 2: an order.
-  await page.getByLabel('Limit price (ticks)').fill('10000');
-  await page.getByLabel('Quantity (units)').fill('3');
+  // 2: a limit order.
+  await page.getByRole('textbox', { name: 'Limit price (ticks)' }).fill('10000');
+  await page.getByRole('textbox', { name: 'Quantity (units)' }).fill('3');
   await page.getByRole('button', { name: 'Next' }).click();
-  // 3: single select.
+  // 3: a market order.
+  await page.getByRole('combobox', { name: 'Order type' }).selectOption('place_market');
+  await page.getByRole('combobox', { name: 'Side' }).selectOption('sell');
+  await page.getByRole('textbox', { name: 'Quantity (units)' }).fill('4');
+  await page.getByRole('button', { name: 'Next' }).click();
+  // 4: single select.
   await page.getByRole('radio', { name: '1 unit' }).check();
   await page.getByRole('button', { name: 'Next' }).click();
-  // 4: a number with an invalid try first.
-  const answer = page.getByLabel('Your answer (units)');
+  // 5: a number with an invalid try first.
+  const answer = page.getByRole('textbox', { name: 'Your answer (units)' });
   await answer.fill('two');
   await expect(page.getByText('Enter a number, such as 12 or 0.5.')).toBeVisible();
   await answer.fill('2 units');
   await page.getByRole('button', { name: 'Next' }).click();
-  // 5 left unanswered on purpose.
+  // 6 and 7 left unanswered on purpose.
   const nav = page.getByRole('navigation', { name: 'Questions' });
-  await expect(nav.getByText('4 of 5 answered')).toBeVisible();
+  await expect(nav.getByText('5 of 7 answered')).toBeVisible();
 
   await page.getByRole('button', { name: 'Submit quiz' }).click();
   await expect(page.getByRole('heading', { name: 'Submit your answers?' })).toBeFocused();
-  await expect(page.getByText('1 question is not answered.')).toBeVisible();
+  await expect(page.getByText('2 questions are not answered.')).toBeVisible();
   await expect(page.locator('main')).not.toContainText(explanation);
   await page.getByRole('button', { name: 'Submit answers' }).click();
 
-  await expect(page.getByRole('heading', { name: 'Your result: 4 of 5 points (80%)' })).toBeFocused();
+  await expect(page.getByRole('heading', { name: 'Your result: 5 of 7 points (71%)' })).toBeFocused();
   await expect(page.locator('main')).toContainText(explanation);
-  await expect(page.getByText('4 fully right, 0 partly right, 1 not answered.')).toBeVisible();
+  await expect(page.getByText('5 fully right, 0 partly right, 2 not answered.')).toBeVisible();
 
   await page.getByRole('link', { name: 'All quizzes' }).click();
-  await expect(page.getByRole('table', { name: 'Knowledge quizzes' }).getByText('80% (1 attempt)')).toBeVisible();
+  await expect(page.getByRole('table', { name: 'Knowledge quizzes' }).getByText('71% (1 attempt)')).toBeVisible();
   await page.reload();
-  await expect(page.getByRole('table', { name: 'Knowledge quizzes' }).getByText('80% (1 attempt)')).toBeVisible();
+  await expect(page.getByRole('table', { name: 'Knowledge quizzes' }).getByText('71% (1 attempt)')).toBeVisible();
   expect(errors).toEqual([]);
 });
 

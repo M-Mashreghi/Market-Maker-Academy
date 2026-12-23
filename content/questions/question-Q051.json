@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 2,
+  "id": "Q051",
+  "version": 1,
+  "lessonId": "L20",
+  "type": "single_select",
+  "difficulty": "advanced",
+  "assesses": "knowledge",
+  "prompt": "What happens to the reservation price adjustment as the end of the session gets near?",
+  "options": [
+    {
+      "id": "A",
+      "text": "It shrinks towards zero, so the quote centers back on the midprice"
+    },
+    {
+      "id": "B",
+      "text": "It grows, because there is less time to sell"
+    },
+    {
+      "id": "C",
+      "text": "It stays the same all session"
+    },
+    {
+      "id": "D",
+      "text": "It changes sign"
+    }
+  ],
+  "correctIds": [
+    "A"
+  ],
+  "categories": [
+    "risk_misconception"
+  ],
+  "explanation": "The adjustment is proportional to the time left, T - t. With little time left, the position is exposed to little more price movement, so the model's reason to lean away from the midprice fades.",
+  "reviewStatus": "technical_review"
+}

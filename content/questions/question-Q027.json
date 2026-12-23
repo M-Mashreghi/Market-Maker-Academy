@@ -5,6 +5,7 @@
   "lessonId": "L15",
   "type": "multi_select",
   "difficulty": "intermediate",
+  "assesses": "knowledge",
   "prompt": "Which of these are signs that your fills are adversely selected?",
   "options": [
     {
@@ -30,6 +31,9 @@
   ],
   "hints": [
     "Adverse selection is about who trades with you and what they know, not how often you trade."
+  ],
+  "categories": [
+    "market_event"
   ],
   "explanation": "Adverse selection means the traders who fill you tend to know something: the price then moves against you (a negative markout), and your buys cluster before falls. Fewer fills in a quiet market and evenly spread fills say nothing about who you traded with.",
   "reviewStatus": "technical_review"

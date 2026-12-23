@@ -5,6 +5,7 @@
   "lessonId": "L19",
   "type": "single_select",
   "difficulty": "advanced",
+  "assesses": "application",
   "prompt": "The reference rule uses midprice 10,000, half-spread 2 and skew 1 tick per unit. You hold +2 units. What is the quote?",
   "options": [
     {
@@ -26,6 +27,9 @@
   ],
   "correctIds": [
     "B"
+  ],
+  "categories": [
+    "calculation"
   ],
   "explanation": "The center moves down 1 tick per unit held: 10,000 - 2 = 9,998. Quote 2 ticks either side: 9,996 to 10,000.",
   "reviewStatus": "technical_review"

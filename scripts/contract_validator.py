@@ -264,6 +264,8 @@ def question_checks(q: dict[str, Any]) -> list[str]:
                 errors.append(f"$: unexpected property {json.dumps(key)} for a {qtype} question")
         if errors:
             return errors
+        if len(set(q.get("categories", []))) != len(q.get("categories", [])):
+            errors.append("$.categories: duplicate categories")
     if qtype in ("single_select", "multi_select"):
         option_ids = [o["id"] for o in q["options"]]
         if len(set(option_ids)) != len(option_ids):

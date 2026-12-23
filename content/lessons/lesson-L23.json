@@ -60,7 +60,8 @@
     "text": "Play the Multi-Regime Tournament and judge your plan only on its best chapter, then on all three. Which conclusion would have misled you?"
   },
   "checkQuestionIds": [
-    "Q024"
+    "Q024",
+    "Q055"
   ],
   "reviewStatus": "technical_review"
 }

@@ -48,7 +48,8 @@
     "text": "Play Rival Market Maker. Notice when the rival's quote is better than yours: those trades go to the rival. Then improve on it by 1 tick and compare your fills."
   },
   "checkQuestionIds": [
-    "Q019"
+    "Q019",
+    "Q048"
   ],
   "reviewStatus": "technical_review"
 }

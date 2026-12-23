@@ -5,6 +5,7 @@
   "lessonId": "L10",
   "type": "action",
   "difficulty": "intermediate",
+  "assesses": "application",
   "prompt": "Place an order that becomes the new best bid for 3 units without trading straight away.",
   "action": {
     "book": {

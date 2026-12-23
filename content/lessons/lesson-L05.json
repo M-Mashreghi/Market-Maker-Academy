@@ -51,7 +51,8 @@
     "text": "Play an Informed Traders session. After it ends, read what was hidden and count how often the informed trader was on the other side of your fills."
   },
   "checkQuestionIds": [
-    "Q005"
+    "Q005",
+    "Q033"
   ],
   "reviewStatus": "technical_review"
 }

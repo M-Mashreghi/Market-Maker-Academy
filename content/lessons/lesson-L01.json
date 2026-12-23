@@ -87,7 +87,8 @@
     "text": "Play a Classic session and quote a bid and an ask around the market price."
   },
   "checkQuestionIds": [
-    "Q001"
+    "Q001",
+    "Q030"
   ],
   "reviewStatus": "technical_review"
 }

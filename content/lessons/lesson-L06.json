@@ -62,7 +62,9 @@
     "text": "Play Informed Traders and try a wider quote than you would use in Classic."
   },
   "checkQuestionIds": [
-    "Q006"
+    "Q006",
+    "Q034",
+    "Q059"
   ],
   "reviewStatus": "technical_review"
 }

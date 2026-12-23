@@ -12,7 +12,7 @@ import { clockText } from '../market/series';
 import { DecisionExamSession } from './DecisionExamSession';
 import { DECISION_EXAMS, examMode, type DecisionExam } from './decisionExams';
 import { QuizSession } from './QuizSession';
-import { quizzesOf, type Quiz } from './quizzes';
+import { quizVariant, quizzesOf, type Quiz } from './quizzes';
 
 export interface ExamScreen {
   readonly heading: string;
@@ -83,7 +83,14 @@ export function ExamsIndex({ academy, store = appProgress() }: { readonly academ
 
 function QuizPage({ quiz, store = appProgress() }: { readonly quiz: Quiz; readonly store?: ProgressStore | undefined }) {
   useProgress(store);
-  const view = useMemo(() => ({ id: quiz.id, title: quiz.title, channels: quiz.questions.map(channelFor) }), [quiz]);
+  // The first attempt uses the authored order; each later attempt a reproducible shuffled variant.
+  const variant = store.quizOf(quiz.id)?.attempts ?? 0;
+  const view = useMemo(() => {
+    const v = quizVariant(quiz, variant);
+    return { id: quiz.id, title: quiz.title, variant, channels: v.questions.map(channelFor) };
+    // A new variant is chosen when the page opens, not mid-attempt.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [quiz]);
   return <QuizSession quiz={view} store={store} />;
 }
 

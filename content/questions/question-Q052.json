@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 2,
+  "id": "Q052",
+  "version": 1,
+  "lessonId": "L21",
+  "type": "multi_select",
+  "difficulty": "advanced",
+  "assesses": "knowledge",
+  "prompt": "Which assumptions of the Avellaneda-Stoikov model does this game break on purpose?",
+  "options": [
+    {
+      "id": "A",
+      "text": "Every trader is uninformed"
+    },
+    {
+      "id": "B",
+      "text": "Prices are not rounded to ticks"
+    },
+    {
+      "id": "C",
+      "text": "A quote has a bid and an ask"
+    },
+    {
+      "id": "D",
+      "text": "Fill intensity depends only on distance from the midprice, with no queue"
+    }
+  ],
+  "correctIds": [
+    "A",
+    "B",
+    "D"
+  ],
+  "explanation": "The game has informed traders, whole-tick prices and queues with competing makers, all of which the model assumes away. Having a bid and an ask is not an assumption the game breaks: both sides exist in the model and in the game.",
+  "reviewStatus": "technical_review"
+}

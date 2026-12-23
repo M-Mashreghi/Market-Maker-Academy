@@ -5,6 +5,7 @@
   "lessonId": "L21",
   "type": "single_select",
   "difficulty": "advanced",
+  "assesses": "knowledge",
   "prompt": "Which feature of this game's market does the Avellaneda-Stoikov model assume away?",
   "options": [
     {

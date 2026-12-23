@@ -70,7 +70,9 @@
     "text": "Play Breaking News. When a headline arrives, cancel or move your quotes, then compare with a round on the same seed where you ignore the news."
   },
   "checkQuestionIds": [
-    "Q017"
+    "Q017",
+    "Q044",
+    "Q045"
   ],
   "reviewStatus": "technical_review"
 }

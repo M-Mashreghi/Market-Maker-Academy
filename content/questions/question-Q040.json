@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 2,
+  "id": "Q040",
+  "version": 1,
+  "lessonId": "L13",
+  "type": "numeric",
+  "difficulty": "intermediate",
+  "assesses": "application",
+  "prompt": "You start with no units. You buy 3 units at 9,997 and sell 1 unit at 10,004. The market price is now 10,001. What is your equity change, in ticks?",
+  "answer": {
+    "value": 15,
+    "tolerance": 0,
+    "unit": "ticks"
+  },
+  "hints": [
+    "Equity = cash change + units held x market price."
+  ],
+  "categories": [
+    "calculation"
+  ],
+  "explanation": "Cash: -3 x 9,997 + 10,004 = -19,987 ticks. You hold 2 units worth 2 x 10,001 = 20,002 ticks. Equity change: 20,002 - 19,987 = +15 ticks. Check: each unit bought gained 4 ticks (12) and the unit sold earned 3 ticks against the price (3).",
+  "reviewStatus": "technical_review"
+}

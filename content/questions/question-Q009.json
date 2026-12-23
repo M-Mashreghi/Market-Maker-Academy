@@ -5,6 +5,7 @@
   "lessonId": "L08",
   "type": "single_select",
   "difficulty": "intermediate",
+  "assesses": "application",
   "prompt": "You bought 5 units at 9,998 and the market falls to 9,990 before you sell. How much value did those 5 units lose?",
   "options": [
     {
@@ -26,6 +27,9 @@
   ],
   "correctIds": [
     "C"
+  ],
+  "categories": [
+    "calculation"
   ],
   "explanation": "Each unit lost 9,998 - 9,990 = 8 ticks, and you hold 5 units: 5 x 8 = 40 ticks.",
   "reviewStatus": "technical_review"

@@ -77,7 +77,8 @@
   },
   "checkQuestionIds": [
     "Q003",
-    "Q007"
+    "Q007",
+    "Q032"
   ],
   "reviewStatus": "technical_review"
 }

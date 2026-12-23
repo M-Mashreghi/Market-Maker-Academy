@@ -5,6 +5,7 @@
   "lessonId": "L10",
   "type": "single_select",
   "difficulty": "intermediate",
+  "assesses": "application",
   "prompt": "In the exercise book, a trader sends a limit buy of 8 at 10,003. How many units are left resting in the book?",
   "options": [
     {
@@ -26,6 +27,9 @@
   ],
   "correctIds": [
     "B"
+  ],
+  "categories": [
+    "market_event"
   ],
   "explanation": "The order trades 3 at 10,002 and 4 at 10,003. The level at 10,005 is above the limit, so the last 1 unit rests as a bid at 10,003.",
   "reviewStatus": "technical_review"

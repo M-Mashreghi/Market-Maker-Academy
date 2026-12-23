@@ -5,6 +5,7 @@
   "lessonId": "L16",
   "type": "single_select",
   "difficulty": "advanced",
+  "assesses": "knowledge",
   "prompt": "A public headline is due and your quote rests at the old price. What is the main risk?",
   "options": [
     {
@@ -26,6 +27,9 @@
   ],
   "correctIds": [
     "B"
+  ],
+  "categories": [
+    "market_event"
   ],
   "explanation": "Everyone sees the news at once, but your resting quote stays at the old price until you move it. Anyone can trade against it at that price.",
   "reviewStatus": "technical_review"

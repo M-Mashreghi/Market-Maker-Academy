@@ -5,6 +5,7 @@
   "lessonId": "L23",
   "type": "single_select",
   "difficulty": "advanced",
+  "assesses": "knowledge",
   "prompt": "You test 20 quote settings and report only the one with the best result. Which pitfall is this?",
   "options": [
     {
@@ -26,6 +27,9 @@
   ],
   "correctIds": [
     "B"
+  ],
+  "categories": [
+    "risk_misconception"
   ],
   "explanation": "Choosing the best of many tries reports luck as skill. That is selection bias.",
   "reviewStatus": "technical_review"

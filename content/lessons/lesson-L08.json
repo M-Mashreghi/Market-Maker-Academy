@@ -61,7 +61,8 @@
     "text": "Play Inventory Trap at size 1, then replay the same seed at a larger size and compare how fast your position grows."
   },
   "checkQuestionIds": [
-    "Q009"
+    "Q009",
+    "Q036"
   ],
   "reviewStatus": "technical_review"
 }

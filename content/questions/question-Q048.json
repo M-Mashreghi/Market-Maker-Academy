@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 2,
+  "id": "Q048",
+  "version": 1,
+  "lessonId": "L18",
+  "type": "single_select",
+  "difficulty": "advanced",
+  "assesses": "application",
+  "prompt": "A rival rests 10 units on the ask at 10,002. You rest 2 units at 10,001. A market buy for 3 units arrives. What trades?",
+  "options": [
+    {
+      "id": "A",
+      "text": "Your 2 units at 10,001, then 1 of the rival's units at 10,002"
+    },
+    {
+      "id": "B",
+      "text": "3 of the rival's units at 10,002, because the rival shows more size"
+    },
+    {
+      "id": "C",
+      "text": "Only your 2 units"
+    },
+    {
+      "id": "D",
+      "text": "1 unit from each of you, then 1 more from the rival"
+    }
+  ],
+  "correctIds": [
+    "A"
+  ],
+  "categories": [
+    "market_event"
+  ],
+  "explanation": "Price comes first: your ask at 10,001 is better for the buyer, so it trades first. The buyer still needs 1 unit, which comes from the next price, the rival's 10,002. Size gives no priority.",
+  "reviewStatus": "technical_review"
+}

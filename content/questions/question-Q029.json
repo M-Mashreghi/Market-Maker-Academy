@@ -5,6 +5,7 @@
   "lessonId": "L11",
   "type": "numeric",
   "difficulty": "intermediate",
+  "assesses": "application",
   "prompt": "Three buy orders rest at 9,999 ticks, in this arrival order: trader A for 4 units, then you for 3 units, then trader B for 5 units. A market sell order for 6 units arrives. How many of your units are filled?",
   "answer": {
     "value": 2,
@@ -13,6 +14,9 @@
   },
   "hints": [
     "At one price, orders fill in the order they arrived."
+  ],
+  "categories": [
+    "calculation"
   ],
   "explanation": "Price-time priority fills trader A first (4 units), leaving 2 units of the sell order, which fill 2 of your 3 units. Trader B, who arrived last, gets nothing.",
   "reviewStatus": "technical_review"

@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 2,
+  "id": "Q041",
+  "version": 1,
+  "lessonId": "L14",
+  "type": "single_select",
+  "difficulty": "intermediate",
+  "assesses": "knowledge",
+  "prompt": "The position limit is 10 units either way. You are long 8 units and have no open orders. Which statement is right?",
+  "options": [
+    {
+      "id": "A",
+      "text": "A bid for 3 units is refused, even though it might never fill"
+    },
+    {
+      "id": "B",
+      "text": "The limit stops you losing money on the 8 units you hold"
+    },
+    {
+      "id": "C",
+      "text": "A bid for 3 units is accepted, because it may not fill"
+    },
+    {
+      "id": "D",
+      "text": "The limit only counts units that have already traded"
+    }
+  ],
+  "correctIds": [
+    "A"
+  ],
+  "categories": [
+    "risk_misconception"
+  ],
+  "explanation": "Each new order is checked as if it filled completely: 8 + 3 = 11 units would pass the limit, so the bid is refused. The limit stops the position growing; it does not protect the 8 units you already hold from a falling price.",
+  "reviewStatus": "technical_review"
+}

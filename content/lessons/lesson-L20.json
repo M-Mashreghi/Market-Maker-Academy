@@ -81,7 +81,9 @@
     "text": "Play Volatility Storm. In a volatile market the model would move your quote further for the same position."
   },
   "checkQuestionIds": [
-    "Q021"
+    "Q021",
+    "Q050",
+    "Q051"
   ],
   "reviewStatus": "technical_review"
 }

@@ -54,7 +54,9 @@
     "text": "Play the Multi-Regime Tournament with two different seeds. Compare the chapter results: which chapter decided your total, and did it change with the seed?"
   },
   "checkQuestionIds": [
-    "Q025"
+    "Q025",
+    "Q056",
+    "Q057"
   ],
   "reviewStatus": "technical_review"
 }

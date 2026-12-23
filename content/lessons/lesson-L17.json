@@ -67,7 +67,9 @@
     "text": "Play Volatility Storm with the width you use in Classic, then replay the seed wider."
   },
   "checkQuestionIds": [
-    "Q018"
+    "Q018",
+    "Q046",
+    "Q047"
   ],
   "reviewStatus": "technical_review"
 }

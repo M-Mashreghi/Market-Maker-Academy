@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 2,
+  "id": "Q042",
+  "version": 1,
+  "lessonId": "L14",
+  "type": "numeric",
+  "difficulty": "intermediate",
+  "assesses": "application",
+  "prompt": "Your equity change goes 0, -4, +10, +16, +3, +12, -2 ticks. What is the maximum drawdown, in ticks?",
+  "answer": {
+    "value": 18,
+    "tolerance": 0,
+    "unit": "ticks"
+  },
+  "hints": [
+    "Find each peak, then the lowest point after it."
+  ],
+  "categories": [
+    "calculation"
+  ],
+  "explanation": "The highest point is +16. The lowest point after it is -2, so the largest fall from a peak is 16 - (-2) = 18 ticks. The early fall from 0 to -4 is only 4 ticks.",
+  "reviewStatus": "technical_review"
+}

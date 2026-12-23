@@ -91,6 +91,7 @@ export interface QuestionOption {
 }
 
 export type QuestionDifficulty = 'beginner' | 'intermediate' | 'advanced';
+export type QuestionCategory = 'calculation' | 'market_event' | 'risk_misconception';
 
 /** Fields every question has (question schema v2, TASK-5.1). */
 interface QuestionBase {
@@ -100,6 +101,10 @@ interface QuestionBase {
   readonly version: number;
   readonly lessonId: LessonId;
   readonly difficulty: QuestionDifficulty;
+  /** Recall of a concept, or use of it in a situation (TASK-5.6 coverage). */
+  readonly assesses: 'knowledge' | 'application';
+  /** Coverage categories from docs/ASSESSMENT_PROTOCOL.md; empty when absent in the file. */
+  readonly categories: readonly QuestionCategory[];
   readonly prompt: string;
   /** Up to three hints, shown one at a time on request; empty when absent in the file. */
   readonly hints: readonly string[];
@@ -371,10 +376,10 @@ const QUESTION_FIELDS: Readonly<Record<string, readonly string[]>> = {
  */
 export function validateQuestion(value: unknown): Validated<Question> {
   const c = new Checker();
-  const common = ['schemaVersion', 'id', 'version', 'lessonId', 'type', 'difficulty', 'prompt', 'explanation', 'reviewStatus'];
+  const common = ['schemaVersion', 'id', 'version', 'lessonId', 'type', 'difficulty', 'assesses', 'prompt', 'explanation', 'reviewStatus'];
   const type = typeof value === 'object' && value !== null ? (value as Obj).type : undefined;
   const own = typeof type === 'string' ? (QUESTION_FIELDS[type] ?? []) : [];
-  if (!c.object(value, '$', [...common, ...own], ['hints'])) return c.done(value);
+  if (!c.object(value, '$', [...common, ...own], ['hints', 'categories'])) return c.done(value);
   const v = value as Obj;
   if (v.schemaVersion !== 2) c.fail('$.schemaVersion', 'expected 2');
   c.string(v.id, '$.id', 4, 4, QUESTION_ID);
@@ -382,6 +387,8 @@ export function validateQuestion(value: unknown): Validated<Question> {
   c.string(v.lessonId, '$.lessonId', 3, 3, LESSON_ID);
   c.oneOf(v.type, '$.type', ['single_select', 'multi_select', 'numeric', 'action'] as const);
   c.oneOf(v.difficulty, '$.difficulty', ['beginner', 'intermediate', 'advanced'] as const);
+  c.oneOf(v.assesses, '$.assesses', ['knowledge', 'application'] as const);
+  if (v.categories !== undefined && c.array(v.categories, '$.categories', 1, 3, (x, p) => c.oneOf(x, p, ['calculation', 'market_event', 'risk_misconception'] as const))) c.unique(v.categories, '$.categories', 'categories');
   c.string(v.prompt, '$.prompt', 10, 2_000);
   if (v.hints !== undefined) c.array(v.hints, '$.hints', 1, 3, (h, p) => c.string(h, p, 10, 300));
   c.string(v.explanation, '$.explanation', 15, 2_000);
@@ -448,5 +455,5 @@ export function validateQuestion(value: unknown): Validated<Question> {
     }
   }
   if (c.problems.length > 0) return c.done(value);
-  return c.done({ ...v, hints: v.hints ?? [] });
+  return c.done({ ...v, hints: v.hints ?? [], categories: v.categories ?? [] });
 }

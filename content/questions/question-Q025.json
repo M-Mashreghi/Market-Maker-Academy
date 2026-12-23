@@ -5,6 +5,7 @@
   "lessonId": "L24",
   "type": "single_select",
   "difficulty": "advanced",
+  "assesses": "application",
   "prompt": "A quote earns +8, +8, +8, -112 and -17 ticks on five seeds. What is its mean result?",
   "options": [
     {
@@ -26,6 +27,10 @@
   ],
   "correctIds": [
     "C"
+  ],
+  "categories": [
+    "calculation",
+    "risk_misconception"
   ],
   "explanation": "(8 + 8 + 8 - 112 - 17) / 5 = -105 / 5 = -21 ticks. One large loss outweighs three small gains.",
   "reviewStatus": "technical_review"

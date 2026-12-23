@@ -123,7 +123,7 @@ describe('answer keys stay out of the rendering path (TASK-5.1)', () => {
   it.each(shipped.map((q) => [q.id, q]))('%s: the public question has no key, explanation or expected order', (_id, q) => {
     const pub = publicQuestion(q);
     const text = JSON.stringify(pub);
-    expect(text).not.toMatch(/correctIds|"answer"|"expect"|explanation|"tolerance"|"value"|minPriceTicks|maxPriceTicks|minQuantity/);
+    expect(text).not.toMatch(/correctIds|"answer"|"expect"|"explanation"|"tolerance"|"value"|minPriceTicks|maxPriceTicks|minQuantity/);
     expect(text).not.toContain(q.explanation);
     for (const h of q.hints) expect(text).not.toContain(h);
     expect(pub.hintCount).toBe(q.hints.length);

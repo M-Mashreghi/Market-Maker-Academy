@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 2,
+  "id": "Q049",
+  "version": 1,
+  "lessonId": "L19",
+  "type": "numeric",
+  "difficulty": "advanced",
+  "assesses": "application",
+  "prompt": "The reference rule uses midprice 10,000, a half-spread of 3 ticks and a skew of 2 ticks per unit. You are short 2 units. What is your bid, in ticks?",
+  "answer": {
+    "value": 10001,
+    "tolerance": 0,
+    "unit": "ticks"
+  },
+  "hints": [
+    "A short position moves the center up."
+  ],
+  "categories": [
+    "calculation"
+  ],
+  "explanation": "Short 2 units moves the center up: 10,000 + 2 x 2 = 10,004. The bid is 3 ticks below the center: 10,001, and the ask is 10,007.",
+  "reviewStatus": "technical_review"
+}

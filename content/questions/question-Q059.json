@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 2,
+  "id": "Q059",
+  "version": 1,
+  "lessonId": "L06",
+  "type": "single_select",
+  "difficulty": "beginner",
+  "assesses": "application",
+  "prompt": "A scenario adds a trader who knows about a price change before it happens. Your bid fills quickly and then the price drops. What is the most likely explanation?",
+  "options": [
+    {
+      "id": "A",
+      "text": "The informed trader sold to you because it expected the fall"
+    },
+    {
+      "id": "B",
+      "text": "Pure luck, with nothing to learn"
+    },
+    {
+      "id": "C",
+      "text": "Your bid was too low to be useful"
+    },
+    {
+      "id": "D",
+      "text": "The engine favours the other traders"
+    }
+  ],
+  "correctIds": [
+    "A"
+  ],
+  "categories": [
+    "market_event"
+  ],
+  "explanation": "Informed traders sell when they expect the price to fall, and your bid is the easiest place to sell. A fast fill followed by a move against you is the usual sign of trading with someone who knows more; quoting wider limits the damage.",
+  "reviewStatus": "technical_review"
+}

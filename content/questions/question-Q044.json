@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 2,
+  "id": "Q044",
+  "version": 1,
+  "lessonId": "L16",
+  "type": "single_select",
+  "difficulty": "advanced",
+  "assesses": "application",
+  "prompt": "A public headline says the value has fallen by about 30 ticks. Your quote 9,998 to 10,002 is still resting. What happens first if you do nothing?",
+  "options": [
+    {
+      "id": "A",
+      "text": "Sellers hit your bid, so you buy just before the price falls"
+    },
+    {
+      "id": "B",
+      "text": "Buyers lift your ask, so you sell at a good price"
+    },
+    {
+      "id": "C",
+      "text": "Nothing, because news only affects new orders"
+    },
+    {
+      "id": "D",
+      "text": "The game cancels your quotes for you"
+    }
+  ],
+  "correctIds": [
+    "A"
+  ],
+  "categories": [
+    "market_event",
+    "risk_misconception"
+  ],
+  "explanation": "After bad news, other traders want to sell above the new value, and your bid at 9,998 is the best place to do it. You buy units that are now worth about 30 ticks less. Nobody cancels your quote for you.",
+  "reviewStatus": "technical_review"
+}

@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 2,
+  "id": "Q061",
+  "version": 1,
+  "lessonId": "L22",
+  "type": "single_select",
+  "difficulty": "advanced",
+  "assesses": "knowledge",
+  "prompt": "Two runs use the same scenario version, engine version, seed and actions. What do you get?",
+  "options": [
+    {
+      "id": "A",
+      "text": "Exactly the same events and result"
+    },
+    {
+      "id": "B",
+      "text": "Similar but slightly random results"
+    },
+    {
+      "id": "C",
+      "text": "The same result only on the same computer"
+    },
+    {
+      "id": "D",
+      "text": "Different results, because the market depends on the time of day"
+    }
+  ],
+  "correctIds": [
+    "A"
+  ],
+  "explanation": "The engine is deterministic: the scenario, engine version, seed and the timed list of actions decide every event. That is what makes runs reproducible and fair to compare.",
+  "reviewStatus": "technical_review"
+}

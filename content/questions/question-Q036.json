@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 2,
+  "id": "Q036",
+  "version": 1,
+  "lessonId": "L08",
+  "type": "single_select",
+  "difficulty": "intermediate",
+  "assesses": "knowledge",
+  "prompt": "Which statement about quote size is right?",
+  "options": [
+    {
+      "id": "A",
+      "text": "Doubling the size doubles both what a fill earns and the position it leaves you with"
+    },
+    {
+      "id": "B",
+      "text": "A larger size earns more with no extra risk"
+    },
+    {
+      "id": "C",
+      "text": "Size changes the spread you quote"
+    },
+    {
+      "id": "D",
+      "text": "Size only matters for market orders"
+    }
+  ],
+  "correctIds": [
+    "A"
+  ],
+  "categories": [
+    "risk_misconception"
+  ],
+  "explanation": "Size multiplies everything a fill does: the edge earned and the units left in your inventory, which then move with the market. More size means more profit per fill and more risk.",
+  "reviewStatus": "technical_review"
+}

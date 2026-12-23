@@ -52,7 +52,8 @@
     "text": "Play a Classic session with a large size and watch for partial fills in your trade list."
   },
   "checkQuestionIds": [
-    "Q013"
+    "Q013",
+    "Q039"
   ],
   "reviewStatus": "technical_review"
 }

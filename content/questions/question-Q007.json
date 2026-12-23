@@ -5,6 +5,7 @@
   "lessonId": "L03",
   "type": "single_select",
   "difficulty": "beginner",
+  "assesses": "application",
   "prompt": "The asks are 3 units at 10,002, 4 units at 10,003 and 5 units at 10,005. What is the average price per unit of a market buy for 8 units?",
   "options": [
     {
@@ -26,6 +27,9 @@
   ],
   "correctIds": [
     "B"
+  ],
+  "categories": [
+    "calculation"
   ],
   "explanation": "The order pays 30,006 + 40,012 + 10,005 = 80,023 ticks for 8 units, so the average is 80,023 / 8 = 10,002.875 ticks.",
   "reviewStatus": "technical_review"

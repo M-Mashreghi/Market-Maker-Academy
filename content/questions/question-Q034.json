@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 2,
+  "id": "Q034",
+  "version": 1,
+  "lessonId": "L06",
+  "type": "multi_select",
+  "difficulty": "beginner",
+  "assesses": "knowledge",
+  "prompt": "Which of these are good reasons to quote wider, all else equal?",
+  "options": [
+    {
+      "id": "A",
+      "text": "The value has become more uncertain"
+    },
+    {
+      "id": "B",
+      "text": "More traders who know the value are trading with you"
+    },
+    {
+      "id": "C",
+      "text": "You would like more fills"
+    },
+    {
+      "id": "D",
+      "text": "Your last round made money"
+    }
+  ],
+  "correctIds": [
+    "A",
+    "B"
+  ],
+  "categories": [
+    "risk_misconception"
+  ],
+  "explanation": "Uncertainty about the value and informed traders both raise the chance that a fill is followed by a move against you, so a wider quote protects you. Wanting more fills argues for a narrower quote, and one profitable round says nothing about the risk ahead.",
+  "reviewStatus": "technical_review"
+}
