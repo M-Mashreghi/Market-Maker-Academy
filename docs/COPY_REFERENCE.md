@@ -41,3 +41,11 @@ Never claim guaranteed or risk-free profit, verified scores or ranks, or a globa
 - `src/test/english-copy.test.tsx`: no letters from non-Latin scripts (Greek allowed for math symbols) in shipped code, content and docs; one spelling per term; no forbidden claims or placeholder text (TODO, TBD, lorem ipsum, undefined, NaN); every route renders a heading, real copy and a name on every control.
 - `e2e/english-layout.spec.ts`: at 320 px, the desk, debrief, daily page, My progress and a lesson have no horizontal page scroll and no element that clips its text.
 - `python scripts/check_plan.py`: English-only file names and no Arabic or Persian script in any text file.
+
+## Release review (TASK-8.8.2)
+
+Reviewed 2026-12-23: the glossary (`content/glossary.json`), the terms list (`src/shared/terminology.ts`), every route's headings and empty states, and the engine's rejection messages (`src/core/types/errors.ts`), which the desk shows word for word.
+
+- Terms match the glossary and the spelling list above; the checks in `src/test/english-copy.test.tsx` pass.
+- Rejection messages are plain sentences that say what was refused and why. Three use engine words a player never meets through the app ("actor" in `NOT_ORDER_OWNER`, "identifiers" in `INVALID_ID`, "ledger" in `DUPLICATE_FILL` and `UNKNOWN_ACCOUNT`): the desk never sends another trader's order id, an invalid id or a repeated fill, so these cannot reach a player. They stay as they are because rejection messages are part of the recorded events, and changing their wording would change every pinned replay digest.
+- Release checks on the built site: `e2e/english-release.spec.ts` finds no letter outside basic Latin and no control without a name on every route, all 24 lessons, a played session, its debrief and replay, in Chromium, Firefox and WebKit.

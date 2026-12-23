@@ -36,6 +36,20 @@ Reviewed 2026-12-23 against the shipped source; each line names the test that ke
 
 No issue needing a fix was found beyond what this task added (the policy, the delete-all control and the checks).
 
+## Export and delete audit (TASK-8.8.6)
+
+Reviewed 2026-12-23. Every kind of stored data can be taken away as a file and deleted from the browser, and every deletion asks first.
+
+| Data | Take a copy | Delete | Confirmation | Tested by |
+|---|---|---|---|---|
+| Learning progress, quiz and exam scores, skills | My progress → "Export progress (JSON)"; also in the backup | My progress → "Reset progress" | Yes | `src/features/progress/ProgressScreen.test.tsx` |
+| Saved runs (last 20) | "Download run …" per run, "Download all saved runs"; also in the backup | Delete per run, "Delete all saved runs" | Yes for all; one run is deleted at once with a notice | `src/features/runs/SavedRunsPanel.test.tsx`, `e2e/saved-runs.spec.ts` |
+| Run history, personal bests, achievements, streak | In the backup | My progress → "Delete run history" | Yes | `src/features/history/HistoryPanel.test.tsx` |
+| Everything above together | My progress → "Download a backup" (one file, restorable) | Settings → "Delete all data in this browser" (also removes settings and the offline copy) | Yes | `src/features/backup/backup.test.tsx`, `e2e/daily.spec.ts`, `src/features/settings/DataPanel.test.tsx`, `e2e/security.spec.ts` |
+| Settings (motion, shortcuts) | Not exported; two choices, set again in a moment | Settings → "Delete all data in this browser" | Yes | `src/features/settings/DataPanel.test.tsx` |
+
+Downloads are made in the browser from local data; nothing is uploaded. Finding: settings are the only stored data with no separate export, which is acceptable for two on-screen choices (noted, not a defect).
+
 ## Threat model
 - **Malicious scenario JSON:** huge/unbounded values, injected HTML, JavaScript strings, extreme event counts. Mitigate with strict schema and resource budgets; never evaluate code from JSON.
 - **Forged score links:** local results and URL query params can be edited. Never display them as verified global rankings.
