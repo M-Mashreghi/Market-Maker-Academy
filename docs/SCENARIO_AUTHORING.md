@@ -40,9 +40,16 @@ Both validators enforce the same list: `scripts/contract_validator.py` offline (
 - **Schema versions.** The app reads schema version 2. A future version 3 will be added next to it with a migration note; version 1 remains the engine's internal scenario shape and the reference example in `examples/scenario-S01.json`.
 - **Run links.** A link names the `modeId` and seed. Renaming a `modeId` breaks old links, so do not rename one once released.
 
+## Contributor template
+
+Start from [`docs/templates/scenario-template.json`](./templates/scenario-template.json). It is a complete, valid file (a test checks it), using id `S99` and mode id `mymode` as placeholders. Optional fields you can add are listed in the table above: `checkpoints`, `latencyMs`, `chapters`, `eventModel.regimes`, and per-group agent overrides.
+
 ## Checklist for a new scenario
 
-1. Copy the closest file, change `id`, `modeId` and the text.
-2. Set the market and events; keep `version` at 1 for a new id.
-3. Run `python scripts/verify_examples.py` and `npm run test`.
-4. Play several seeds and check that the scenario teaches what its summary says (later tasks add balance and golden-seed checks for each scenario).
+1. Copy the template to `content/scenarios/scenario-SXX.json` with the next free id, and set `modeId`, the text and `prerequisiteLessons` (lessons that exist).
+2. Set the market and events; keep `version` at 1 for a new id. A private shock needs an informed trader and `revealPolicy: "reveal_private_after_finish"`.
+3. Run `python scripts/verify_examples.py` and `npm run test`. Invalid files are listed on the Scenarios screen with the reason and never become playable.
+4. Add a fixture seed and at least two scripted policies to `src/test/scenarioFixtures.ts`, pin them with `UPDATE_GOLDEN=1 npx vitest run src/test/scenario-fixtures.test.ts src/test/qa-seeds.test.ts src/test/scenario-acceptance.test.ts`, and write the instructor walkthrough `docs/scenarios/SXX.md` from the pinned runs (the tests check its tables).
+5. Read the new rows of the [acceptance matrix](./SCENARIO_ACCEPTANCE.md): every seed completes, no position passes its limit, and each scripted player loses money on at least one seed. If the scenario makes one fixed recipe always profitable, change it: no scenario may promise profit.
+6. Add a balance test for the claim the scenario makes (for example, "reacting to news avoids fills right after a headline on most seeds"), state it in the walkthrough, and keep claims to what the test checks.
+7. Check fairness: other traders must not see anything the player could not, and private information may appear only in the debrief reveal.

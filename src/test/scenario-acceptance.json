@@ -1,0 +1,406 @@
+[
+  {
+    "scenarioId": "S01",
+    "policy": "conservative",
+    "seeds": 11,
+    "completed": 11,
+    "fills": [
+      3,
+      6
+    ],
+    "pnlMinor": [
+      -155,
+      84
+    ],
+    "profitableSeeds": 4,
+    "largestPosition": 13,
+    "limit": 25,
+    "rejected": 0,
+    "rejectionCodes": []
+  },
+  {
+    "scenarioId": "S01",
+    "policy": "aggressive",
+    "seeds": 11,
+    "completed": 11,
+    "fills": [
+      14,
+      25
+    ],
+    "pnlMinor": [
+      -89,
+      130
+    ],
+    "profitableSeeds": 7,
+    "largestPosition": 24,
+    "limit": 25,
+    "rejected": 11,
+    "rejectionCodes": [
+      "INSUFFICIENT_INVENTORY",
+      "POSITION_LIMIT"
+    ]
+  },
+  {
+    "scenarioId": "S02",
+    "policy": "conservative",
+    "seeds": 11,
+    "completed": 11,
+    "fills": [
+      2,
+      6
+    ],
+    "pnlMinor": [
+      -254,
+      88
+    ],
+    "profitableSeeds": 5,
+    "largestPosition": 14,
+    "limit": 25,
+    "rejected": 0,
+    "rejectionCodes": []
+  },
+  {
+    "scenarioId": "S02",
+    "policy": "aggressive",
+    "seeds": 11,
+    "completed": 11,
+    "fills": [
+      18,
+      24
+    ],
+    "pnlMinor": [
+      -152,
+      112
+    ],
+    "profitableSeeds": 5,
+    "largestPosition": 23,
+    "limit": 25,
+    "rejected": 7,
+    "rejectionCodes": [
+      "INSUFFICIENT_INVENTORY",
+      "POSITION_LIMIT"
+    ]
+  },
+  {
+    "scenarioId": "S03",
+    "policy": "conservative",
+    "seeds": 11,
+    "completed": 11,
+    "fills": [
+      0,
+      4
+    ],
+    "pnlMinor": [
+      -77,
+      125
+    ],
+    "profitableSeeds": 3,
+    "largestPosition": 3,
+    "limit": 12,
+    "rejected": 0,
+    "rejectionCodes": []
+  },
+  {
+    "scenarioId": "S03",
+    "policy": "aggressive",
+    "seeds": 11,
+    "completed": 11,
+    "fills": [
+      18,
+      41
+    ],
+    "pnlMinor": [
+      -710,
+      70
+    ],
+    "profitableSeeds": 2,
+    "largestPosition": 12,
+    "limit": 12,
+    "rejected": 56,
+    "rejectionCodes": [
+      "POSITION_LIMIT"
+    ]
+  },
+  {
+    "scenarioId": "S04",
+    "policy": "conservative",
+    "seeds": 11,
+    "completed": 11,
+    "fills": [
+      4,
+      12
+    ],
+    "pnlMinor": [
+      -451,
+      592
+    ],
+    "profitableSeeds": 7,
+    "largestPosition": 14,
+    "limit": 25,
+    "rejected": 0,
+    "rejectionCodes": []
+  },
+  {
+    "scenarioId": "S04",
+    "policy": "aggressive",
+    "seeds": 11,
+    "completed": 11,
+    "fills": [
+      35,
+      52
+    ],
+    "pnlMinor": [
+      -647,
+      257
+    ],
+    "profitableSeeds": 6,
+    "largestPosition": 25,
+    "limit": 25,
+    "rejected": 38,
+    "rejectionCodes": [
+      "INSUFFICIENT_INVENTORY",
+      "POSITION_LIMIT"
+    ]
+  },
+  {
+    "scenarioId": "S05",
+    "policy": "conservative",
+    "seeds": 11,
+    "completed": 11,
+    "fills": [
+      2,
+      8
+    ],
+    "pnlMinor": [
+      -63,
+      46
+    ],
+    "profitableSeeds": 4,
+    "largestPosition": 4,
+    "limit": 20,
+    "rejected": 0,
+    "rejectionCodes": []
+  },
+  {
+    "scenarioId": "S05",
+    "policy": "aggressive",
+    "seeds": 11,
+    "completed": 11,
+    "fills": [
+      28,
+      45
+    ],
+    "pnlMinor": [
+      -256,
+      226
+    ],
+    "profitableSeeds": 3,
+    "largestPosition": 20,
+    "limit": 20,
+    "rejected": 9,
+    "rejectionCodes": [
+      "POSITION_LIMIT"
+    ]
+  },
+  {
+    "scenarioId": "S06",
+    "policy": "conservative",
+    "seeds": 11,
+    "completed": 11,
+    "fills": [
+      3,
+      9
+    ],
+    "pnlMinor": [
+      -168,
+      129
+    ],
+    "profitableSeeds": 6,
+    "largestPosition": 12,
+    "limit": 25,
+    "rejected": 0,
+    "rejectionCodes": []
+  },
+  {
+    "scenarioId": "S06",
+    "policy": "aggressive",
+    "seeds": 11,
+    "completed": 11,
+    "fills": [
+      6,
+      11
+    ],
+    "pnlMinor": [
+      -178,
+      80
+    ],
+    "profitableSeeds": 5,
+    "largestPosition": 18,
+    "limit": 25,
+    "rejected": 0,
+    "rejectionCodes": []
+  },
+  {
+    "scenarioId": "S07",
+    "policy": "conservative",
+    "seeds": 11,
+    "completed": 11,
+    "fills": [
+      4,
+      14
+    ],
+    "pnlMinor": [
+      -12,
+      70
+    ],
+    "profitableSeeds": 10,
+    "largestPosition": 4,
+    "limit": 15,
+    "rejected": 0,
+    "rejectionCodes": []
+  },
+  {
+    "scenarioId": "S07",
+    "policy": "aggressive",
+    "seeds": 11,
+    "completed": 11,
+    "fills": [
+      31,
+      44
+    ],
+    "pnlMinor": [
+      -6,
+      67
+    ],
+    "profitableSeeds": 9,
+    "largestPosition": 14,
+    "limit": 15,
+    "rejected": 3,
+    "rejectionCodes": [
+      "POSITION_LIMIT"
+    ]
+  },
+  {
+    "scenarioId": "S08",
+    "policy": "conservative",
+    "seeds": 11,
+    "completed": 11,
+    "fills": [
+      2,
+      8
+    ],
+    "pnlMinor": [
+      -102,
+      58
+    ],
+    "profitableSeeds": 1,
+    "largestPosition": 4,
+    "limit": 20,
+    "rejected": 24,
+    "rejectionCodes": [
+      "UNKNOWN_ORDER"
+    ]
+  },
+  {
+    "scenarioId": "S08",
+    "policy": "aggressive",
+    "seeds": 11,
+    "completed": 11,
+    "fills": [
+      32,
+      41
+    ],
+    "pnlMinor": [
+      -518,
+      168
+    ],
+    "profitableSeeds": 3,
+    "largestPosition": 18,
+    "limit": 20,
+    "rejected": 69,
+    "rejectionCodes": [
+      "POSITION_LIMIT",
+      "UNKNOWN_ORDER"
+    ]
+  },
+  {
+    "scenarioId": "S09",
+    "policy": "conservative",
+    "seeds": 11,
+    "completed": 11,
+    "fills": [
+      3,
+      7
+    ],
+    "pnlMinor": [
+      -133,
+      78
+    ],
+    "profitableSeeds": 5,
+    "largestPosition": 3,
+    "limit": 15,
+    "rejected": 0,
+    "rejectionCodes": []
+  },
+  {
+    "scenarioId": "S09",
+    "policy": "aggressive",
+    "seeds": 11,
+    "completed": 11,
+    "fills": [
+      30,
+      50
+    ],
+    "pnlMinor": [
+      -334,
+      72
+    ],
+    "profitableSeeds": 2,
+    "largestPosition": 15,
+    "limit": 15,
+    "rejected": 20,
+    "rejectionCodes": [
+      "POSITION_LIMIT"
+    ]
+  },
+  {
+    "scenarioId": "S10",
+    "policy": "conservative",
+    "seeds": 11,
+    "completed": 11,
+    "fills": [
+      4,
+      8
+    ],
+    "pnlMinor": [
+      -113,
+      92
+    ],
+    "profitableSeeds": 6,
+    "largestPosition": 4,
+    "limit": 20,
+    "rejected": 0,
+    "rejectionCodes": []
+  },
+  {
+    "scenarioId": "S10",
+    "policy": "aggressive",
+    "seeds": 11,
+    "completed": 11,
+    "fills": [
+      58,
+      82
+    ],
+    "pnlMinor": [
+      -633,
+      122
+    ],
+    "profitableSeeds": 3,
+    "largestPosition": 19,
+    "limit": 20,
+    "rejected": 13,
+    "rejectionCodes": [
+      "POSITION_LIMIT"
+    ]
+  }
+]

@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 2,
+  "id": "S99",
+  "version": 1,
+  "modeId": "mymode",
+  "title": "My Scenario Title",
+  "summary": "One or two sentences a player reads before choosing this scenario: what kind of market it is.",
+  "goal": "The one skill this scenario practises, written as something the player tries to do.",
+  "difficulty": "beginner",
+  "estimatedMinutes": 5,
+  "durationVirtualSec": 120,
+  "asset": {
+    "symbol": "SYNTH-USD",
+    "initialMidTicks": 10000,
+    "tickValueMinor": 1
+  },
+  "portfolio": {
+    "initialCashMinor": 1000000,
+    "initialInventory": 0,
+    "maxAbsInventory": 20,
+    "shortAllowed": true
+  },
+  "agents": [
+    {
+      "type": "noise_taker",
+      "count": 5
+    },
+    {
+      "type": "uninformed_maker",
+      "count": 1
+    }
+  ],
+  "eventModel": {
+    "type": "calm",
+    "activityPerMinute": 30,
+    "volatilityTicks": 3
+  },
+  "fees": {
+    "makerBps": 0,
+    "takerBps": 0
+  },
+  "shocks": [
+    {
+      "id": "headline",
+      "atMs": 60000,
+      "deltaTicks": -20,
+      "headline": "A public headline the player will see",
+      "visibility": "public"
+    }
+  ],
+  "scoring": {
+    "rubricVersion": 1,
+    "riskLimitPenalty": 20
+  },
+  "revealPolicy": "public_only",
+  "skillTags": [
+    "spread",
+    "news"
+  ],
+  "notes": [
+    "Anything the player must know that the generated rules do not already say."
+  ],
+  "objectives": [
+    "A concrete thing to try and compare, for example the same seed played two ways."
+  ],
+  "prerequisiteLessons": [
+    "L01",
+    "L02"
+  ]
+}

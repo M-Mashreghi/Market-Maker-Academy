@@ -67,3 +67,6 @@ export function fixtureOutcomes(scenarioId: string): PolicyOutcome[] {
   if (mode === undefined || fixture === undefined) throw new Error(`no scenario fixture ${scenarioId}`);
   return fixture.policies.map((p) => playPolicy(mode, fixture.seed, p).outcome);
 }
+
+/** Three stable QA seeds per scenario (TASK-4.6.4): the walkthrough seed, then two more. */
+export const qaSeeds = (scenarioId: string): string[] => [FIXTURES[scenarioId]?.seed ?? `qa${scenarioId.toLowerCase()}seed0`, `qa${scenarioId.toLowerCase()}seed1`, `qa${scenarioId.toLowerCase()}seed2`];

@@ -11,13 +11,11 @@ import { createGameAdapter } from '../app/gameAdapter';
 import { ENGINE_VERSION } from '../core/sim';
 import { GAME_MODES } from '../features/play/modes';
 import { startRunFromId } from '../features/play/runSetup';
-import { FIXTURES } from './scenarioFixtures';
+import { qaSeeds } from './scenarioFixtures';
 import { playPolicy } from './scenarioPolicies';
 
 const FILE = join(import.meta.dirname, 'qa-seeds.json');
 type Pinned = Record<string, { seed: string; runLink: string; finalEventDigest: string; finalResultDigest: string }[]>;
-
-export const qaSeeds = (scenarioId: string): string[] => [FIXTURES[scenarioId]?.seed ?? `qa${scenarioId.toLowerCase()}seed0`, `qa${scenarioId.toLowerCase()}seed1`, `qa${scenarioId.toLowerCase()}seed2`];
 
 function idleRun(modeId: string, seed: string) {
   const mode = GAME_MODES.find((m) => m.id === modeId);

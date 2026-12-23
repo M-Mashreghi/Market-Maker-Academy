@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import template from '../../docs/templates/scenario-template.json';
 import s01 from '../../content/scenarios/scenario-S01.json';
 import s04 from '../../content/scenarios/scenario-S04.json';
 import s05 from '../../content/scenarios/scenario-S05.json';
@@ -130,5 +131,14 @@ describe('registry', () => {
       'scenario-S04.json: modeId "classic" is already used by another scenario',
       'scenario-S05.json: $.durationVirtualSec: expected an integer from 10 to 1800, found 1',
     ]);
+  });
+});
+
+describe('contributor template (TASK-4.7.5)', () => {
+  it('is a complete valid scenario file that the app could play', () => {
+    expect(problems(clone(template))).toEqual([]);
+    const registry = buildScenarioRegistry({ '../../content/scenarios/scenario-S99.json': template });
+    expect(registry.problems).toEqual([]);
+    expect(registry.scenarios.map((s) => s.id)).toEqual(['S99']);
   });
 });
