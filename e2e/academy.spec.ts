@@ -104,7 +104,7 @@ test('the scenarios screen filters scenarios and starts a run', async ({ page })
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto('/#/scenarios');
-  await expect(page.getByRole('heading', { level: 2 })).toHaveCount(9);
+  await expect(page.getByRole('heading', { level: 2 })).toHaveCount(10);
   await page.getByLabel('Difficulty').selectOption('intermediate');
   await expect(page.getByRole('heading', { level: 2 })).toHaveText(['Inventory Trap (S03)', 'Informed Traders (S04)', 'Breaking News (S05)', 'Liquidity Drought (S06)']);
   await page.getByRole('button', { name: 'Play Informed Traders' }).click();
@@ -168,4 +168,23 @@ test('latency challenge shows quotes on their way, delivers them after 2 seconds
   for (let round = 3; round <= 12; round += 1) await page.getByRole('button', { name: 'Play one round' }).click();
   await page.getByRole('link', { name: 'See your debrief' }).click();
   await expect(page.getByRole('region', { name: "This scenario's objectives and risks" })).toContainText('Each of your 2 commands took 2 seconds to reach the market.');
+});
+
+test('the multi-regime tournament plays three chapters to the end and scores each one in the debrief', async ({ page }) => {
+  await page.goto('/#/play/tournament-tournament');
+  const clock = page.getByRole('region', { name: 'Session clock' });
+  for (let round = 1; round <= 18; round += 1) {
+    const center = page.getByRole('button', { name: 'Center on market' });
+    if (await center.isEnabled()) await center.click();
+    const submit = page.getByRole('button', { name: 'Submit quote' });
+    if (await submit.isEnabled()) await submit.click();
+    await page.getByRole('button', { name: 'Play one round' }).click();
+    if (round === 6) await expect(clock).toContainText('Review at 1:00: Chapter 2: Headline.');
+    if (round === 12) await expect(clock).toContainText('Review at 2:00: Chapter 3: Storm.');
+  }
+  await expect(clock).toContainText('Session over');
+  await page.getByRole('link', { name: 'See your debrief' }).click();
+  const table = page.getByRole('table', { name: 'Results by chapter, adding up to the whole session' });
+  await expect(table.getByRole('rowheader')).toHaveText(['Quiet market', 'Headline', 'Storm', 'Whole session']);
+  await expect(page.getByRole('region', { name: 'Chapter by chapter' })).toContainText('Your best chapter was');
 });

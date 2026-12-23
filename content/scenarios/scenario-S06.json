@@ -60,5 +60,9 @@
   "objectives": [
     "Watch the depth: count how many units rest at the best prices before you quote.",
     "Compare your fills with a Classic session using the same quote."
+  ],
+  "prerequisiteLessons": [
+    "L03",
+    "L10"
   ]
 }

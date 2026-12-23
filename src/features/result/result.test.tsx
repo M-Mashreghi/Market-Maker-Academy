@@ -224,3 +224,22 @@ describe('queue priority explanation (TASK-4.5.1)', () => {
     );
   });
 });
+
+describe('chapter results (TASK-4.6.2)', () => {
+  it('shows each tournament chapter and totals that are the whole session', () => {
+    const tournament = findMode('tournament') as GameMode;
+    const r = playPolicyThroughAdapter(tournament, 'tournament', { name: 'steady', halfSpreadTicks: 3, size: 2, requoteEverySec: 5, inventoryBand: 8 });
+    rememberFinishedRun({ runId: 'tournament-tournament', result: r.result, snapshot: r.snapshot, reveal: null });
+    render(<ResultScreen runId="tournament-tournament" />);
+    const table = screen.getByRole('table', { name: 'Results by chapter, adding up to the whole session' });
+    const rows = within(table).getAllByRole('row').map((row) => row.textContent);
+    expect(rows).toEqual([
+      'ChapterTimeFillsUnits tradedAverage markoutLargest positionProfit or loss',
+      expect.stringMatching(/^Quiet market0:00 to 1:0010/),
+      expect.stringMatching(/^Headline1:00 to 2:0011/),
+      expect.stringMatching(/^Storm2:00 to 3:009/),
+      expect.stringMatching(/^Whole session0:00 to 3:0030/),
+    ]);
+    expect(rows[4]).toContain(r.result.valuation.pnlMinor > 0 ? '+' : '-');
+  });
+});

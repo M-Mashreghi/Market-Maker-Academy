@@ -92,5 +92,9 @@
       "title": "A second headline",
       "text": "This one moves the price the other way. The same rule applies: quotes from before the news are at the wrong price."
     }
+  ],
+  "prerequisiteLessons": [
+    "L14",
+    "L16"
   ]
 }

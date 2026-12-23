@@ -2,12 +2,14 @@ import { useState } from 'react';
 import { hrefFor } from '../../app/routes';
 import type { ScenarioRegistry } from '../../content/scenarioRegistry';
 import { SHIPPED_SCENARIOS } from '../../content/scenarioRegistry';
+import { SHIPPED_ACADEMY } from '../../content/content';
 import { skillLabel } from '../../content/learning';
 import type { Difficulty } from '../../core/types';
 import { Button, Feedback } from '../../shared/ui';
 import { DIFFICULTY_LABEL, GAME_MODES, sessionLength, type GameMode } from '../play/modes';
 import { newSeed, runIdFor } from '../play/runSetup';
 
+const lessonTitle = (id: string) => (SHIPPED_ACADEMY.ok ? (SHIPPED_ACADEMY.value.lessons.find((l) => l.id === id)?.title ?? '') : '');
 const browserRandomBytes = (length: number) => crypto.getRandomValues(new Uint8Array(length));
 type LengthFilter = 'any' | 'short' | 'long';
 const LENGTHS: Readonly<Record<LengthFilter, string>> = { any: 'Any length', short: 'Up to 90 seconds', long: 'Longer than 90 seconds' };
@@ -109,6 +111,19 @@ export function ScenariosScreen({ modes = GAME_MODES, registry = SHIPPED_SCENARI
                 <p>
                   <strong>Goal:</strong> {m.goal}
                 </p>
+                {m.prerequisiteLessons.length > 0 && (
+                  <p>
+                    <strong>Study first:</strong>{' '}
+                    {m.prerequisiteLessons.map((id, i) => (
+                      <span key={id}>
+                        {i > 0 && ', '}
+                        <a href={hrefFor('lesson', { lessonId: id })}>
+                          {id} {lessonTitle(id)}
+                        </a>
+                      </span>
+                    ))}
+                  </p>
+                )}
                 <details>
                   <summary>Rules and objectives</summary>
                   <ul>

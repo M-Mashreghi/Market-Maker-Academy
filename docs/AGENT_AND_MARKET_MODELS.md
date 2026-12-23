@@ -14,7 +14,9 @@ No agent bypasses matching rules. Agent orders use the same validation and accou
 ## Market modes
 **Classic:** stable fundamental value, balanced flow, one concept per round, trivial fees by default, small visible depth.
 
-**Volatility Storm:** volatility regime switches, seeded public news, spreads and fills change. Player must decide when to widen, cancel or reduce exposure.
+**Volatility Storm:** volatility regime switches (S09 version 2: steps of up to 2 ticks a second, 14 from 0:30, 2 again from 1:00), seeded public news, spreads and fills change. Player must decide when to widen, cancel or reduce exposure. The other traders do not change their parameters between regimes; only the fair value's pace does.
+
+**Multi-Regime Tournament (S10):** three chapters in one session (quiet, headline, storm) scored separately in the debrief; scored only on the device, with no ranking against other players.
 
 **Informed Flow:** designated customers have a signal about a stylized fair-value shift. Reveal private information only after the designated disclosure point; results may report negative post-fill markouts.
 

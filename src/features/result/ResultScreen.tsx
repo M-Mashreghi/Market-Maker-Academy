@@ -79,6 +79,7 @@ function DebriefView({ run, mode }: { readonly run: FinishedRun; readonly mode: 
       <Measures d={d} max={scenario.portfolio.maxAbsInventory} />
       <Sources d={d} />
       <Objectives d={d} mode={mode} />
+      {d.chapters.length > 0 && <Chapters d={d} />}
       {run.reveal !== null && <RevealPanel reveal={run.reveal} informedTrader={scenario.agents.some((a) => a.type === 'informed_trader')} />}
       <PriceChart samples={samples} durationMs={durationMs} initialTicks={scenario.asset.initialMidTicks} myOrders={view.myOrders} myFills={view.myFills} />
       <TradeLog events={events} samples={samples} scenario={scenario} />
@@ -101,6 +102,52 @@ function Fact({ name, children }: { readonly name: string; readonly children: Re
       <dt>{name}</dt>
       <dd>{children}</dd>
     </div>
+  );
+}
+
+/** Per-chapter results (TASK-4.6): each chapter is scored on its own, and the totals are the run's. */
+function Chapters({ d }: { readonly d: Debrief }) {
+  const total = d.chapters.reduce((n, c) => n + c.pnlMinor, 0);
+  const best = [...d.chapters].sort((a, b) => b.pnlMinor - a.pnlMinor)[0];
+  const worst = [...d.chapters].sort((a, b) => a.pnlMinor - b.pnlMinor)[0];
+  return (
+    <Panel title="Chapter by chapter">
+      <p>
+        Your best chapter was {best?.title} ({signedMoney(best?.pnlMinor ?? 0)}) and your hardest was {worst?.title} ({signedMoney(worst?.pnlMinor ?? 0)}). A strategy that only works in one kind of market is fragile: compare how your fills and markouts changed between chapters.
+      </p>
+      <div className="table-scroll table-scroll--full" tabIndex={0} role="region" aria-label="Chapter results">
+        <table className="measures">
+          <caption>Results by chapter, adding up to the whole session</caption>
+          <thead>
+            <tr><th scope="col">Chapter</th><th scope="col">Time</th><th scope="col">Fills</th><th scope="col">Units traded</th><th scope="col">Average markout</th><th scope="col">Largest position</th><th scope="col">Profit or loss</th></tr>
+          </thead>
+          <tbody>
+            {d.chapters.map((c) => (
+              <tr key={c.fromMs}>
+                <th scope="row">{c.title}</th>
+                <td>{clockText(c.fromMs)} to {clockText(c.toMs)}</td>
+                <td>{c.fills}</td>
+                <td>{c.unitsTraded}</td>
+                <td>{c.averageMarkoutTicks === null ? 'not measured' : `${c.averageMarkoutTicks >= 0 ? '+' : ''}${c.averageMarkoutTicks.toFixed(1)} ticks`}</td>
+                <td>{c.largestPosition}</td>
+                <td>{signedMoney(c.pnlMinor)}</td>
+              </tr>
+            ))}
+          </tbody>
+          <tfoot>
+            <tr>
+              <th scope="row">Whole session</th>
+              <td>{clockText(d.chapters[0]?.fromMs ?? 0)} to {clockText(d.result.endedAtMs)}</td>
+              <td>{d.chapters.reduce((n, c) => n + c.fills, 0)}</td>
+              <td>{d.chapters.reduce((n, c) => n + c.unitsTraded, 0)}</td>
+              <td>{d.averageMarkoutTicks === null ? 'not measured' : `${d.averageMarkoutTicks >= 0 ? '+' : ''}${d.averageMarkoutTicks.toFixed(1)} ticks`}</td>
+              <td>{d.largestPosition}</td>
+              <td>{signedMoney(total)}</td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    </Panel>
   );
 }
 

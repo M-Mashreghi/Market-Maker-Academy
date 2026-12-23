@@ -12,7 +12,7 @@
 import type { EngineOptions } from '../../core/sim';
 import type { Difficulty, ScenarioDefinition } from '../../core/types';
 import { SHIPPED_SCENARIOS } from '../../content/scenarioRegistry';
-import { engineOptions, engineScenario, scenarioRules, type ScenarioCheckpoint, type ScenarioFile } from '../../content/scenarios';
+import { engineOptions, engineScenario, scenarioRules, type ScenarioChapter, type ScenarioCheckpoint, type ScenarioFile } from '../../content/scenarios';
 
 /** A scenario's `modeId`, used in run links (`classic-3f9a0c2b7d1e`). */
 export type GameModeId = string;
@@ -33,6 +33,10 @@ export interface GameMode {
   readonly checkpoints: readonly ScenarioCheckpoint[];
   /** Simulated delay of player commands in ms; 0 means they act at once (TASK-4.5.2). */
   readonly latencyMs: number;
+  /** Named parts of the session, scored separately in the debrief (TASK-4.6). */
+  readonly chapters: readonly ScenarioChapter[];
+  /** Lessons to study first (TASK-4.6.3). */
+  readonly prerequisiteLessons: readonly string[];
   /** Schema version of the scenario file this mode was loaded from. */
   readonly scenarioSchemaVersion: number;
   readonly scenario: ScenarioDefinition;
@@ -64,6 +68,8 @@ export function modeFromScenario(s: ScenarioFile): GameMode {
     skillTags: s.skillTags,
     checkpoints: s.checkpoints ?? [],
     latencyMs: s.latencyMs ?? 0,
+    chapters: s.chapters ?? [],
+    prerequisiteLessons: s.prerequisiteLessons ?? [],
     scenarioSchemaVersion: s.schemaVersion,
     scenario: engineScenario(s),
     engineOptions: engineOptions(s),

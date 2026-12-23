@@ -22,6 +22,8 @@ export interface QuotePolicy {
   readonly skewTicksPerUnit?: number;
   /** When public news arrives, cancel at once and quote again only after this many seconds. */
   readonly newsPauseSec?: number;
+  /** Change the distance from the mark at these virtual times (a player who adapts to known regimes). */
+  readonly halfSpreadFrom?: ReadonlyArray<{ readonly fromMs: number; readonly halfSpreadTicks: number }>;
 }
 
 export interface PolicyOutcome {
@@ -68,11 +70,12 @@ export function playPolicy(mode: GameMode, seed: string, policy: QuotePolicy, ap
     const view = adapter.getView();
     for (const o of view.myOrders) submit({ kind: 'cancel', orderId: o.id });
     if (policy.halfSpreadTicks === null) return;
+    const half = (policy.halfSpreadFrom ?? []).reduce((h, r) => (r.fromMs <= view.now ? r.halfSpreadTicks : h), policy.halfSpreadTicks);
     const pos = (view.portfolio.position as number) - start;
     const mark = (view.markTicks as number) - Math.round((policy.skewTicksPerUnit ?? 0) * pos);
     const band = policy.inventoryBand ?? Infinity;
-    if (pos < band) submit({ kind: 'place_limit', orderId: `b${n}` as OrderId, side: 'buy', priceTicks: (mark - policy.halfSpreadTicks) as PriceTicks, quantity: policy.size as Quantity });
-    if (pos > -band) submit({ kind: 'place_limit', orderId: `a${n}` as OrderId, side: 'sell', priceTicks: (mark + policy.halfSpreadTicks) as PriceTicks, quantity: policy.size as Quantity });
+    if (pos < band) submit({ kind: 'place_limit', orderId: `b${n}` as OrderId, side: 'buy', priceTicks: (mark - half) as PriceTicks, quantity: policy.size as Quantity });
+    if (pos > -band) submit({ kind: 'place_limit', orderId: `a${n}` as OrderId, side: 'sell', priceTicks: (mark + half) as PriceTicks, quantity: policy.size as Quantity });
     n += 1;
   };
   if (policy.newsPauseSec === undefined) {

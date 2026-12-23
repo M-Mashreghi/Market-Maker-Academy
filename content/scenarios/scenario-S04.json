@@ -72,5 +72,10 @@
   "objectives": [
     "Notice when fills keep coming from one side.",
     "Limit losses on trades against better-informed traders."
+  ],
+  "prerequisiteLessons": [
+    "L05",
+    "L06",
+    "L15"
   ]
 }

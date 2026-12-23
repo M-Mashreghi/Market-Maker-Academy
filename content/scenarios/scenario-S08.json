@@ -84,5 +84,10 @@
     "Watch Orders on their way after a headline: count how long your cancel takes to arrive and what fills in the meantime.",
     "After the run, read how many fills happened while a cancel for that order was on its way, and try quoting wider before each headline."
   ],
-  "latencyMs": 2000
+  "latencyMs": 2000,
+  "prerequisiteLessons": [
+    "L12",
+    "L15",
+    "L16"
+  ]
 }

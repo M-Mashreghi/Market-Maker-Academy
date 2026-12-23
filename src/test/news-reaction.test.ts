@@ -69,7 +69,9 @@ describe('public news', () => {
   });
 
   it('uninformed agents behave the same whatever the hidden fair value does, even after public news', () => {
-    const calm = { ...storm.scenario, eventModel: { ...storm.scenario.eventModel, volatilityTicks: 0 } };
+    // No hidden noise at all: one regime with zero volatility for the whole run.
+    const { type, activityPerMinute } = storm.scenario.eventModel;
+    const calm = { ...storm.scenario, eventModel: { type, activityPerMinute, volatilityTicks: 0 } };
     for (let i = 0; i < 30; i += 1) {
       const hidden = (events: readonly DomainEvent[]) => events.filter((e) => e.type === 'fair_value_update').map((e) => ('fairValueTicks' in e ? e.fairValueTicks : null));
       const [wild, flat] = [eventsOf(`hidden-${i}`, [downgrade]), eventsOf(`hidden-${i}`, [downgrade], calm)];

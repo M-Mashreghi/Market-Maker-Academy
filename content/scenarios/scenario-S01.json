@@ -55,5 +55,9 @@
   "objectives": [
     "Keep a quote on both sides for most of the session.",
     "End with a position close to where you started."
+  ],
+  "prerequisiteLessons": [
+    "L01",
+    "L02"
   ]
 }

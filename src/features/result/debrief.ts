@@ -9,6 +9,7 @@ import type { DomainEvent, RunResult, ScenarioDefinition } from '../../core/type
 import { fillRows, type FillRow } from '../account/account';
 import { clockText, sampleAt } from '../market/series';
 import type { GameMode } from '../play/modes';
+import type { ScenarioChapter } from '../../content/scenarios';
 
 export const MARKOUT_MS = 10_000;
 
@@ -108,6 +109,59 @@ export interface Debrief {
   readonly newsMoments: readonly NewsMoment[];
   readonly queueLosses: readonly QueueLoss[];
   readonly delay: DelaySummary | null;
+  /** Per-chapter results when the scenario has chapters (TASK-4.6); empty otherwise. */
+  readonly chapters: readonly ChapterResult[];
+}
+
+export interface ChapterResult {
+  readonly title: string;
+  readonly fromMs: number;
+  readonly toMs: number;
+  readonly fills: number;
+  readonly unitsTraded: number;
+  /** Change of equity (cash plus position at the public mark) over the chapter; chapters add up to the run's profit or loss exactly. */
+  readonly pnlMinor: number;
+  /** Average 10-second markout of the chapter's fills, in ticks; null when none can be measured. */
+  readonly averageMarkoutTicks: number | null;
+  readonly largestPosition: number;
+}
+
+/** Equity after everything that happened up to and including `at`. */
+function equityAt(samples: readonly MarketSample[], at: number, tick: number): number {
+  let found = samples[0];
+  for (const s of samples) {
+    if (s.at > at) break;
+    found = s;
+  }
+  return found === undefined ? 0 : found.cashMinor + found.position * found.markTicks * tick;
+}
+
+export function chapterResults(chapters: readonly ScenarioChapter[], samples: readonly MarketSample[], rows: readonly FillRow[], outs: readonly Markout[], result: RunResult, scenario: ScenarioDefinition): ChapterResult[] {
+  const tick = scenario.asset.tickValueMinor;
+  const start = samples[0] === undefined ? 0 : samples[0].cashMinor + samples[0].position * samples[0].markTicks * tick;
+  let before = 0;
+  return chapters.map((c, i) => {
+    const last = i === chapters.length - 1;
+    const toMs = last ? result.endedAtMs : Math.min((chapters[i + 1] as ScenarioChapter).fromMs, result.endedAtMs);
+    const inside = (at: number) => at >= c.fromMs && (last ? at <= toMs : at < toMs);
+    const mine = rows.filter((r) => inside(r.at));
+    const marks = outs.filter((o) => inside(o.row.at));
+    const positions = samples.filter((s) => inside(s.at)).map((s) => Math.abs(s.position));
+    // The last chapter closes on the engine's own result, so the chapters add up to it exactly.
+    const upTo = last ? (result.valuation.pnlMinor as number) : equityAt(samples, toMs - 1, tick) - start;
+    const pnlMinor = upTo - before;
+    before = upTo;
+    return {
+      title: c.title,
+      fromMs: c.fromMs,
+      toMs,
+      fills: mine.length,
+      unitsTraded: mine.reduce((n, r) => n + r.quantity, 0),
+      pnlMinor,
+      averageMarkoutTicks: marks.length === 0 ? null : marks.reduce((n, o) => n + o.edgeTicks, 0) / marks.length,
+      largestPosition: positions.length === 0 ? 0 : Math.max(...positions),
+    };
+  });
 }
 
 /** What the simulated command delay cost the player (TASK-4.5.2); null when commands act at once. */
@@ -256,6 +310,7 @@ export function debriefOf(snapshot: RunSnapshot, result: RunResult, mode: GameMo
     newsMoments: newsMoments(events, samples, result.endedAtMs),
     queueLosses: queueLosses(events, samples, rows),
     delay: delaySummary(snapshot, rows),
+    chapters: chapterResults(mode.chapters, samples, rows, outs, result, scenario),
   };
 }
 

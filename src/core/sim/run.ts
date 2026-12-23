@@ -191,6 +191,12 @@ function validScenarioShape(s: ScenarioDefinition): boolean {
   if (!isInt(s.portfolio?.maxAbsInventory, 0, LIMITS.maxQuantity) || typeof s.portfolio.shortAllowed !== 'boolean') return false;
   if (!isInt(s.portfolio.initialInventory, -LIMITS.maxQuantity, LIMITS.maxQuantity)) return false;
   if (!isInt(s.eventModel?.activityPerMinute, 1, 6_000) || !isInt(s.eventModel.volatilityTicks, 0, 10_000)) return false;
+  const regimes = s.eventModel.regimes;
+  if (regimes !== undefined) {
+    if (!Array.isArray(regimes) || regimes.length < 1 || regimes.length > 6) return false;
+    if (regimes[0]?.fromMs !== 0 || regimes[0].volatilityTicks !== s.eventModel.volatilityTicks) return false;
+    if (!regimes.every((r) => isInt(r?.fromMs, 0, s.durationVirtualSec * 1_000 - 1) && isInt(r.volatilityTicks, 0, 10_000))) return false;
+  }
   if (!Array.isArray(s.agents)) return false;
   let total = 0;
   for (const group of s.agents) {

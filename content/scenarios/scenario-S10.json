@@ -1,0 +1,113 @@
+{
+  "schemaVersion": 2,
+  "id": "S10",
+  "version": 1,
+  "modeId": "tournament",
+  "title": "Multi-Regime Tournament",
+  "summary": "Three chapters in one session: a quiet market, a headline, then a storm. Each chapter is scored on its own and the totals are the whole session.",
+  "goal": "Do well in every chapter, not just one: a robust quoting plan survives all three market types.",
+  "difficulty": "advanced",
+  "estimatedMinutes": 10,
+  "durationVirtualSec": 180,
+  "asset": {
+    "symbol": "SYNTH-USD",
+    "initialMidTicks": 10000,
+    "tickValueMinor": 1
+  },
+  "portfolio": {
+    "initialCashMinor": 1000000,
+    "initialInventory": 0,
+    "maxAbsInventory": 20,
+    "shortAllowed": true
+  },
+  "agents": [
+    {
+      "type": "noise_taker",
+      "count": 6
+    },
+    {
+      "type": "uninformed_maker",
+      "count": 2
+    },
+    {
+      "type": "inventory_maker",
+      "count": 1
+    }
+  ],
+  "eventModel": {
+    "type": "mixed",
+    "activityPerMinute": 45,
+    "volatilityTicks": 2,
+    "regimes": [
+      {
+        "fromMs": 0,
+        "volatilityTicks": 2
+      },
+      {
+        "fromMs": 120000,
+        "volatilityTicks": 12
+      }
+    ]
+  },
+  "fees": {
+    "makerBps": 0,
+    "takerBps": 0
+  },
+  "shocks": [
+    {
+      "id": "earnings-miss",
+      "atMs": 70000,
+      "deltaTicks": -35,
+      "headline": "Earnings miss for SYNTH",
+      "visibility": "public"
+    }
+  ],
+  "scoring": {
+    "rubricVersion": 1,
+    "riskLimitPenalty": 20
+  },
+  "revealPolicy": "public_only",
+  "skillTags": [
+    "regimes",
+    "robustness",
+    "risk"
+  ],
+  "notes": [
+    "This tournament is scored only on this device: there is no ranking against other players."
+  ],
+  "objectives": [
+    "Finish every chapter without breaking the position limit.",
+    "Compare chapters in the debrief: where did your fills, markouts and profit or loss change?"
+  ],
+  "chapters": [
+    {
+      "fromMs": 0,
+      "title": "Quiet market"
+    },
+    {
+      "fromMs": 60000,
+      "title": "Headline"
+    },
+    {
+      "fromMs": 120000,
+      "title": "Storm"
+    }
+  ],
+  "checkpoints": [
+    {
+      "atMs": 60000,
+      "title": "Chapter 2: Headline",
+      "text": "The quiet chapter is over. A public headline is coming in this chapter: decide how much position you want to carry into it."
+    },
+    {
+      "atMs": 120000,
+      "title": "Chapter 3: Storm",
+      "text": "The last chapter is a storm: prices jump more each second. Decide whether to widen, trade smaller or stop quoting."
+    }
+  ],
+  "prerequisiteLessons": [
+    "L17",
+    "L20",
+    "L24"
+  ]
+}

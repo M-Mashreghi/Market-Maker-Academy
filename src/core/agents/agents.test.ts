@@ -4,7 +4,7 @@ import { acceptOrder, DEFAULT_INSTRUMENT_RULES, validateOrderRequest } from '../
 import { unwrap } from '../domain/result';
 import { eventSeq, virtualTimeMs } from '../domain/units';
 import { deriveStream, type PrngState } from '../engine/prng';
-import { generateFairValuePath, validateFairValueConfig, type FairValueConfig, type MarketEvent } from '../market/fairValue';
+import { fairValueConfigFromScenario, generateFairValuePath, validateFairValueConfig, type FairValueConfig, type MarketEvent } from '../market/fairValue';
 import { EMPTY_BOOK, cancelOrder, submitOrder, type OrderBook } from '../orderbook/book';
 import { applyFill, createLedger, fillFromExecution, openAccount, ZERO_FEES, type Account, type Ledger } from '../portfolio/ledger';
 import type { ActorId, FillId, OrderId, PriceTicks, ScenarioDefinition, TickValueMinor } from '../types';
@@ -267,5 +267,33 @@ describe('per-group parameter overrides (TASK-4.4)', () => {
     expect(bad({ type: 'uninformed_maker', count: 1, halfSpreadTicks: 0 })).toMatchObject({ code: 'INVALID_SCENARIO' });
     expect(bad({ type: 'uninformed_maker', count: 1, maxOrderQuantity: 21 })).toMatchObject({ code: 'INVALID_SCENARIO' });
     expect(bad({ type: 'uninformed_maker', count: 1, halfSpreadTicks: 8 })).not.toHaveProperty('code');
+  });
+});
+
+describe('volatility regimes (TASK-4.6.1)', () => {
+  const S01 = scenarioS01 as ScenarioDefinition;
+  it('switch the fair-value noise at the given times and leave scenarios without regimes unchanged', () => {
+    const one = fairValueConfigFromScenario(S01);
+    const same = fairValueConfigFromScenario({ ...S01, eventModel: { ...S01.eventModel, regimes: [{ fromMs: 0, volatilityTicks: S01.eventModel.volatilityTicks }] } });
+    expect(same).toEqual(one);
+    const two = fairValueConfigFromScenario({ ...S01, eventModel: { ...S01.eventModel, volatilityTicks: 1, regimes: [{ fromMs: 0, volatilityTicks: 1 }, { fromMs: 60_000, volatilityTicks: 20 }] } });
+    if (!two.ok) throw new Error(two.problems.join());
+    const path = generateFairValuePath(two.value, unwrap(deriveStream('regimes', 'fair-value')));
+    const steps = path.filter((e): e is Extract<MarketEvent, { type: 'fair_value_update' }> => e.type === 'fair_value_update');
+    const jumps = (from: number, to: number) => steps.filter((e) => e.at > from && e.at <= to).map((e, i, all) => Math.abs((e.fairValueTicks as number) - ((all[i - 1]?.fairValueTicks as number | undefined) ?? (e.fairValueTicks as number))));
+    expect(Math.max(...jumps(1_000, 59_000))).toBeLessThanOrEqual(1 + 1);
+    expect(Math.max(...jumps(61_000, 119_000))).toBeGreaterThan(5);
+  });
+
+  it('are refused by the engine unless the first starts at 0 with the scenario volatility and all fall inside the run', () => {
+    const api = createEngine();
+    const run = (regimes: unknown) => api.createRun({ ...S01, eventModel: { ...S01.eventModel, regimes } } as ScenarioDefinition, 'regimes');
+    const v = S01.eventModel.volatilityTicks;
+    expect(run([{ fromMs: 0, volatilityTicks: v }, { fromMs: 60_000, volatilityTicks: 9 }])).not.toHaveProperty('code');
+    expect(run([{ fromMs: 0, volatilityTicks: v + 1 }])).toMatchObject({ code: 'INVALID_SCENARIO' });
+    expect(run([{ fromMs: 1_000, volatilityTicks: v }])).toMatchObject({ code: 'INVALID_SCENARIO' });
+    expect(run([{ fromMs: 0, volatilityTicks: v }, { fromMs: 120_000, volatilityTicks: 9 }])).toMatchObject({ code: 'INVALID_SCENARIO' });
+    expect(run([{ fromMs: 0, volatilityTicks: v }, { fromMs: 60_000, volatilityTicks: 9 }, { fromMs: 30_000, volatilityTicks: 2 }])).toMatchObject({ code: 'INVALID_SCENARIO' });
+    expect(run([])).toMatchObject({ code: 'INVALID_SCENARIO' });
   });
 });

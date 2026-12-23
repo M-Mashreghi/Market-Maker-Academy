@@ -47,6 +47,16 @@ export interface ScenarioFile {
   readonly checkpoints?: readonly ScenarioCheckpoint[];
   /** Optional simulated delay of every player command, in ms (TASK-4.5.2). */
   readonly latencyMs?: number;
+  /** Optional named parts of the session, scored separately in the debrief (TASK-4.6). */
+  readonly chapters?: readonly ScenarioChapter[];
+  /** Lessons to study before this scenario (TASK-4.6.3). */
+  readonly prerequisiteLessons?: readonly string[];
+}
+
+export interface ScenarioChapter {
+  /** Start of the chapter: 0 for the first, then round boundaries (multiples of 10,000 ms). */
+  readonly fromMs: number;
+  readonly title: string;
 }
 
 export interface ScenarioCheckpoint {
@@ -59,7 +69,7 @@ export interface ScenarioCheckpoint {
 const AGENT_TYPES: readonly AgentType[] = ['noise_taker', 'uninformed_maker', 'informed_trader', 'inventory_maker'];
 const EVENT_MODELS: readonly EventModelType[] = ['calm', 'shock', 'informed', 'mixed'];
 const DIFFICULTIES: readonly Difficulty[] = ['beginner', 'intermediate', 'advanced'];
-const OPTIONAL = ['checkpoints', 'latencyMs'];
+const OPTIONAL = ['checkpoints', 'latencyMs', 'chapters', 'prerequisiteLessons'];
 const REQUIRED = ['schemaVersion', 'id', 'version', 'modeId', 'title', 'summary', 'goal', 'difficulty', 'estimatedMinutes', 'durationVirtualSec', 'asset', 'portfolio', 'agents', 'eventModel', 'fees', 'shocks', 'scoring', 'revealPolicy', 'skillTags', 'notes', 'objectives'];
 
 /** Structure, ranges and the semantic rules every scenario must meet. */
@@ -101,10 +111,18 @@ export function validateScenarioFile(value: unknown): Validated<ScenarioFile> {
       if (a.maxOrderQuantity !== undefined) c.int(a.maxOrderQuantity, `${path}.maxOrderQuantity`, 1, 20);
     }
   });
-  if (c.object(v.eventModel, '$.eventModel', ['type', 'activityPerMinute', 'volatilityTicks'])) {
+  if (c.object(v.eventModel, '$.eventModel', ['type', 'activityPerMinute', 'volatilityTicks'], ['regimes'])) {
     c.oneOf(v.eventModel.type, '$.eventModel.type', EVENT_MODELS);
     c.int(v.eventModel.activityPerMinute, '$.eventModel.activityPerMinute', 1, 300);
     c.int(v.eventModel.volatilityTicks, '$.eventModel.volatilityTicks', 0, 10_000);
+    if (v.eventModel.regimes !== undefined) {
+      c.array(v.eventModel.regimes, '$.eventModel.regimes', 1, 6, (r, path) => {
+        if (c.object(r, path, ['fromMs', 'volatilityTicks'])) {
+          c.int(r.fromMs, `${path}.fromMs`, 0, 1_800_000);
+          c.int(r.volatilityTicks, `${path}.volatilityTicks`, 0, 10_000);
+        }
+      });
+    }
   }
   if (c.object(v.fees, '$.fees', ['makerBps', 'takerBps'])) {
     c.int(v.fees.makerBps, '$.fees.makerBps', 0, 100);
@@ -137,6 +155,15 @@ export function validateScenarioFile(value: unknown): Validated<ScenarioFile> {
     });
   }
   if (v.latencyMs !== undefined) c.int(v.latencyMs, '$.latencyMs', 100, 5_000);
+  if (v.chapters !== undefined) {
+    c.array(v.chapters, '$.chapters', 2, 6, (k, path) => {
+      if (c.object(k, path, ['fromMs', 'title'])) {
+        c.int(k.fromMs, `${path}.fromMs`, 0, 1_800_000);
+        c.string(k.title, `${path}.title`, 3, 40);
+      }
+    });
+  }
+  if (v.prerequisiteLessons !== undefined) c.array(v.prerequisiteLessons, '$.prerequisiteLessons', 1, 4, (l, path) => c.string(l, path, 3, 3, /^L[0-9]{2}$/));
   if (c.problems.length > 0) return c.done(value);
   for (const p of scenarioRuleProblems(value as unknown as ScenarioFile)) c.fail(p.path, p.message);
   return c.done(value);
@@ -164,16 +191,32 @@ export function scenarioRuleProblems(s: ScenarioFile): { path: string; message: 
     level += x.deltaTicks;
     low = Math.min(low, level);
   }
-  if (low - 10 * s.eventModel.volatilityTicks < 1) fail('$.shocks', `the price could fall to zero: the lowest shock level ${low} leaves less than 10 x volatilityTicks (${10 * s.eventModel.volatilityTicks}) above 1 tick`);
+  const regimes = s.eventModel.regimes ?? [];
+  regimes.forEach((r, i) => {
+    if (i === 0 && (r.fromMs !== 0 || r.volatilityTicks !== s.eventModel.volatilityTicks)) fail('$.eventModel.regimes[0]', 'the first regime starts at 0 ms with the scenario volatilityTicks');
+    if (r.fromMs % 1_000 !== 0) fail(`$.eventModel.regimes[${i}].fromMs`, `regimes switch on whole seconds, found ${r.fromMs}`);
+    if (r.fromMs >= s.durationVirtualSec * 1_000) fail(`$.eventModel.regimes[${i}].fromMs`, `${r.fromMs} ms is not before the end of the session`);
+    if (i > 0 && r.fromMs <= (regimes[i - 1] as { fromMs: number }).fromMs) fail(`$.eventModel.regimes[${i}].fromMs`, 'regimes must be in time order');
+  });
+  const maxVol = Math.max(s.eventModel.volatilityTicks, ...regimes.map((r) => r.volatilityTicks));
+  if (low - 10 * maxVol < 1) fail('$.shocks', `the price could fall to zero: the lowest shock level ${low} leaves less than 10 x volatilityTicks (${10 * maxVol}) above 1 tick`);
   const privateShocks = s.shocks.filter((x) => x.visibility === 'private');
   if (privateShocks.length > 0) {
     if (!types.has('informed_trader')) fail('$.shocks', 'a private shock needs an informed_trader to act on it; otherwise nothing in the market reflects it');
     if (s.revealPolicy !== 'reveal_private_after_finish') fail('$.revealPolicy', 'a scenario with private shocks must reveal them after the run (reveal_private_after_finish)');
-    const publicText = [s.title, s.summary, s.goal, ...s.notes, ...s.objectives, ...(s.checkpoints ?? []).flatMap((k) => [k.title, k.text])].join('\n').toLowerCase();
+    const publicText = [s.title, s.summary, s.goal, ...s.notes, ...s.objectives, ...(s.checkpoints ?? []).flatMap((k) => [k.title, k.text]), ...(s.chapters ?? []).map((k) => k.title)].join('\n').toLowerCase();
     for (const x of privateShocks) {
       if (publicText.includes(x.headline.toLowerCase())) fail('$', `public text mentions the private headline "${x.headline}"`);
     }
   }
+  const chapters = s.chapters ?? [];
+  chapters.forEach((k, i) => {
+    if (i === 0 && k.fromMs !== 0) fail('$.chapters[0].fromMs', 'the first chapter starts at 0 ms');
+    if (k.fromMs % 10_000 !== 0) fail(`$.chapters[${i}].fromMs`, `chapters start on round boundaries (multiples of 10000 ms), found ${k.fromMs}`);
+    if (k.fromMs >= s.durationVirtualSec * 1_000) fail(`$.chapters[${i}].fromMs`, `${k.fromMs} ms is not before the end of the session`);
+    if (i > 0 && k.fromMs <= (chapters[i - 1] as ScenarioChapter).fromMs) fail(`$.chapters[${i}].fromMs`, 'chapters must be in time order');
+  });
+  if (new Set(s.prerequisiteLessons ?? []).size !== (s.prerequisiteLessons ?? []).length) fail('$.prerequisiteLessons', 'lessons are listed once each');
   const checkpoints = s.checkpoints ?? [];
   checkpoints.forEach((k, i) => {
     if (k.atMs % 10_000 !== 0) fail(`$.checkpoints[${i}].atMs`, `checkpoints fall on round boundaries (multiples of 10000 ms), found ${k.atMs}`);
@@ -217,6 +260,8 @@ const bps = (n: number) => `${(n / 100).toLocaleString('en-US', { maximumFractio
 /** Player-facing rules generated from the numbers, so text and engine never disagree. */
 const seconds = (ms: number) => `${(ms / 1_000).toLocaleString('en-US', { maximumFractionDigits: 1 })} ${ms === 1_000 ? 'second' : 'seconds'}`;
 
+const minutes = (ms: number) => `${Math.floor(ms / 60_000)}:${String(Math.floor(ms / 1_000) % 60).padStart(2, '0')}`;
+
 export function scenarioRules(s: ScenarioFile): string[] {
   const p = s.portfolio;
   const start = p.initialInventory === 0 ? 'no units' : `${units(p.initialInventory)} of ${s.asset.symbol}`;
@@ -230,6 +275,9 @@ export function scenarioRules(s: ScenarioFile): string[] {
     ...(s.latencyMs === undefined
       ? []
       : [`Every order and cancel you send takes ${seconds(s.latencyMs)} of simulated time to reach the market. Until then it is listed as on its way, and the market keeps trading without it.`]),
+    ...((s.eventModel.regimes ?? []).length > 1
+      ? [`The price moves at different paces during the session: ${(s.eventModel.regimes ?? []).map((r) => `random steps of up to ${r.volatilityTicks} ${r.volatilityTicks === 1 ? 'tick' : 'ticks'} a second from ${minutes(r.fromMs)}`).join(', then ')}.`]
+      : []),
     ...s.notes,
     s.fees.makerBps === 0 && s.fees.takerBps === 0
       ? 'Trading is free in this mode: no fees.'

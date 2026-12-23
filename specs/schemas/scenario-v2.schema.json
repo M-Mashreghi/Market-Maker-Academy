@@ -177,6 +177,32 @@
           "type": "integer",
           "minimum": 0,
           "maximum": 10000
+        },
+        "regimes": {
+          "type": "array",
+          "description": "Optional volatility regimes: the first starts at 0 with volatilityTicks, each later one switches the fair-value noise at fromMs (TASK-4.6).",
+          "minItems": 1,
+          "maxItems": 6,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "fromMs",
+              "volatilityTicks"
+            ],
+            "properties": {
+              "fromMs": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 1800000
+              },
+              "volatilityTicks": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 10000
+              }
+            }
+          }
         }
       }
     },
@@ -349,6 +375,42 @@
             "maxLength": 300
           }
         }
+      }
+    },
+    "chapters": {
+      "description": "Optional named parts of the session, scored separately in the debrief (TASK-4.6). The first starts at 0; later ones on round boundaries.",
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 6,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "fromMs",
+          "title"
+        ],
+        "properties": {
+          "fromMs": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1800000
+          },
+          "title": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 40
+          }
+        }
+      }
+    },
+    "prerequisiteLessons": {
+      "description": "Lessons to study before this scenario (TASK-4.6.3).",
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 4,
+      "items": {
+        "type": "string",
+        "pattern": "^L[0-9]{2}$"
       }
     }
   }

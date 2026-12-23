@@ -11,8 +11,10 @@ test('choosing a mode starts a seeded run that survives reload', async ({ page }
   await page.getByRole('radio', { name: /^Classic/ }).focus();
   await page.keyboard.press('ArrowDown');
   await expect(page.getByRole('radio', { name: /^Tight or Wide\?/ })).toBeChecked();
-  // Arrow keys wrap around the group: up from the first mode reaches the last one.
+  // Arrow keys wrap around the group: up from the first mode reaches the last one, then the one before it.
   await page.keyboard.press('ArrowUp');
+  await page.keyboard.press('ArrowUp');
+  await expect(page.getByRole('radio', { name: /^Multi-Regime Tournament/ })).toBeChecked();
   await page.keyboard.press('ArrowUp');
   await expect(page.getByRole('radio', { name: /^Volatility Storm/ })).toBeChecked();
   await expect(page.getByRole('region', { name: 'Volatility Storm: rules' })).toContainText('90 seconds of simulated market time');
@@ -22,7 +24,7 @@ test('choosing a mode starts a seeded run that survives reload', async ({ page }
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Trading desk');
   await expect(page.getByText('Volatility Storm: round 1 is ready.')).toBeVisible();
   const record = page.getByRole('region', { name: 'Run record' });
-  await expect(record).toContainText('S09, version 1');
+  await expect(record).toContainText('S09, version 2');
   const seed = page.url().split('-').pop() ?? '';
   await expect(record).toContainText(seed);
   const before = await page.getByRole('main').innerText();

@@ -57,5 +57,10 @@
   "objectives": [
     "Play one round quoting 1 tick from the mark and one round quoting 6 ticks away, with the same seed.",
     "Compare the number of fills and the profit or loss of the two rounds."
+  ],
+  "prerequisiteLessons": [
+    "L02",
+    "L04",
+    "L07"
   ]
 }

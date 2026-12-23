@@ -52,8 +52,8 @@
     }
   ],
   "practice": {
-    "scenarioId": "S01",
-    "text": "Play a Classic session, then replay the same seed with one change."
+    "scenarioId": "S10",
+    "text": "Play the Multi-Regime Tournament twice with the same run link and the same actions, and check that the results match. Then change one decision and see which chapter it changes."
   },
   "checkQuestionIds": [
     "Q023"

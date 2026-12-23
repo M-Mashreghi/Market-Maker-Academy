@@ -36,6 +36,12 @@ export interface ScenarioDefinition {
     readonly type: EventModelType;
     readonly activityPerMinute: number;
     readonly volatilityTicks: number;
+    /**
+     * Optional volatility regimes (TASK-4.6): the first starts at 0 with
+     * `volatilityTicks`; each later one switches the fair-value noise at
+     * `fromMs`. Absent: one regime for the whole run.
+     */
+    readonly regimes?: ReadonlyArray<{ readonly fromMs: number; readonly volatilityTicks: number }>;
   };
   readonly scoring: {
     readonly rubricVersion: number;

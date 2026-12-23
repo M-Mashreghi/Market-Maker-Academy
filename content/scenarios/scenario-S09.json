@@ -1,11 +1,11 @@
 {
   "schemaVersion": 2,
   "id": "S09",
-  "version": 1,
+  "version": 2,
   "modeId": "storm",
   "title": "Volatility Storm",
-  "summary": "Busy, jumpy prices and a public news shock. Decide when to widen, cancel or reduce exposure.",
-  "goal": "Survive large public moves without being caught with a big position on the wrong side.",
+  "summary": "A calm market turns stormy for 30 seconds, with a public downgrade in the middle, then calms down again. Decide when to widen, cancel or reduce exposure.",
+  "goal": "Adapt your quotes to the market's pace: earn the spread while it is calm, and avoid being caught with a big position during the storm.",
   "difficulty": "advanced",
   "estimatedMinutes": 6,
   "durationVirtualSec": 90,
@@ -33,7 +33,21 @@
   "eventModel": {
     "type": "shock",
     "activityPerMinute": 60,
-    "volatilityTicks": 12
+    "volatilityTicks": 2,
+    "regimes": [
+      {
+        "fromMs": 0,
+        "volatilityTicks": 2
+      },
+      {
+        "fromMs": 30000,
+        "volatilityTicks": 14
+      },
+      {
+        "fromMs": 60000,
+        "volatilityTicks": 2
+      }
+    ]
   },
   "fees": {
     "makerBps": 0,
@@ -59,10 +73,28 @@
     "risk"
   ],
   "notes": [
-    "Prices move fast, and a public headline will hit the market during the session."
+    "A public headline hits the market during the storm."
   ],
   "objectives": [
-    "Keep your position small when the headline hits.",
-    "Avoid a large drawdown."
+    "Compare your markouts in the calm chapters with the storm chapter in the debrief.",
+    "Keep your position small when the headline hits, and avoid a large drawdown."
+  ],
+  "chapters": [
+    {
+      "fromMs": 0,
+      "title": "Calm start"
+    },
+    {
+      "fromMs": 30000,
+      "title": "Storm"
+    },
+    {
+      "fromMs": 60000,
+      "title": "Calm again"
+    }
+  ],
+  "prerequisiteLessons": [
+    "L14",
+    "L17"
   ]
 }

@@ -59,5 +59,9 @@
   "objectives": [
     "Play one round joining the rival's price and one round improving it by 1 tick, with the same seed, and compare your fills.",
     "After the run, read which trades at your price went to an order ahead of yours."
+  ],
+  "prerequisiteLessons": [
+    "L11",
+    "L18"
   ]
 }

@@ -268,7 +268,11 @@ export function observableMidHalfTicks(bestBidTicks: number | null, bestAskTicks
  * Authored shocks are passed in explicitly until the scenario schema grows them.
  */
 export function fairValueConfigFromScenario(
-  scenario: { readonly durationVirtualSec: number; readonly asset: { readonly initialMidTicks: number }; readonly eventModel: { readonly type: string; readonly volatilityTicks: number } },
+  scenario: {
+    readonly durationVirtualSec: number;
+    readonly asset: { readonly initialMidTicks: number };
+    readonly eventModel: { readonly type: string; readonly volatilityTicks: number; readonly regimes?: readonly VolatilityRegime[] };
+  },
   shocks: readonly NewsShock[] = [],
 ): Validation {
   const mid = scenario.asset.initialMidTicks;
@@ -280,7 +284,7 @@ export function fairValueConfigFromScenario(
     durationMs: scenario.durationVirtualSec * 1_000,
     meanReversionPerMille: scenario.eventModel.type === 'calm' ? 20 : 0,
     driftPerMille: 0,
-    regimes: [{ fromMs: 0, volatilityTicks: scenario.eventModel.volatilityTicks }],
+    regimes: scenario.eventModel.regimes ?? [{ fromMs: 0, volatilityTicks: scenario.eventModel.volatilityTicks }],
     shocks,
   });
 }

@@ -1,0 +1,202 @@
+{
+  "S01": [
+    {
+      "seed": "firstquote",
+      "runLink": "#/play/classic-firstquote",
+      "finalEventDigest": "637a92646032a870cea4cd5cd380e284804d6630cca73a178307ceb252a02750",
+      "finalResultDigest": "8e136d24ed56d7dc9fd8c04eced31e6b623bb05158dda78345803b9bf49fb71d"
+    },
+    {
+      "seed": "qas01seed1",
+      "runLink": "#/play/classic-qas01seed1",
+      "finalEventDigest": "9bfab0d704bc00caaad773649f91d3ae281639a8f893bc2772901558c0f6ecb7",
+      "finalResultDigest": "84055d9bd0c587bf544740c31681a83f1357992fc3150576a328373633426cc2"
+    },
+    {
+      "seed": "qas01seed2",
+      "runLink": "#/play/classic-qas01seed2",
+      "finalEventDigest": "a0eb9086f9a0b23246e804b7fd76caa3ac56c4f8c5b7c7a02609c56dbacc7f14",
+      "finalResultDigest": "6a3043ab3989b258e626c49d087aec4576678be1dbe37e144ca430241eef9c4d"
+    }
+  ],
+  "S02": [
+    {
+      "seed": "tightorwide",
+      "runLink": "#/play/tightwide-tightorwide",
+      "finalEventDigest": "e04b50611abffdbbd11a693f4b7448601f07cb914e5de6978c9c4ec7c64d2fae",
+      "finalResultDigest": "969d0e9cc96b2167d52bdc647ea16d76f199f7b41e41e68630b74991fdde2971"
+    },
+    {
+      "seed": "qas02seed1",
+      "runLink": "#/play/tightwide-qas02seed1",
+      "finalEventDigest": "95edad7f159dccd9a46c0867eb744e2d5eba00dc28efa669021fe4bc251ed62c",
+      "finalResultDigest": "22c6517b72d30aabb97522d6bea102630441abf742bbc1ae7621b3059cb0bf4b"
+    },
+    {
+      "seed": "qas02seed2",
+      "runLink": "#/play/tightwide-qas02seed2",
+      "finalEventDigest": "0fcd92121cba6beee29f239712768eb99d032f969109130ac2617ddd0837ca2f",
+      "finalResultDigest": "ab4b5cbc21797f3a0f28d63968fcfe0195fb92e16ab9fa1f5214473a8e1c25ea"
+    }
+  ],
+  "S03": [
+    {
+      "seed": "inventorytrap",
+      "runLink": "#/play/inventory-inventorytrap",
+      "finalEventDigest": "3b1db83002671bef37774d2ebcdbbf5b720ff59259756847b0ac405a03101afd",
+      "finalResultDigest": "c48e754bae429017f9e8afba68cbf14f8d4a13e7256b60d20f790d2780c67d0e"
+    },
+    {
+      "seed": "qas03seed1",
+      "runLink": "#/play/inventory-qas03seed1",
+      "finalEventDigest": "54791328febf20d0a1526fcc0d616fe4ff9a59f1b675970d3e47fcf0255ab34d",
+      "finalResultDigest": "15535bd1e48660429fb962136dddbb40daf715451cefc75f9ac52c3e709eca1a"
+    },
+    {
+      "seed": "qas03seed2",
+      "runLink": "#/play/inventory-qas03seed2",
+      "finalEventDigest": "6715091bd8bb239f71a08b931220efc97c90ee12aa6bab0d8e8b455529a4c74c",
+      "finalResultDigest": "2a10bd19f3b9e2c62a46f686efaa3c6ba1414f253badc5f2199313c208e37ce6"
+    }
+  ],
+  "S04": [
+    {
+      "seed": "informedflow",
+      "runLink": "#/play/informed-informedflow",
+      "finalEventDigest": "6271fd9c6dad2b7662feffcdacfb9ec109f698704fff51e9e8150287f3a776bb",
+      "finalResultDigest": "a2c439a7c648a14b4b6f48298434da653d294fd2b6859be5d13cbc4141e3a6cb"
+    },
+    {
+      "seed": "qas04seed1",
+      "runLink": "#/play/informed-qas04seed1",
+      "finalEventDigest": "c3f075540e24472e3e085ac88d25667acc6d523c7b60d30e2a075ace7c77de90",
+      "finalResultDigest": "489abab843098322f2ac83d888f9d01229c6bc71f052ff0c482be120676f3272"
+    },
+    {
+      "seed": "qas04seed2",
+      "runLink": "#/play/informed-qas04seed2",
+      "finalEventDigest": "a9c7a5bed3ae9193d57e6bddb00b3711dc25c9b308624254830088b0f0a02945",
+      "finalResultDigest": "aa465a5a3427d9268a4b46e4640d01187a2bf14e9d11d00f5590d06b518cccc7"
+    }
+  ],
+  "S05": [
+    {
+      "seed": "breakingnews",
+      "runLink": "#/play/news-breakingnews",
+      "finalEventDigest": "f14997f8bbbd994a7aaeb66b0aff70aae4cdb5e0deee7139e44e74886492439a",
+      "finalResultDigest": "bad1869813e1bba5c2fcb1c037da7928b64c4dd225770a87554f60a61dd938c7"
+    },
+    {
+      "seed": "qas05seed1",
+      "runLink": "#/play/news-qas05seed1",
+      "finalEventDigest": "5b5df8f40f87e58dbcb823d38db36dbb3239ced91cc8ae3a17252aa387091d73",
+      "finalResultDigest": "715f2cfcc7affd6ebe635dcb827ff00cf777bfcc5882de33beec5b18ddcbcc1f"
+    },
+    {
+      "seed": "qas05seed2",
+      "runLink": "#/play/news-qas05seed2",
+      "finalEventDigest": "15b240bb5488603f19f4fd0587039810d54bf17ea93759b13606361f10ce8e6e",
+      "finalResultDigest": "66d31e0044baaf01e641701a54b56aa74faffbbd97c7a101dc42f231bec59e03"
+    }
+  ],
+  "S06": [
+    {
+      "seed": "thinmarket",
+      "runLink": "#/play/drought-thinmarket",
+      "finalEventDigest": "fdc1afeeae0b66b9e05ed23c2b41656e4c04608a087790d3628f98ae19df7a5b",
+      "finalResultDigest": "6a9f761ebefa913eea87050b726b44b6f3bf467409a68f034ead8875927a8f55"
+    },
+    {
+      "seed": "qas06seed1",
+      "runLink": "#/play/drought-qas06seed1",
+      "finalEventDigest": "b9d4821e0c68afa2da56765c4b5ed53429523e02915a196c0d338a28d89d33bb",
+      "finalResultDigest": "a5d3111ac1e91fbb046975fc9759d626e44ecc0cded361c2f6ebed0a1616cf14"
+    },
+    {
+      "seed": "qas06seed2",
+      "runLink": "#/play/drought-qas06seed2",
+      "finalEventDigest": "e93a41a63f992ac7d0f6dd76ed30f229129e5c3d3c1864f9c9ff57e87a292afb",
+      "finalResultDigest": "1949461a4f03f230fb511b0b938f4880f5d08de676f57d5009739f19d4eb2c79"
+    }
+  ],
+  "S07": [
+    {
+      "seed": "rivalmaker",
+      "runLink": "#/play/rival-rivalmaker",
+      "finalEventDigest": "48fbab340e9bd4d14d3ca06e87387122f0d7500c0591dc8b4516beab6d58dc59",
+      "finalResultDigest": "c6021502b79dd720f06c3e92035c5479800667b3ac59e9212b8a8782696c3156"
+    },
+    {
+      "seed": "qas07seed1",
+      "runLink": "#/play/rival-qas07seed1",
+      "finalEventDigest": "f775d13f38fae05e04e5386a423e3a4c45e7ee65c240445f947376929cd6343e",
+      "finalResultDigest": "e219819a25489c0e70d7274d4074ee00308a46423db0513aadf450f79c3f4fb8"
+    },
+    {
+      "seed": "qas07seed2",
+      "runLink": "#/play/rival-qas07seed2",
+      "finalEventDigest": "83c1d7b8b0fd0ca60100587ab77c5f22282624651e08d198dbfc8e42ae6fa301",
+      "finalResultDigest": "ee6de10575aad70c38ea01ad35a0cb9441cafd00a0f2cb7cba168b4dd03ad77f"
+    }
+  ],
+  "S08": [
+    {
+      "seed": "slowlink",
+      "runLink": "#/play/latency-slowlink",
+      "finalEventDigest": "1107da1a8f4d0841329d0e9111d8aec81ed2d0c3fba21783c823164cba246d95",
+      "finalResultDigest": "2b7b95ab2a9453ad73b5f2fc4a7482a951bd292405d967127c3efabf72fb6e86"
+    },
+    {
+      "seed": "qas08seed1",
+      "runLink": "#/play/latency-qas08seed1",
+      "finalEventDigest": "7304e96482cada195882cde559ef64caf774fa3a5995c9fa227cf1332b4c9842",
+      "finalResultDigest": "8357cb66a0cb1d9cb182d7e86099f4bbf91d101eac7f7dc054db086619fb4598"
+    },
+    {
+      "seed": "qas08seed2",
+      "runLink": "#/play/latency-qas08seed2",
+      "finalEventDigest": "c87b7cb892dd6fe29b144c1dd3ea346ee8f20afaffccd628a0097daa471b8f65",
+      "finalResultDigest": "7996257acd833281c27dfb84b2ba4771ad81a65cdbad080219effc05715dc636"
+    }
+  ],
+  "S09": [
+    {
+      "seed": "stormfront",
+      "runLink": "#/play/storm-stormfront",
+      "finalEventDigest": "e0fcadf5aa64d5bbe59fc8890343e5105875bef674bea49987f76fc15f18f284",
+      "finalResultDigest": "bc70d4fcde7e0c1238ebed788bcd31ac2bb9d948fdf36207b6045a6f6bf63c19"
+    },
+    {
+      "seed": "qas09seed1",
+      "runLink": "#/play/storm-qas09seed1",
+      "finalEventDigest": "c077af5c37882a4c8660fd41690ef025e6043313dc469decde986dbfe7ebd660",
+      "finalResultDigest": "fda7c59407e3c73b3df8894804b9082da00cd4c86bd3d2d0a095d08069f572a8"
+    },
+    {
+      "seed": "qas09seed2",
+      "runLink": "#/play/storm-qas09seed2",
+      "finalEventDigest": "c9aceae4cca45642a0945dfa101967437893f43bc2f4fd234d150d37c292edaf",
+      "finalResultDigest": "2c6821c0245297a6ef868122d23a1cf4475f7a7c73e9e930eb82f24903b07548"
+    }
+  ],
+  "S10": [
+    {
+      "seed": "tournament",
+      "runLink": "#/play/tournament-tournament",
+      "finalEventDigest": "9988fe106bfb9389dd8fc42d586e4430b909d32a15e1aa7bff753ff337206cf8",
+      "finalResultDigest": "a89a05441ba04a66e3a0c428b1451a589e98bca6133109fe95f66052e154f52c"
+    },
+    {
+      "seed": "qas10seed1",
+      "runLink": "#/play/tournament-qas10seed1",
+      "finalEventDigest": "c7300713ea4e37a4f1fa8afe337062ff20c453f7c87b7d14daf5edc4c001b286",
+      "finalResultDigest": "5e58d29e3c1acb9576831e2cb9a770ae543935841f58c795eef25206391fe5a5"
+    },
+    {
+      "seed": "qas10seed2",
+      "runLink": "#/play/tournament-qas10seed2",
+      "finalEventDigest": "b847049fe451998111058d33156516babcdc5ceb3f84e4d7f5c879fef302876a",
+      "finalResultDigest": "c5696014aade994622188faea50662cdf91b436e1d2e0f9690dacb860ae84213"
+    }
+  ]
+}

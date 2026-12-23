@@ -3,6 +3,8 @@ import s01 from '../../content/scenarios/scenario-S01.json';
 import s04 from '../../content/scenarios/scenario-S04.json';
 import s05 from '../../content/scenarios/scenario-S05.json';
 import s09 from '../../content/scenarios/scenario-S09.json';
+import s10 from '../../content/scenarios/scenario-S10.json';
+import { SHIPPED_ACADEMY } from './content';
 import { buildScenarioRegistry, SHIPPED_SCENARIOS } from './scenarioRegistry';
 import { engineOptions, engineScenario, scenarioRules, validateScenarioFile, type ScenarioFile } from './scenarios';
 
@@ -13,9 +15,9 @@ const problems = (raw: unknown) => {
 };
 
 describe('scenario files', () => {
-  it('ship S01 to S09 valid, with no registry problems', () => {
+  it('ship S01 to S10 valid, with no registry problems', () => {
     expect(SHIPPED_SCENARIOS.problems).toEqual([]);
-    expect(SHIPPED_SCENARIOS.scenarios.map((s) => [s.id, s.modeId])).toEqual([['S01', 'classic'], ['S02', 'tightwide'], ['S03', 'inventory'], ['S04', 'informed'], ['S05', 'news'], ['S06', 'drought'], ['S07', 'rival'], ['S08', 'latency'], ['S09', 'storm']]);
+    expect(SHIPPED_SCENARIOS.scenarios.map((s) => [s.id, s.modeId])).toEqual([['S01', 'classic'], ['S02', 'tightwide'], ['S03', 'inventory'], ['S04', 'informed'], ['S05', 'news'], ['S06', 'drought'], ['S07', 'rival'], ['S08', 'latency'], ['S09', 'storm'], ['S10', 'tournament']]);
   });
 
   it('give the engine exactly the schema v1 fields, and fees and shocks only when present', () => {
@@ -79,6 +81,31 @@ describe('checkpoints and agent overrides', () => {
   it('allow a spread only for market makers', () => {
     expect(problems({ ...clone(s01), agents: [{ type: 'noise_taker', count: 2, halfSpreadTicks: 3 }] })).toEqual(['$.agents[0].halfSpreadTicks: only market makers quote a spread']);
     expect(problems({ ...clone(s01), agents: [{ type: 'noise_taker', count: 2 }, { type: 'uninformed_maker', count: 1, halfSpreadTicks: 51 }] })).toEqual(['$.agents[1].halfSpreadTicks: expected an integer from 1 to 50, found 51']);
+  });
+});
+
+describe('regimes, chapters and prerequisite lessons (TASK-4.6)', () => {
+  it('accept the shipped files and refuse badly formed regimes and chapters', () => {
+    expect(problems(clone(s09))).toEqual([]);
+    expect(problems(clone(s10))).toEqual([]);
+    const withRegimes = (regimes: unknown) => ({ ...clone(s09), eventModel: { ...s09.eventModel, regimes } });
+    expect(problems(withRegimes([{ fromMs: 0, volatilityTicks: 5 }]))).toEqual(['$.eventModel.regimes[0]: the first regime starts at 0 ms with the scenario volatilityTicks']);
+    expect(problems(withRegimes([{ fromMs: 0, volatilityTicks: 2 }, { fromMs: 30_500, volatilityTicks: 9 }]))).toEqual(['$.eventModel.regimes[1].fromMs: regimes switch on whole seconds, found 30500']);
+    expect(problems(withRegimes([{ fromMs: 0, volatilityTicks: 2 }, { fromMs: 30_000, volatilityTicks: 1_000 }]))).toContain('$.shocks: the price could fall to zero: the lowest shock level 9940 leaves less than 10 x volatilityTicks (10000) above 1 tick');
+    const withChapters = (chapters: unknown) => ({ ...clone(s09), chapters });
+    expect(problems(withChapters([{ fromMs: 10_000, title: 'Late start' }, { fromMs: 30_000, title: 'Storm' }]))).toEqual(['$.chapters[0].fromMs: the first chapter starts at 0 ms']);
+    expect(problems(withChapters([{ fromMs: 0, title: 'Start' }, { fromMs: 35_000, title: 'Storm' }]))).toEqual(['$.chapters[1].fromMs: chapters start on round boundaries (multiples of 10000 ms), found 35000']);
+    expect(problems(withChapters([{ fromMs: 0, title: 'Start' }]))).toEqual(['$.chapters: expected 2 to 6 items, found 1']);
+    expect(problems({ ...clone(s09), prerequisiteLessons: ['L14', 'L14'] })).toEqual(['$.prerequisiteLessons: lessons are listed once each']);
+  });
+
+  it('names only lessons that exist, for every shipped scenario', () => {
+    if (!SHIPPED_ACADEMY.ok) throw new Error(SHIPPED_ACADEMY.problems.join());
+    const ids = new Set(SHIPPED_ACADEMY.value.lessons.map((l) => l.id));
+    for (const s of SHIPPED_SCENARIOS.scenarios) {
+      expect(s.prerequisiteLessons?.length ?? 0, s.id).toBeGreaterThan(0);
+      for (const id of s.prerequisiteLessons ?? []) expect(ids.has(id), `${s.id} ${id}`).toBe(true);
+    }
   });
 });
 

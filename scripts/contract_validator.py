@@ -322,7 +322,17 @@ def scenario_v2_checks(s: dict) -> list[str]:
     for x in shocks:
         level += x["deltaTicks"]
         low = min(low, level)
-    vol = s["eventModel"]["volatilityTicks"]
+    regimes = s["eventModel"].get("regimes", [])
+    for i, r in enumerate(regimes):
+        if i == 0 and (r["fromMs"] != 0 or r["volatilityTicks"] != s["eventModel"]["volatilityTicks"]):
+            errors.append("$.eventModel.regimes[0]: the first regime starts at 0 ms with the scenario volatilityTicks")
+        if r["fromMs"] % 1000 != 0:
+            errors.append(f"$.eventModel.regimes[{i}].fromMs: regimes switch on whole seconds, found {r['fromMs']}")
+        if r["fromMs"] >= s["durationVirtualSec"] * 1000:
+            errors.append(f"$.eventModel.regimes[{i}].fromMs: {r['fromMs']} ms is not before the end of the session")
+        if i > 0 and r["fromMs"] <= regimes[i - 1]["fromMs"]:
+            errors.append(f"$.eventModel.regimes[{i}].fromMs: regimes must be in time order")
+    vol = max([s["eventModel"]["volatilityTicks"], *(r["volatilityTicks"] for r in regimes)])
     if low - 10 * vol < 1:
         errors.append(f"$.shocks: the price could fall to zero: the lowest shock level {low} leaves less than 10 x volatilityTicks ({10 * vol}) above 1 tick")
     private = [x for x in shocks if x["visibility"] == "private"]
@@ -331,10 +341,22 @@ def scenario_v2_checks(s: dict) -> list[str]:
             errors.append("$.shocks: a private shock needs an informed_trader to act on it; otherwise nothing in the market reflects it")
         if s["revealPolicy"] != "reveal_private_after_finish":
             errors.append("$.revealPolicy: a scenario with private shocks must reveal them after the run (reveal_private_after_finish)")
-        public = "\n".join([s["title"], s["summary"], s["goal"], *s["notes"], *s["objectives"], *(c["title"] + "\n" + c["text"] for c in s.get("checkpoints", []))]).lower()
+        public = "\n".join([s["title"], s["summary"], s["goal"], *s["notes"], *s["objectives"], *(c["title"] + "\n" + c["text"] for c in s.get("checkpoints", [])), *(c["title"] for c in s.get("chapters", []))]).lower()
         for x in private:
             if x["headline"].lower() in public:
                 errors.append(f"$: public text mentions the private headline {json.dumps(x['headline'])}")
+    chapters = s.get("chapters", [])
+    for i, c in enumerate(chapters):
+        if i == 0 and c["fromMs"] != 0:
+            errors.append("$.chapters[0].fromMs: the first chapter starts at 0 ms")
+        if c["fromMs"] % 10000 != 0:
+            errors.append(f"$.chapters[{i}].fromMs: chapters start on round boundaries (multiples of 10000 ms), found {c['fromMs']}")
+        if c["fromMs"] >= s["durationVirtualSec"] * 1000:
+            errors.append(f"$.chapters[{i}].fromMs: {c['fromMs']} ms is not before the end of the session")
+        if i > 0 and c["fromMs"] <= chapters[i - 1]["fromMs"]:
+            errors.append(f"$.chapters[{i}].fromMs: chapters must be in time order")
+    if len(set(s.get("prerequisiteLessons", []))) != len(s.get("prerequisiteLessons", [])):
+        errors.append("$.prerequisiteLessons: lessons are listed once each")
     checkpoints = s.get("checkpoints", [])
     for i, c in enumerate(checkpoints):
         if c["atMs"] % 10000 != 0:

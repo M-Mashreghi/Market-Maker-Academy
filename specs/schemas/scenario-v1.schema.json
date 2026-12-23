@@ -168,6 +168,32 @@
           "type": "integer",
           "minimum": 0,
           "maximum": 10000
+        },
+        "regimes": {
+          "type": "array",
+          "description": "Optional volatility regimes: the first starts at 0 with volatilityTicks, each later one switches the fair-value noise at fromMs (TASK-4.6).",
+          "minItems": 1,
+          "maxItems": 6,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "fromMs",
+              "volatilityTicks"
+            ],
+            "properties": {
+              "fromMs": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 1800000
+              },
+              "volatilityTicks": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 10000
+              }
+            }
+          }
         }
       }
     },

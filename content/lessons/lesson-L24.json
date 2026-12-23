@@ -50,8 +50,8 @@
     }
   ],
   "practice": {
-    "scenarioId": "S04",
-    "text": "Play Informed Traders on several seeds and keep a note of your worst result as well as your best."
+    "scenarioId": "S10",
+    "text": "Play the Multi-Regime Tournament with two different seeds. Compare the chapter results: which chapter decided your total, and did it change with the seed?"
   },
   "checkQuestionIds": [
     "Q025"

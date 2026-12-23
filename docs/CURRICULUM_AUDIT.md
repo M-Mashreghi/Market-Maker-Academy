@@ -28,9 +28,9 @@ This audit (TASK-3.7) records what each shipped lesson covers, how its numbers a
 | L19 | 7 | The Reference Market Maker | 3 | models, inventory | market_sandbox | Q020 | L09, L13 | S03 | S03 | `technical_review` |
 | L20 | 7 | Risk Aversion and the Reservation Price | 3 | models, risk | quote_spread | Q021 | L19 | S09 | S09 | `technical_review` |
 | L21 | 7 | Stylized Stochastic Quotes: What the Model Assumes | 3 | models | market_sandbox | Q022 | L20 | S04 | S04 | `technical_review` |
-| L22 | 8 | Reproducible Experiments | 3 | research | market_sandbox | Q023 | L19 | S01 (stand-in until Phase 4) | S10 | `technical_review` |
-| L23 | 8 | Common Backtest Pitfalls | 3 | research | market_sandbox | Q024 | L22 | S04 (stand-in until Phase 4) | S10 | `technical_review` |
-| L24 | 8 | Robustness Across Seeds | 3 | research | market_sandbox | Q025 | L23 | S04 (stand-in until Phase 4) | S10 | `technical_review` |
+| L22 | 8 | Reproducible Experiments | 3 | research | market_sandbox | Q023 | L19 | S10 | S10 | `technical_review` |
+| L23 | 8 | Common Backtest Pitfalls | 3 | research | market_sandbox | Q024 | L22 | S10 | S10 | `technical_review` |
+| L24 | 8 | Robustness Across Seeds | 3 | research | market_sandbox | Q025 | L23 | S10 | S10 | `technical_review` |
 <!-- matrix:end -->
 
 Every level has a conceptual block (introduction or explanation) and an applied block (a lab). All 24 lessons have at least one lab, one check question and one practice game.
@@ -48,7 +48,7 @@ Two errors were caught this way while writing the lessons and fixed before relea
 
 - Prerequisites always point to earlier lessons in course order, and lessons in levels 1 to 4 need nothing from levels 5 to 8. Prerequisites are advice, never a lock; a test checks both rules.
 - Every practice game and every lab scenario must be playable; the content loader refuses a lesson that links to a scenario that is not.
-- The "Intended scenario" column follows `docs/SCENARIO_BIBLE.md`. Playable scenarios grow through Phase 4; a lesson whose intended scenario is not playable yet uses the closest playable stand-in, marked in the matrix. Phase 4 builds those scenarios; the links should then move to the intended scenario.
+- The "Intended scenario" column follows `docs/SCENARIO_BIBLE.md`. Since TASK-4.6 all ten scenarios are playable, so every lesson practises in a real scenario; no stand-ins remain. A lesson may practise in a scenario other than the one first intended when that scenario teaches the concept better; the matrix shows both.
 
 ## Glossary
 

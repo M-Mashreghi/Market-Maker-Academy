@@ -2,13 +2,14 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { modeForScenario, type GameMode } from '../features/play/modes';
-import { BALANCE_SEEDS, FIXTURES, fixtureOutcomes, IGNORES_INVENTORY, IMPROVE, JOIN, NEWS_AWARE, POLICY_LABEL, SKEWED, STALE, TIGHT, WIDE } from './scenarioFixtures';
+import { ADAPTS, ADAPTS_TOURNAMENT, BALANCE_SEEDS, FIXTURES, fixtureOutcomes, IGNORES_INVENTORY, IMPROVE, JOIN, NEWS_AWARE, STEADY, POLICY_LABEL, SKEWED, STALE, TIGHT, WIDE } from './scenarioFixtures';
 import { createGameAdapter } from '../app/gameAdapter';
 import { createEngine, ENGINE_VERSION, isRejection } from '../core/sim';
 import { startRunFromId } from '../features/play/runSetup';
 import type { OrderId, PriceTicks, Quantity } from '../core/types';
 import { summarizeReveal } from '../features/result/reveal';
-import { debriefOf } from '../features/result/debrief';
+import type { MarketSample } from '../app/adapter';
+import { debriefOf, type ChapterResult } from '../features/result/debrief';
 import { IDLE, playPolicy, playPolicyThroughAdapter, type PolicyOutcome } from './scenarioPolicies';
 
 const FIXTURE = join(import.meta.dirname, 'scenario-fixtures.json');
@@ -228,6 +229,80 @@ describe('balance of S08 Latency Challenge', () => {
       expect(doc).toContain(`| ${label} | ${delay?.sent} | ${delay?.fillsWhileCanceling.length} | ${delay?.lateCancels} |`);
       const fast = playPolicy(instant, 'slowlink', policy).outcome;
       expect(doc).toContain(`${fast.fills} fills and ${fast.pnlMinor < 0 ? '-' : fast.pnlMinor > 0 ? '+' : ''}${(Math.abs(fast.pnlMinor) / 100).toFixed(2)}`);
+    }
+  });
+});
+
+const chapterRow = (c: ChapterResult) => {
+  const m = (x: number) => `${x < 0 ? '-' : x > 0 ? '+' : ''}${(Math.abs(x) / 100).toFixed(2)}`;
+  return `| ${c.title} | ${c.fills} | ${c.averageMarkoutTicks === null ? 'not measured' : `${c.averageMarkoutTicks >= 0 ? '+' : ''}${c.averageMarkoutTicks.toFixed(1)}`} | ${c.largestPosition} | ${m(c.pnlMinor)} |`;
+};
+
+describe('balance of S09 Volatility Storm (regimes)', () => {
+  const mode = modeForScenario('S09') as GameMode;
+  const runs = BALANCE_SEEDS.map((seed) => {
+    const steady = playPolicy(mode, seed, STEADY);
+    const adapts = playPolicy(mode, seed, ADAPTS);
+    return { seed, steady: debriefOf(steady.snapshot, steady.result, mode).chapters, adapts: debriefOf(adapts.snapshot, adapts.result, mode).chapters };
+  });
+
+  it('switches the price noise at 0:30 and 1:00, as the generated rule says', () => {
+    expect(mode.rules).toContain('The price moves at different paces during the session: random steps of up to 2 ticks a second from 0:00, then random steps of up to 14 ticks a second from 0:30, then random steps of up to 2 ticks a second from 1:00.');
+  });
+
+  it('pays the same quote in the calm start on every seed, and less in the storm on most seeds', () => {
+    for (const r of runs) expect(r.steady[0]?.averageMarkoutTicks ?? -1, r.seed).toBeGreaterThan(0);
+    expect(runs.filter((r) => (r.steady[1]?.averageMarkoutTicks ?? 0) < (r.steady[0]?.averageMarkoutTicks ?? 0)).length).toBeGreaterThan(runs.length / 2);
+  });
+
+  it('widening in the storm always cuts storm fills, but does not win the storm on every seed (no guaranteed strategy)', () => {
+    for (const r of runs) expect(r.adapts[1]?.fills ?? 99, r.seed).toBeLessThan(r.steady[1]?.fills ?? 0);
+    const better = runs.filter((r) => (r.adapts[1]?.pnlMinor ?? 0) > (r.steady[1]?.pnlMinor ?? 0)).length;
+    expect(better).toBeGreaterThan(0);
+    expect(better).toBeLessThan(runs.length);
+  });
+
+  it('the S09 walkthrough shows the chapter results of the fixture runs', () => {
+    const doc = readFileSync(join(import.meta.dirname, '../../docs/scenarios/S09.md'), 'utf8');
+    for (const policy of [STEADY, ADAPTS]) {
+      const r = playPolicy(mode, 'stormfront', policy);
+      for (const c of debriefOf(r.snapshot, r.result, mode).chapters) expect(doc).toContain(chapterRow(c));
+    }
+  });
+});
+
+describe('S10 Multi-Regime Tournament aggregates chapters correctly', () => {
+  const mode = modeForScenario('S10') as GameMode;
+
+  it.each(BALANCE_SEEDS)('%s: chapters cover the session, and their fills, units and profit or loss add up to the run', (seed) => {
+    for (const policy of [STEADY, ADAPTS_TOURNAMENT]) {
+      const r = playPolicy(mode, seed, policy);
+      const d = debriefOf(r.snapshot, r.result, mode);
+      expect(d.chapters.map((c) => [c.title, c.fromMs, c.toMs])).toEqual([['Quiet market', 0, 60_000], ['Headline', 60_000, 120_000], ['Storm', 120_000, 180_000]]);
+      expect(d.chapters.reduce((n, c) => n + c.pnlMinor, 0)).toBe(r.result.valuation.pnlMinor);
+      expect(d.chapters.reduce((n, c) => n + c.fills, 0)).toBe(r.result.fillCount);
+      expect(d.chapters.reduce((n, c) => n + c.unitsTraded, 0)).toBe(d.rows.reduce((n, x) => n + x.quantity, 0));
+      expect(Math.max(...d.chapters.map((c) => c.largestPosition))).toBe(d.largestPosition);
+    }
+  });
+
+  it('each chapter result is the equity change over that chapter, measured independently', () => {
+    const r = playPolicy(mode, 'tournament', STEADY);
+    const d = debriefOf(r.snapshot, r.result, mode);
+    const equity = (at: number) => {
+      const s = [...r.snapshot.samples].reverse().find((x) => x.at <= at) as MarketSample;
+      return s.cashMinor + s.position * s.markTicks;
+    };
+    const start = equity(0);
+    expect(d.chapters[0]?.pnlMinor).toBe(equity(59_999) - start);
+    expect(d.chapters[1]?.pnlMinor).toBe(equity(119_999) - equity(59_999));
+  });
+
+  it('the S10 walkthrough shows the chapter results of the fixture runs', () => {
+    const doc = readFileSync(join(import.meta.dirname, '../../docs/scenarios/S10.md'), 'utf8');
+    for (const policy of [STEADY, ADAPTS_TOURNAMENT]) {
+      const r = playPolicy(mode, 'tournament', policy);
+      for (const c of debriefOf(r.snapshot, r.result, mode).chapters) expect(doc).toContain(chapterRow(c));
     }
   });
 });

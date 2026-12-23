@@ -110,5 +110,10 @@
   "objectives": [
     "Keep your position between -6 and 6 units for the whole session.",
     "Lose less than a quote that ignores inventory: lower both prices when you hold units, raise them when you are short."
+  ],
+  "prerequisiteLessons": [
+    "L08",
+    "L09",
+    "L13"
   ]
 }

@@ -266,6 +266,24 @@ class ScenarioCheckpointTests(unittest.TestCase):
         self.assertIn("$.agents[0].halfSpreadTicks: only market makers quote a spread", cv.validate_contract(s, "scenario"))
 
 
+class ScenarioRegimeTests(unittest.TestCase):
+    def scenario(self, sid):
+        return json.loads((cv.ROOT / "content" / "scenarios" / f"scenario-{sid}.json").read_text(encoding="utf-8"))
+
+    def test_regime_and_chapter_rules_match_the_app(self):
+        for sid in ("S09", "S10"):
+            self.assertEqual(cv.validate_contract(self.scenario(sid), "scenario"), [])
+        s = self.scenario("S09")
+        s["eventModel"]["regimes"] = [{"fromMs": 0, "volatilityTicks": 5}]
+        self.assertIn("$.eventModel.regimes[0]: the first regime starts at 0 ms with the scenario volatilityTicks", cv.validate_contract(s, "scenario"))
+        s = self.scenario("S09")
+        s["chapters"] = [{"fromMs": 0, "title": "Start"}, {"fromMs": 35000, "title": "Storm"}]
+        self.assertIn("$.chapters[1].fromMs: chapters start on round boundaries (multiples of 10000 ms), found 35000", cv.validate_contract(s, "scenario"))
+        s = self.scenario("S09")
+        s["prerequisiteLessons"] = ["L1"]
+        self.assertTrue(any(e.startswith("$.prerequisiteLessons[0]") for e in cv.validate_contract(s, "scenario")))
+
+
 class NegativeFixtureTests(unittest.TestCase):
     def test_every_tampered_fixture_fails_with_its_expected_message(self):
         count, problems = cv.check_negative_cases(EXAMPLES / "invalid")

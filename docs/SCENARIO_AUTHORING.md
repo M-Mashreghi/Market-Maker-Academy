@@ -11,6 +11,9 @@ A playable scenario is one JSON file, `content/scenarios/scenario-SXX.json`, in 
 | Market | `durationVirtualSec`, `asset`, `portfolio`, `agents`, `eventModel`, `scoring`, `revealPolicy` | the engine, unchanged schema v1 fields |
 | Events | `fees` (basis points, 0 to 100), `shocks` (time, size, headline, `public` or `private`) | the engine's options |
 | Guided review (optional) | `checkpoints` (up to 4: time on a round boundary, title, text) | the practice clock holds there and shows the text |
+| Market pace (optional) | `eventModel.regimes` (1 to 6: `fromMs` on whole seconds, `volatilityTicks`; the first starts at 0 with the scenario volatility) | the fair value's random step size changes at each time; listed in the generated rules |
+| Chapters (optional) | `chapters` (2 to 6: `fromMs` on round boundaries, the first at 0; `title`) | the debrief scores each chapter separately; chapters add up to the session |
+| Study first (optional, used by every shipped scenario) | `prerequisiteLessons` (1 to 4 lesson ids) | links on the Scenarios screen; a test checks every id exists |
 | Command delay (optional) | `latencyMs` (100 to 5,000) | every player order and cancel reaches the engine this much later; shown in the rules, the run and the debrief |
 | Agent tuning (optional) | per agent group: `halfSpreadTicks` (makers only, 1 to 50), `maxOrderQuantity` (1 to 20) | replaces that type's default parameter for the group |
 

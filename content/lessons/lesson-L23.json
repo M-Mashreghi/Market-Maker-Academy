@@ -56,8 +56,8 @@
     }
   ],
   "practice": {
-    "scenarioId": "S04",
-    "text": "Play Informed Traders on two different seeds with the same plan, and compare."
+    "scenarioId": "S10",
+    "text": "Play the Multi-Regime Tournament and judge your plan only on its best chapter, then on all three. Which conclusion would have misled you?"
   },
   "checkQuestionIds": [
     "Q024"

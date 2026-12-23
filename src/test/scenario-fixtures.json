@@ -292,5 +292,75 @@
       ],
       "finalEventDigest": "74d0c8f32bdeb20bb7958619c9d88c07117d5237b32818042c67d014050de7a8"
     }
+  ],
+  "S09": [
+    {
+      "policy": "no action",
+      "seed": "stormfront",
+      "fills": 0,
+      "boughtUnits": 0,
+      "soldUnits": 0,
+      "finalPosition": 0,
+      "pnlMinor": 0,
+      "rejections": [],
+      "finalEventDigest": "e0fcadf5aa64d5bbe59fc8890343e5105875bef674bea49987f76fc15f18f284"
+    },
+    {
+      "policy": "same quote throughout",
+      "seed": "stormfront",
+      "fills": 35,
+      "boughtUnits": 27,
+      "soldUnits": 27,
+      "finalPosition": 0,
+      "pnlMinor": 97,
+      "rejections": [],
+      "finalEventDigest": "45f5c45733c1e0dce038c4943e43b682aa4c84a19f0aee7497352437ccd2c90a"
+    },
+    {
+      "policy": "widens in the storm",
+      "seed": "stormfront",
+      "fills": 25,
+      "boughtUnits": 19,
+      "soldUnits": 21,
+      "finalPosition": -2,
+      "pnlMinor": -84,
+      "rejections": [],
+      "finalEventDigest": "df8f1711d6ccef87a634d6b87080d11af4b6436f1a03318b7a686bc5409631c5"
+    }
+  ],
+  "S10": [
+    {
+      "policy": "no action",
+      "seed": "tournament",
+      "fills": 0,
+      "boughtUnits": 0,
+      "soldUnits": 0,
+      "finalPosition": 0,
+      "pnlMinor": 0,
+      "rejections": [],
+      "finalEventDigest": "9988fe106bfb9389dd8fc42d586e4430b909d32a15e1aa7bff753ff337206cf8"
+    },
+    {
+      "policy": "same quote throughout",
+      "seed": "tournament",
+      "fills": 30,
+      "boughtUnits": 22,
+      "soldUnits": 25,
+      "finalPosition": -3,
+      "pnlMinor": 107,
+      "rejections": [],
+      "finalEventDigest": "cdc8618616d2b0645569930b352564dfc3fb4ce348c3e4dfd704d0a6bd955056"
+    },
+    {
+      "policy": "widens for news and storm",
+      "seed": "tournament",
+      "fills": 13,
+      "boughtUnits": 11,
+      "soldUnits": 9,
+      "finalPosition": 2,
+      "pnlMinor": 13,
+      "rejections": [],
+      "finalEventDigest": "721297446be849d4e4a9c78748308fadfab34ea0eaf93dbde56b8d50deb7b711"
+    }
   ]
 }
