@@ -10,19 +10,24 @@ The **10k sample** stretches Classic to 30 minutes at 480 arrivals a minute, wit
 
 | Step | Baseline | Budget (test fails above) |
 |---|---|---|
-| Simulate the 30-minute sample | 7.7 s total (20.8 s with the whole suite running in parallel) | 60 s |
-| Slowest single 10-second round | 132 ms | 1.5 s |
+| Simulate the 30-minute sample | 0.75 s total (7.7 s before the engine fix below) | late rounds may cost at most 5 times early rounds |
+| Median 10-second round, first minutes and last minutes | 2.5 ms and 5.9 ms (14 ms and 108 ms before the fix) | as above |
+| Slowest single 10-second round | 8 ms | 40 times the median round, at least 250 ms |
 | Snapshot of the run | under 1 ms | 200 ms |
-| Event log items (1,540 rows) | 3 ms | 3 s |
-| Finish (final result) | 153 ms | 5 s |
-| All debrief measures | 10 ms | 5 s |
-| First render of fills and event log | 189 ms (jsdom) | 8 s |
+| Event log items (1,540 rows) | 2 ms | 3 s |
+| Finish (final result) | 136 ms | 5 s |
+| All debrief measures | 17 ms | 5 s |
+| First render of fills and event log | 187 ms (jsdom) | 8 s |
 | Longest main-thread task while the clock runs (Storm, real browser) | 61 ms | 250 ms |
 | Script, compressed | 206 KB | 300 KB |
 | Styles, compressed | 4 KB | 24 KB |
 | First load (page, script, styles), compressed | 211 KB | 340 KB |
 
-Baselines were measured with the test file running alone. Budgets are several times the baseline so a slower machine, or this machine running the whole suite on every core, passes, while an accidental change that grows work with the square of the run length fails. Memory: the whole run is kept in memory by design (it is the replay record); the 10k sample holds about 18,000 small records, a few megabytes, and the event log renders a bounded window of it (below).
+Baselines were measured with the test file running alone. Wall-clock time depends heavily on load (the same simulation took 7.7 s alone and 92 s with the whole suite running on every core), so the simulation check compares the run with itself: a step that grows with the length of the run makes late rounds much slower than early ones and fails, whatever the machine. The other budgets are many times the baseline. Memory: the whole run is kept in memory by design (it is the replay record); the 10k sample holds about 18,000 small records, a few megabytes, and the event log renders a bounded window of it (below).
+
+## Engine fix: steps no longer slow down as the run grows
+
+The self-relative check found that each engine step got slower as the run went on: every new state copied the whole event log and the set of used order ids, and every player view re-projected all events from the start. A 30-minute run's late rounds cost 7.5 times its early ones. The engine now keeps these as shared append-only structures (`src/core/sim/sharedLog.ts`): each immutable state sees only its own prefix, appending from the newest state extends in place, and appending from an older state copies first, so states that a caller drops never leak into others. The player's projection (visible events, own fills, order sequence numbers) is extended step by step instead of recomputed. Results are unchanged: all 100 golden replay digests, the pinned scenario signatures and the QA seeds still match. The 30-minute sample went from 7.7 s to 0.75 s.
 
 ## What was changed (8.5.2, 8.5.5)
 
@@ -32,7 +37,7 @@ Baselines were measured with the test file running alone. Budgets are several ti
 
 ## Worker decision (8.5.3)
 
-No Web Worker. A worker is only worth it if a single engine step blocks the page; the slowest 10-second round in the 10k sample is 132 ms in Node, and the longest main-thread task in the browser during the fastest built-in scenario is 61 ms. Moving the engine would add message passing and a second copy of the run state for no visible gain. Revisit if the slowest-round budget is ever exceeded.
+No Web Worker. A worker is only worth it if a single engine step blocks the page; the slowest 10-second round in the 10k sample is 8 ms in Node, and the longest main-thread task in the browser during the fastest built-in scenario is 61 ms. Moving the engine would add message passing and a second copy of the run state for no visible gain. Revisit if the slowest-round budget is ever exceeded.
 
 ## Display speed never changes results
 

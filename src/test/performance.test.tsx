@@ -2,9 +2,11 @@
 /**
  * Performance baseline (TASK-8.5). A synthetic 10k sample: Classic stretched
  * to 30 minutes at 480 arrivals a minute, with the player re-quoting every
- * 10 seconds. That is about 15 times a normal session. Budgets are several
- * times the measured local baseline (docs/PERFORMANCE.md) so a busy or slower
- * machine passes, while an accidental quadratic step fails.
+ * 10 seconds. That is about 15 times a normal session. Wall-clock time depends
+ * on how busy the machine is (the whole suite runs on every core), so the
+ * simulation check compares the run with itself: late rounds must cost about
+ * what early rounds cost, which an accidental quadratic step breaks. Derived
+ * data budgets are many times the local baseline (docs/PERFORMANCE.md).
  */
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
@@ -28,16 +30,16 @@ function longRun() {
   if (started.rejection !== null) throw new Error(started.rejection.code);
   const adapter = createGameAdapter(api, started.state);
   const t0 = performance.now();
-  let worstRoundMs = 0;
+  const rounds: number[] = [];
   for (let t = 10_000, n = 1; t <= 1_800_000; t += 10_000, n += 1) {
     const r0 = performance.now();
     const mid = adapter.getView().markTicks;
     adapter.dispatch({ kind: 'cancel_all' } as never);
     submitQuote(adapter, { bid: mid - 2, ask: mid + 2, size: 1 }, n);
     adapter.advanceTo(t);
-    worstRoundMs = Math.max(worstRoundMs, performance.now() - r0);
+    rounds.push(performance.now() - r0);
   }
-  return { adapter, totalMs: performance.now() - t0, worstRoundMs };
+  return { adapter, totalMs: performance.now() - t0, rounds };
 }
 
 const time = <T,>(f: () => T): [T, number] => {
@@ -56,9 +58,14 @@ describe('performance budgets on a 10k sample (TASK-8.5.1, 8.5.4)', () => {
     expect(snapshot.events.length).toBeGreaterThan(300);
   });
 
-  it('simulates 30 market minutes within budget, and no single 10-second round is slow', () => {
-    expect(run.totalMs).toBeLessThan(60_000);
-    expect(run.worstRoundMs).toBeLessThan(1_500);
+  it('simulates 30 market minutes in steady time: late rounds cost about what early rounds cost, and no round stalls', () => {
+    const median = (xs: readonly number[]) => [...xs].sort((a, b) => a - b)[Math.floor(xs.length / 2)] ?? 0;
+    const early = median(run.rounds.slice(10, 40));
+    const late = median(run.rounds.slice(-30));
+    expect(run.rounds).toHaveLength(180);
+    // Before the shared logs (sharedLog.ts) late rounds cost 7.5 times early ones; now about 2.5 times (the book and the player's fills grow).
+    expect(late).toBeLessThan(Math.max(5 * early, 10));
+    expect(Math.max(...run.rounds)).toBeLessThan(Math.max(40 * median(run.rounds), 250));
   });
 
   it('builds the snapshot, the event log items and the measures within budget', () => {

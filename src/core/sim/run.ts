@@ -54,6 +54,7 @@ import {
 } from '../types';
 import { digestOf } from './digest';
 import { checkRunInvariants, formatDiagnostics } from './invariants';
+import { SharedIdSet, SharedLog, type WorkingIdSet } from './sharedLog';
 
 export const ENGINE_VERSION = '0.3.0';
 export const MAX_ADVANCE_EVENTS = 10_000;
@@ -135,13 +136,16 @@ interface Internal {
   readonly fillCounter: number;
   readonly lastTradeTicks: number | null;
   readonly lastTradeQuotedAt: number;
-  readonly usedOrderIds: ReadonlySet<string>;
-  readonly events: readonly DomainEvent[];
+  readonly usedOrderIds: SharedIdSet;
+  /** Every event, private ones included; shared with earlier states (sharedLog.ts). */
+  readonly events: SharedLog<DomainEvent>;
   readonly actionLog: readonly ActionRecord[];
   readonly fault: string | null;
-  /** Player-visible events and player fills so far, so each step projects only its new events. */
-  readonly visibleCount: number;
-  readonly playerFillCount: number;
+  /** The player's projection so far, extended by each step's new events only, so a view never rescans the run. */
+  readonly visible: SharedLog<DomainEvent>;
+  readonly playerFills: SharedLog<Fill>;
+  /** Player order id -> view sequence of its acceptance. */
+  readonly playerOrderSeq: ReadonlyMap<string, EventSeq>;
 }
 
 /** Scratch copy for one transition; discarded unless the whole step succeeds. */
@@ -157,7 +161,7 @@ interface Work {
   fillCounter: number;
   lastTradeTicks: number | null;
   lastTradeQuotedAt: number;
-  used: Set<string>;
+  used: WorkingIdSet;
   newEvents: DomainEvent[];
   newActions: ActionRecord[];
 }
@@ -274,12 +278,13 @@ function createRunInternal(scenario: ScenarioDefinition, seed: string, options: 
     fillCounter: 0,
     lastTradeTicks: null,
     lastTradeQuotedAt: 0,
-    usedOrderIds: new Set<string>(),
-    events: Object.freeze([]),
+    usedOrderIds: SharedIdSet.empty(),
+    events: SharedLog.empty<DomainEvent>(),
     actionLog: Object.freeze([]),
     fault: null,
-    visibleCount: 0,
-    playerFillCount: 0,
+    visible: SharedLog.empty<DomainEvent>(),
+    playerFills: SharedLog.empty<Fill>(),
+    playerOrderSeq: new Map<string, EventSeq>(),
   });
 }
 
@@ -299,7 +304,7 @@ function begin(s: Internal): Work {
     fillCounter: s.fillCounter,
     lastTradeTicks: s.lastTradeTicks,
     lastTradeQuotedAt: s.lastTradeQuotedAt,
-    used: new Set(s.usedOrderIds),
+    used: s.usedOrderIds.fork(),
     newEvents: [],
     newActions: [],
   };
@@ -307,8 +312,15 @@ function begin(s: Internal): Work {
 
 function commit(s: Internal, w: Work, rejection: DomainRejection | null): Transition {
   const problems = s.config.probe({ now: w.now, book: w.book, ledger: w.ledger, playerPolicy: s.config.playerPolicy, agentPolicy: s.config.agentPolicy, allEvents: () => [...s.events, ...w.newEvents] });
+  // (The probe reads the whole log only when a test installs a full invariant check.)
   if (problems.length > 0) return faulted(s, problems.join('; '));
-  const fresh = projectPlayerEvents(w.newEvents, s.visibleCount, s.playerFillCount);
+  const fresh = projectPlayerEvents(w.newEvents, s.visible.length, s.playerFills.length);
+  let playerOrderSeq = s.playerOrderSeq;
+  if (fresh.orderSeq.size > 0) {
+    const merged = new Map(s.playerOrderSeq);
+    for (const [id, seq] of fresh.orderSeq) merged.set(id, seq);
+    playerOrderSeq = merged;
+  }
   const next: Internal = Object.freeze({
     config: s.config,
     status: w.status,
@@ -322,12 +334,13 @@ function commit(s: Internal, w: Work, rejection: DomainRejection | null): Transi
     fillCounter: w.fillCounter,
     lastTradeTicks: w.lastTradeTicks,
     lastTradeQuotedAt: w.lastTradeQuotedAt,
-    usedOrderIds: w.used,
-    events: w.newEvents.length === 0 ? s.events : Object.freeze([...s.events, ...w.newEvents]),
+    usedOrderIds: w.used.freeze(),
+    events: s.events.append(w.newEvents),
     actionLog: w.newActions.length === 0 ? s.actionLog : Object.freeze([...s.actionLog, ...w.newActions]),
     fault: null,
-    visibleCount: s.visibleCount + fresh.events.length,
-    playerFillCount: s.playerFillCount + fresh.fills.length,
+    visible: s.visible.append(fresh.events),
+    playerFills: s.playerFills.append(fresh.fills),
+    playerOrderSeq,
   });
   return Object.freeze({ state: toState(next), events: Object.freeze(fresh.events), rejection });
 }
@@ -577,29 +590,28 @@ function projectPlayerEvents(all: readonly DomainEvent[], visibleBase = 0, fillB
 }
 
 function playerView(s: Internal): PublicRunView {
-  const projection = projectPlayerEvents(s.events);
   const account = s.ledger.accounts[PLAYER_ACTOR_ID];
   const exposure = exposureOf(s.book, PLAYER_ACTOR_ID, s.config.playerPolicy);
   if (account === undefined || !exposure.ok) throw new Error('getPlayerView: player account missing.');
   const myOrders: Order[] = [...s.book.bids, ...s.book.asks]
     .flatMap((level) => level.orders)
     .filter((o) => o.actorId === PLAYER_ACTOR_ID)
-    .map((o) => Object.freeze({ ...o, arrivalSeq: projection.orderSeq.get(o.id) ?? (0 as EventSeq) }));
-  const end = s.events[s.events.length - 1];
+    .map((o) => Object.freeze({ ...o, arrivalSeq: s.playerOrderSeq.get(o.id) ?? (0 as EventSeq) }));
+  const end = s.events.last();
   const levels = (side: 'buy' | 'sell') => Object.freeze(depth(s.book, side, 10).map((l) => Object.freeze({ priceTicks: l.priceTicks, quantity: l.quantity as never, orderCount: l.orderCount })));
   return Object.freeze({
     status: s.status,
     now: s.now as VirtualTimeMs,
-    lastSeq: Math.max(0, projection.events.length - 1) as EventSeq,
+    lastSeq: Math.max(0, s.visible.length - 1) as EventSeq,
     scenarioId: s.config.scenario.id,
     bids: levels('buy'),
     asks: levels('sell'),
     lastTradeTicks: s.lastTradeTicks as PriceTicks | null,
     markTicks: end?.type === 'run_finished' ? end.markTicks : markOfBook(s.book, s.lastTradeTicks, s.config),
     myOrders: Object.freeze(myOrders),
-    myFills: Object.freeze(projection.fills),
+    myFills: s.playerFills.slice(),
     portfolio: withReservations(account.portfolio, exposure.value),
-    recentEvents: Object.freeze(projection.events.slice(-RECENT_EVENT_LIMIT)),
+    recentEvents: s.visible.tail(RECENT_EVENT_LIMIT),
   });
 }
 
@@ -874,7 +886,7 @@ export function replayTimeline(input: ReplayInput, stepMs: number, options: Engi
     const exposure = exposureOf(s.book, PLAYER_ACTOR_ID, s.config.playerPolicy);
     if (account === undefined || !exposure.ok) throw new Error('replayTimeline: player account missing.');
     const levels = (side: 'buy' | 'sell') => Object.freeze(depth(s.book, side, 10).map((l) => Object.freeze({ priceTicks: l.priceTicks, quantity: l.quantity as never, orderCount: l.orderCount })));
-    const end = s.events[s.events.length - 1];
+    const end = s.events.last();
     frames.push(
       Object.freeze({
         atMs: s.now,
@@ -975,7 +987,7 @@ export function isRejection<T extends object>(value: T | DomainRejection): value
  */
 export function inspectRun(state: RunState): { readonly status: RunStatus; readonly cursor: number; readonly tapeLength: number; readonly events: readonly DomainEvent[]; readonly ledger: Ledger; readonly book: OrderBook; readonly fault: string | null } {
   const s = fromState(state);
-  return { status: s.status, cursor: s.cursor, tapeLength: s.config.tape.length, events: s.events, ledger: s.ledger, book: s.book, fault: s.fault };
+  return { status: s.status, cursor: s.cursor, tapeLength: s.config.tape.length, events: s.events.slice(), ledger: s.ledger, book: s.book, fault: s.fault };
 }
 
 /** One of the player's fills with what was hidden during the run (TASK-4.3.3). */
