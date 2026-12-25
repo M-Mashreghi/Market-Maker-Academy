@@ -19,8 +19,15 @@ describe('GitHub workflows', () => {
     }
   });
 
-  it('deploy only when the owner starts it, and CI never deploys', () => {
-    expect(workflows['pages.yml']).toMatch(/^on:\n {2}workflow_dispatch:\n\n/m);
+  it('deploy only tested builds, audit only when the owner starts it, and CI never deploys', () => {
+    // TASK-9.2: Pages deploys each push to main, but only the build that passed every gate and the smoke test.
+    const pages = workflows['pages.yml'] ?? '';
+    expect(pages).toMatch(/^on:\n {2}push:\n {4}branches: \[main\]\n {2}workflow_dispatch:\n\n/m);
+    const gates = ['npm run typecheck', 'npm run lint', 'npm run test\n', 'npm run test:e2e', 'npm run build', 'e2e/deployed.spec.ts', 'upload-pages-artifact'];
+    const at = gates.map((g) => pages.indexOf(g));
+    expect(at.every((i) => i > 0)).toBe(true);
+    expect([...at].sort((x, y) => x - y)).toEqual(at);
+    expect(pages).toMatch(/live-smoke:[\s\S]*needs: deploy[\s\S]*MMA_SITE_URL: \$\{\{ needs\.deploy\.outputs\.page_url \}\}/);
     expect(workflows['audit.yml']).toMatch(/^on:\n {2}workflow_dispatch:\n\n/m);
     expect(workflows['ci.yml']).toMatch(/^on:\n {2}pull_request:\n {4}branches: \[main\]\n {2}workflow_dispatch:\n/m);
     expect(workflows['ci.yml']).not.toMatch(/deploy-pages|pages: write|id-token/);

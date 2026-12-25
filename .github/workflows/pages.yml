@@ -1,12 +1,14 @@
-# GitHub Pages deployment (TASK-0.6.3). See docs/DEPLOYMENT.md.
+# GitHub Pages deployment (TASK-0.6.3, TASK-9.2). See docs/DEPLOYMENT.md.
 #
-# Manual only: this workflow never runs on push or on a schedule. It deploys
-# nothing until the repository owner (1) sets Settings -> Pages -> Source to
-# "GitHub Actions" and (2) starts it from the Actions tab ("Run workflow").
-# Every gate must pass before the static dist/ artifact is uploaded.
+# Runs on every push to main and when started from the Actions tab. It
+# deploys only after every gate passes, and it uploads exactly the build that
+# was smoke-tested under the repository path. Nothing is published until the
+# repository owner sets Settings -> Pages -> Source to "GitHub Actions".
 name: Deploy to GitHub Pages
 
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -19,7 +21,9 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 40
+    env:
+      BASE: /${{ github.event.repository.name }}/
     steps:
       - uses: actions/checkout@v4
         with:
@@ -32,6 +36,11 @@ jobs:
       - run: npm run typecheck
       - run: npm run lint
       - run: npm run test
+      - name: Cache Playwright browsers
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
       - name: Browser tests (including the nested-path test)
         run: |
           npx playwright install --with-deps chromium webkit
@@ -41,7 +50,15 @@ jobs:
       - name: Build the deploy artifact with the project-page base path
         run: npm run build
         env:
-          MMA_BASE_PATH: /${{ github.event.repository.name }}/
+          MMA_BASE_PATH: ${{ env.BASE }}
+      - name: Smoke-test that exact build under the repository path
+        run: |
+          npx vite preview --base "$BASE" --host 127.0.0.1 --port 4180 --strictPort &
+          for i in $(seq 60); do curl -fs "http://127.0.0.1:4180$BASE" > /dev/null && break; sleep 1; done
+          npx playwright test e2e/deployed.spec.ts --project=chromium --trace off
+        env:
+          CI: 'true'
+          MMA_SITE_URL: http://127.0.0.1:4180${{ env.BASE }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
@@ -55,6 +72,29 @@ jobs:
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
+    outputs:
+      page_url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+
+  live-smoke:
+    name: Smoke-test the live site
+    needs: deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Every route, assets, security policy and offline copy on the live URL
+        run: npx playwright test e2e/deployed.spec.ts --project=chromium --trace off
+        env:
+          CI: 'true'
+          MMA_SITE_URL: ${{ needs.deploy.outputs.page_url }}

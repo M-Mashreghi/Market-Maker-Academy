@@ -32,7 +32,8 @@ export default defineConfig({
     { name: 'firefox', use: { ...devices['Desktop Firefox'] }, testIgnore: /(touch|visual)\.spec\.ts/ },
     { name: 'webkit', use: { ...devices['Desktop Safari'] }, testIgnore: /(touch|visual)\.spec\.ts/ },
   ],
-  webServer: {
+  // A deployed-site smoke (MMA_SITE_URL, e2e/deployed.spec.ts) tests that site and starts no local server.
+  webServer: process.env.MMA_SITE_URL ? undefined : {
     command: `npm run build && npx vite preview --host 127.0.0.1 --port ${PORT} --strictPort`,
     url: `http://127.0.0.1:${PORT}`,
     reuseExistingServer: !process.env.CI,

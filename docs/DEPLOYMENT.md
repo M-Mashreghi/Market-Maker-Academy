@@ -14,16 +14,36 @@ npm run typecheck && npm run lint && npm run test && npm run build
 npm run test:e2e
 ```
 
-## Turning on GitHub Pages (owner steps; not done by any agent)
-The workflow `.github/workflows/pages.yml` exists but is **manual only** (`workflow_dispatch`): it never runs on push or on a schedule, and nothing is deployed until the repository owner does both steps below.
-1. In the repository on GitHub: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
-2. **Actions → Deploy to GitHub Pages → Run workflow** on `main`.
+## Turning on GitHub Pages (owner steps)
+The workflow `.github/workflows/pages.yml` (TASK-9.2) runs on every push to `main` and from the Actions tab. Nothing is published until the repository owner:
+1. makes the repository public (Settings → General → Danger Zone → Change visibility), since Pages on a free plan serves public repositories only, and
+2. sets **Settings → Pages → Build and deployment → Source: GitHub Actions**.
 
-The workflow checks out the code without stored credentials, installs with `npm ci` using the Node version in `.nvmrc`, runs typecheck, lint, unit tests and the Playwright tests, then builds with `MMA_BASE_PATH=/<repository name>/` and deploys the `dist/` artifact with the official `actions/upload-pages-artifact` and `actions/deploy-pages` actions. Only the deploy job gets `pages: write` and `id-token: write`; the build job has `contents: read`. A failing gate stops the deploy.
+Then the next push to `main`, or **Actions → Deploy to GitHub Pages → Run workflow**, deploys. The site is served at `https://<owner>.github.io/<repository>/`.
 
-After the first deployment, open the site root, `#/learn` and an unknown route such as `#/nowhere` (it must show the in-app "Page not found"), and reload each.
+## What the workflow does
+1. **build**: checks out the code without stored credentials, `npm ci` with the Node version in `.nvmrc`, then typecheck, lint, unit tests and the browser tests (Chromium and the phone suites, including the nested-path test). Builds with `MMA_BASE_PATH=/<repository>/`, serves exactly that `dist/` under the repository path and runs `e2e/deployed.spec.ts` against it. Only then is `dist/` uploaded. Any failure stops the run; nothing is deployed.
+2. **deploy**: publishes the uploaded artifact with `actions/deploy-pages`. Only this job has `pages: write` and `id-token: write`.
+3. **live-smoke**: runs `e2e/deployed.spec.ts` against the live URL. A failure here means the live site is broken; see Rollback.
 
-Later work: TASK-9.1 adds continuous integration on pull requests; TASK-9.2 decides whether deployment becomes automatic on `main`, pins actions to commit SHAs and adds a post-deploy smoke check.
+`e2e/deployed.spec.ts` checks, for 11 routes (home, play, academy, a lesson, scenarios, exams, daily, progress, settings, a desk and an unknown route): the page loads by deep link and after a reload with no failed request or script error; a round plays; the security policy is present; the service worker has one versioned cache that lists every script and style the page loads; and the manifest is served. Run it against any copy:
+
+```sh
+MMA_SITE_URL=https://<owner>.github.io/<repository>/ npx playwright test e2e/deployed.spec.ts --project=chromium
+```
+
+Without `MMA_SITE_URL` it is skipped. With it, Playwright starts no local server.
+
+## Updates and caches
+Each build has a new cache name (`mma-<hash of the precached files>`). A returning visitor gets the new worker, sees the update notice, and the old cache is deleted once the new worker takes over (docs/OFFLINE.md). Routes use the URL hash, so GitHub Pages never needs a redirect or a 404 fallback.
+
+## Rollback and manual recovery
+- **Redeploy a known-good commit:** Actions → Deploy to GitHub Pages → Run workflow, and choose a branch or tag that points to that commit (for example, push a `rollback` branch made with `git branch rollback <good sha>`). Every gate runs again and the old build is published.
+- **Revert on main:** `git revert <bad sha>` and push; the push deploys the reverted code through every gate. Prefer this; it keeps history.
+- **Re-run:** a failed or cancelled deploy can be re-run from its Actions page; the uploaded artifact is the one that passed the gates.
+- **Take the site down:** Settings → Pages → Unpublish site. Visitors who installed the offline copy keep their last version until their browser deletes it; their saved data stays in their browser.
+- **Visitors stuck on an old version:** reloading after the update notice is enough. As a last resort, Settings → Delete all data in this browser removes the offline copy too (docs/OFFLINE.md).
+- **Workflow itself broken:** run every gate locally (docs/CI.md), build with `MMA_BASE_PATH=/<repository>/ npm run build`, and check the result with `npx vite preview --base /<repository>/` and `e2e/deployed.spec.ts` before pushing a fix.
 
 ## Zero-cost constraints
 The site works without a database, server, CDN API, authentication service or model API. GitHub Pages limits apply; never promise unlimited traffic or uptime.
