@@ -44,7 +44,7 @@ Never claim guaranteed or risk-free profit, verified scores or ranks, or a globa
 
 ## Release review (TASK-8.8.2)
 
-Reviewed 2026-12-23: the glossary (`content/glossary.json`), the terms list (`src/shared/terminology.ts`), every route's headings and empty states, and the engine's rejection messages (`src/core/types/errors.ts`), which the desk shows word for word.
+Reviewed 2026-12-23: the glossary (`content/glossary-terms.json`), the terms list (`src/shared/terminology.ts`), every route's headings and empty states, and the engine's rejection messages (`src/core/types/errors.ts`), which the desk shows word for word.
 
 - Terms match the glossary and the spelling list above; the checks in `src/test/english-copy.test.tsx` pass.
 - Rejection messages are plain sentences that say what was refused and why. Three use engine words a player never meets through the app ("actor" in `NOT_ORDER_OWNER`, "identifiers" in `INVALID_ID`, "ledger" in `DUPLICATE_FILL` and `UNKNOWN_ACCOUNT`): the desk never sends another trader's order id, an invalid id or a repeated fill, so these cannot reach a player. They stay as they are because rejection messages are part of the recorded events, and changing their wording would change every pinned replay digest.

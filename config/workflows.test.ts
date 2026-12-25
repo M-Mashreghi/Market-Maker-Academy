@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 
 /** TASK-9.1: the workflows are read-only, never deploy by themselves, and CI runs every check a contributor runs locally. */
 const dir = join(process.cwd(), '.github', 'workflows');
-const workflows = Object.fromEntries(readdirSync(dir).filter((f) => f.endsWith('.yml')).map((f) => [f, readFileSync(join(dir, f), 'utf8')]));
+const workflows = Object.fromEntries(readdirSync(dir).filter((f) => f.endsWith('.yml')).map((f) => [f, readFileSync(join(dir, f), 'utf8').replace(/\r\n/g, '\n')]));
 const pkg = JSON.parse(readFileSync(join(process.cwd(), 'package.json'), 'utf8')) as { scripts: Record<string, string> };
 
 describe('GitHub workflows', () => {

@@ -1,0 +1,5 @@
+# Every text file is stored and checked out with LF line endings on every OS (TASK-9.1),
+# so a fresh Windows clone with core.autocrlf passes the same checks as CI.
+* text=auto eol=lf
+*.png binary
+*.ico binary

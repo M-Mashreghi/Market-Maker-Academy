@@ -10,20 +10,20 @@ The **10k sample** stretches Classic to 30 minutes at 480 arrivals a minute, wit
 
 | Step | Baseline | Budget (test fails above) |
 |---|---|---|
-| Simulate the 30-minute sample | 0.75 s total (7.7 s before the engine fix below) | late rounds may cost at most 5 times early rounds |
+| Simulate the 30-minute sample | 0.75 s total (7.7 s before the engine fix below) | the fastest late round may cost at most 5 times the fastest early round |
 | Median 10-second round, first minutes and last minutes | 2.5 ms and 5.9 ms (14 ms and 108 ms before the fix) | as above |
-| Slowest single 10-second round | 8 ms | 40 times the median round, at least 250 ms |
-| Snapshot of the run | under 1 ms | 200 ms |
-| Event log items (1,540 rows) | 2 ms | 3 s |
-| Finish (final result) | 136 ms | 5 s |
-| All debrief measures | 17 ms | 5 s |
-| First render of fills and event log | 187 ms (jsdom) | 8 s |
+| Slowest single 10-second round | 8 ms | 40 times the median round, at least 2 s |
+| Snapshot of the run | under 1 ms | 1 s |
+| Event log items (1,540 rows) | 2 ms | 30 s |
+| Finish (final result) | 136 ms | 30 s |
+| All debrief measures | 17 ms | 30 s |
+| First render of fills and event log | 187 ms (jsdom) | 30 s |
 | Longest main-thread task while the clock runs (Storm, real browser) | 61 ms | 250 ms |
 | Script, compressed | 206 KB | 300 KB |
 | Styles, compressed | 4 KB | 24 KB |
 | First load (page, script, styles), compressed | 211 KB | 340 KB |
 
-Baselines were measured with the test file running alone. Wall-clock time depends heavily on load (the same simulation took 7.7 s alone and 92 s with the whole suite running on every core), so the simulation check compares the run with itself: a step that grows with the length of the run makes late rounds much slower than early ones and fails, whatever the machine. The other budgets are many times the baseline. Memory: the whole run is kept in memory by design (it is the replay record); the 10k sample holds about 18,000 small records, a few megabytes, and the event log renders a bounded window of it (below).
+Baselines were measured with the test file running alone. Wall-clock time depends heavily on load (the same simulation took 7.7 s alone and 92 s with the whole suite running on every core), so the simulation check compares the run with itself: a step that grows with the length of the run makes late rounds much slower than early ones and fails, whatever the machine. The other budgets only catch a hang or a gross regression: one gate run on a heavily loaded machine took 5.9 s for a 136 ms step. The baselines in the table are the numbers to compare against. Memory: the whole run is kept in memory by design (it is the replay record); the 10k sample holds about 18,000 small records, a few megabytes, and the event log renders a bounded window of it (below).
 
 ## Engine fix: steps no longer slow down as the run grows
 

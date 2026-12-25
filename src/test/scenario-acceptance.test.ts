@@ -74,13 +74,15 @@ describe('scenario acceptance matrix', () => {
   const markdown = acceptanceMarkdown(rows);
   if (process.env.UPDATE_GOLDEN === '1') {
     writeFileSync(FILE, `${JSON.stringify(rows, null, 2)}\n`);
-    const doc = readFileSync(DOC, 'utf8');
+    // Line endings depend on the checkout (CRLF on Windows with core.autocrlf); compare the text.
+    const doc = readFileSync(DOC, 'utf8').replace(/\r\n/g, '\n');
     writeFileSync(DOC, `${doc.slice(0, doc.indexOf(BEGIN) + BEGIN.length)}\n${markdown}\n${doc.slice(doc.indexOf(END))}`);
   }
 
   it('reproduces the pinned matrix, and docs/SCENARIO_ACCEPTANCE.md shows it exactly', () => {
     expect(rows).toEqual(JSON.parse(readFileSync(FILE, 'utf8')) as Row[]);
-    const doc = readFileSync(DOC, 'utf8');
+    // Line endings depend on the checkout (CRLF on Windows with core.autocrlf); compare the text.
+    const doc = readFileSync(DOC, 'utf8').replace(/\r\n/g, '\n');
     expect(doc.slice(doc.indexOf(BEGIN) + BEGIN.length, doc.indexOf(END)).trim()).toBe(markdown);
   });
 
