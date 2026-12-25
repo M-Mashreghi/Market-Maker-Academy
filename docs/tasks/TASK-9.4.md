@@ -26,11 +26,11 @@ Invite useful contributions while protecting quality.
 
 ## 3. Concrete subtasks (complete each)
 
-- [ ] **9.4.1** — Add MIT license, contribution guide and code of conduct.
-- [ ] **9.4.2** — Create issues, PR templates and label conventions.
-- [ ] **9.4.3** — Document how to add new scenarios, lessons and translations.
-- [ ] **9.4.4** — Add SECURITY.md and responsible reporting instructions.
-- [ ] **9.4.5** — Define versioning and breaking-change policy.
+- [x] **9.4.1** — Add MIT license, contribution guide and code of conduct.
+- [x] **9.4.2** — Create issues, PR templates and label conventions.
+- [x] **9.4.3** — Document how to add new scenarios, lessons and translations.
+- [x] **9.4.4** — Add SECURITY.md and responsible reporting instructions.
+- [x] **9.4.5** — Define versioning and breaking-change policy.
 
 ## 4. Deliverables
 
@@ -63,17 +63,14 @@ Invite useful contributions while protecting quality.
 
 ## 8. Completion checkpoint and verification log
 
-**Unverified at blueprint creation — fill this only after execution.**
-
-| Field | Execution agent entry |
+| Item | Actual execution evidence |
 |---|---|
-| Implementation summary | _Pending_ |
-| Files created/modified | _Pending_ |
-| Tests and exact commands | _Not run_ |
-| Test outputs / exit codes | _Not run_ |
-| Edge cases covered | _Pending_ |
-| Documentation updated | _Pending_ |
-| Remaining risks / blockers | _Pending_ |
-| Completed date | _Pending_ |
+| Files changed | LICENSE (MIT, new), package.json and package-lock.json (`license: MIT`), CONTRIBUTING.md, CODE_OF_CONDUCT.md, .github/ISSUE_TEMPLATE/{bug_report,idea,config}.yml, .github/pull_request_template.md, docs/LABELS.md, docs/VERSIONING.md, docs/THIRD_PARTY_LICENSES.md (all new), docs/COMMUNITY_AND_OPEN_SOURCE.md, docs/FILE_MAP.md, scripts/tests/test_check_plan.py. Commit c5dcf33. |
+| Commands and exit codes | Gate before commit: `python scripts/check_plan.py`, `python scripts/verify_examples.py`, `python scripts/check_governance.py`, `python -m unittest discover -s scripts/tests` (58), `npm run typecheck`, `npm run lint`, `npm run test` (1433 tests), `npm run build`, `npm run test:e2e` (106 tests), all exit 0. `npm install --package-lock-only --ignore-scripts --offline` exit 0 (npm accepts the lockfile license field). |
+| Scenario/fixture or E2E evidence | 9.4.1: MIT license chosen by the owner on 2026-12-25; third-party audit: the built site ships only react, react-dom and scheduler (MIT); dev tools are permissive or MPL-2.0 used unmodified, none distributed. 9.4.2: bug and idea issue forms, blank issues off, a security contact link, a pull request template and 16 label conventions (labels are created on GitHub by the maintainer). 9.4.3: CONTRIBUTING covers scenarios (with the tested template), lessons, questions; translations are declined for v1 under the English-only rule and need an ADR. 9.4.4: SECURITY.md (TASK-8.6) linked from the README, CONTRIBUTING, the code of conduct and the issue forms. 9.4.5: docs/VERSIONING.md. Tests: license agrees in LICENSE, package.json, lockfile and README; runtime dependencies match the audit table; links resolve. |
+| Security/accessibility notes | Security reports go to GitHub private vulnerability reporting, never to a public issue. Enabling private vulnerability reporting is a repository setting for the owner. |
+| Changes to contracts or ADRs | docs/VERSIONING.md, docs/THIRD_PARTY_LICENSES.md, docs/LABELS.md. |
+| Remaining blockers | Depends on TASK-9.3, which waits for TASK-9.2. The copyright line names Mohammad Mashreghi; the owner can change it. Creating the labels and enabling private vulnerability reporting are owner settings on GitHub. |
+| Review / completion date | 2026-12-26 (written; waits for TASK-9.2) |
 
 After verification, update status **in `docs/TASKS.md` first**, then reflect it here and set next eligible task in `docs/HANDOFF.md`.

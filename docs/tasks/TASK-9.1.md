@@ -71,4 +71,4 @@ Prevent broken contributions from reaching default branch.
 | Security/accessibility notes | Not applicable (no UI change). |
 | Changes to contracts or ADRs | docs/CI.md, docs/PERFORMANCE.md. |
 | Remaining blockers | CI cannot be proven green on GitHub until a pull request or a manual run executes it. |
-| Review / completion date | 2026-12-23 |
+| Review / completion date | 2026-12-26 |

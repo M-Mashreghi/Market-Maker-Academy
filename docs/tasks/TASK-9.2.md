@@ -26,10 +26,10 @@ Offer a live free demo users can access from README.
 
 ## 3. Concrete subtasks (complete each)
 
-- [ ] **9.2.1** — Create Pages build/deploy GitHub Actions workflow.
-- [ ] **9.2.2** — Configure repository subpath and HashRouter routes.
+- [x] **9.2.1** — Create Pages build/deploy GitHub Actions workflow.
+- [x] **9.2.2** — Configure repository subpath and HashRouter routes.
 - [ ] **9.2.3** — Verify deep links, assets, redirects and cache updates.
-- [ ] **9.2.4** — Include deployment rollback and manual recovery steps.
+- [x] **9.2.4** — Include deployment rollback and manual recovery steps.
 
 ## 4. Deliverables
 
@@ -62,18 +62,15 @@ Offer a live free demo users can access from README.
 
 ## 8. Completion checkpoint and verification log
 
-**Unverified at blueprint creation — fill this only after execution.**
-
-| Field | Execution agent entry |
+| Item | Actual execution evidence |
 |---|---|
-| Implementation summary | _Pending_ |
-| Files created/modified | _Pending_ |
-| Tests and exact commands | _Not run_ |
-| Test outputs / exit codes | _Not run_ |
-| Edge cases covered | _Pending_ |
-| Documentation updated | _Pending_ |
-| Remaining risks / blockers | _Pending_ |
-| Completed date | _Pending_ |
+| Files changed | .github/workflows/pages.yml (push to main and manual; gates, artifact smoke test, deploy, live smoke test), e2e/deployed.spec.ts (new), playwright.config.ts (no local server when MMA_SITE_URL is set), config/workflows.test.ts, docs/DEPLOYMENT.md. Commit de98de0. |
+| Commands and exit codes | Gate before commit: `python scripts/check_plan.py`, `python scripts/verify_examples.py`, `python scripts/check_governance.py`, `python -m unittest discover -s scripts/tests` (58), `npm run typecheck`, `npm run lint`, `npm run test` (1427 tests), `npm run build`, `npm run test:e2e` (106 tests), all exit 0. Built with `MMA_BASE_PATH=/Market-Maker-Academy/ npx vite build --outDir dist-pages` (0), served by `npx vite preview --base /Market-Maker-Academy/ --port 4180`, then `MMA_SITE_URL=http://127.0.0.1:4180/Market-Maker-Academy/ npx playwright test e2e/deployed.spec.ts --project=chromium --project=firefox --project=webkit`: 6 passed, exit 0. Without the variable the spec is skipped. |
+| Scenario/fixture or E2E evidence | 9.2.1: the workflow runs typecheck, lint, unit tests and browser tests, builds with the repository base path, smoke-tests that exact `dist/` under the path, and only then uploads it; deploy needs build; live-smoke needs deploy (order enforced by `config/workflows.test.ts`). 9.2.2: hash routes and `MMA_BASE_PATH` were proven in TASK-0.6; the smoke test opens 11 routes by deep link and reload under `/Market-Maker-Academy/` with no failed request. 9.2.3: locally verified (deep links, assets, security policy, versioned offline cache listing every loaded asset, manifest); NOT yet verified on the live site. 9.2.4: rollback and recovery steps in docs/DEPLOYMENT.md. |
+| Security/accessibility notes | Only the deploy job has `pages: write` and `id-token: write`; checkout keeps no credentials; no secrets. |
+| Changes to contracts or ADRs | docs/DEPLOYMENT.md: Pages now deploys on each push to main (owner chose public repository plus Pages on 2026-12-25). |
+| Remaining blockers | Acceptance "Live site serves all routes without backend" is not verified: the owner must make the repository public and set Settings → Pages → Source to GitHub Actions; then the first run of the workflow (its live-smoke job) is the evidence. |
+| Review / completion date | 2026-12-26 (code side; live check pending) |
 
 After verification, update status **in `docs/TASKS.md` first**, then reflect it here and set next eligible task in `docs/HANDOFF.md`.
 

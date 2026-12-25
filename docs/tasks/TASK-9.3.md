@@ -26,11 +26,11 @@ Make the GitHub repository instantly understandable.
 
 ## 3. Concrete subtasks (complete each)
 
-- [ ] **9.3.1** — Write concise English README with demo link and screenshot placeholders.
-- [ ] **9.3.2** — Prepare capture checklist for GIF showing quote to fill to score.
-- [ ] **9.3.3** — Document dev setup, architecture and example challenges.
-- [ ] **9.3.4** — Add FAQ on fairness, real-money disclaimer and reproducibility.
-- [ ] **9.3.5** — Provide screenshots only from actual implemented UI.
+- [x] **9.3.1** — Write concise English README with demo link and screenshot placeholders.
+- [x] **9.3.2** — Prepare capture checklist for GIF showing quote to fill to score.
+- [x] **9.3.3** — Document dev setup, architecture and example challenges.
+- [x] **9.3.4** — Add FAQ on fairness, real-money disclaimer and reproducibility.
+- [x] **9.3.5** — Provide screenshots only from actual implemented UI.
 
 ## 4. Deliverables
 
@@ -63,17 +63,14 @@ Make the GitHub repository instantly understandable.
 
 ## 8. Completion checkpoint and verification log
 
-**Unverified at blueprint creation — fill this only after execution.**
-
-| Field | Execution agent entry |
+| Item | Actual execution evidence |
 |---|---|
-| Implementation summary | _Pending_ |
-| Files created/modified | _Pending_ |
-| Tests and exact commands | _Not run_ |
-| Test outputs / exit codes | _Not run_ |
-| Edge cases covered | _Pending_ |
-| Documentation updated | _Pending_ |
-| Remaining risks / blockers | _Pending_ |
-| Completed date | _Pending_ |
+| Files changed | README.md (rewritten), GETTING_STARTED.md, docs/setup/LOCAL_DEVELOPMENT.md, docs/DEMO_CAPTURE.md (new), docs/media/{home,desk,debrief,lesson}.png (new), e2e/capture.spec.ts (new), src/test/open-source.test.ts (new). Commit c5dcf33. |
+| Commands and exit codes | Gate before commit: `python scripts/check_plan.py`, `python scripts/verify_examples.py`, `python scripts/check_governance.py`, `python -m unittest discover -s scripts/tests` (58), `npm run typecheck`, `npm run lint`, `npm run test` (1433 tests), `npm run build`, `npm run test:e2e` (106 tests), all exit 0. `MMA_CAPTURE=1 npx playwright test e2e/capture.spec.ts --project=chromium`: 1 passed, exit 0 (writes the four screenshots). |
+| Scenario/fixture or E2E evidence | 9.3.1: README with the demo address, real screenshots, features limited to what is built and tested. 9.3.2: GIF capture checklist (quote, fill, debrief) in docs/DEMO_CAPTURE.md; the GIF itself is TASK-9.6.2. 9.3.3: setup, checks, controls, architecture and two example challenge links. 9.3.4: FAQ on investment advice and real money, fairness, comparable scores and reproducibility. 9.3.5: screenshots come from the seeded build via `e2e/capture.spec.ts`. `src/test/open-source.test.ts` checks every relative link in 14 public documents resolves, the README images exist with alt text, and the README makes no profit, realism or ranking promise. |
+| Security/accessibility notes | Every README image has descriptive alt text (tested). |
+| Changes to contracts or ADRs | None. |
+| Remaining blockers | Depends on TASK-9.2, which is not verified. Acceptance "All links resolve and demos match shipped features" holds for repository links; the demo link answers only after Pages is enabled. |
+| Review / completion date | 2026-12-26 (written; waits for TASK-9.2) |
 
 After verification, update status **in `docs/TASKS.md` first**, then reflect it here and set next eligible task in `docs/HANDOFF.md`.

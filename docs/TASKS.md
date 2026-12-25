@@ -270,13 +270,15 @@ Evidence (TASK-8.8, 2026-12-23): typecheck, lint, 1424 unit tests, build, 106 br
 ## Phase 9 — Open-source release and deployment
 
 - [x] **TASK-9.1** — [Comprehensive GitHub Actions CI](./tasks/TASK-9.1.md) — depends: `8.7`
-- [ ] **TASK-9.2** — [GitHub Pages production deployment](./tasks/TASK-9.2.md) — depends: `9.1`; `0.6`
-- [ ] **TASK-9.3** — [Open-source README, demos and onboarding](./tasks/TASK-9.3.md) — depends: `9.2`
-- [ ] **TASK-9.4** — [OSS policy, licensing and contribution system](./tasks/TASK-9.4.md) — depends: `9.3`
+- [-] **TASK-9.2** — [GitHub Pages production deployment](./tasks/TASK-9.2.md) — depends: `9.1`; `0.6`
+- [-] **TASK-9.3** — [Open-source README, demos and onboarding](./tasks/TASK-9.3.md) — depends: `9.2`
+- [-] **TASK-9.4** — [OSS policy, licensing and contribution system](./tasks/TASK-9.4.md) — depends: `9.3`
 - [ ] **TASK-9.5** — [v1 release audit and publish checklist](./tasks/TASK-9.5.md) — depends: `9.4`; `5.6`; `6.6`; `7.5`
 - [ ] **TASK-9.6** — [Contributor onboarding and playable open-source launch](./tasks/TASK-9.6.md) — depends: `9.5`; `8.8`
 
-Evidence (TASK-9.1, 2026-12-23): typecheck, lint, 1427 unit tests, build, 106 browser tests and all Python checks exit 0; see [TASK-9.1](./tasks/TASK-9.1.md).
+Evidence (TASK-9.1, 2026-12-26): typecheck, lint, 1427 unit tests, build, 106 browser tests and all Python checks exit 0; see [TASK-9.1](./tasks/TASK-9.1.md).
+
+In progress (2026-12-26): TASK-9.2 deploy workflow and smoke test are committed and pass locally under the repository path; the live check waits for the owner to make the repository public and set Pages to GitHub Actions. TASK-9.3 (README, real screenshots) and TASK-9.4 (MIT license, contributing system) are written and tested and wait on TASK-9.2.
 
 **Phase verification:** Not run. **Phase sign-off:** Pending.
 
