@@ -1,0 +1,34 @@
+name: Idea or content suggestion
+description: A new scenario, lesson, question, wording fix or feature idea.
+labels: ["idea", "needs triage"]
+body:
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Kind
+      options:
+        - Scenario
+        - Lesson or question
+        - Wording or explanation
+        - Accessibility
+        - Feature
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: The idea
+      description: What a player would see or learn, and why it helps.
+    validations:
+      required: true
+  - type: checkboxes
+    id: scope
+    attributes:
+      label: Scope
+      description: The project keeps these limits (see CONTRIBUTING.md). Features beyond them need a design decision first.
+      options:
+        - label: It works without a server, account, tracking or real money.
+          required: true
+        - label: It makes no claim of profit, real-market accuracy or a verified ranking.
+          required: true

@@ -1,0 +1,46 @@
+name: Bug report
+description: Something in the game, a lesson or the tools does not work as described.
+labels: ["bug", "needs triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. For a security problem, do not use this form; follow SECURITY.md instead.
+        Please do not paste personal information. Exported run files contain only game data.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you saw, and what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Numbered steps from opening the page. Include the run link (for example `#/play/classic-00010f10ffab`) if a session is involved.
+      placeholder: |
+        1. Open #/play/classic-00010f10ffab
+        2. Submit a quote of 9990 / 10010, size 2
+        3. Play three rounds
+    validations:
+      required: true
+  - type: input
+    id: where
+    attributes:
+      label: Where
+      description: The site address or "local", and the commit if you built it yourself.
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and device
+      placeholder: Firefox 155 on Windows 11, or Safari on iPhone 14
+    validations:
+      required: true
+  - type: textarea
+    id: extra
+    attributes:
+      label: Anything else
+      description: Screenshots, console errors, or an exported run file (My progress → Saved runs → Download) attached here.

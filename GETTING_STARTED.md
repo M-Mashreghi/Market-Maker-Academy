@@ -1,6 +1,6 @@
 # Getting Started — Market Maker Academy (Advanced English Edition)
 
-This repository is a **planning and implementation blueprint** for Claude Code, inspired by the reference project's architecture / phases / atomic tasks / runbook approach. It is **not** a completed application.
+This repository is a **planning and implementation blueprint** for Claude Code, inspired by the reference project's architecture / phases / atomic tasks / runbook approach. The game it describes is now implemented in `src/`; this guide covers continuing the build with Claude Code.
 
 ## Start a new implementation
 1. Extract the archive into a new Git repository; open its root in Claude Code.
@@ -25,4 +25,4 @@ python scripts/next_task.py
 python scripts/verify_examples.py
 ```
 
-The Vite + React + TypeScript app scaffold exists (TASK-0.2). Use `npm ci`, then `npm run verify` (typecheck, lint, test, build) and `npm run test:e2e`. See [docs/setup/LOCAL_DEVELOPMENT.md](docs/setup/LOCAL_DEVELOPMENT.md). The market engine and game are not implemented yet; see `docs/TASKS.md` for real status.
+The game is built: see [README.md](README.md) to play or run it, [CONTRIBUTING.md](CONTRIBUTING.md) to contribute, and `docs/TASKS.md` for the verified status of every task. Use `npm ci`, then `npm run verify` (typecheck, lint, test, build) and `npm run test:e2e`. See [docs/setup/LOCAL_DEVELOPMENT.md](docs/setup/LOCAL_DEVELOPMENT.md).

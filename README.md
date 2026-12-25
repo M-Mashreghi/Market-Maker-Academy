@@ -1,53 +1,93 @@
-# Market Maker Academy — Open-Source Browser Game
+# Market Maker Academy
 
-**Advanced English Edition — implementation blueprint with an early playable build (Phase 2; not a release).**
+**A free, open-source browser game that teaches market making by letting you do it.** Quote a buy price and a sell price, watch simulated traders fill your orders in a real order book, manage the inventory you pile up, then read a debrief that explains what happened and why.
 
-> Play a synthetic market maker. Quote both sides, face simulated order flow, manage inventory, understand execution and risk, and improve through interactive lessons and replay. Entirely free, open source and playable in the browser without an account when implemented.
+No account, no download, no tracking and no real money. Everything runs in your browser.
 
-## What this archive contains
+**Play:** <https://m-mashreghi.github.io/Market-Maker-Academy/> (goes live with the first deployment from `main`; see [docs/DEPLOYMENT.md](./docs/DEPLOYMENT.md))
 
-A detailed, English-only engineering plan for Claude Code: **95 atomic tasks in 13 phases**, a deterministic simulation contract, 24 planned lessons, 10 planned scenarios, 60+ planned assessment questions, replay and security protocols, example JSON contracts, reference accounting fixtures, and reusable Claude Code skills. **The game itself is not yet implemented.**
+![The trading desk during a Classic session: session clock, account, market depth, quote editor and price history](./docs/media/desk.png)
 
-## Get started
+## What you can do
 
-1. Open this folder in Claude Code and read [GETTING_STARTED.md](./GETTING_STARTED.md).
-2. Run `python scripts/check_plan.py`, `python scripts/verify_examples.py`, `python scripts/next_task.py`.
-3. Read [docs/START_HERE.md](./docs/START_HERE.md) and [CLAUDE.md](./CLAUDE.md).
-4. Give Claude the prompt in [docs/AUTO_BUILD_PROMPT.md](./docs/AUTO_BUILD_PROMPT.md) or request the `/execute-task` workflow if installed.
-5. Build task-by-task, record real proof in [docs/TASKS.md](./docs/TASKS.md) and [docs/HANDOFF.md](./docs/HANDOFF.md).
+- **Play 10 scenarios**, from Classic to Breaking News, Liquidity Drought, a rival market maker, a latency handicap and a three-chapter tournament. Each 2-minute session runs in 10-second rounds; pause, step one round or let the clock run.
+- **Learn from every fill.** Your orders sit in a price-time priority book with partial fills, cancels, cash and inventory reservations and fees. Nothing is faked: the debrief, measures and charts come from the same events.
+- **Study 24 lessons** in an 8-level academy, with interactive labs that run the real engine and check questions. Progress is saved in your browser.
+- **Take quizzes and exams**: eight level quizzes, two timed decision exams scored by replay, and per-skill mastery.
+- **Replay any run** with scrub, speed and jump-to-fill, compare it against reference bots, and see patterns in your trading with links to the lessons that explain them.
+- **Daily challenge and challenge links**: everyone gets the same market each UTC day, and any seed can be shared as a link. Scores are your own, not a verified global ranking.
+- **Play offline** after the first visit, on a phone or a desktop, with a keyboard or a screen reader.
 
-## Architecture
-
-- **Runtime:** Vite, React and strict TypeScript; designed for GitHub Pages static deployment.
-- **Simulation:** Pure deterministic TypeScript engine, integer price ticks and cash, price-time priority book, seeded market agents and virtual time.
-- **Content:** Versioned JSON/TypeScript lesson, scenario and question catalogs, validated imports.
-- **Persistence:** local-first IndexedDB with export/delete and graceful unavailable-storage mode.
-- **Trust:** no broker integration, real-money order flow, account, subscription, mandatory API or telemetry. Community-shared scores are self-reported, not verified global results.
-
-## Milestones
-
-| Milestone | Outcome | Prerequisites |
+| Home | Debrief | Lesson |
 |---|---|---|
-| M0 Foundation | Repository, tests and static deployment proof | Phase 0 |
-| M1 Playable Alpha | Guest play with real fills and result | Phases 1–2 |
-| M2 Academy Beta | 24 lessons, 10 scenarios, objective exams | Phases 3–5 |
-| M3 Replay Beta | Replay, diagnostics, local daily challenges | Phases 6–7 |
-| M4 Release Candidate | English-only, accessible and offline-first | Phase 8 |
-| M5 Public v1 | Open-source docs and authorized public deployment | Phase 9 |
-| M6 Optional extensions | Strategy research and creator tools | Phases 10–12; new approval |
+| ![Home page](./docs/media/home.png) | ![Debrief after a Classic session, showing a small loss and one thing to work on](./docs/media/debrief.png) | ![Lesson 1 in the academy](./docs/media/lesson.png) |
 
-## Key documents
+Screenshots are captured from the real build by `e2e/capture.spec.ts` (see [Screenshots and demo capture](./docs/DEMO_CAPTURE.md)).
 
-- [Product and user journey](./docs/PRODUCT.md) · [Player experience](./docs/PLAYER_EXPERIENCE.md)
-- [Formal market engine](./docs/ENGINE_FORMAL_SPEC.md) · [System architecture](./docs/ARCHITECTURE.md)
-- [Scenario bible](./docs/SCENARIO_BIBLE.md) · [Curriculum](./docs/CURRICULUM_BLUEPRINT.md) · [Exam protocol](./docs/ASSESSMENT_PROTOCOL.md)
-- [Replay contract](./docs/REPLAY_PROTOCOL.md) · [Quality gates](./docs/QUALITY_AND_SECURITY_GATES.md) · [Security and privacy](./docs/SECURITY_AND_PRIVACY.md) · [Reporting a vulnerability](./SECURITY.md)
-- [Task ledger](./docs/TASKS.md) · [Plan](./docs/PROJECT_PHASES_AND_TASKS.md) · [Change notes](./docs/PROJECT_UPGRADE_NOTES.md)
+## Example challenges
 
-## Status and honesty
+Every run is a mode plus a seed. Open one of these, play it, and send the link to a friend: they get the identical market.
 
-The archive includes specifications, machine-readable examples and blueprint validation scripts. The `src/` application plays full sessions in three modes locally (`npm install`, then `npm run dev`) and has unit and browser tests; lessons, exams and saved progress are not built, and there is no deployed demo. Claude Code should create and validate those incrementally. Do not replace genuine implementation with screenshots, placeholders or fabricated test reports.
+- Classic, a calm first game: `#/play/classic-00010f10ffab`
+- Breaking News, a headline moves the price mid-session: `#/play/news-00010f10ffab`
+- Today's shared market: `#/daily`
 
-## Licensing
+Add the part after `#` to the site address, or to `http://localhost:5173/` when running locally.
 
-The intended finished application is permissively licensed and free to use. The final license choice and third-party asset/license audit belong to TASK-9.4. No production license has been selected by this document alone.
+## Run it locally
+
+You need Node 22 (Node 20 or newer works) and npm. Python 3 is only for the plan and content checks.
+
+```sh
+git clone https://github.com/M-Mashreghi/Market-Maker-Academy.git
+cd Market-Maker-Academy
+npm ci
+npm run dev
+```
+
+Open the address it prints (usually <http://localhost:5173/>). To build the static site: `npm run build`, then `npm run preview`.
+
+Checks: `npm run typecheck`, `npm run lint`, `npm run test`, and the browser tests with `npx playwright install chromium firefox webkit` once, then `npm run test:e2e` and `npm run test:e2e:browsers`. [docs/CI.md](./docs/CI.md) lists every command CI runs.
+
+## Controls
+
+Type a bid and an ask in ticks (100 ticks = $1.00) and a size, then **Submit quote**. **Play one round** advances 10 seconds of market time; **Run the clock** plays on its own. Buttons widen, narrow and shift your quote. With a keyboard: Alt+Shift+Q (bid field), Alt+Shift+S (submit), Alt+Shift+R (one round), Alt+Shift+P (start or pause); turn them off in Settings.
+
+Tested in Chromium, Firefox and WebKit (Safari's engine), on desktop and phone sizes. Known gaps are in [docs/KNOWN_LIMITATIONS.md](./docs/KNOWN_LIMITATIONS.md).
+
+## How it works
+
+- **Engine** (`src/core`): pure, deterministic TypeScript. Integer price ticks, integer quantities and cash in cents; a price-time FIFO order book; seeded market agents (noise traders, informed traders and other market makers); virtual time. No clock, randomness or browser APIs inside it.
+- **Replays**: scenario version, engine version, seed and your actions always produce the same events, checked by a digest. That is how replays, exams and challenge links work without a server.
+- **App** (`src/app`, `src/features`): Vite, React 19 and strict TypeScript, hash routes for static hosting.
+- **Content** (`content/`): lessons, scenarios and questions as validated JSON.
+- **Storage**: IndexedDB in your browser only, with export, import and delete-all in Settings.
+
+More: [architecture](./docs/ARCHITECTURE.md), [engine specification](./docs/ENGINE_FORMAL_SPEC.md), [scenario bible](./docs/SCENARIO_BIBLE.md), [replay protocol](./docs/REPLAY_PROTOCOL.md), [security and privacy](./docs/SECURITY_AND_PRIVACY.md).
+
+## FAQ
+
+**Is this investment advice, or can I trade real money with it?**
+No. Every market is synthetic, there is no broker connection, and nothing here is investment advice. Doing well in the game says nothing about real markets, which have costs, rules and competitors the game leaves out ([engine assumptions](./docs/ENGINE_ASSUMPTIONS.md)).
+
+**Is it fair? Can the game cheat me?**
+Your orders only fill when a simulated trader's order meets your price in the book, in time order, at the resting order's price. Hidden information (such as what informed traders know) stays hidden until the debrief, and the debrief shows it. There is no rubber-banding and no guaranteed profit or loss: the scenario acceptance tests show both outcomes happen.
+
+**Are scores comparable?**
+For the same seed, yes: the same actions give the same result on every computer. But scores live in your browser and can be edited, so the game never calls them a verified ranking.
+
+**Can I reproduce a run?**
+Yes. Finished runs are saved in your browser; export one from My progress → Saved runs. Importing the file replays its actions and checks every digest. A challenge link reproduces the market, not your actions.
+
+**What data does it collect?**
+None. There is no server, no analytics and no third-party request. See [SECURITY.md](./SECURITY.md).
+
+## Contributing
+
+Bug reports, lessons, scenarios and fixes are welcome. Start with [CONTRIBUTING.md](./CONTRIBUTING.md); the [scenario authoring guide](./docs/SCENARIO_AUTHORING.md) walks through adding a scenario. Please follow the [code of conduct](./CODE_OF_CONDUCT.md), and report security problems privately as [SECURITY.md](./SECURITY.md) describes.
+
+This repository was built task by task from a written plan; [docs/TASKS.md](./docs/TASKS.md) records each task's verification, and [CLAUDE.md](./CLAUDE.md) holds the rules the AI coding agent follows.
+
+## License
+
+[MIT](./LICENSE). The game's only runtime dependencies are React and React DOM, both MIT.

@@ -20,6 +20,8 @@ This is an **implementation-ready, documentation-only blueprint**, not yet a wor
 - [English-only style policy](./ENGLISH_STYLE_GUIDE.md), [quality gates](./QUALITY_AND_SECURITY_GATES.md), [risk register](./RISK_REGISTER.md).
 - [Community scenario files: template, limits and safety](./COMMUNITY_SCENARIOS.md).
 - [Continuous integration and exact local commands](./CI.md).
+- [Screenshots and demo capture](./DEMO_CAPTURE.md) · [Labels](./LABELS.md) · [Versioning and breaking changes](./VERSIONING.md).
+- Root: [LICENSE](../LICENSE) (MIT), [CONTRIBUTING.md](../CONTRIBUTING.md), [CODE_OF_CONDUCT.md](../CODE_OF_CONDUCT.md), [SECURITY.md](../SECURITY.md); issue and pull request templates in `.github/`.
 - [Known limitations with severity](./KNOWN_LIMITATIONS.md) and the [v1.0 release candidate checklist](./RELEASE_CANDIDATE.md).
 - [Performance baseline, budgets and the worker decision](./PERFORMANCE.md).
 - [Offline use: service worker, cache versioning, update prompt and storage fallbacks](./OFFLINE.md).

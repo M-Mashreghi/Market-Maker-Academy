@@ -14,7 +14,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 COPY_DIRS = ["docs", "specs", "examples", "scripts"]
-COPY_FILES = ["README.md", "GETTING_STARTED.md", "CLAUDE.md", ".cursorrules", "SECURITY.md"]
+COPY_FILES = ["README.md", "GETTING_STARTED.md", "CLAUDE.md", ".cursorrules", "SECURITY.md", "CONTRIBUTING.md", "CODE_OF_CONDUCT.md", "LICENSE"]
 
 
 class CheckPlanNegativeTests(unittest.TestCase):

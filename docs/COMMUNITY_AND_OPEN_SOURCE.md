@@ -7,7 +7,7 @@ A free, no-account market-making **game you can play immediately** and a determi
 - App demo GIF (made from actual running app), real working demo link, concise feature comparison, no fabricated download/star counts.
 - Screenshot and 15-second “place a quote -> observe a fill -> review P&L” demonstration.
 - `README.md`: 1-click demo, local dev instructions, controls, supported browsers, simulation limitations, examples and trouble-shooting.
-- MIT/Apache-style permissive LICENSE after confirming third-party asset/license compatibility; choose and document one.
+- MIT license (chosen by the owner, TASK-9.4) after the third-party license audit in [THIRD_PARTY_LICENSES.md](./THIRD_PARTY_LICENSES.md).
 - CONTRIBUTING, CODE_OF_CONDUCT, SECURITY, issue templates, PR template, good-first-issue labels.
 - Contributor-facing scenario authoring pack and one validated contribution example.
 - Public release notes and optional Discussions; avoid mandatory signup for playing.
