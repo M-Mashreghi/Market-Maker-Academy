@@ -103,7 +103,7 @@ for tid in completed:
 # Check internal Markdown links and non-English scripts/names for maintained files.
 md_link = re.compile(r"(?<!!)\[[^\]]+\]\(([^)]+)\)")
 arabic_script = re.compile(r"[\u0600-\u06ff\u0750-\u077f\u08a0-\u08ff]")
-excluded_dirs = {"node_modules", ".git", "dist", "coverage", "test-results", "playwright-report"}
+excluded_dirs = {"node_modules", ".git", "dist", "dist-pages", "coverage", "test-results", "playwright-report", ".vitest", ".tmp"}
 text_suffixes = {".md", ".json", ".py", ".ts", ".tsx", ".js", ".jsx", ".yml", ".yaml", ".css", ".html", ".cursorrules", ".txt"}
 for f in ROOT.rglob("*"):
     rel = f.relative_to(ROOT)
