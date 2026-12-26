@@ -18,7 +18,7 @@ TASK-9.6.6. For each release after 1.0.0. Tags and GitHub release pages are crea
 - [ ] The CI workflow is green on the release pull request, or run it from the Actions tab.
 - [ ] `npm run audit:deps` reports no vulnerability in a shipped dependency.
 - [ ] After merging to `main`, the "Deploy to GitHub Pages" run is green, including its live smoke test.
-- [ ] From any machine: `MMA_SITE_URL=https://m-mashreghi.github.io/Market-Maker-Academy/ npx playwright test e2e/deployed.spec.ts --project=chromium --project=firefox --project=webkit` passes.
+- [ ] From any machine: `MMA_SITE_URL=https://m-mashreghi.github.io/Market-Maker-Academy/ npx playwright test e2e/deployed.spec.ts --project=chromium --project=firefox --project=webkit --workers=1` passes. (One worker: Firefox's test driver times out with several browsers in parallel on a busy machine.)
 - [ ] The live page's `assets/index-*.js` name matches a local `npm run build` of the same commit.
 
 ## Release

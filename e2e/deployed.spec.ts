@@ -30,7 +30,11 @@ function watch(page: Page): string[] {
   page.on('response', (r) => {
     if (r.status() >= 400) failures.push(`${r.status()} ${r.url()}`);
   });
-  page.on('requestfailed', (r) => failures.push(`failed ${r.url()}`));
+  // A request cut off by the next navigation (Firefox reports the favicon this way) is not a missing file; a missing
+  // file still shows up above as a 4xx or 5xx response.
+  page.on('requestfailed', (r) => {
+    if (!/ABORTED|NS_BINDING_ABORTED|cancelled/i.test(r.failure()?.errorText ?? '')) failures.push(`failed ${r.url()} (${r.failure()?.errorText ?? ''})`);
+  });
   page.on('pageerror', (e) => failures.push(`error ${e.message}`));
   return failures;
 }
