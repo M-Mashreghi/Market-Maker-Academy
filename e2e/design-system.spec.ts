@@ -24,7 +24,7 @@ test.describe('visual system', () => {
     await page.goto('/');
     const region = page.getByRole('region', { name: 'Project status' });
     await expect(region).toBeVisible();
-    await expect(region.getByRole('status')).toHaveText(/^Note: .*play full sessions in \d+ scenarios/);
+    await expect(region.getByRole('status')).toHaveText(/^Note: Version \d+\.\d+\.\d+\. You can play full sessions in \d+ scenarios/);
   });
 
   test('disables component transitions when the user prefers reduced motion', async ({ page }) => {

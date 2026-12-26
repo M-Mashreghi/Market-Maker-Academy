@@ -1,7 +1,7 @@
 {
   "name": "market-maker-academy",
   "private": true,
-  "version": "0.1.0",
+  "version": "1.0.0",
   "license": "MIT",
   "description": "Free, open-source, browser-only market-making game and academy with a deterministic simulated market.",
   "type": "module",

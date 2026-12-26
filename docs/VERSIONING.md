@@ -17,7 +17,7 @@ TASK-9.4.5. Several version numbers exist because several things must stay repla
 - **Minor** (1.x.0): new scenarios, lessons, questions, screens or settings; existing saved data, run files and links keep working.
 - **Major** (x.0.0): anything that makes existing run files, links, backups or saved progress stop working or mean something else. An engine version change is a minor release only if nothing the player saved is lost; otherwise it is major.
 
-Versions below 1.0.0 (the current `0.1.0`) may break between minor versions; the first public release resets the promise at 1.0.0.
+Versions before 1.0.0 were development builds. The promise above applies from 1.0.0, the first public release (2026-12-26).
 
 ## A breaking change must
 

@@ -122,3 +122,17 @@ describe('announcements without flooding (TASK-8.3.2)', () => {
     expect(region).toHaveTextContent('Risk warnings cleared.');
   });
 });
+
+describe('preference changes made while storage is still opening', () => {
+  it('are saved once storage opens, not dropped', async () => {
+    const backend = memoryBackend();
+    let open: (b: typeof backend) => void = () => undefined;
+    const store = createPreferencesStore({ backend: new Promise((resolve) => { open = resolve; }) });
+    store.set({ motion: 'reduce' });
+    expect(store.get().motion).toBe('reduce');
+    open(backend);
+    await store.ready;
+    await new Promise((r) => setTimeout(r, 0));
+    expect(parsePreferences(await backend.get(PREFERENCES_KEY)).motion).toBe('reduce');
+  });
+});

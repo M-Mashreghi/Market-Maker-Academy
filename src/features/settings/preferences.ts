@@ -59,7 +59,9 @@ export function createPreferencesStore(options: { readonly backend?: Promise<Sto
     set(change) {
       current = parsePreferences({ ...current, ...change });
       changed();
-      void backend?.set(PREFERENCES_KEY, current).catch(() => undefined);
+      // A change made before storage has opened is saved once it opens (it used to be dropped).
+      const value = current;
+      void ready.then(() => backend?.set(PREFERENCES_KEY, value)).catch(() => undefined);
     },
     subscribe(listener) {
       listeners.add(listener);

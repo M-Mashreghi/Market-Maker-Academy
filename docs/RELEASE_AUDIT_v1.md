@@ -28,7 +28,7 @@ The live page loads `assets/index-CyGL9q4L.js`, the same bundle file name as the
 | M2 Academy beta | Content validity, scored exercises, hidden-data checks | 24 lessons, 10 scenarios, 61 questions validated on load and by `scripts/question_lint.py` and `scripts/curriculum_matrix.py`; grader audit; hidden-data reveal tests | Pass |
 | M3 Replay beta | Digest equality, fair benchmarking disclosure | Replay verification, golden demo run, benchmark normalization documented (TASK-6.3) | Pass |
 | M4 Release candidate | Security, performance, accessibility gates | [RELEASE_CANDIDATE.md](./RELEASE_CANDIDATE.md); axe checks now also pass on Linux fonts (wide-font test added after the first Linux run) | Pass |
-| M5 Public v1.0 | Actual URL smoke, license, README, release evidence | Live smoke test above; MIT [LICENSE](../LICENSE); [README](../README.md); this audit and [release notes](./RELEASE_NOTES_v1.0.0.md) | Pass, except the tag (owner decision) |
+| M5 Public v1.0 | Actual URL smoke, license, README, release evidence | Live smoke test above; MIT [LICENSE](../LICENSE); [README](../README.md); this audit and [release notes](./RELEASE_NOTES_v1.0.0.md); tag `v1.0.0` approved by the owner | Pass |
 
 ## Acceptance matrix
 
@@ -55,7 +55,7 @@ None found. Financial invariants, replay consistency, hidden-value reveal, delet
 
 `e2e/deployed.spec.ts` against the live URL: every route by deep link and reload with no failed request; a round plays; the security policy and a versioned offline cache are present; every route shows English text only; a keyboard alone goes from "Play free" to the desk, places a quote and plays a round (Chromium, Firefox); after one online visit the site reloads and plays offline (Chromium, Firefox).
 
-## Open items for the owner
+## Release decision
 
-- Approve the release: then `package.json` becomes 1.0.0, the home page's "Early development" note is replaced, and the tag `v1.0.0` is created on the commit the live site serves (9.5.5). A GitHub release page is optional and also needs approval.
+- Release approved by the owner on 2026-12-26: `package.json` is 1.0.0, the home page shows "Version 1.0.0", and the annotated tag `v1.0.0` marks the deployed commit (9.5.5). No GitHub release page was requested.
 - Optional repository settings: the labels in [LABELS.md](./LABELS.md) and private vulnerability reporting.

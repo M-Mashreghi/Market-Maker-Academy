@@ -45,6 +45,13 @@ describe('open-source release files', () => {
     expect(read('README.md')).toContain('[MIT](./LICENSE)');
   });
 
+  it('the version on the home page is the package version', () => {
+    const pkg = JSON.parse(read('package.json')) as { version: string };
+    expect(read('src/app/version.ts')).toContain(`export const APP_VERSION = '${pkg.version}';`);
+    const lock = JSON.parse(read('package-lock.json')) as { version: string; packages: Record<string, { version?: string }> };
+    expect([lock.version, lock.packages['']?.version]).toEqual([pkg.version, pkg.version]);
+  });
+
   it('ships only runtime dependencies listed in the third-party license audit', () => {
     const pkg = JSON.parse(read('package.json')) as { dependencies: Record<string, string> };
     const audit = read('docs/THIRD_PARTY_LICENSES.md');

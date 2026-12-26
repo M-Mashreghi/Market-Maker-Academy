@@ -1,6 +1,6 @@
 # Market Maker Academy 1.0.0: release notes
 
-**Status: proposed.** These notes describe the build deployed from `main` at <https://m-mashreghi.github.io/Market-Maker-Academy/>. The version is tagged `v1.0.0` only after the owner approves the release (TASK-9.5.5); until then `package.json` stays at 0.1.0.
+**Released 2026-12-26**, approved by the owner, tagged `v1.0.0` and deployed at <https://m-mashreghi.github.io/Market-Maker-Academy/>.
 
 ## What it is
 
@@ -25,7 +25,7 @@ A free, open-source browser game that teaches market making. You quote a bid and
 
 ## Versions in this build
 
-App 0.1.0 (1.0.0 when tagged), engine 0.3.0, scenario schema 2, run file format 1.1. See [VERSIONING.md](./VERSIONING.md).
+App 1.0.0, engine 0.3.0, scenario schema 2, run file format 1.1. See [VERSIONING.md](./VERSIONING.md).
 
 ## Known limitations
 
