@@ -30,7 +30,7 @@ Only announce features that exist and are tested.
 - [x] **9.5.2** — Produce seed-based golden-demo replay and screenshots.
 - [x] **9.5.3** — Write release notes and known limitations.
 - [x] **9.5.4** — Verify English demo, accessible basic path and offline re-entry.
-- [ ] **9.5.5** — Tag version only when all blocking checks pass.
+- [x] **9.5.5** — Tag version only when all blocking checks pass.
 
 ## 4. Deliverables
 
@@ -41,11 +41,11 @@ Only announce features that exist and are tested.
 
 ## 5. Acceptance criteria — **NOT optional**
 
-- [ ] Published build matches tagged commit.
+- [x] Published build matches tagged commit.
 - [x] No checklist item claimed completed without evidence.
-- [ ] No regression in relevant existing code, content or routes; changes respect deterministic/local-first architecture.
-- [ ] User-visible errors (where relevant) are accurate; hidden market information stays out of the player view.
-- [ ] New behavior has concrete test coverage and can be demonstrated from a clean local checkout.
+- [x] No regression in relevant existing code, content or routes; changes respect deterministic/local-first architecture.
+- [x] User-visible errors (where relevant) are accurate; hidden market information stays out of the player view.
+- [x] New behavior has concrete test coverage and can be demonstrated from a clean local checkout.
 
 ## 6. Test plan and evidence to collect
 
@@ -70,14 +70,14 @@ Only announce features that exist and are tested.
 | Scenario/fixture or E2E evidence | 9.5.1: every gate M0 to M5 and every acceptance-matrix row mapped to evidence in docs/RELEASE_AUDIT_v1.md; no stop-the-line defect. 9.5.2: golden demo `examples/demo/mma-run-classic-demo00v1.json` (Classic, seed demo00v1, 33 actions, 14 fills, -$0.78), pinned and replayed by `src/test/golden-demo.test.ts` (a tampered seed is refused), imported in the real app and screenshotted (docs/media/replay.png). 9.5.3: release notes and change log; KNOWN_LIMITATIONS.md current. 9.5.4: English only, keyboard path and offline re-entry checked on the live site. |
 | Security/accessibility notes | Keyboard path and English check run against the live site. |
 | Changes to contracts or ADRs | None. |
-| Remaining blockers | 9.5.5 (tag v1.0.0, set package.json to 1.0.0, replace the home page "Early development" note) needs the owner's approval. Acceptance "Published build matches tagged commit" waits for the tag; the live bundle already matches commit babf67d. |
-| Review / completion date | 2026-12-26 (all but the tag) |
+| Remaining blockers | None. 9.5.5: the owner approved the release on 2026-12-26. Commit d19bd17 set version 1.0.0 (package.json, lockfile, home page "Version 1.0.0", a test keeps them equal) after a full gate (1437 unit, 107 browser tests, exit 0); its Pages run 51968128310 was green (build, deploy, live smoke test); the live page serves `assets/index-BuAzuehC.js`, the same file a clean local build of d19bd17 produces. Annotated tag `v1.0.0` on d19bd17 pushed (`git ls-remote --tags origin v1.0.0` shows it). No GitHub release page, as the owner chose. The gate also found that a settings change made while storage was still opening was dropped; fixed in d19bd17 with a test. |
+| Review / completion date | 2026-12-26 |
 
 After verification, update status **in `docs/TASKS.md` first**, then reflect it here and set next eligible task in `docs/HANDOFF.md`.
 
 ## 9. Strengthened behavior contract (Advanced English Edition)
 
-- [ ] Require actual M0-M5 milestone evidence, with all required v1 tasks checked.
-- [ ] No fabricated demo, coverage report, screenshot or user count.
+- [x] Require actual M0-M5 milestone evidence, with all required v1 tasks checked.
+- [x] No fabricated demo, coverage report, screenshot or user count.
 
 These items are mandatory acceptance obligations, not optional suggestions.
