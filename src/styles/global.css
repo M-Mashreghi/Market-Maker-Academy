@@ -250,9 +250,9 @@ body { overflow-wrap: break-word; }
 .skills-table { border-collapse: collapse; }
 .skills-table th, .skills-table td { padding: var(--space-1) var(--space-3); text-align: left; border-bottom: var(--border-width) solid var(--color-border); }
 .reset-confirm { border-left: 4px solid var(--color-warning, currentColor); padding-left: var(--space-3); }
-.scenario-list { list-style: none; padding: 0; display: grid; gap: var(--space-4); }
+.scenario-list { list-style: none; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
 .scenario-list article { border: var(--border-width) solid var(--color-border); border-radius: var(--radius-sm); padding: var(--space-3); }
-.scenario-filters { border: none; padding: 0; flex-wrap: wrap; }
+.scenario-filters { border: none; padding: 0; flex-wrap: wrap; min-width: 0; }
 
 /* Replay (TASK-6.1.3) */
 .replay-scrub { inline-size: 100%; max-inline-size: 40rem; min-block-size: 2.75rem; }
@@ -289,3 +289,6 @@ body { overflow-wrap: break-word; }
 /* Touch targets (TASK-8.7.2, WCAG 2.5.8): every checkbox and radio is at least 24 by 24 CSS pixels. */
 input[type='checkbox'],
 input[type='radio'] { min-width: 1.5rem; min-height: 1.5rem; accent-color: var(--color-accent); }
+
+/* File pickers and lists shrink to the page instead of pushing it sideways on narrow screens. */
+input[type='file'], select { max-width: 100%; }
