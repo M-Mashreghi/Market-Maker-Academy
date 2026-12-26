@@ -6,6 +6,10 @@ No account, no download, no tracking and no real money. Everything runs in your 
 
 **Play:** <https://m-mashreghi.github.io/Market-Maker-Academy/> (goes live with the first deployment from `main`; see [docs/DEPLOYMENT.md](./docs/DEPLOYMENT.md))
 
+![A 13-second loop recorded from the real game: a quote of 9998 / 10002 is placed, a buy fills, the rounds play, and the debrief shows a $0.53 loss with one thing to work on](./docs/media/demo.gif)
+
+The loop above is Classic with seed `00010f10ffab` (open `#/play/classic-00010f10ffab` to play the same market). It is recorded from the real build by `e2e/demo-video.spec.ts`, and it shows a loss because that is what this quote earned.
+
 ![The trading desk during a Classic session: session clock, account, market depth, quote editor and price history](./docs/media/desk.png)
 
 ## What you can do
@@ -84,7 +88,7 @@ None. There is no server, no analytics and no third-party request. See [SECURITY
 
 ## Contributing
 
-Bug reports, lessons, scenarios and fixes are welcome. Start with [CONTRIBUTING.md](./CONTRIBUTING.md); the [scenario authoring guide](./docs/SCENARIO_AUTHORING.md) walks through adding a scenario. Please follow the [code of conduct](./CODE_OF_CONDUCT.md), and report security problems privately as [SECURITY.md](./SECURITY.md) describes.
+Bug reports, lessons, scenarios and fixes are welcome. Start with [CONTRIBUTING.md](./CONTRIBUTING.md); the [scenario authoring guide](./docs/SCENARIO_AUTHORING.md) walks through adding a scenario, and [examples/community](./examples/community/scenario-S90-quiet-open.json) has a complete worked example you can import. New here? Try a [good first issue](./docs/GOOD_FIRST_ISSUES.md). Help and the support policy: [docs/SUPPORT.md](./docs/SUPPORT.md). Please follow the [code of conduct](./CODE_OF_CONDUCT.md), and report security problems privately as [SECURITY.md](./SECURITY.md) describes.
 
 This repository was built task by task from a written plan; [docs/TASKS.md](./docs/TASKS.md) records each task's verification, and [CLAUDE.md](./CLAUDE.md) holds the rules the AI coding agent follows.
 

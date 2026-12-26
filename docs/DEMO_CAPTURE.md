@@ -12,6 +12,17 @@ MMA_CAPTURE=1 npx playwright test e2e/capture.spec.ts --project=chromium
 
 Refresh them whenever the screens they show change, and commit them with that change. The seed is fixed, so the market and fills are the same on every run of the same commit.
 
+## Demo GIF
+
+`docs/media/demo.gif` (TASK-9.6.2) is recorded from the built app by `e2e/demo-video.spec.ts`: Classic, seed `00010f10ffab`, quote 9998 / 10002, four rounds, end, debrief. The pauses only give the viewer time to read; every number is the engine's. To remake it:
+
+```sh
+MMA_CAPTURE=1 npx playwright test e2e/demo-video.spec.ts --project=chromium
+ffmpeg -ss 0.8 -i test-results/<test folder>/video.webm -vf "fps=6,scale=700:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=48:stats_mode=diff[p];[b][p]paletteuse=dither=none:diff_mode=rectangle" docs/media/demo.gif
+```
+
+The 2026-12-26 recording is 13 seconds and 1.1 MB, and ends on a $0.53 loss.
+
 ## Demo GIF checklist (quote, fill, score)
 
 The 15-second GIF for the README and the launch (TASK-9.6.2) shows one honest loop. Before recording:

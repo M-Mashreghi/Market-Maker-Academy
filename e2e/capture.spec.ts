@@ -46,3 +46,4 @@ test('captures the home page, a live desk, the debrief, the golden demo replay a
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
   await shot('lesson');
 });
+

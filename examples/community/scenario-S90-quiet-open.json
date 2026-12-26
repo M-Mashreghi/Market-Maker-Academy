@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 2,
+  "id": "S90",
+  "version": 1,
+  "modeId": "quietopen",
+  "title": "Quiet Open",
+  "summary": "A slow, calm market with two other market makers and one public headline halfway through.",
+  "goal": "Keep a two-sided quote all session and keep your position small when the headline moves the price.",
+  "difficulty": "beginner",
+  "estimatedMinutes": 4,
+  "durationVirtualSec": 120,
+  "asset": {
+    "symbol": "SYNTH-USD",
+    "initialMidTicks": 10000,
+    "tickValueMinor": 1
+  },
+  "portfolio": {
+    "initialCashMinor": 1000000,
+    "initialInventory": 0,
+    "maxAbsInventory": 20,
+    "shortAllowed": true
+  },
+  "agents": [
+    {
+      "type": "noise_taker",
+      "count": 4
+    },
+    {
+      "type": "uninformed_maker",
+      "count": 2
+    }
+  ],
+  "eventModel": {
+    "type": "calm",
+    "activityPerMinute": 24,
+    "volatilityTicks": 2
+  },
+  "fees": {
+    "makerBps": 0,
+    "takerBps": 0
+  },
+  "shocks": [
+    {
+      "id": "open-news",
+      "atMs": 60000,
+      "deltaTicks": 15,
+      "headline": "Demand for the synthetic asset rises at midday",
+      "visibility": "public"
+    }
+  ],
+  "scoring": {
+    "rubricVersion": 1,
+    "riskLimitPenalty": 20
+  },
+  "revealPolicy": "public_only",
+  "skillTags": [
+    "spread",
+    "inventory",
+    "news"
+  ],
+  "notes": [
+    "This is a worked example from CONTRIBUTING.md. Import it under Scenarios, then Community scenarios."
+  ],
+  "objectives": [
+    "Play the same seed twice: once with a 2-tick half spread, once with 6 ticks, and compare fills and profit or loss."
+  ],
+  "prerequisiteLessons": [
+    "L01",
+    "L02",
+    "L03"
+  ]
+}

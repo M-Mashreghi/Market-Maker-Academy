@@ -25,6 +25,9 @@ const PUBLIC_DOCS = [
   'docs/THIRD_PARTY_LICENSES.md',
   'docs/SCENARIO_AUTHORING.md',
   'docs/setup/LOCAL_DEVELOPMENT.md',
+  'docs/SUPPORT.md',
+  'docs/GOOD_FIRST_ISSUES.md',
+  'docs/MAINTAINER_RELEASE_CHECKLIST.md',
 ];
 
 /** Relative Markdown link targets, without anchors; external and in-page links are skipped. */
@@ -73,15 +76,16 @@ describe('open-source release files', () => {
 
   it('the README shows screenshots of the real build, each with alt text', () => {
     const readme = read('README.md');
-    const images = [...readme.matchAll(/!\[([^\]]*)\]\(\.\/(docs\/media\/[a-z-]+\.png)\)/g)];
-    expect(images.map((m) => m[2]).sort()).toEqual(['docs/media/debrief.png', 'docs/media/desk.png', 'docs/media/home.png', 'docs/media/lesson.png']);
+    const images = [...readme.matchAll(/!\[([^\]]*)\]\(\.\/(docs\/media\/[a-z-]+\.(?:png|gif))\)/g)];
+    expect(images.map((m) => m[2]).sort()).toEqual(['docs/media/debrief.png', 'docs/media/demo.gif', 'docs/media/desk.png', 'docs/media/home.png', 'docs/media/lesson.png']);
     for (const [, alt, path] of images) {
       expect(alt?.length, path).toBeGreaterThan(8);
       const png = readFileSync(join(ROOT, path ?? ''));
-      expect(png.subarray(1, 4).toString('latin1'), path).toBe('PNG');
+      expect(png.subarray(0, 4).toString('latin1'), path).toMatch(/^.PNG$|^GIF8$/);
+      expect(png.length, path).toBeLessThan(2 * 1024 * 1024);
     }
     // The capture spec is what produces them.
-    const capture = read('e2e/capture.spec.ts');
+    const capture = read('e2e/capture.spec.ts') + read('e2e/demo-video.spec.ts');
     for (const name of ['home', 'desk', 'debrief', 'lesson']) expect(capture).toContain(`'${name}`);
   });
 

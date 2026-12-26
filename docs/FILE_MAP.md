@@ -21,6 +21,7 @@ This is an **implementation-ready, documentation-only blueprint**, not yet a wor
 - [Community scenario files: template, limits and safety](./COMMUNITY_SCENARIOS.md).
 - [Continuous integration and exact local commands](./CI.md).
 - [v1 release audit](./RELEASE_AUDIT_v1.md) · [Release notes 1.0.0](./RELEASE_NOTES_v1.0.0.md) · golden demo run in `examples/demo/`.
+- [Support policy](./SUPPORT.md) · [Good first issues](./GOOD_FIRST_ISSUES.md) · [Maintainer release checklist](./MAINTAINER_RELEASE_CHECKLIST.md) · worked community scenario in `examples/community/`.
 - [Screenshots and demo capture](./DEMO_CAPTURE.md) · [Labels](./LABELS.md) · [Versioning and breaking changes](./VERSIONING.md).
 - Root: [LICENSE](../LICENSE) (MIT), [CONTRIBUTING.md](../CONTRIBUTING.md), [CODE_OF_CONDUCT.md](../CODE_OF_CONDUCT.md), [SECURITY.md](../SECURITY.md); issue and pull request templates in `.github/`.
 - [Known limitations with severity](./KNOWN_LIMITATIONS.md) and the [v1.0 release candidate checklist](./RELEASE_CANDIDATE.md).

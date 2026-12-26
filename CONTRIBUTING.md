@@ -60,7 +60,7 @@ All content is JSON under `content/`, bundled at build time and validated on loa
 
 ### A scenario
 
-Follow [docs/SCENARIO_AUTHORING.md](./docs/SCENARIO_AUTHORING.md). In short: copy [docs/templates/scenario-template.json](./docs/templates/scenario-template.json) to `content/scenarios/scenario-SXX.json`, fill it in, run the validators and tests, pin fixture seeds, and check the acceptance matrix shows no guaranteed profit. Every valid file in `content/scenarios/` becomes playable automatically; an invalid one is listed on the Scenarios screen with the reason. You can also try a file in the app before adding it: Scenarios → Community scenarios lets you import it, shows why it is refused if it is, and lets you review and play it in that tab.
+Follow [docs/SCENARIO_AUTHORING.md](./docs/SCENARIO_AUTHORING.md). In short: copy [docs/templates/scenario-template.json](./docs/templates/scenario-template.json) to `content/scenarios/scenario-SXX.json`, fill it in, run the validators and tests, pin fixture seeds, and check the acceptance matrix shows no guaranteed profit. Every valid file in `content/scenarios/` becomes playable automatically; an invalid one is listed on the Scenarios screen with the reason. A complete worked example, checked by a test, is [examples/community/scenario-S90-quiet-open.json](./examples/community/scenario-S90-quiet-open.json). You can also try a file in the app before adding it: Scenarios → Community scenarios lets you import it, shows why it is refused if it is, and lets you review and play it in that tab.
 
 ### A lesson
 
@@ -81,7 +81,7 @@ Version 1 is English only, by design: one reviewed text, one set of tests that c
 
 ## Labels
 
-Issues and pull requests use the labels in [docs/LABELS.md](./docs/LABELS.md). `good first issue` marks small, well-described tasks with a clear test.
+Issues and pull requests use the labels in [docs/LABELS.md](./docs/LABELS.md). `good first issue` marks small, well-described tasks with a clear test; [docs/GOOD_FIRST_ISSUES.md](./docs/GOOD_FIRST_ISSUES.md) lists the current ones. Maintainers release with [docs/MAINTAINER_RELEASE_CHECKLIST.md](./docs/MAINTAINER_RELEASE_CHECKLIST.md); support is described in [docs/SUPPORT.md](./docs/SUPPORT.md).
 
 ## Versions and breaking changes
 
