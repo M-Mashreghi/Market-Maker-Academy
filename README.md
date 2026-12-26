@@ -4,20 +4,20 @@
 
 No account, no download, no tracking and no real money. Everything runs in your browser.
 
-**Play:** <https://m-mashreghi.github.io/Market-Maker-Academy/> (goes live with the first deployment from `main`; see [docs/DEPLOYMENT.md](./docs/DEPLOYMENT.md))
+**[Play it now](https://m-mashreghi.github.io/Market-Maker-Academy/)** · [Today's challenge](https://m-mashreghi.github.io/Market-Maker-Academy/#/daily) · [Academy](https://m-mashreghi.github.io/Market-Maker-Academy/#/learn) · [Version 1.0.0 release notes](./docs/RELEASE_NOTES_v1.0.0.md)
 
 ![A 13-second loop recorded from the real game: a quote of 9998 / 10002 is placed, a buy fills, the rounds play, and the debrief shows a $0.53 loss with one thing to work on](./docs/media/demo.gif)
 
-The loop above is Classic with seed `00010f10ffab` (open `#/play/classic-00010f10ffab` to play the same market). It is recorded from the real build by `e2e/demo-video.spec.ts`, and it shows a loss because that is what this quote earned.
+The loop above is Classic with seed `00010f10ffab` ([play the same market](https://m-mashreghi.github.io/Market-Maker-Academy/#/play/classic-00010f10ffab)). It is recorded from the real build by `e2e/demo-video.spec.ts`, and it shows a loss because that is what this quote earned.
 
 ![The trading desk during a Classic session: session clock, account, market depth, quote editor and price history](./docs/media/desk.png)
 
 ## What you can do
 
-- **Play 10 scenarios**, from Classic to Breaking News, Liquidity Drought, a rival market maker, a latency handicap and a three-chapter tournament. Each 2-minute session runs in 10-second rounds; pause, step one round or let the clock run.
+- **Play [10 scenarios](#scenarios)**, from a calm first market to a three-chapter tournament. A session is 90 seconds to 3 minutes of market time in 10-second rounds; pause, step one round or let the clock run.
 - **Learn from every fill.** Your orders sit in a price-time priority book with partial fills, cancels, cash and inventory reservations and fees. Nothing is faked: the debrief, measures and charts come from the same events.
 - **Study 24 lessons** in an 8-level academy, with interactive labs that run the real engine and check questions. Progress is saved in your browser.
-- **Take quizzes and exams**: eight level quizzes, two timed decision exams scored by replay, and per-skill mastery.
+- **Take quizzes and exams**: 61 questions, eight level quizzes, two timed decision exams scored by replay, and per-skill mastery.
 - **Replay any run** with scrub, speed and jump-to-fill, compare it against reference bots, and see patterns in your trading with links to the lessons that explain them.
 - **Daily challenge and challenge links**: everyone gets the same market each UTC day, and any seed can be shared as a link. Scores are your own, not a verified global ranking.
 - **Play offline** after the first visit, on a phone or a desktop, with a keyboard or a screen reader.
@@ -28,15 +28,32 @@ The loop above is Classic with seed `00010f10ffab` (open `#/play/classic-00010f1
 
 Screenshots are captured from the real build by `e2e/capture.spec.ts` (see [Screenshots and demo capture](./docs/DEMO_CAPTURE.md)).
 
+## Scenarios
+
+| Scenario | Difficulty | Market time | What you practice |
+|---|---|---|---|
+| Classic | Beginner | 120 s | Quote both sides of a calm market and earn the spread |
+| Tight or Wide? | Beginner | 90 s | Compare a tight quote with a wide one |
+| Inventory Trap | Intermediate | 120 s | Handle inventory that loses value while sellers push the price down |
+| Informed Traders | Intermediate | 120 s | Trade against people who know something you do not |
+| Breaking News | Intermediate | 120 s | Update quotes when public headlines move the price |
+| Liquidity Drought | Intermediate | 120 s | Quote when customers are few and the book is thin |
+| Rival Market Maker | Advanced | 120 s | Compete with another market maker on price and queue position |
+| Latency Challenge | Advanced | 120 s | Manage risk when your orders and cancels arrive 2 seconds late |
+| Volatility Storm | Advanced | 90 s | Decide when to widen, cancel or cut exposure as volatility jumps |
+| Multi-Regime Tournament | Advanced | 180 s | Adapt across a quiet market, a headline and a storm |
+
+You can also import a scenario written by someone else, as a checked JSON file, from the [Scenarios screen](https://m-mashreghi.github.io/Market-Maker-Academy/#/scenarios).
+
 ## Example challenges
 
 Every run is a mode plus a seed. Open one of these, play it, and send the link to a friend: they get the identical market.
 
-- Classic, a calm first game: `#/play/classic-00010f10ffab`
-- Breaking News, a headline moves the price mid-session: `#/play/news-00010f10ffab`
-- Today's shared market: `#/daily`
+- [Classic](https://m-mashreghi.github.io/Market-Maker-Academy/#/play/classic-00010f10ffab): a calm first game
+- [Breaking News](https://m-mashreghi.github.io/Market-Maker-Academy/#/play/news-00010f10ffab): headlines move the price mid-session
+- [Today's shared market](https://m-mashreghi.github.io/Market-Maker-Academy/#/daily): the same for everyone until 00:00 UTC
 
-Add the part after `#` to the site address, or to `http://localhost:5173/` when running locally.
+When running locally, add the part from `#` onward to `http://localhost:5173/`.
 
 ## Run it locally
 
@@ -51,7 +68,7 @@ npm run dev
 
 Open the address it prints (usually <http://localhost:5173/>). To build the static site: `npm run build`, then `npm run preview`.
 
-Checks: `npm run typecheck`, `npm run lint`, `npm run test`, and the browser tests with `npx playwright install chromium firefox webkit` once, then `npm run test:e2e` and `npm run test:e2e:browsers`. [docs/CI.md](./docs/CI.md) lists every command CI runs.
+`npm run verify` runs the type check, lint, unit tests and build. For the browser tests, run `npx playwright install chromium firefox webkit` once, then `npm run test:e2e` and `npm run test:e2e:browsers`. [docs/CI.md](./docs/CI.md) lists every command CI runs.
 
 ## Controls
 
@@ -85,6 +102,12 @@ Yes. Finished runs are saved in your browser; export one from My progress → Sa
 
 **What data does it collect?**
 None. There is no server, no analytics and no third-party request. See [SECURITY.md](./SECURITY.md).
+
+## Project status
+
+Version 1.0.0, the first public release, came out on 2026-12-26 and includes everything described above. The live site is updated from `main` ([how deployment works](./docs/DEPLOYMENT.md)), and changes are listed in the [change log](./docs/CHANGELOG.md).
+
+Ideas for later, such as a strategy builder, a research lab and in-browser scenario authoring, are optional proposals. None is started or promised; see the [roadmap](./docs/ROADMAP.md).
 
 ## Contributing
 
