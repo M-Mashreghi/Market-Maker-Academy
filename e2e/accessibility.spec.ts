@@ -123,4 +123,14 @@ test.describe('wide fonts at 320 px and 200% text', () => {
     expect(await sideways(page)).toBeLessThanOrEqual(0);
     expect(await violations(page)).toEqual([]);
   });
+
+  // CI found this in WebKit on Linux: a file picker is as wide as its own button and text unless it is told to shrink.
+  test('pages with a file picker never scroll sideways', async ({ page }) => {
+    for (const hash of ['#/stats', '#/scenarios']) {
+      await page.goto(`/${hash}`);
+      await expect(page.locator('input[type="file"]').first()).toBeVisible();
+      await widen(page);
+      expect(await sideways(page), hash).toBeLessThanOrEqual(0);
+    }
+  });
 });
