@@ -28,7 +28,7 @@ Offer a live free demo users can access from README.
 
 - [x] **9.2.1** — Create Pages build/deploy GitHub Actions workflow.
 - [x] **9.2.2** — Configure repository subpath and HashRouter routes.
-- [ ] **9.2.3** — Verify deep links, assets, redirects and cache updates.
+- [x] **9.2.3** — Verify deep links, assets, redirects and cache updates.
 - [x] **9.2.4** — Include deployment rollback and manual recovery steps.
 
 ## 4. Deliverables
@@ -40,11 +40,11 @@ Offer a live free demo users can access from README.
 
 ## 5. Acceptance criteria — **NOT optional**
 
-- [ ] Live site serves all routes without backend.
-- [ ] Deployment workflow publishes tested artifact only.
-- [ ] No regression in relevant existing code, content or routes; changes respect deterministic/local-first architecture.
-- [ ] User-visible errors (where relevant) are accurate; hidden market information stays out of the player view.
-- [ ] New behavior has concrete test coverage and can be demonstrated from a clean local checkout.
+- [x] Live site serves all routes without backend.
+- [x] Deployment workflow publishes tested artifact only.
+- [x] No regression in relevant existing code, content or routes; changes respect deterministic/local-first architecture.
+- [x] User-visible errors (where relevant) are accurate; hidden market information stays out of the player view.
+- [x] New behavior has concrete test coverage and can be demonstrated from a clean local checkout.
 
 ## 6. Test plan and evidence to collect
 
@@ -64,19 +64,19 @@ Offer a live free demo users can access from README.
 
 | Item | Actual execution evidence |
 |---|---|
-| Files changed | .github/workflows/pages.yml (push to main and manual; gates, artifact smoke test, deploy, live smoke test), e2e/deployed.spec.ts (new), playwright.config.ts (no local server when MMA_SITE_URL is set), config/workflows.test.ts, docs/DEPLOYMENT.md. Commit de98de0. |
+| Files changed | .github/workflows/pages.yml (push to main and manual; gates, artifact smoke test, deploy, live smoke test), e2e/deployed.spec.ts (new), playwright.config.ts (no local server when MMA_SITE_URL is set), config/workflows.test.ts, docs/DEPLOYMENT.md. Commits de98de0 and babf67d. |
 | Commands and exit codes | Gate before commit: `python scripts/check_plan.py`, `python scripts/verify_examples.py`, `python scripts/check_governance.py`, `python -m unittest discover -s scripts/tests` (58), `npm run typecheck`, `npm run lint`, `npm run test` (1427 tests), `npm run build`, `npm run test:e2e` (106 tests), all exit 0. Built with `MMA_BASE_PATH=/Market-Maker-Academy/ npx vite build --outDir dist-pages` (0), served by `npx vite preview --base /Market-Maker-Academy/ --port 4180`, then `MMA_SITE_URL=http://127.0.0.1:4180/Market-Maker-Academy/ npx playwright test e2e/deployed.spec.ts --project=chromium --project=firefox --project=webkit`: 6 passed, exit 0. Without the variable the spec is skipped. |
-| Scenario/fixture or E2E evidence | 9.2.1: the workflow runs typecheck, lint, unit tests and browser tests, builds with the repository base path, smoke-tests that exact `dist/` under the path, and only then uploads it; deploy needs build; live-smoke needs deploy (order enforced by `config/workflows.test.ts`). 9.2.2: hash routes and `MMA_BASE_PATH` were proven in TASK-0.6; the smoke test opens 11 routes by deep link and reload under `/Market-Maker-Academy/` with no failed request. 9.2.3: locally verified (deep links, assets, security policy, versioned offline cache listing every loaded asset, manifest); NOT yet verified on the live site. 9.2.4: rollback and recovery steps in docs/DEPLOYMENT.md. |
+| Scenario/fixture or E2E evidence | 9.2.1: the workflow runs typecheck, lint, unit tests and browser tests, builds with the repository base path, smoke-tests that exact `dist/` under the path, and only then uploads it; deploy needs build; live-smoke needs deploy (order enforced by `config/workflows.test.ts`). 9.2.2: hash routes and `MMA_BASE_PATH` were proven in TASK-0.6; the smoke test opens 11 routes by deep link and reload under `/Market-Maker-Academy/` with no failed request. 9.2.3: locally verified (deep links, assets, security policy, versioned offline cache listing every loaded asset, manifest); verified on the live site: GitHub Actions run 51956981203 (Deploy to GitHub Pages, push of babf67d): build success, deploy success, Smoke-test the live site success. From this PC: `MMA_SITE_URL=https://m-mashreghi.github.io/Market-Maker-Academy/ npx playwright test e2e/deployed.spec.ts --project=chromium --project=firefox --project=webkit`: 6 passed, exit 0; the live page loads `assets/index-CyGL9q4L.js`, the same file name as the local build of babf67d. 9.2.4: rollback and recovery steps in docs/DEPLOYMENT.md. |
 | Security/accessibility notes | Only the deploy job has `pages: write` and `id-token: write`; checkout keeps no credentials; no secrets. |
 | Changes to contracts or ADRs | docs/DEPLOYMENT.md: Pages now deploys on each push to main (owner chose public repository plus Pages on 2026-12-25). |
-| Remaining blockers | Acceptance "Live site serves all routes without backend" is not verified: the owner must make the repository public and set Settings → Pages → Source to GitHub Actions; then the first run of the workflow (its live-smoke job) is the evidence. |
-| Review / completion date | 2026-12-26 (code side; live check pending) |
+| Remaining blockers | None. The first Linux runs (2026-12-25) failed 12 browser tests that Windows did not show: axe `scrollable-region-focusable` on the market depth grid (wider Linux fonts made it scroll without being focusable), and visual tests with no Linux baselines. Fixed in babf67d: each depth table scrolls in its own focusable, named region; text buttons wrap; a wide-font test (Verdana or DejaVu Sans, 200% text, 320 px) fails without the fix; visual tests skip where no baselines exist (KNOWN_LIMITATIONS.md 16). Live URL: https://m-mashreghi.github.io/Market-Maker-Academy/ (owner made the repository public and enabled Pages on 2026-12-26). |
+| Review / completion date | 2026-12-26 |
 
 After verification, update status **in `docs/TASKS.md` first**, then reflect it here and set next eligible task in `docs/HANDOFF.md`.
 
 ## 9. Strengthened behavior contract (Advanced English Edition)
 
-- [ ] Use GitHub Pages static build with correct Vite base and hash routing.
-- [ ] Do not push or deploy without user authorization; record actual URL only when verified.
+- [x] Use GitHub Pages static build with correct Vite base and hash routing.
+- [x] Do not push or deploy without user authorization; record actual URL only when verified.
 
 These items are mandatory acceptance obligations, not optional suggestions.

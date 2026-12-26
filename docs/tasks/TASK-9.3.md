@@ -41,11 +41,11 @@ Make the GitHub repository instantly understandable.
 
 ## 5. Acceptance criteria — **NOT optional**
 
-- [ ] New contributor can run app from README only.
-- [ ] All links resolve and demos match shipped features.
-- [ ] No regression in relevant existing code, content or routes; changes respect deterministic/local-first architecture.
-- [ ] User-visible errors (where relevant) are accurate; hidden market information stays out of the player view.
-- [ ] New behavior has concrete test coverage and can be demonstrated from a clean local checkout.
+- [x] New contributor can run app from README only.
+- [x] All links resolve and demos match shipped features.
+- [x] No regression in relevant existing code, content or routes; changes respect deterministic/local-first architecture.
+- [x] User-visible errors (where relevant) are accurate; hidden market information stays out of the player view.
+- [x] New behavior has concrete test coverage and can be demonstrated from a clean local checkout.
 
 ## 6. Test plan and evidence to collect
 
@@ -70,7 +70,7 @@ Make the GitHub repository instantly understandable.
 | Scenario/fixture or E2E evidence | 9.3.1: README with the demo address, real screenshots, features limited to what is built and tested. 9.3.2: GIF capture checklist (quote, fill, debrief) in docs/DEMO_CAPTURE.md; the GIF itself is TASK-9.6.2. 9.3.3: setup, checks, controls, architecture and two example challenge links. 9.3.4: FAQ on investment advice and real money, fairness, comparable scores and reproducibility. 9.3.5: screenshots come from the seeded build via `e2e/capture.spec.ts`. `src/test/open-source.test.ts` checks every relative link in 14 public documents resolves, the README images exist with alt text, and the README makes no profit, realism or ranking promise. |
 | Security/accessibility notes | Every README image has descriptive alt text (tested). |
 | Changes to contracts or ADRs | None. |
-| Remaining blockers | Depends on TASK-9.2, which is not verified. Acceptance "All links resolve and demos match shipped features" holds for repository links; the demo link answers only after Pages is enabled. |
-| Review / completion date | 2026-12-26 (written; waits for TASK-9.2) |
+| Remaining blockers | None. TASK-9.2 is verified, and the README demo link serves the live site (GitHub Actions run 51956981203 (Deploy to GitHub Pages, push of babf67d): build success, deploy success, Smoke-test the live site success.). |
+| Review / completion date | 2026-12-26 |
 
 After verification, update status **in `docs/TASKS.md` first**, then reflect it here and set next eligible task in `docs/HANDOFF.md`.

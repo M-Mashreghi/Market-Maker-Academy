@@ -41,11 +41,11 @@ Invite useful contributions while protecting quality.
 
 ## 5. Acceptance criteria — **NOT optional**
 
-- [ ] Fresh contributor can add a scenario following docs.
-- [ ] License and attribution files present.
-- [ ] No regression in relevant existing code, content or routes; changes respect deterministic/local-first architecture.
-- [ ] User-visible errors (where relevant) are accurate; hidden market information stays out of the player view.
-- [ ] New behavior has concrete test coverage and can be demonstrated from a clean local checkout.
+- [x] Fresh contributor can add a scenario following docs.
+- [x] License and attribution files present.
+- [x] No regression in relevant existing code, content or routes; changes respect deterministic/local-first architecture.
+- [x] User-visible errors (where relevant) are accurate; hidden market information stays out of the player view.
+- [x] New behavior has concrete test coverage and can be demonstrated from a clean local checkout.
 
 ## 6. Test plan and evidence to collect
 
@@ -70,7 +70,7 @@ Invite useful contributions while protecting quality.
 | Scenario/fixture or E2E evidence | 9.4.1: MIT license chosen by the owner on 2026-12-25; third-party audit: the built site ships only react, react-dom and scheduler (MIT); dev tools are permissive or MPL-2.0 used unmodified, none distributed. 9.4.2: bug and idea issue forms, blank issues off, a security contact link, a pull request template and 16 label conventions (labels are created on GitHub by the maintainer). 9.4.3: CONTRIBUTING covers scenarios (with the tested template), lessons, questions; translations are declined for v1 under the English-only rule and need an ADR. 9.4.4: SECURITY.md (TASK-8.6) linked from the README, CONTRIBUTING, the code of conduct and the issue forms. 9.4.5: docs/VERSIONING.md. Tests: license agrees in LICENSE, package.json, lockfile and README; runtime dependencies match the audit table; links resolve. |
 | Security/accessibility notes | Security reports go to GitHub private vulnerability reporting, never to a public issue. Enabling private vulnerability reporting is a repository setting for the owner. |
 | Changes to contracts or ADRs | docs/VERSIONING.md, docs/THIRD_PARTY_LICENSES.md, docs/LABELS.md. |
-| Remaining blockers | Depends on TASK-9.3, which waits for TASK-9.2. The copyright line names Mohammad Mashreghi; the owner can change it. Creating the labels and enabling private vulnerability reporting are owner settings on GitHub. |
-| Review / completion date | 2026-12-26 (written; waits for TASK-9.2) |
+| Remaining blockers | None for the task. Owner settings still open on GitHub: create the labels in docs/LABELS.md and enable private vulnerability reporting. The copyright line names Mohammad Mashreghi; the owner can change it. |
+| Review / completion date | 2026-12-26 |
 
 After verification, update status **in `docs/TASKS.md` first**, then reflect it here and set next eligible task in `docs/HANDOFF.md`.
