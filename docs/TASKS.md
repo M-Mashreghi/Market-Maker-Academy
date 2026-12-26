@@ -274,13 +274,15 @@ Evidence (TASK-8.8, 2026-12-23): typecheck, lint, 1424 unit tests, build, 106 br
 - [x] **TASK-9.3** — [Open-source README, demos and onboarding](./tasks/TASK-9.3.md) — depends: `9.2`
 - [x] **TASK-9.4** — [OSS policy, licensing and contribution system](./tasks/TASK-9.4.md) — depends: `9.3`
 - [x] **TASK-9.5** — [v1 release audit and publish checklist](./tasks/TASK-9.5.md) — depends: `9.4`; `5.6`; `6.6`; `7.5`
-- [ ] **TASK-9.6** — [Contributor onboarding and playable open-source launch](./tasks/TASK-9.6.md) — depends: `9.5`; `8.8`
+- [x] **TASK-9.6** — [Contributor onboarding and playable open-source launch](./tasks/TASK-9.6.md) — depends: `9.5`; `8.8`
 
 Evidence (TASK-9.1, 2026-12-26): typecheck, lint, 1427 unit tests, build, 106 browser tests and all Python checks exit 0; see [TASK-9.1](./tasks/TASK-9.1.md).
 
 Evidence (TASK-9.2 to 9.4, 2026-12-26): Pages deploy run 51956981203 green (build, deploy, live smoke test); live smoke test also passed from a local machine in three browsers; 1433 unit and 107 browser tests exit 0 before the push; see the task files.
 
 Evidence (TASK-9.5, 2026-12-26): release audit, golden demo, release notes and live checks; owner-approved release 1.0.0 deployed (run 51968128310 green) and tagged `v1.0.0` on d19bd17.
+
+Evidence (TASK-9.6, 2026-12-26): typecheck, lint, 1440 unit tests, build, 107 browser tests and all Python checks exit 0; see [TASK-9.6](./tasks/TASK-9.6.md).
 
 **Phase verification:** Not run. **Phase sign-off:** Pending.
 
