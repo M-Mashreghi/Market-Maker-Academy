@@ -26,10 +26,10 @@ Only announce features that exist and are tested.
 
 ## 3. Concrete subtasks (complete each)
 
-- [ ] **9.5.1** — Run full release gate against acceptance matrix.
-- [ ] **9.5.2** — Produce seed-based golden-demo replay and screenshots.
-- [ ] **9.5.3** — Write release notes and known limitations.
-- [ ] **9.5.4** — Verify English demo, accessible basic path and offline re-entry.
+- [x] **9.5.1** — Run full release gate against acceptance matrix.
+- [x] **9.5.2** — Produce seed-based golden-demo replay and screenshots.
+- [x] **9.5.3** — Write release notes and known limitations.
+- [x] **9.5.4** — Verify English demo, accessible basic path and offline re-entry.
 - [ ] **9.5.5** — Tag version only when all blocking checks pass.
 
 ## 4. Deliverables
@@ -42,7 +42,7 @@ Only announce features that exist and are tested.
 ## 5. Acceptance criteria — **NOT optional**
 
 - [ ] Published build matches tagged commit.
-- [ ] No checklist item claimed completed without evidence.
+- [x] No checklist item claimed completed without evidence.
 - [ ] No regression in relevant existing code, content or routes; changes respect deterministic/local-first architecture.
 - [ ] User-visible errors (where relevant) are accurate; hidden market information stays out of the player view.
 - [ ] New behavior has concrete test coverage and can be demonstrated from a clean local checkout.
@@ -63,18 +63,15 @@ Only announce features that exist and are tested.
 
 ## 8. Completion checkpoint and verification log
 
-**Unverified at blueprint creation — fill this only after execution.**
-
-| Field | Execution agent entry |
+| Item | Actual execution evidence |
 |---|---|
-| Implementation summary | _Pending_ |
-| Files created/modified | _Pending_ |
-| Tests and exact commands | _Not run_ |
-| Test outputs / exit codes | _Not run_ |
-| Edge cases covered | _Pending_ |
-| Documentation updated | _Pending_ |
-| Remaining risks / blockers | _Pending_ |
-| Completed date | _Pending_ |
+| Files changed | docs/RELEASE_AUDIT_v1.md, docs/RELEASE_NOTES_v1.0.0.md (new), docs/CHANGELOG.md, docs/FILE_MAP.md, examples/demo/ (golden demo run and summary, new), docs/media/replay.png (new), src/test/golden-demo.test.ts (new), e2e/deployed.spec.ts (live English, keyboard and offline checks), e2e/capture.spec.ts (replay screenshot), vite.config.ts (local test workers). Commit 1089256. |
+| Commands and exit codes | `npm run typecheck`, `npm run lint`, `npm run test` (1435 tests), `npm run build`, `npm run test:e2e` (107 tests), Python plan, examples, governance and self-tests (58): all exit 0. `npm run test:e2e:browsers`: 194 passed, 16 skipped, exit 0. Live: `MMA_SITE_URL=https://m-mashreghi.github.io/Market-Maker-Academy/ npx playwright test e2e/deployed.spec.ts --project=chromium --project=firefox --project=webkit`: 13 passed, 2 skipped (WebKit keyboard and offline), exit 0. `MMA_CAPTURE=1 npx playwright test e2e/capture.spec.ts --project=chromium`: 1 passed. Two gate attempts failed before any test ran because Vitest workers timed out at start-up on the loaded machine; local workers are now capped at half the cores. |
+| Scenario/fixture or E2E evidence | 9.5.1: every gate M0 to M5 and every acceptance-matrix row mapped to evidence in docs/RELEASE_AUDIT_v1.md; no stop-the-line defect. 9.5.2: golden demo `examples/demo/mma-run-classic-demo00v1.json` (Classic, seed demo00v1, 33 actions, 14 fills, -$0.78), pinned and replayed by `src/test/golden-demo.test.ts` (a tampered seed is refused), imported in the real app and screenshotted (docs/media/replay.png). 9.5.3: release notes and change log; KNOWN_LIMITATIONS.md current. 9.5.4: English only, keyboard path and offline re-entry checked on the live site. |
+| Security/accessibility notes | Keyboard path and English check run against the live site. |
+| Changes to contracts or ADRs | None. |
+| Remaining blockers | 9.5.5 (tag v1.0.0, set package.json to 1.0.0, replace the home page "Early development" note) needs the owner's approval. Acceptance "Published build matches tagged commit" waits for the tag; the live bundle already matches commit babf67d. |
+| Review / completion date | 2026-12-26 (all but the tag) |
 
 After verification, update status **in `docs/TASKS.md` first**, then reflect it here and set next eligible task in `docs/HANDOFF.md`.
 
