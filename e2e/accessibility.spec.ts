@@ -80,3 +80,47 @@ test.describe('phone width', () => {
     });
   }
 });
+
+/**
+ * Wide fonts (CI found this on Linux, whose default fonts are wider than Windows'): with Verdana or DejaVu Sans
+ * at 200% text on a 320 px screen, every table that has to scroll is a focusable, named region, nothing else
+ * scrolls, and the page never scrolls sideways (WCAG 1.4.10, 2.1.1).
+ */
+test.describe('wide fonts at 320 px and 200% text', () => {
+  test.use({ viewport: { width: 320, height: 700 } });
+  async function widen(page: Page) {
+    await page.evaluate(() => {
+      document.documentElement.style.fontSize = '200%';
+      document.documentElement.style.fontFamily = 'Verdana, "DejaVu Sans", sans-serif';
+    });
+  }
+  const unreachableScrollers = (page: Page) =>
+    page.evaluate(() =>
+      [...document.querySelectorAll<HTMLElement>('body *')]
+        .filter((e) => e.scrollWidth > e.clientWidth + 1 && ['auto', 'scroll'].includes(getComputedStyle(e).overflowX))
+        .filter((e) => e.tabIndex < 0 || e.getAttribute('aria-label') === null)
+        .map((e) => `${e.tagName.toLowerCase()}.${e.className}`),
+    );
+  const sideways = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+
+  test('the desk and debrief keep every scrolling table reachable and never scroll sideways', async ({ page }) => {
+    await page.goto('/#/play/classic-00010f10ffab');
+    await widen(page);
+    await page.getByRole('button', { name: 'Submit quote' }).click();
+    for (let i = 0; i < 3; i += 1) await page.getByRole('button', { name: 'Play one round' }).press('Enter');
+    // The depth tables really do overflow here, so the check below is not vacuous.
+    const asks = page.getByRole('region', { name: 'Asks: sell orders, lowest price first' });
+    expect(await asks.evaluate((e) => e.scrollWidth > e.clientWidth)).toBe(true);
+    expect(await unreachableScrollers(page)).toEqual([]);
+    expect(await sideways(page)).toBeLessThanOrEqual(0);
+    expect(await violations(page)).toEqual([]);
+    await page.getByRole('button', { name: 'End session' }).press('Enter');
+    await page.getByRole('button', { name: 'Yes, end it now' }).press('Enter');
+    await page.getByRole('link', { name: 'See your debrief' }).click();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Debrief');
+    await widen(page);
+    expect(await unreachableScrollers(page)).toEqual([]);
+    expect(await sideways(page)).toBeLessThanOrEqual(0);
+    expect(await violations(page)).toEqual([]);
+  });
+});

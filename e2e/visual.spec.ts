@@ -2,8 +2,9 @@ import { expect, test } from '@playwright/test';
 
 /**
  * TASK-8.7.4: visual regression baselines for key screens, in Chromium.
- * Baselines are per platform (the file name says which); a platform with
- * none records them on first run. Update deliberately with
+ * Baselines are per platform (the file name says which) and exist for
+ * Windows only: fonts differ between systems, and a missing baseline fails
+ * the run, so other platforms skip these tests (KNOWN_LIMITATIONS.md 16). Update deliberately with
  * `npx playwright test e2e/visual.spec.ts --update-snapshots` after
  * looking at the difference images.
  */
@@ -13,6 +14,8 @@ const SCREENS: ReadonlyArray<readonly [string, string]> = [
   ['desk', '/#/play/classic-00010f10ffab'],
   ['scenarios', '/#/scenarios'],
 ];
+
+test.skip(process.platform !== 'win32', 'visual baselines are recorded on Windows only');
 
 // No service worker: its "ready to work offline" notice arrives at a variable moment and changes the page height.
 test.use({ serviceWorkers: 'block' });

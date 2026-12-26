@@ -25,7 +25,7 @@ On a failure the browser jobs upload `test-results/` (a screenshot of each faili
 - Python 3.11 for the plan and content scripts (standard library only).
 - Playwright browsers cached under `~/.cache/ms-playwright`, keyed by the lockfile, so a Playwright upgrade downloads matching browsers.
 - Actions pinned to major versions (`checkout@v4`, `setup-node@v4`, `setup-python@v5`, `cache@v4`, `upload-artifact@v4`).
-- Visual baselines exist for Windows Chromium only. On Linux the first run records its own and checks nothing; commit those from a CI artifact to compare later runs (KNOWN_LIMITATIONS.md 16).
+- Visual baselines exist for Windows Chromium only, so `e2e/visual.spec.ts` skips on Linux (KNOWN_LIMITATIONS.md 16).
 
 ## Exact local commands
 

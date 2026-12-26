@@ -26,7 +26,7 @@ Published for TASK-8.7.5. Severity: **High** blocks a group of players from a co
 | 13 | Playwright's WebKit for Windows does not move focus with the Tab key at all, so the Tab-order tests (skip link, navigation order, the keyboard-only session) run in Chromium and Firefox only. Keyboard activation (Enter, Space, arrow keys) is still tested in WebKit. | Low (testing only) | Real Safari needs "Press Tab to highlight each item" or Option+Tab to reach links, as on every site. |
 | 14 | Playwright's WebKit for Windows fails any page reload while emulating offline, so the offline reload test runs in Chromium and Firefox only. | Low (testing only) | The service worker and cache contract are unit-tested independently of the browser. |
 | 15 | Native radio buttons wrap around at the ends of a group with the arrow keys in Chromium and Firefox but stop at the ends in WebKit. | Low | Standard browser behavior; every option is still reachable. |
-| 16 | Visual regression baselines exist for Chromium on Windows only; another platform records its own on first run, so the first run there checks nothing. | Low (testing only) | Review and commit baselines from the CI platform once (TASK-9.1). |
+| 16 | Visual regression baselines exist for Chromium on Windows only, and `e2e/visual.spec.ts` is skipped elsewhere, so CI on Linux runs no screenshot comparison. | Low (testing only) | Record Linux baselines from a CI artifact and enable the spec on Linux. |
 
 ## Issue triage
 

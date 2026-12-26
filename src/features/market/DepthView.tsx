@@ -33,7 +33,10 @@ function fillText(f: Fill, tickValueMinor: number): string {
 }
 
 function DepthTable({ caption, side, rows, none, tickValueMinor }: { readonly caption: string; readonly side: 'bid' | 'ask'; readonly rows: readonly DepthRow[]; readonly none: string; readonly tickValueMinor: number }) {
+  // Each table scrolls on its own when narrow (large text, a phone, wider fonts), as a named region a keyboard
+  // can focus and scroll (WCAG 2.1.1); the grid around them never scrolls.
   return (
+    <div className="table-scroll table-scroll--full" tabIndex={0} role="region" aria-label={caption}>
     <table>
       <caption>{caption}</caption>
       <thead>
@@ -54,5 +57,6 @@ function DepthTable({ caption, side, rows, none, tickValueMinor }: { readonly ca
         ))}
       </tbody>
     </table>
+    </div>
   );
 }
