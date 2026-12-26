@@ -1,0 +1,391 @@
+{
+  "format": "market-maker-academy-run",
+  "formatVersion": "1.1",
+  "note": "Self-reported run record: the seed and your actions. Any result is recomputed by replay when imported; it is not a verified score.",
+  "checksum": "d04ded478221723a761969137bbdb194f233f83155b44d0caa18adc3fd04e6c8",
+  "record": {
+    "schemaVersion": 1,
+    "runId": "classic-demo00v1",
+    "modeId": "classic",
+    "scenarioId": "S01",
+    "scenarioVersion": 2,
+    "engineVersion": "0.3.0",
+    "seed": "demo00v1",
+    "actionLog": [
+      {
+        "seq": 0,
+        "virtualTimestamp": 1000,
+        "kind": "place_limit",
+        "payload": {
+          "tapeCursor": 2,
+          "orderId": "b0",
+          "side": "buy",
+          "quantity": 1,
+          "priceTicks": 9998
+        }
+      },
+      {
+        "seq": 1,
+        "virtualTimestamp": 1000,
+        "kind": "place_limit",
+        "payload": {
+          "tapeCursor": 2,
+          "orderId": "a0",
+          "side": "sell",
+          "quantity": 1,
+          "priceTicks": 10002
+        }
+      },
+      {
+        "seq": 2,
+        "virtualTimestamp": 11000,
+        "kind": "cancel",
+        "payload": {
+          "tapeCursor": 16,
+          "orderId": "a0"
+        }
+      },
+      {
+        "seq": 3,
+        "virtualTimestamp": 11000,
+        "kind": "place_limit",
+        "payload": {
+          "tapeCursor": 16,
+          "orderId": "b1",
+          "side": "buy",
+          "quantity": 1,
+          "priceTicks": 9994
+        }
+      },
+      {
+        "seq": 4,
+        "virtualTimestamp": 11000,
+        "kind": "place_limit",
+        "payload": {
+          "tapeCursor": 16,
+          "orderId": "a1",
+          "side": "sell",
+          "quantity": 1,
+          "priceTicks": 9998
+        }
+      },
+      {
+        "seq": 5,
+        "virtualTimestamp": 21000,
+        "kind": "cancel",
+        "payload": {
+          "tapeCursor": 30,
+          "orderId": "b1"
+        }
+      },
+      {
+        "seq": 6,
+        "virtualTimestamp": 21000,
+        "kind": "cancel",
+        "payload": {
+          "tapeCursor": 30,
+          "orderId": "a1"
+        }
+      },
+      {
+        "seq": 7,
+        "virtualTimestamp": 21000,
+        "kind": "place_limit",
+        "payload": {
+          "tapeCursor": 30,
+          "orderId": "b2",
+          "side": "buy",
+          "quantity": 1,
+          "priceTicks": 9995
+        }
+      },
+      {
+        "seq": 8,
+        "virtualTimestamp": 21000,
+        "kind": "place_limit",
+        "payload": {
+          "tapeCursor": 30,
+          "orderId": "a2",
+          "side": "sell",
+          "quantity": 1,
+          "priceTicks": 9999
+        }
+      },
+      {
+        "seq": 9,
+        "virtualTimestamp": 31000,
+        "kind": "place_limit",
+        "payload": {
+          "tapeCursor": 45,
+          "orderId": "b3",
+          "side": "buy",
+          "quantity": 1,
+          "priceTicks": 9991
+        }
+      },
+      {
+        "seq": 10,
+        "virtualTimestamp": 31000,
+        "kind": "place_limit",
+        "payload": {
+          "tapeCursor": 45,
+          "orderId": "a3",
+          "side": "sell",
+          "quantity": 1,
+          "priceTicks": 9995
+        }
+      },
+      {
+        "seq": 11,
+        "virtualTimestamp": 41000,
+        "kind": "cancel",
+        "payload": {
+          "tapeCursor": 60,
+          "orderId": "a3"
+        }
+      },
+      {
+        "seq": 12,
+        "virtualTimestamp": 41000,
+        "kind": "place_limit",
+        "payload": {
+          "tapeCursor": 60,
+          "orderId": "b4",
+          "side": "buy",
+          "quantity": 1,
+          "priceTicks": 9986
+        }
+      },
+      {
+        "seq": 13,
+        "virtualTimestamp": 41000,
+        "kind": "place_limit",
+        "payload": {
+          "tapeCursor": 60,
+          "orderId": "a4",
+          "side": "sell",
+          "quantity": 1,
+          "priceTicks": 9990
+        }
+      },
+      {
+        "seq": 14,
+        "virtualTimestamp": 51000,
+        "kind": "place_limit",
+        "payload": {
+          "tapeCursor": 75,
+          "orderId": "b5",
+          "side": "buy",
+          "quantity": 1,
+          "priceTicks": 9986
+        }
+      },
+      {
+        "seq": 15,
+        "virtualTimestamp": 51000,
+        "kind": "place_limit",
+        "payload": {
+          "tapeCursor": 75,
+          "orderId": "a5",
+          "side": "sell",
+          "quantity": 1,
+          "priceTicks": 9990
+        }
+      },
+      {
+        "seq": 16,
+        "virtualTimestamp": 61000,
+        "kind": "cancel",
+        "payload": {
+          "tapeCursor": 91,
+          "orderId": "b5"
+        }
+      },
+      {
+        "seq": 17,
+        "virtualTimestamp": 61000,
+        "kind": "place_limit",
+        "payload": {
+          "tapeCursor": 91,
+          "orderId": "b6",
+          "side": "buy",
+          "quantity": 1,
+          "priceTicks": 9989
+        }
+      },
+      {
+        "seq": 18,
+        "virtualTimestamp": 61000,
+        "kind": "place_limit",
+        "payload": {
+          "tapeCursor": 91,
+          "orderId": "a6",
+          "side": "sell",
+          "quantity": 1,
+          "priceTicks": 9993
+        }
+      },
+      {
+        "seq": 19,
+        "virtualTimestamp": 71000,
+        "kind": "cancel",
+        "payload": {
+          "tapeCursor": 107,
+          "orderId": "b6"
+        }
+      },
+      {
+        "seq": 20,
+        "virtualTimestamp": 71000,
+        "kind": "place_limit",
+        "payload": {
+          "tapeCursor": 107,
+          "orderId": "b7",
+          "side": "buy",
+          "quantity": 1,
+          "priceTicks": 9993
+        }
+      },
+      {
+        "seq": 21,
+        "virtualTimestamp": 71000,
+        "kind": "place_limit",
+        "payload": {
+          "tapeCursor": 107,
+          "orderId": "a7",
+          "side": "sell",
+          "quantity": 1,
+          "priceTicks": 9997
+        }
+      },
+      {
+        "seq": 22,
+        "virtualTimestamp": 81000,
+        "kind": "place_limit",
+        "payload": {
+          "tapeCursor": 122,
+          "orderId": "b8",
+          "side": "buy",
+          "quantity": 1,
+          "priceTicks": 9997
+        }
+      },
+      {
+        "seq": 23,
+        "virtualTimestamp": 81000,
+        "kind": "place_limit",
+        "payload": {
+          "tapeCursor": 122,
+          "orderId": "a8",
+          "side": "sell",
+          "quantity": 1,
+          "priceTicks": 10001
+        }
+      },
+      {
+        "seq": 24,
+        "virtualTimestamp": 91000,
+        "kind": "cancel",
+        "payload": {
+          "tapeCursor": 138,
+          "orderId": "a8"
+        }
+      },
+      {
+        "seq": 25,
+        "virtualTimestamp": 91000,
+        "kind": "place_limit",
+        "payload": {
+          "tapeCursor": 138,
+          "orderId": "b9",
+          "side": "buy",
+          "quantity": 1,
+          "priceTicks": 9988
+        }
+      },
+      {
+        "seq": 26,
+        "virtualTimestamp": 91000,
+        "kind": "place_limit",
+        "payload": {
+          "tapeCursor": 138,
+          "orderId": "a9",
+          "side": "sell",
+          "quantity": 1,
+          "priceTicks": 9992
+        }
+      },
+      {
+        "seq": 27,
+        "virtualTimestamp": 101000,
+        "kind": "cancel",
+        "payload": {
+          "tapeCursor": 153,
+          "orderId": "b9"
+        }
+      },
+      {
+        "seq": 28,
+        "virtualTimestamp": 101000,
+        "kind": "place_limit",
+        "payload": {
+          "tapeCursor": 153,
+          "orderId": "b10",
+          "side": "buy",
+          "quantity": 1,
+          "priceTicks": 9989
+        }
+      },
+      {
+        "seq": 29,
+        "virtualTimestamp": 101000,
+        "kind": "place_limit",
+        "payload": {
+          "tapeCursor": 153,
+          "orderId": "a10",
+          "side": "sell",
+          "quantity": 1,
+          "priceTicks": 9993
+        }
+      },
+      {
+        "seq": 30,
+        "virtualTimestamp": 111000,
+        "kind": "cancel",
+        "payload": {
+          "tapeCursor": 169,
+          "orderId": "b10"
+        }
+      },
+      {
+        "seq": 31,
+        "virtualTimestamp": 111000,
+        "kind": "place_limit",
+        "payload": {
+          "tapeCursor": 169,
+          "orderId": "b11",
+          "side": "buy",
+          "quantity": 1,
+          "priceTicks": 9992
+        }
+      },
+      {
+        "seq": 32,
+        "virtualTimestamp": 111000,
+        "kind": "place_limit",
+        "payload": {
+          "tapeCursor": 169,
+          "orderId": "a11",
+          "side": "sell",
+          "quantity": 1,
+          "priceTicks": 9996
+        }
+      }
+    ],
+    "endedAtMs": 120000,
+    "endTapeCursor": 184,
+    "initialStateDigest": "39cf26cc7440a3fef560e20b91427afc7fdc4a6d722aaebc59025ec2c6d496af",
+    "finalEventDigest": "0ad1d683af678b23c9c3cd681c2a1edc44b012dbea1efcf70ebaff4db4789411",
+    "finalResultDigest": "e2d1c5654c63e964521716d8ef6b76da004f61f92dae2562940b2db7cab6bf2d"
+  }
+}

@@ -1,3 +1,9 @@
+# Change log
+
+## 1.0.0 (proposed) — 2026-12-26
+
+First public release of the game, deployed to GitHub Pages. See [RELEASE_NOTES_v1.0.0.md](./RELEASE_NOTES_v1.0.0.md) and the evidence in [RELEASE_AUDIT_v1.md](./RELEASE_AUDIT_v1.md). Not yet tagged: tagging needs the owner's approval.
+
 # Blueprint change log
 
 ## 2.0 — Advanced English Edition — 2026-12-12

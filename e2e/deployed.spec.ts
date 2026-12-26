@@ -63,3 +63,54 @@ test('the deployed page plays a round, carries its security policy and its own v
   expect((await request.get(`${root}manifest.webmanifest`)).ok()).toBe(true);
   expect(failures).toEqual([]);
 });
+
+/** TASK-9.5.4 on the deployed site: English only, a keyboard-only basic path, and offline re-entry. */
+const FOREIGN = /[^\t\n\r\u0020-\u007e\u00b7\u00d7\u2013\u2014\u2018\u2019\u201c\u201d\u2026\u2190-\u21ff\u2212\u2713\u25b2\u25bc]/u;
+
+test('every route shows English text only', async ({ page }) => {
+  test.setTimeout(120_000);
+  for (const [hash] of ROUTES) {
+    await page.goto(`${root}${hash}`);
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    const text = await page.evaluate(() => document.body.innerText);
+    expect(text.match(FOREIGN)?.[0], hash).toBeUndefined();
+  }
+});
+
+test('a keyboard alone reaches the desk, places a quote and plays a round', async ({ page, browserName }) => {
+  // Playwright's WebKit does not move focus with Tab (KNOWN_LIMITATIONS.md).
+  test.skip(browserName === 'webkit', 'WebKit test browser: Tab does not move focus');
+  const tabTo = async (name: string, key = 'Tab') => {
+    for (let i = 0; i < 80; i += 1) {
+      await page.keyboard.press(key);
+      const focused = await page.evaluate(() => document.activeElement?.textContent?.trim() ?? '');
+      if (focused === name) return;
+    }
+    throw new Error(`Tab never reached "${name}"`);
+  };
+  await page.goto(root);
+  await tabTo('Play free');
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Play');
+  await page.goto(`${root}#/play/classic-00010f10ffab`);
+  await tabTo('Submit quote');
+  await page.keyboard.press('Enter');
+  // The session clock sits above the quote form, so go back up.
+  await tabTo('Play one round', 'Shift+Tab');
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('region', { name: 'Session clock' })).toContainText('0:10 of 2:00');
+});
+
+test('after one online visit the site reloads and plays offline', async ({ page, context, browserName }) => {
+  test.skip(browserName === 'webkit', 'WebKit on Windows: offline reload unsupported in the test browser');
+  await page.goto(root);
+  await page.waitForFunction(async () => (await navigator.serviceWorker.ready).active?.state === 'activated', undefined, { timeout: 30_000 });
+  await context.setOffline(true);
+  await page.reload();
+  await expect(page.getByRole('status').filter({ hasText: 'You are offline. Everything here still works' })).toBeVisible();
+  await page.goto(`${root}#/play/inventory-00010f10ffab`);
+  await page.getByRole('button', { name: 'Submit quote' }).click();
+  await page.getByRole('button', { name: 'Play one round' }).click();
+  await expect(page.getByRole('region', { name: 'Session clock' })).toContainText('0:10 of');
+  await context.setOffline(false);
+});

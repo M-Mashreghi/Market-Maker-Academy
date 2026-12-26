@@ -20,6 +20,9 @@ export default defineConfig({
     // Engine simulations replay thousands of steps. Alone the slowest take about 30 s;
     // with every file running in parallel on one machine they can take twice that.
     testTimeout: 180_000,
+    // On a busy development machine, one worker per core failed to start in time ("Timeout waiting for worker");
+    // half the cores is reliable locally. CI runners keep the default.
+    maxWorkers: process.env.CI ? undefined : '50%',
     environment: 'node',
     setupFiles: ['./src/test/setup.ts'],
     restoreMocks: true,

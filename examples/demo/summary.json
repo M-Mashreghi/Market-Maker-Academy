@@ -1,0 +1,10 @@
+{
+  "runId": "classic-demo00v1",
+  "scenario": "S01 v2",
+  "engineVersion": "0.3.0",
+  "seed": "demo00v1",
+  "actions": 33,
+  "fills": 14,
+  "finalEventDigest": "0ad1d683af678b23c9c3cd681c2a1edc44b012dbea1efcf70ebaff4db4789411",
+  "finalResultDigest": "e2d1c5654c63e964521716d8ef6b76da004f61f92dae2562940b2db7cab6bf2d"
+}
